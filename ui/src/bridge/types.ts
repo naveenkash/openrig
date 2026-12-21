@@ -113,7 +113,20 @@ export interface Session {
 // such an import; an empty name means there is nothing to report.
 export interface ImportReport {
   name: string;
-  lines: { kind: 'carried' | 'substituted' | 'skipped' | 'note'; source: string; text: string }[];
+  lines: ImportLine[];
+}
+
+export interface ImportLine {
+  kind: 'carried' | 'substituted' | 'skipped' | 'note';
+  source: string; // its name in the file
+  text: string; // the whole line as one sentence
+  // The same line in parts. Any may be missing or empty.
+  target?: string; // the OpenRig gear it became
+  where?: string; // "Path A", when there is more than one path
+  detail?: string; // why it was left out, or what kind of match it is
+  carried?: string[]; // settings taken from the file
+  missed?: string[]; // settings that have no place here
+  off?: boolean; // switched off in the file, and so here
 }
 
 export interface GearInfo {

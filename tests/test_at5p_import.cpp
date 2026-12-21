@@ -89,6 +89,41 @@ std::vector<std::string> types(const json& rig, const char* zone)
     return out;
 }
 
+// The report is sent both as a sentence and in parts (file name, OpenRig gear, settings). The two must say the same.
+void checkParts(const presets::ImportReport& report)
+{
+    using K = presets::ImportLine::Kind;
+    for (const auto& l : report.lines)
+    {
+        INFO(l.source << ": " << l.text);
+        if (l.kind == K::Note)
+            continue;
+        CHECK_FALSE(l.source.empty());
+        if (l.kind == K::Skipped)
+        {
+            CHECK(l.target.empty());
+            CHECK_FALSE(l.detail.empty());
+            CHECK(l.text.find(l.detail) != std::string::npos);
+            continue;
+        }
+        CHECK_FALSE(l.target.empty());
+        if (l.kind == K::Substituted)
+            CHECK(l.text.find(l.target) != std::string::npos);
+        // The sentence counts a long list ("10 settings"); the parts always name each one.
+        const bool counted = l.text.find(std::to_string(l.carried.size()) + " settings") != std::string::npos;
+        for (const auto& c : l.carried)
+            CHECK((counted || l.text.find(c) != std::string::npos));
+        CHECK((l.text.find("carried over: ") != std::string::npos) == (l.kind == K::Substituted && !l.carried.empty()));
+        if (l.text.find("not carried: ") != std::string::npos)
+            CHECK_FALSE(l.missed.empty());
+        for (const auto& m : l.missed)
+            CHECK(l.text.find(m) != std::string::npos);
+        if (!l.where.empty())
+            CHECK(l.text.find(l.where + ": ") == 0);
+        CHECK(l.off == (l.text.find("(off, as in the file)") != std::string::npos));
+    }
+}
+
 const presets::ImportLine* lineFor(const presets::ImportReport& r, const std::string& source, std::size_t nth = 0)
 {
     for (const auto& l : r.lines)
@@ -331,6 +366,7 @@ TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each
     CHECK(mixer["c.mute"] == true);
     REQUIRE(lineFor(out.report, "Mixer") != nullptr);
     CHECK(lineFor(out.report, "Mixer")->kind == presets::ImportLine::Kind::Carried);
+    checkParts(out.report);
 
     // The three-way split has no DI rack; the file's DI is mentioned.
     CHECK(noted(out.report, "1 unit sits in a part of the chain this layout doesn't use (RackDI)"));
@@ -483,6 +519,8 @@ TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[preset
         CHECK(told["name"] == "My Tone");
         CHECK(told["lines"].size() == report.lines.size());
         CHECK(told["lines"][0]["source"] == "OverScream");
+        CHECK(told["lines"][0]["target"] == report.lines[0].target); // the parts reach the window too
+        CHECK_FALSE(report.lines[0].target.empty());
 
         const auto junk = scratch.dir.getChildFile("junk.at5p");
         junk.replaceWithText("not a preset");
@@ -511,6 +549,8 @@ TEST_CASE("Real .at5p files import", "[.at5p-files]")
         presets::ImportedPreset out;
         std::string error;
         const bool ok = presets::importAt5p(entry.getFile(), out, error);
+        if (ok)
+            checkParts(out.report);
         if (!ok)
         {
             ++refused[error.substr(0, 60)];

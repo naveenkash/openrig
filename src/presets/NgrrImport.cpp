@@ -640,9 +640,14 @@ struct Builder
         zones[zone].push_back(std::move(block));
     }
 
-    void line(ImportLine::Kind kind, const Component& c, const std::string& path, const std::string& text)
+    ImportLine& line(ImportLine::Kind kind, const Component& c, const std::string& path, const std::string& text)
     {
-        report.lines.push_back({kind, c.name, path + text + (c.on || kind == ImportLine::Kind::Skipped ? "" : " (off, as in the file)")});
+        const bool off = !c.on && kind != ImportLine::Kind::Skipped;
+        report.lines.emplace_back(kind, c.name, path + text + (off ? " (off, as in the file)" : ""));
+        auto& made = report.lines.back().on(path, off);
+        if (kind == ImportLine::Kind::Skipped)
+            made.detail = text;
+        return made;
     }
 
     // An effect into the first of `into` that has room.
@@ -668,7 +673,9 @@ struct Builder
                 line(K::Substituted, c, path,
                      "became OpenRig's " + gearName(c.gear->type) +
                          (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried)) +
-                         (missed.empty() ? "" : "; not carried: " + joined(missed)));
+                         (missed.empty() ? "" : "; not carried: " + joined(missed)))
+                    .to(gearName(c.gear->type))
+                    .settings(carried, missed);
                 return;
             }
         line(K::Skipped, c, path, "that part of OpenRig's chain is full");
@@ -696,7 +703,9 @@ struct Builder
                 add(branch + ".amp", makeBlock(*c, ampType, carried, missed));
                 line(K::Substituted, *c, label,
                      "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp" +
-                         (carried.empty() ? ", at its default settings" : "; carried over: " + joined(carried)));
+                         (carried.empty() ? ", at its default settings" : "; carried over: " + joined(carried)))
+                    .to(gearName(ampType), "the nearest kind of amp")
+                    .settings(carried);
                 hasAmp = true;
                 stage = AfterAmp;
             }
@@ -726,7 +735,9 @@ struct Builder
                     add(branch + ".cab", std::move(block));
                     line(K::Carried, *c, label,
                          "its own impulse response is loaded in the IR Loader, saved as " + file.getFileName().toStdString() +
-                             (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""));
+                             (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""))
+                        .to("IR Loader", "its own impulse response, saved as " + file.getFileName().toStdString() +
+                                             (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""));
                 }
                 else
                 {
@@ -742,7 +753,9 @@ struct Builder
                     add(branch + ".cab", json{{"type", cab}, {"bypass", !c->on}, {"params", json::object()}});
                     line(K::Substituted, *c, label,
                          "became OpenRig's " + gearName(cab) + (hasAmp ? ", the cab it pairs with " + gearName(ampType) : "") +
-                             "; its cabinets and microphones don't exist here");
+                             "; its cabinets and microphones don't exist here")
+                        .to(gearName(cab), (hasAmp ? "the cab that pairs with " + gearName(ampType) + "; " : std::string()) +
+                                               "the file's cabinets and microphones don't exist here");
                 }
                 hasCab = true;
                 stage = AfterCab;
@@ -1036,7 +1049,9 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
     if (out.info.tempo > 0.0)
     {
         const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const ImportLine& l) { return l.kind == K::Note; });
-        out.report.lines.insert(firstNote, {K::Carried, "Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM, as in the file"});
+        ImportLine tempo(K::Carried, "Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM, as in the file");
+        tempo.to("Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM");
+        out.report.lines.insert(firstNote, std::move(tempo));
     }
     out.report.name = out.info.name;
     return true;

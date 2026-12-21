@@ -1628,14 +1628,33 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .modal__error { margin-right: auto; color: #ff9c9c; font-size: 12px; }
 .modal__message { margin: 0; line-height: 1.55; color: #d8d4cb; text-wrap: pretty; }
-.import-report { list-style: none; margin: 14px 0; padding: 0; border-radius: 6px; background: rgba(0, 0, 0, 0.22); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.03); }
-.import-report__row { display: grid; grid-template-columns: 74px 132px 1fr; gap: 12px; align-items: baseline; padding: 9px 12px; font-size: 12.5px; line-height: 1.5; }
+.import-report { margin: 12px 0 14px; border-radius: 6px; background: rgba(0, 0, 0, 0.22); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.03); }
+.import-report__head, .import-report__row { display: grid; grid-template-columns: minmax(0, 0.8fr) 18px minmax(0, 1.15fr) minmax(0, 1.25fr); gap: 12px; padding: 10px 14px; }
+.import-report__head { padding-top: 8px; padding-bottom: 7px; border-bottom: 1px solid rgba(0, 0, 0, 0.6); background: rgba(255, 255, 255, 0.025); border-radius: 6px 6px 0 0; font-family: var(--display); font-weight: 700; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #8d9199; }
+.import-report__row { align-items: start; font-size: 12.5px; line-height: 1.45; }
 .import-report__row + .import-report__row { border-top: 1px solid rgba(255, 255, 255, 0.05); }
-.import-report__kind { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa0a8; }
-.import-report__row--carried .import-report__kind { color: #8fd694; }
-.import-report__row--skipped .import-report__kind { color: #ffb27a; }
-.import-report__source { color: #f1ede4; font-weight: 600; overflow-wrap: anywhere; }
-.import-report__text { color: #c4c0b7; text-wrap: pretty; overflow-wrap: anywhere; }
+.import-report__cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.import-report__name { color: #f1ede4; font-weight: 600; font-size: 13px; overflow-wrap: anywhere; }
+.import-report__name--none { color: #ffb27a; }
+.import-report__row--skipped .import-report__cell:first-child .import-report__name { color: #b9b5ac; }
+.import-report__detail { color: #9d9a92; font-size: 11.5px; text-wrap: pretty; overflow-wrap: anywhere; }
+.import-report__detail:empty { display: none; }
+.import-report__arrow { color: #6f737b; font-size: 14px; line-height: 1.35; text-align: center; }
+.import-report__row--skipped .import-report__arrow { color: #ffb27a; }
+.import-report__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.import-report__tag { padding: 0 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); color: #a9a59c; font-size: 10.5px; line-height: 1.6; letter-spacing: 0.03em; }
+.import-report__set { display: flex; flex-direction: column; gap: 4px; }
+.import-report__set + .import-report__set { margin-top: 5px; }
+.import-report__set-label { font-family: var(--display); font-weight: 700; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #8fd694; }
+.import-report__set--missed .import-report__set-label { color: #ffb27a; }
+.import-report__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.import-report__chip { padding: 1px 7px; border-radius: 3px; background: rgba(143, 214, 148, 0.1); box-shadow: inset 0 0 0 1px rgba(143, 214, 148, 0.22); color: #d9eedb; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.import-report__missed { color: #c4c0b7; font-size: 11.5px; text-wrap: pretty; }
+.import-report__defaults, .import-report__cell--quiet { color: #7f838b; }
+.import-report__cell--kept { color: #8fd694; }
+.import-report__summary { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px; color: #a9a59c; }
+.import-report__summary b { color: #f1ede4; font-weight: 600; font-variant-numeric: tabular-nums; }
+.import-report__summary--skipped b { color: #ffb27a; }
 .import-report__note { font-size: 12.5px; color: #a9a59c; }
 .import-report__note + .import-report__note { margin-top: 8px; }
 @keyframes fade-in { from { opacity: 0; } }

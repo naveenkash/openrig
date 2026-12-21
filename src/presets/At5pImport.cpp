@@ -823,14 +823,18 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
         for (const auto& u : unitsOf(*section))
         {
             const auto off = u.on ? "" : " (off, as in the file)";
+            const auto skipped = [&](const std::string& why) {
+                report.lines.emplace_back(K::Skipped, u.name, where + why);
+                report.lines.back().on(where).detail = why;
+            };
             if (u.map == nullptr)
-                report.lines.push_back({K::Skipped, u.name, where + "OpenRig doesn't know this model yet (id " + u.guid.substr(0, 8) + ")"});
+                skipped("OpenRig doesn't know this model yet (id " + u.guid.substr(0, 8) + ")");
             else if (u.map->type[0] == '\0')
-                report.lines.push_back({K::Skipped, u.name, where + "OpenRig has nothing like it"});
+                skipped("OpenRig has nothing like it");
             else if (capacity.find(zone) == capacity.end())
-                report.lines.push_back({K::Skipped, u.name, where + "OpenRig has no place for it in this layout"});
+                skipped("OpenRig has no place for it in this layout");
             else if (!hasRoom(zone))
-                report.lines.push_back({K::Skipped, u.name, where + "that part of OpenRig's chain is full"});
+                skipped("that part of OpenRig's chain is full");
             else
             {
                 std::vector<std::string> carried;
@@ -839,11 +843,20 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                 add(zone, makeBlock(u, u.map->type, carried, synced, dropped));
                 std::string text = where + "became OpenRig's " + gearName(u.map->type) +
                                    (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried));
+                std::vector<std::string> missed;
                 if (synced)
+                {
                     text += "; its time follows the tempo in the file, so set it here";
+                    missed.emplace_back("its time follows the tempo in the file, so set it here");
+                }
                 if (dropped > 0)
-                    text += "; " + std::to_string(dropped) + (dropped == 1 ? " band is" : " bands are") + " outside what OpenRig's EQ reaches";
-                report.lines.push_back({K::Substituted, u.name, text + off});
+                {
+                    const auto bands = std::to_string(dropped) + (dropped == 1 ? " band is" : " bands are") + " outside what OpenRig's EQ reaches";
+                    text += "; " + bands;
+                    missed.push_back(bands);
+                }
+                report.lines.emplace_back(K::Substituted, u.name, text + off);
+                report.lines.back().on(where, !u.on).to(gearName(u.map->type)).settings(carried, missed);
             }
         }
     }
@@ -874,6 +887,10 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                      (amp.known ? "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp"
                                 : "OpenRig doesn't know this amp, so " + gearName(ampType) + " stands in for it") +
                      (amp.carried.empty() ? ", at its default settings" : "; carried over: " + joined(amp.carried)) + (on ? "" : " (off, as in the file)")});
+            report.lines.back()
+                .on(label(p), !on)
+                .to(gearName(ampType), amp.known ? "the nearest kind of amp" : "OpenRig doesn't know this amp, so this one stands in for it")
+                .settings(amp.carried);
         }
         if (cabSection != nullptr && cabSection->hasAttribute("CabModel"))
         {
@@ -884,6 +901,10 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
             report.lines.push_back({K::Substituted, "Cab " + letter,
                                     label(p) + "became OpenRig's " + gearName(cab) + (ampType.empty() ? "" : ", the cab it pairs with " + gearName(ampType)) +
                                         "; its cabinets, speakers and microphones don't exist here" + (on ? "" : " (off, as in the file)")});
+            report.lines.back()
+                .on(label(p), !on)
+                .to(gearName(cab), (ampType.empty() ? std::string() : "the cab that pairs with " + gearName(ampType) + "; ") +
+                                       "the file's cabinets, speakers and microphones don't exist here");
         }
         // Each path's fader in the other program's mixer: decibels, a pan
         // from 0 (left) to 1 (right), and a mute.
@@ -902,7 +923,10 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
         }
     }
     if (!mixer.empty())
+    {
         report.lines.push_back({K::Carried, "Mixer", "each path's level, pan and mute are as in the file"});
+        report.lines.back().to("Mixer", "each path's level, pan and mute");
+    }
 
     // What the layout doesn't use can still hold units from an earlier one.
     int stray = 0;

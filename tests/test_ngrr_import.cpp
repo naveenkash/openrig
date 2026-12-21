@@ -101,6 +101,41 @@ struct Scratch
     ~Scratch() { dir.deleteRecursively(); }
 };
 
+// The report is sent both as a sentence and in parts (file name, OpenRig gear, settings). The two must say the same.
+void checkParts(const presets::ImportReport& report)
+{
+    using K = presets::ImportLine::Kind;
+    for (const auto& l : report.lines)
+    {
+        INFO(l.source << ": " << l.text);
+        if (l.kind == K::Note)
+            continue;
+        CHECK_FALSE(l.source.empty());
+        if (l.kind == K::Skipped)
+        {
+            CHECK(l.target.empty());
+            CHECK_FALSE(l.detail.empty());
+            CHECK(l.text.find(l.detail) != std::string::npos);
+            continue;
+        }
+        CHECK_FALSE(l.target.empty());
+        if (l.kind == K::Substituted)
+            CHECK(l.text.find(l.target) != std::string::npos);
+        // The sentence counts a long list ("10 settings"); the parts always name each one.
+        const bool counted = l.text.find(std::to_string(l.carried.size()) + " settings") != std::string::npos;
+        for (const auto& c : l.carried)
+            CHECK((counted || l.text.find(c) != std::string::npos));
+        CHECK((l.text.find("carried over: ") != std::string::npos) == (l.kind == K::Substituted && !l.carried.empty()));
+        if (l.text.find("not carried: ") != std::string::npos)
+            CHECK_FALSE(l.missed.empty());
+        for (const auto& m : l.missed)
+            CHECK(l.text.find(m) != std::string::npos);
+        if (!l.where.empty())
+            CHECK(l.text.find(l.where + ": ") == 0);
+        CHECK(l.off == (l.text.find("(off, as in the file)") != std::string::npos));
+    }
+}
+
 std::vector<std::string> types(const json& rig, const char* zone)
 {
     std::vector<std::string> out;
@@ -241,10 +276,15 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     CHECK(count(out.report, K::Skipped) == 1); // the unknown one; the looper, off, isn't worth a line
     const auto skipped = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const auto& l) { return l.kind == K::Skipped; });
     CHECK(skipped->source == "Some Future Thing");
+    CHECK(skipped->detail == "OpenRig doesn't know this component yet");
+    const auto asJson = out.report.toJson();
+    CHECK(asJson["lines"][0].contains("target"));
+    CHECK(asJson["lines"][0]["carried"].is_array());
     REQUIRE(out.report.lines.size() >= 2);
     CHECK(out.report.lines[out.report.lines.size() - 2].text.find("won't sound the same") != std::string::npos);
     CHECK(out.report.lines.back().text.find("Check the output level") != std::string::npos);
     CHECK(out.info.name == "From The File");
+    checkParts(out.report);
     CHECK(out.info.author == "Someone");
 
     // The other channel of that amp.
@@ -688,6 +728,8 @@ TEST_CASE("Real .ngrr files import", "[.ngrr-files]")
         presets::ImportedPreset out;
         std::string error;
         const bool ok = presets::importNgrr(entry.getFile(), scratch.dir, out, error);
+        if (ok)
+            checkParts(out.report);
         // OPENRIG_NGRR_OUT=<folder>: also save each as a preset there, as the Import button does.
         if (const auto saveTo = juce::SystemStats::getEnvironmentVariable("OPENRIG_NGRR_OUT", {}); saveTo.isNotEmpty())
             CHECK_FALSE(presets::PresetLibrary(juce::File(saveTo).getChildFile("Presets")).importFile(entry.getFile(), error).empty());

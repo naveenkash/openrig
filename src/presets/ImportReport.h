@@ -5,6 +5,7 @@
 #include <nlohmann/json.hpp>
 
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace openrig::presets {
@@ -24,7 +25,39 @@ struct ImportLine
     };
     Kind kind = Kind::Note;
     std::string source; // the component's name in the file ("" for a note)
-    std::string text;
+    std::string text;   // the whole line as one sentence
+
+    // The same line in parts, so the window can set the file's side beside
+    // OpenRig's. Any of them may be empty.
+    std::string target;               // the OpenRig gear it became ("" if it was left out)
+    std::string where;                // which path it is on ("Path A"), when there is more than one
+    std::string detail;               // why it was left out, or what kind of match it is
+    std::vector<std::string> carried; // settings taken from the file
+    std::vector<std::string> missed;  // settings that have no place here
+    bool off = false;                 // switched off in the file, and so here
+
+    ImportLine() = default;
+    ImportLine(Kind k, std::string from, std::string sentence) : kind(k), source(std::move(from)), text(std::move(sentence)) {}
+
+    ImportLine& to(std::string gear, std::string note = {})
+    {
+        target = std::move(gear);
+        detail = std::move(note);
+        return *this;
+    }
+    ImportLine& settings(std::vector<std::string> taken, std::vector<std::string> left = {})
+    {
+        carried = std::move(taken);
+        missed = std::move(left);
+        return *this;
+    }
+    // "Path A: " as the sentences have it.
+    ImportLine& on(const std::string& label, bool isOff = false)
+    {
+        where = label.size() > 2 ? label.substr(0, label.size() - 2) : std::string();
+        off = isOff;
+        return *this;
+    }
 };
 
 struct ImportReport
@@ -41,7 +74,8 @@ struct ImportReport
                                : l.kind == ImportLine::Kind::Substituted ? "substituted"
                                : l.kind == ImportLine::Kind::Skipped     ? "skipped"
                                                                          : "note";
-            j["lines"].push_back({{"kind", kind}, {"source", l.source}, {"text", l.text}});
+            j["lines"].push_back({{"kind", kind},     {"source", l.source},   {"text", l.text},     {"target", l.target}, {"where", l.where},
+                                  {"detail", l.detail}, {"carried", l.carried}, {"missed", l.missed}, {"off", l.off}});
         }
         return j;
     }

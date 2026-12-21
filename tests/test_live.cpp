@@ -6,6 +6,7 @@
 #include "engine/Live.h"
 #include "engine/Midi.h"
 #include "plugin/PluginProcessor.h"
+#include "support/Env.h"
 #include "support/TestHost.h"
 
 #include <catch2/catch_approx.hpp>
@@ -191,9 +192,27 @@ TEST_CASE("The Live controller profile round-trips and is kept in range", "[live
 
 namespace {
 
+// The player's own presets must not be part of a test: the banks are counted
+// from the preset list, so one preset saved in the real app changed the answer.
+struct OwnPresets
+{
+    juce::File dir = juce::File::createTempFile("openrig-live-presets");
+    OwnPresets()
+    {
+        dir.createDirectory();
+        test::setEnv("OPENRIG_PRESETS_DIR", dir.getFullPathName().toRawUTF8());
+    }
+    ~OwnPresets()
+    {
+        test::unsetEnv("OPENRIG_PRESETS_DIR");
+        dir.deleteRecursively();
+    }
+};
+
 struct Stage
 {
     test::ScopedJuce juce;
+    OwnPresets presets; // before the processor, which reads the folder when it is made
     OpenRigProcessor proc;
     test::TestHost host{proc};
     std::size_t allocs = 0;
