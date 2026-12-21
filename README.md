@@ -59,6 +59,8 @@ Download the installer for your system from the [Releases page](https://github.c
    2. If there's no Open button, go to **System Settings → Privacy & Security**, scroll down to the message about OpenRig, and click **Open Anyway**.
 3. Rescan plugins in your DAW. For Logic Pro and GarageBand, OpenRig is under **Audio Units → OpenRig**.
 
+To remove OpenRig, open **Uninstall OpenRig** in Applications. It removes the app and all three plugins and keeps your presets in `Documents/OpenRig`. Moving the app to the Bin does not remove the plugins.
+
 On first launch the standalone app asks for microphone access. That's how macOS asks for audio input, so allow it to hear your guitar.
 
 </details>

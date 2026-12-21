@@ -24,12 +24,19 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT_DIR" "$WORK/pkgs" "$WORK/resources"
 
+# Dragging the app to the Bin leaves the plug-ins behind, so the package
+# also installs a small app that removes all of it.
+UNINSTALLER="$WORK/uninstaller/Uninstall OpenRig.app"
+mkdir -p "$WORK/uninstaller"
+osacompile -o "$UNINSTALLER" "$ROOT/packaging/macos/uninstall.applescript"
+
 # name, bundle, install location, package id
 components=(
   "VST3|$ART/VST3/OpenRig.vst3|/Library/Audio/Plug-Ins/VST3|$ID.vst3"
   "AU|$ART/AU/OpenRig.component|/Library/Audio/Plug-Ins/Components|$ID.au"
   "CLAP|$ART/CLAP/OpenRig.clap|/Library/Audio/Plug-Ins/CLAP|$ID.clap"
   "Standalone|$ART/Standalone/OpenRig.app|/Applications|$ID.app"
+  "Uninstaller|$UNINSTALLER|/Applications|$ID.uninstaller"
 )
 
 choices=""
@@ -62,6 +69,7 @@ for entry in "${components[@]}"; do
     AU) description="Audio Unit, for Logic Pro, GarageBand and other AU hosts." ;;
     CLAP) description="For hosts that support CLAP." ;;
     Standalone) title="Standalone app"; description="Play without a DAW: OpenRig in Applications." ;;
+    Uninstaller) title="Uninstaller"; description="Uninstall OpenRig, in Applications: removes the app and every plug-in in one step." ;;
   esac
   choices+="  <choice id=\"$pkgid\" title=\"$title\" description=\"$description\"><pkg-ref id=\"$pkgid\"/></choice>
   <pkg-ref id=\"$pkgid\" version=\"$VERSION\" onConclusion=\"none\">$name.pkg</pkg-ref>
@@ -78,6 +86,7 @@ cat >"$WORK/resources/welcome.html" <<EOF
 <p>This installs the VST3, AU and CLAP plug-ins for all users, and the standalone app in Applications.
 You can leave out any of them under <b>Customize</b>.</p>
 <p>After installing, rescan plug-ins in your DAW if OpenRig doesn't appear.</p>
+<p>To remove OpenRig later, open <b>Uninstall OpenRig</b> in Applications. Moving the app to the Bin does not remove the plug-ins.</p>
 </body></html>
 EOF
 
