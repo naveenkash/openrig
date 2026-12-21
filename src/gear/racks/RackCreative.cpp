@@ -1,6 +1,7 @@
 #include "dsp/Util.h"
 #include "gear/racks/Racks.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -400,6 +401,417 @@ void Resonator::process(float* const* io, int numChannels, int numSamples) noexc
         // A note held on one of the chord's own notes rings far louder than noise does: keep that in bounds.
         io[0][i] = d * inL + w * 2.0f * dsp::softClip(0.5f * voiceScale * wetL);
         io[1][i] = d * inR + w * 2.0f * dsp::softClip(0.5f * voiceScale * wetR);
+    }
+}
+
+// ------------------------------------------------------------------ tape
+
+void Tape::prepare(int samples)
+{
+    std::int64_t size = 16;
+    while (size < samples + 4)
+        size <<= 1;
+    for (auto& side : data)
+        side.assign(static_cast<std::size_t>(size), 0.0f);
+    mask = size - 1;
+    written = 0;
+}
+
+void Tape::clear() noexcept
+{
+    for (auto& side : data)
+        std::fill(side.begin(), side.end(), 0.0f);
+    written = 0;
+}
+
+namespace {
+
+// A grain's loudness over its life: up from nothing and back. Two of them,
+// half a grain apart, add up to exactly 1 at every moment.
+float grainWindow(int age, int length) noexcept
+{
+    return 0.5f - 0.5f * static_cast<float>(std::cos(twoPi * age / length));
+}
+
+// One step of `beats` beats at this tempo, in samples, between the two limits.
+int beatSamples(double beats, double bpm, double sampleRate, double longestSeconds) noexcept
+{
+    const double seconds = std::min(longestSeconds, beats * 60.0 / std::clamp(bpm, 20.0, 400.0));
+    return std::max(32, static_cast<int>(std::lround(seconds * sampleRate)));
+}
+
+} // namespace
+
+// ----------------------------------------------------------- grain delay
+
+GrainDelay::GrainDelay()
+    : Block(typeName, {continuous("time", "Time", 20.0f, 1000.0f, 250.0f, "ms", 250.0f), continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
+                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"), continuous("spray", "Spray", 0.0f, 500.0f, 0.0f, "ms"),
+                       continuous("feedback", "Feedback", 0.0f, 90.0f, 30.0f, "%"), toggle("reverse", "Reverse", false),
+                       toggle("freeze", "Freeze", false), continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%")})
+{
+}
+
+void GrainDelay::prepare(const PrepareSpec& spec)
+{
+    sampleRate = spec.sampleRate;
+    // The longest Time and Spray, and a backwards grain an octave up running away from the newest sound.
+    tape.prepare(static_cast<int>(sampleRate * (1.0 + 0.5 + 3.0 * 0.25 + 0.05)));
+    mix.prepare(sampleRate, 0.02);
+    feedback.prepare(sampleRate, 0.02);
+    reset();
+}
+
+void GrainDelay::reset() noexcept
+{
+    tape.clear();
+    grains = {};
+    untilNext = 0;
+    nextGrain = 0;
+    seed = 0x2545f491u;
+    mix.reset(params().get(Mix) * 0.01f);
+    feedback.reset(params().get(Feedback) * 0.01f);
+}
+
+void GrainDelay::process(float* const* io, int numChannels, int numSamples) noexcept
+{
+    if (numChannels < 2)
+        return;
+    const double time = params().get(Time) * 0.001 * sampleRate, spray = params().get(Spray) * 0.001 * sampleRate;
+    const int size = std::max(16, 2 * static_cast<int>(params().get(Size) * 0.0005 * sampleRate)); // an even number of samples
+    const double ratio = std::exp2(params().get(Pitch) / 12.0);
+    const bool reverse = params().get(Reverse) >= 0.5f, frozen = params().get(Freeze) >= 0.5f;
+    mix.setTarget(params().get(Mix) * 0.01f);
+    feedback.setTarget(params().get(Feedback) * 0.01f);
+    for (int i = 0; i < numSamples; ++i)
+    {
+        if (untilNext <= 0)
+        {
+            auto& g = grains[static_cast<std::size_t>(nextGrain)];
+            nextGrain ^= 1;
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            const double scatter = spray * (static_cast<double>(seed) / 4294967296.0);
+            g.rate = reverse ? -ratio : ratio;
+            g.length = size;
+            g.age = 0;
+            // `ago` counts from the newest sample on the tape, which is the one before this one: hence the 1.
+            // A grain played faster than the sound arrives catches the newest sound up: it starts far enough
+            // back not to, which is the one case where a repeat comes later than Time says.
+            g.ago = std::max(time - 1.0 + scatter, g.rate > 1.0 ? (g.rate - 1.0) * size + 2.0 : 0.0);
+            untilNext = size / 2;
+        }
+        --untilNext;
+        float wetL = 0.0f, wetR = 0.0f;
+        for (auto& g : grains)
+        {
+            if (g.length == 0)
+                continue;
+            const float w = grainWindow(g.age, g.length);
+            wetL += w * tape.at(0, g.ago);
+            wetR += w * tape.at(1, g.ago);
+            // The tape moves on by one sample (unless frozen) while the grain moves by its own rate.
+            g.ago = std::max(0.0, g.ago + (frozen ? 0.0 : 1.0) - g.rate);
+            if (++g.age >= g.length)
+                g.length = 0;
+        }
+        const float inL = io[0][i], inR = io[1][i], fb = feedback.next();
+        if (!frozen)
+            tape.push(inL + fb * dsp::softClip(wetL), inR + fb * dsp::softClip(wetR));
+        float d = 1.0f, w = 0.0f;
+        dsp::mixGains(mix.next(), d, w);
+        io[0][i] = d * inL + w * wetL;
+        io[1][i] = d * inR + w * wetR;
+    }
+}
+
+// ----------------------------------------------------------- grain scrub
+
+GrainScrub::GrainScrub()
+    : Block(typeName, {toggle("hold", "Hold", false), continuous("length", "Length", 0.1f, 2.0f, 1.0f, "s"),
+                       continuous("speed", "Speed", -200.0f, 200.0f, -100.0f, "%"), continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
+                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"), continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{
+}
+
+void GrainScrub::prepare(const PrepareSpec& spec)
+{
+    sampleRate = spec.sampleRate;
+    tape.prepare(static_cast<int>(sampleRate * 2.0) + 8);
+    amount.prepare(sampleRate, 0.005);
+    reset();
+}
+
+void GrainScrub::reset() noexcept
+{
+    tape.clear();
+    grains = {};
+    untilNext = 0;
+    nextGrain = 0;
+    region = 0;
+    scan = 0.0;
+    held = false;
+    shown = 0.0f;
+    amount.reset(0.0f);
+}
+
+void GrainScrub::process(float* const* io, int numChannels, int numSamples) noexcept
+{
+    if (numChannels < 2)
+        return;
+    const bool hold = params().get(Hold) >= 0.5f;
+    const double speed = params().get(Speed) * 0.01;
+    const int size = std::max(16, 2 * static_cast<int>(params().get(Size) * 0.0005 * sampleRate));
+    const double ratio = std::exp2(params().get(Pitch) / 12.0);
+    const float mix = params().get(Mix) * 0.01f;
+    for (int i = 0; i < numSamples; ++i)
+    {
+        const float inL = io[0][i], inR = io[1][i];
+        if (hold && !held && shown == 0.0f)
+        {
+            // Hold: what was played in the last `Length` seconds is what there is to play with (less, if less has
+            // been played). Backwards starts from the newest moment, forwards from the oldest.
+            region = std::min(tape.recorded(), static_cast<int>(params().get(Length) * sampleRate));
+            held = region >= 2;
+            scan = speed < 0.0 ? 0.0 : region - 1.0;
+            // Two grains half a grain apart add up to full level. The first one to start has no partner yet,
+            // so it is given one that is already half way through, at the same place in the sound.
+            grains = {};
+            grains[1] = {scan, speed < 0.0 ? -ratio : ratio, size / 2, size};
+            nextGrain = 0;
+            untilNext = 0;
+        }
+        else if (!hold)
+            held = false;
+        amount.setTarget(held ? 1.0f : 0.0f);
+        const float a = shown = amount.next();
+        if (a == 0.0f && !held)
+        {
+            // Not holding: listening. The sound goes through as it is.
+            tape.push(inL, inR);
+            continue;
+        }
+        if (untilNext <= 0)
+        {
+            auto& g = grains[static_cast<std::size_t>(nextGrain)];
+            nextGrain ^= 1;
+            g.rate = speed < 0.0 ? -ratio : ratio;
+            g.length = size;
+            g.age = 0;
+            g.ago = scan;
+            untilNext = size / 2;
+        }
+        --untilNext;
+        // Where the next grain will start moves through the held sound at Speed, round and round.
+        scan -= speed;
+        if (scan < 0.0)
+            scan += region;
+        else if (scan >= region)
+            scan -= region;
+        float wetL = 0.0f, wetR = 0.0f;
+        for (auto& g : grains)
+        {
+            if (g.length == 0)
+                continue;
+            const float w = grainWindow(g.age, g.length);
+            wetL += w * tape.at(0, g.ago);
+            wetR += w * tape.at(1, g.ago);
+            g.ago -= g.rate;
+            if (g.ago < 0.0)
+                g.ago += region;
+            else if (g.ago >= region)
+                g.ago -= region;
+            if (++g.age >= g.length)
+                g.length = 0;
+        }
+        const float k = a * mix;
+        io[0][i] = (1.0f - k) * inL + k * wetL;
+        io[1][i] = (1.0f - k) * inR + k * wetR;
+    }
+}
+
+// ---------------------------------------------------------------- slicer
+
+int Slicer::source(int pattern, int step) noexcept
+{
+    static constexpr std::array<std::array<int, steps>, patternCount> patterns{{
+        {0, 1, 2, 3, 4, 5, 6, 7}, // Straight
+        {0, 0, 2, 2, 4, 4, 6, 6}, // Stutter
+        {0, 1, 0, 1, 4, 5, 4, 5}, // Repeat
+        {0, 1, 2, 1, 4, 5, 6, 5}, // Step Back
+        {0, 3, 2, 1, 4, 7, 6, 5}, // Shuffle
+        {0, 1, 2, 3, 4, 4, 4, 4}, // Roll
+        {0, 0, 3, 2, 6, 4, 4, 1}, // Scatter
+    }};
+    return patterns[static_cast<std::size_t>(std::clamp(pattern, 0, patternCount - 1))][static_cast<std::size_t>(std::clamp(step, 0, steps - 1))];
+}
+
+int Slicer::stepSamples(int choice, double bpm, double sampleRate) noexcept
+{
+    static constexpr std::array<double, 5> beats{0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125};
+    // No step is longer than half a second (an eighth at 60): that is as much as is kept.
+    return beatSamples(beats[static_cast<std::size_t>(std::clamp(choice, 0, 4))], bpm, sampleRate, 0.5);
+}
+
+Slicer::Slicer()
+    : Block(typeName, {choice("pattern", "Pattern", {"Straight", "Stutter", "Repeat", "Step Back", "Shuffle", "Roll", "Scatter"}, 1),
+                       choice("step", "Step", {"1/8", "1/8T", "1/16", "1/16T", "1/32"}, 0), continuous("gate", "Gate", 10.0f, 100.0f, 100.0f, "%"),
+                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{
+}
+
+void Slicer::prepare(const PrepareSpec& spec)
+{
+    sampleRate = spec.sampleRate;
+    // A step can be one from as far back as fifteen steps ago.
+    tape.prepare(static_cast<int>(sampleRate * 0.5 * (2 * steps - 1)) + 8);
+    mix.prepare(sampleRate, 0.02);
+    reset();
+}
+
+void Slicer::reset() noexcept
+{
+    tape.clear();
+    inStep = step = delay = lastDelay = 0;
+    fade = fadeLength = 1;
+    level = 1.0f;
+    mix.reset(params().get(Mix) * 0.01f);
+}
+
+void Slicer::process(float* const* io, int numChannels, int numSamples) noexcept
+{
+    if (numChannels < 2)
+        return;
+    const int pattern = params().getInt(Pattern);
+    const int stepLength = stepSamples(params().getInt(Step), bpm, sampleRate);
+    const int open = static_cast<int>(std::lround(params().get(Gate) * 0.01 * stepLength));
+    const float gateCoef = onePole(sampleRate, 0.001);
+    mix.setTarget(params().get(Mix) * 0.01f);
+    for (int i = 0; i < numSamples; ++i)
+    {
+        if (inStep >= stepLength)
+        {
+            inStep = 0;
+            step = (step + 1) % steps;
+        }
+        if (inStep == 0)
+        {
+            // This step is either now, an earlier step of this bar, or a later step of the bar before.
+            const int from = source(pattern, step);
+            const int back = from == step ? 0 : from < step ? step - from : steps + step - from;
+            lastDelay = delay;
+            delay = back * stepLength;
+            fadeLength = std::max(1, std::min(static_cast<int>(sampleRate * 0.003), stepLength / 4));
+            fade = lastDelay == delay ? fadeLength : 0;
+        }
+        const float inL = io[0][i], inR = io[1][i];
+        tape.push(inL, inR);
+        float wetL = tape.at(0, delay), wetR = tape.at(1, delay);
+        if (fade < fadeLength)
+        {
+            // From one step to the next over 3 ms, so the join is not a click.
+            const float t = static_cast<float>(fade) / static_cast<float>(fadeLength);
+            wetL = t * wetL + (1.0f - t) * tape.at(0, lastDelay);
+            wetR = t * wetR + (1.0f - t) * tape.at(1, lastDelay);
+            ++fade;
+        }
+        if (open < stepLength || level != 1.0f)
+        {
+            level += gateCoef * ((inStep < open ? 1.0f : 0.0f) - level);
+            if (open >= stepLength && level > 0.9999f)
+                level = 1.0f;
+            wetL *= level;
+            wetR *= level;
+        }
+        ++inStep;
+        const float m = mix.next();
+        io[0][i] = m * wetL + (1.0f - m) * inL;
+        io[1][i] = m * wetR + (1.0f - m) * inR;
+    }
+}
+
+// --------------------------------------------------------------- stutter
+
+int Stutter::repeatSamples(int choice, double bpm, double sampleRate) noexcept
+{
+    static constexpr std::array<double, 7> beats{1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125, 0.0625};
+    // No repeat is longer than two seconds (a beat at 30): that is as much as is kept.
+    return beatSamples(beats[static_cast<std::size_t>(std::clamp(choice, 0, 6))], bpm, sampleRate, 2.0);
+}
+
+Stutter::Stutter()
+    : Block(typeName, {toggle("on", "Catch", false), choice("length", "Length", {"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/64"}, 1),
+                       continuous("gate", "Gate", 10.0f, 100.0f, 100.0f, "%"), toggle("reverse", "Reverse", false),
+                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{
+}
+
+void Stutter::prepare(const PrepareSpec& spec)
+{
+    sampleRate = spec.sampleRate;
+    tape.prepare(static_cast<int>(sampleRate * 2.0) + 8);
+    amount.prepare(sampleRate, 0.003);
+    reset();
+}
+
+void Stutter::reset() noexcept
+{
+    tape.clear();
+    length = position = 0;
+    caught = false;
+    amount.reset(0.0f);
+}
+
+void Stutter::process(float* const* io, int numChannels, int numSamples) noexcept
+{
+    if (numChannels < 2)
+        return;
+    const bool on = params().get(On) >= 0.5f, reverse = params().get(Reverse) >= 0.5f;
+    const float gate = params().get(Gate) * 0.01f, mix = params().get(Mix) * 0.01f;
+    for (int i = 0; i < numSamples; ++i)
+    {
+        if (on && length == 0)
+        {
+            // Switched on: the next `Length` of playing is what gets repeated.
+            length = repeatSamples(params().getInt(Length), bpm, sampleRate);
+            position = 0;
+            caught = false;
+            tape.clear();
+        }
+        amount.setTarget(on ? 1.0f : 0.0f);
+        const float a = amount.next();
+        if (length == 0)
+            continue; // off: untouched
+        if (!on && a == 0.0f)
+        {
+            length = 0; // faded back to the playing: done
+            continue;
+        }
+        const float inL = io[0][i], inR = io[1][i];
+        float wetL = inL, wetR = inR;
+        if (!caught)
+            tape.push(inL, inR); // the first time through is the playing itself
+        else
+        {
+            const int ago = reverse ? position : length - 1 - position;
+            wetL = tape.at(0, ago);
+            wetR = tape.at(1, ago);
+        }
+        // Each repeat fades in and out over 2 ms, and is silent after its Gate share.
+        const int edge = std::max(1, std::min(static_cast<int>(sampleRate * 0.002), length / 8));
+        const int open = std::max(2 * edge, static_cast<int>(std::lround(gate * static_cast<float>(length))));
+        float level = position >= open ? 0.0f : std::min(1.0f, static_cast<float>(open - position) / static_cast<float>(edge));
+        if (caught) // the first one starts from the playing, so has nothing to fade in from
+            level = std::min(level, static_cast<float>(position + 1) / static_cast<float>(edge));
+        if (++position >= length)
+        {
+            position = 0;
+            caught = true;
+        }
+        const float k = a * mix;
+        io[0][i] = (1.0f - k) * inL + k * level * wetL;
+        io[1][i] = (1.0f - k) * inR + k * level * wetR;
     }
 }
 

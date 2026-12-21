@@ -6873,5 +6873,300 @@
     ],
     "traits": {},
     "type": "rack.resonator"
+  },
+  {
+    "category": "rack",
+    "description": "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen.",
+    "group": "Delay",
+    "name": "Grain Delay",
+    "params": [
+      {
+        "default": 250.0,
+        "id": "time",
+        "kind": "continuous",
+        "max": 1000.0,
+        "min": 20.0,
+        "name": "Time",
+        "skew": 250.0,
+        "unit": "ms"
+      },
+      {
+        "default": 80.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 250.0,
+        "min": 10.0,
+        "name": "Grain",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 0.0,
+        "id": "pitch",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Pitch",
+        "skew": 0.0,
+        "unit": "st"
+      },
+      {
+        "default": 0.0,
+        "id": "spray",
+        "kind": "continuous",
+        "max": 500.0,
+        "min": 0.0,
+        "name": "Spray",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 30.0,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 90.0,
+        "min": 0.0,
+        "name": "Feedback",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "reverse",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Reverse",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "freeze",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Freeze",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 35.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.graindelay"
+  },
+  {
+    "category": "rack",
+    "description": "Hold the last moment and play it over, backwards or forwards, at any speed and pitch.",
+    "group": "Pitch",
+    "name": "Grain Scrub",
+    "params": [
+      {
+        "default": 0.0,
+        "id": "hold",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Hold",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "length",
+        "kind": "continuous",
+        "max": 2.0,
+        "min": 0.10000000149011612,
+        "name": "Length",
+        "skew": 0.0,
+        "unit": "s"
+      },
+      {
+        "default": -100.0,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": -200.0,
+        "name": "Speed",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 80.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 250.0,
+        "min": 10.0,
+        "name": "Grain",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 0.0,
+        "id": "pitch",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Pitch",
+        "skew": 0.0,
+        "unit": "st"
+      },
+      {
+        "default": 100.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.scrub"
+  },
+  {
+    "category": "rack",
+    "description": "Plays each bar's eight steps in another order, in time with the tempo.",
+    "group": "Modulation",
+    "name": "Slicer",
+    "params": [
+      {
+        "choices": [
+          "Straight",
+          "Stutter",
+          "Repeat",
+          "Step Back",
+          "Shuffle",
+          "Roll",
+          "Scatter"
+        ],
+        "default": 1.0,
+        "id": "pattern",
+        "kind": "choice",
+        "max": 6.0,
+        "min": 0.0,
+        "name": "Pattern",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "1/8",
+          "1/8T",
+          "1/16",
+          "1/16T",
+          "1/32"
+        ],
+        "default": 0.0,
+        "id": "step",
+        "kind": "choice",
+        "max": 4.0,
+        "min": 0.0,
+        "name": "Step",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 100.0,
+        "id": "gate",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 10.0,
+        "name": "Gate",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 100.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.slicer"
+  },
+  {
+    "category": "rack",
+    "description": "Catches the next beat when switched on and repeats it until switched off.",
+    "group": "Modulation",
+    "name": "Stutter",
+    "params": [
+      {
+        "default": 0.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Catch",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "1/4",
+          "1/8",
+          "1/8T",
+          "1/16",
+          "1/16T",
+          "1/32",
+          "1/64"
+        ],
+        "default": 1.0,
+        "id": "length",
+        "kind": "choice",
+        "max": 6.0,
+        "min": 0.0,
+        "name": "Length",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 100.0,
+        "id": "gate",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 10.0,
+        "name": "Gate",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "reverse",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Reverse",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 100.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.stutter"
   }
 ]

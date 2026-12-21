@@ -505,6 +505,17 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         CHECK(gate["type"] == "rack.gater");
         CHECK(gate["params"]["depth"].get<double>() == Approx(100.0));
         CHECK(made(component("Noise Machine", {}))["type"] == "rack.noise");
+        // The loop and grain effects, under the names both versions of the program give them.
+        for (const auto& [name, type] : {std::pair{"Grain Delay", "rack.graindelay"}, std::pair{"Reverse Grain", "rack.scrub"},
+                                         std::pair{"Traktor's Reverse Grain", "rack.scrub"}, std::pair{"Beat Slicer", "rack.slicer"},
+                                         std::pair{"Traktor's Beat Slicer", "rack.slicer"}, std::pair{"Beatmasher", "rack.stutter"},
+                                         std::pair{"Traktor's Beat Masher", "rack.stutter"}})
+        {
+            INFO(name);
+            const auto block = made(component(name, {{"Mix", 0.4}}));
+            CHECK(block["type"] == type);
+            CHECK(block["params"]["mix"].get<double>() == Approx(40.0));
+        }
         const auto resonator = made(component("Resochord", {{"Mix", 0.2}}));
         CHECK(resonator["type"] == "rack.resonator");
         CHECK(resonator["params"]["mix"].get<double>() == Approx(20.0));

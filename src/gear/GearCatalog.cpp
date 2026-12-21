@@ -84,6 +84,10 @@ void registerAllGear(Registry& r)
     r.add(rack<RhythmGate>("Rhythm Gate", "Modulation", "Chops the sound in time with the tempo."));
     r.add(rack<NoiseFloor>("Noise Floor", "Colour", "Adds hiss and mains hum at a level you set."));
     r.add(rack<Resonator>("Resonator", "Filter", "Six tuned resonators that ring at the notes of a chord."));
+    r.add(rack<GrainDelay>("Grain Delay", "Delay", "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen."));
+    r.add(rack<GrainScrub>("Grain Scrub", "Pitch", "Hold the last moment and play it over, backwards or forwards, at any speed and pitch."));
+    r.add(rack<Slicer>("Slicer", "Modulation", "Plays each bar's eight steps in another order, in time with the tempo."));
+    r.add(rack<Stutter>("Stutter", "Modulation", "Catches the next beat when switched on and repeats it until switched off."));
 }
 
 } // namespace openrig::gear

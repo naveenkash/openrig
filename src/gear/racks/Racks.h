@@ -16,7 +16,9 @@
 
 #include <array>
 #include <cstdint>
+#include <algorithm>
 #include <memory>
+#include <vector>
 
 namespace openrig::gear::racks {
 
@@ -626,6 +628,151 @@ private:
     std::array<float, voiceCount> damp{};
     float blockIn = 0.0f, blockOut = 0.0f;
     dsp::Ramp mix;
+};
+
+// The last few seconds of both sides, kept so any moment in them can be
+// played again. prepare() allocates; nothing else does.
+class Tape
+{
+public:
+    void prepare(int samples);
+    void clear() noexcept;
+    int capacity() const noexcept { return mask - 1; }
+    // How much has been recorded since it was cleared, up to what it holds.
+    int recorded() const noexcept { return static_cast<int>(std::min<std::int64_t>(written, capacity())); }
+    void push(float left, float right) noexcept
+    {
+        const auto i = static_cast<std::size_t>(written & mask);
+        data[0][i] = left;
+        data[1][i] = right;
+        ++written;
+    }
+    // The sample `ago` samples before the newest one (0 is the newest).
+    float at(int channel, int ago) const noexcept
+    {
+        return data[static_cast<std::size_t>(channel)][static_cast<std::size_t>((written - 1 - std::clamp(ago, 0, capacity())) & mask)];
+    }
+    // The same between samples, by a straight line from one to the next.
+    float at(int channel, double ago) const noexcept
+    {
+        ago = std::clamp(ago, 0.0, static_cast<double>(capacity() - 1));
+        const int whole = static_cast<int>(ago);
+        const auto frac = static_cast<float>(ago - whole);
+        const float newer = at(channel, whole);
+        return frac == 0.0f ? newer : newer + frac * (at(channel, whole + 1) - newer);
+    }
+
+private:
+    std::array<std::vector<float>, 2> data;
+    std::int64_t mask = 0, written = 0;
+};
+
+// A delay whose repeats are cut into short overlapping grains, each of which
+// can be played faster, slower or backwards, and scattered in time.
+class GrainDelay final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.graindelay";
+    enum Param { Time, Size, Pitch, Spray, Feedback, Reverse, Freeze, Mix };
+    GrainDelay();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    struct Grain
+    {
+        double ago = 0.0; // where it is reading, in samples before the newest
+        double rate = 1.0;
+        int age = 0, length = 0; // length 0: not playing
+    };
+    double sampleRate = 48000.0;
+    Tape tape;
+    std::array<Grain, 2> grains;
+    int untilNext = 0, nextGrain = 0;
+    std::uint32_t seed = 0x2545f491u;
+    dsp::Ramp mix, feedback;
+};
+
+// Holds the last moment of the sound and plays it over in grains: backwards
+// or forwards, at any speed, at any pitch. Lets the sound through untouched
+// until Hold is switched on.
+class GrainScrub final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.scrub";
+    enum Param { Hold, Length, Speed, Size, Pitch, Mix };
+    GrainScrub();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    struct Grain
+    {
+        double ago = 0.0, rate = 1.0;
+        int age = 0, length = 0;
+    };
+    double sampleRate = 48000.0, scan = 0.0;
+    Tape tape;
+    std::array<Grain, 2> grains;
+    int untilNext = 0, nextGrain = 0, region = 0;
+    bool held = false;
+    float shown = 0.0f; // how far the held sound has faded in
+    dsp::Ramp amount;
+};
+
+// Plays each bar's eight steps in another order: a step is either what is
+// being played now, or an earlier step played again.
+class Slicer final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.slicer";
+    static constexpr int steps = 8, patternCount = 7;
+    enum Param { Pattern, Step, Gate, Mix };
+    Slicer();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    void setContext(const engine::ProcessContext& c) noexcept override { bpm = c.bpm; }
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    // Which step of the bar is heard on step `step` (the same number: what is being played now).
+    static int source(int pattern, int step) noexcept;
+    // One step in samples, at this tempo.
+    static int stepSamples(int choice, double bpm, double sampleRate) noexcept;
+
+private:
+    double sampleRate = 48000.0, bpm = 120.0;
+    Tape tape;
+    int inStep = 0, step = 0, delay = 0, lastDelay = 0, fade = 0, fadeLength = 1;
+    float level = 1.0f;
+    dsp::Ramp mix;
+};
+
+// Catches the next beat (or part of one) when switched on and repeats it
+// until switched off.
+class Stutter final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.stutter";
+    enum Param { On, Length, Gate, Reverse, Mix };
+    Stutter();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    void setContext(const engine::ProcessContext& c) noexcept override { bpm = c.bpm; }
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    // The length of one repeat in samples, at this tempo.
+    static int repeatSamples(int choice, double bpm, double sampleRate) noexcept;
+
+private:
+    double sampleRate = 48000.0, bpm = 120.0;
+    Tape tape;
+    int length = 0, position = 0; // length 0: not catching or repeating
+    bool caught = false;
+    dsp::Ramp amount;
 };
 
 } // namespace openrig::gear::racks

@@ -150,16 +150,20 @@ std::vector<Rig> rigs()
                     },
                     [](juce::AudioProcessor&) {}, waitForRig});
     // Every rack effect at once, in the master and FX loop slots that hold them.
-    list.push_back({"rack effects: all 29 in series", 25.0,
+    list.push_back({"rack effects: all 33 in series", 25.0,
                     [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         p->setChainType(engine::ChainType::Split3);
                         auto& rig = p->rig();
                         const auto& types = gear::racks::rackTypes();
                         std::size_t next = 0;
-                        for (const char* zone : {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop", "split"})
+                        for (const char* zone :
+                             {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop", "split", "di", "b0.pre", "b1.pre", "b2.pre"})
                             while (next < types.size() && rig.insert(zone, -1, p->createBlock(types[next])))
                                 ++next;
+                        // The name says all of them: say so if that stops being true.
+                        if (next < types.size())
+                            std::fprintf(stderr, "rack effects bench: only %zu of %zu placed\n", next, types.size());
                         p->rigChanged();
                         return p;
                     },

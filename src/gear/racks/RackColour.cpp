@@ -20,7 +20,8 @@ const std::vector<const char*>& rackTypes()
         PlateReverb::typeName,   HallReverb::typeName,   RoomReverb::typeName,     ShimmerReverb::typeName,
         ReverseReverb::typeName, PitchShift::typeName,   TapeSaturator::typeName,  StereoEnhancer::typeName,
         BitCrusher::typeName,    TransientShaper::typeName, RhythmGate::typeName,  NoiseFloor::typeName,
-        Resonator::typeName};
+        Resonator::typeName,     GrainDelay::typeName,      GrainScrub::typeName,  Slicer::typeName,
+        Stutter::typeName};
     return types;
 }
 
