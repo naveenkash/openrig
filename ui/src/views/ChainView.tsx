@@ -1,10 +1,10 @@
 // The chain strip (the reference app's Chain View): the whole signal path left to
-// right. The main path is a yellow cable; split chains hang their extra
-// branches below it in orange, and the DI path runs underneath in blue
-// [M 3.7]. Click to show a block in the Gear View, drag gear in from the
+// right, drawn as lit lines. The main path is yellow; the amp's effects loop
+// dips under the gear in it; split chains hang their extra branches below in
+// orange; the DI path leaves its blue box and runs underneath [M 3.7]. Click to show a block in the Gear View, drag gear in from the
 // browser, drag blocks to reorder or off the strip to remove them,
 // right-click for a menu.
-import { Fragment, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { lookFor, conesFor } from '../gear/looks';
 import { MiniGear } from '../gear/Mini';
@@ -98,34 +98,36 @@ export function ChainView() {
     </>
   );
 
-  // The DI path runs under everything between its tap and the mixer.
-  const diLane = di && (
-    <Lane tone="di" off={!diOn}>
-      <button
-        type="button"
-        className={`di-chip${diOn ? ' is-on' : ''}${rig.selection.kind === 'mixer' ? ' is-selected' : ''}`}
-        title={`DI path, tapped ${diAfter ? 'after' : 'before'} the effects${diOn ? '' : ' (muted in the mixer)'}. Right-click to move it.`}
-        onClick={() => rig.select({ kind: 'mixer' })}
-        onContextMenu={(e) =>
-          mixer &&
-          openMenu(e, [
-            { label: `${diAfter ? '' : '✓ '}Tap before effects`, action: () => rig.setParam(mixer.id, 'di.tap', 0) },
-            { label: `${diAfter ? '✓ ' : ''}Tap after effects`, action: () => rig.setParam(mixer.id, 'di.tap', 1) },
-            { label: diOn ? 'Mute DI' : 'Unmute DI', action: () => rig.setParam(mixer.id, 'di.mute', diOn ? 1 : 0) },
-          ])
-        }
-      >
-        <span className="di-chip__led" />
-        DI
-      </button>
-      {zoneEl(di, true)}
-    </Lane>
+  // The DI box sits on the main line where the DI is tapped; its blue line
+  // drops from the box and runs under everything to the mixer.
+  const diBox = di && (
+    <button
+      type="button"
+      className={`di-chip${diOn ? ' is-on' : ''}${rig.selection.kind === 'mixer' ? ' is-selected' : ''}`}
+      title={`DI path, tapped ${diAfter ? 'after' : 'before'} the effects${diOn ? '' : ' (muted in the mixer)'}. Right-click to move it.`}
+      onClick={() => rig.select({ kind: 'mixer' })}
+      onContextMenu={(e) =>
+        mixer &&
+        openMenu(e, [
+          { label: `${diAfter ? '' : '✓ '}Tap before effects`, action: () => rig.setParam(mixer.id, 'di.tap', 0) },
+          { label: `${diAfter ? '✓ ' : ''}Tap after effects`, action: () => rig.setParam(mixer.id, 'di.tap', 1) },
+          { label: diOn ? 'Mute DI' : 'Unmute DI', action: () => rig.setParam(mixer.id, 'di.mute', diOn ? 1 : 0) },
+        ])
+      }
+    >
+      DI
+    </button>
   );
   const withDi = (content: ReactNode) =>
-    diLane ? (
+    di ? (
       <Lanes>
-        <Lane tone="main">{content}</Lane>
-        {diLane}
+        <Lane tone="main">
+          {diBox}
+          {content}
+        </Lane>
+        <Lane tone="di" off={!diOn}>
+          {zoneEl(di, true)}
+        </Lane>
       </Lanes>
     ) : (
       content
@@ -156,6 +158,7 @@ export function ChainView() {
         }}
       >
         <div className="chain__path">
+          <Wires />
           <Endpoint label="IN" selected={rig.selection.kind === 'input'} onClick={() => rig.select({ kind: 'input' })} />
           <button
             type="button"
@@ -196,48 +199,216 @@ export function ChainView() {
   );
 }
 
-// Parallel paths stacked top to bottom. The first lane continues the main
-// cable; risers join the others to it at both ends. Lane heights vary, so
-// the risers are measured.
+// Parallel paths stacked top to bottom. The first lane carries on along the
+// line it came from; Wires draws how the others leave it and come back.
 function Lanes({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [risers, setRisers] = useState<{ top: number; height: number; tone: string; off: boolean }[]>([]);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const lanes = [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.classList.contains('lane'));
-      const cable = (l: HTMLElement) => l.offsetTop + parseFloat(getComputedStyle(l).getPropertyValue('--cable-y') || '0');
-      const first = lanes[0] ? cable(lanes[0]) : 0;
-      const next = lanes.slice(1).map((l) => ({ top: first, height: cable(l) - first, tone: l.dataset.tone ?? 'main', off: l.classList.contains('is-off') }));
-      setRisers((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    for (const c of el.children) ro.observe(c);
-    measure();
-    return () => ro.disconnect();
-  });
-  return (
-    <div className="lanes" ref={ref}>
-      {children}
-      {risers.map((r, i) => (
-        <Fragment key={i}>
-          <span className={`riser riser--start riser--${r.tone}${r.off ? ' is-off' : ''}`} style={{ top: r.top - 2, height: r.height + 4 }} />
-          <span className={`riser riser--end riser--${r.tone}${r.off ? ' is-off' : ''}`} style={{ top: r.top - 2, height: r.height + 4 }} />
-        </Fragment>
-      ))}
-    </div>
-  );
+  return <div className="lanes">{children}</div>;
 }
 
 function Lane({ tone, tag, off, children }: { tone: Tone; tag?: string; off?: boolean; children: ReactNode }) {
   return (
     <div className={`lane lane--${tone}${off ? ' is-off' : ''}`} data-tone={tone}>
-      <span className="lane__cable" />
       {tag && <span className="lane__tag">{tag}</span>}
       {children}
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ wires
+
+interface Wire {
+  d: string;
+  tone: Tone;
+  off?: boolean;
+}
+
+// A path through points, turning each corner on a radius.
+function route(points: [number, number][], radius: number): string {
+  let d = `M${points[0]![0]} ${points[0]![1]}`;
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i]!;
+    const next = points[i + 1];
+    if (!next) {
+      d += ` L${x} ${y}`;
+      break;
+    }
+    const [px, py] = points[i - 1]!;
+    const r = Math.min(radius, Math.hypot(x - px, y - py) / 2, Math.hypot(next[0] - x, next[1] - y) / 2);
+    const toward = (ax: number, ay: number) => {
+      const len = Math.hypot(ax - x, ay - y) || 1;
+      return [x + ((ax - x) / len) * r, y + ((ay - y) / len) * r];
+    };
+    const [ax, ay] = toward(px, py);
+    const [bx, by] = toward(next[0], next[1]);
+    d += ` L${ax} ${ay} Q${x} ${y} ${bx} ${by}`;
+  }
+  return d;
+}
+
+// Every line of the strip, drawn in one layer under the gear from where the
+// gear actually is: the main line from input to output, each extra lane
+// leaving it and coming back, the amp's effects loop dipping under the gear
+// in it, and the DI line from its box to the mixer.
+function Wires() {
+  const ref = useRef<SVGSVGElement>(null);
+  const [drawn, setDrawn] = useState<{ w: number; h: number; wires: Wire[]; heads: [number, number][] }>({ w: 0, h: 0, wires: [], heads: [] });
+  useLayoutEffect(() => {
+    const svg = ref.current;
+    const root = svg?.parentElement;
+    if (!svg || !root) return;
+    const measure = () => {
+      const origin = root.getBoundingClientRect();
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - origin.left,
+          right: r.right - origin.left,
+          top: r.top - origin.top,
+          bottom: r.bottom - origin.top,
+          cx: (r.left + r.right) / 2 - origin.left,
+          cy: (r.top + r.bottom) / 2 - origin.top,
+        };
+      };
+      const px = (n: number) => Math.round(n) + 0.5; // on the pixel grid, so straight runs are crisp
+      const cable = (lane: Element) => px(box(lane).top + parseFloat(getComputedStyle(lane).getPropertyValue('--cable-y') || '0'));
+      const jacks = root.querySelectorAll(':scope > .chain-icon--jack');
+      const first = jacks[0];
+      const last = jacks[jacks.length - 1];
+      if (!first || !last) return;
+      const input = box(first);
+      const output = box(last);
+      const mainY = px(input.cy);
+      const lineOf = (el: Element) => {
+        const lane = el.closest('.lane');
+        return lane ? cable(lane) : mainY;
+      };
+      const wires: Wire[] = [];
+
+      for (const lanes of root.querySelectorAll('.lanes')) {
+        const rows = [...lanes.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.classList.contains('lane'));
+        if (rows.length < 2) continue;
+        const span = box(lanes);
+        const from = cable(rows[0]!);
+        for (const row of rows.slice(1)) {
+          const y = cable(row);
+          const off = row.classList.contains('is-off');
+          if (row.dataset.tone === 'di') {
+            // Out of the bottom of the DI box, along under the gear, and into the mixer below the main line.
+            const chip = lanes.querySelector(':scope > .lane > .di-chip');
+            const mixer = root.querySelector(':scope > .chain-icon--mixer');
+            if (!chip || !mixer) continue;
+            const c = box(chip);
+            const m = box(mixer);
+            const turn = px(m.left - 15);
+            const entry = px(m.cy + 13);
+            wires.push({
+              tone: 'di',
+              off,
+              d: route(
+                [
+                  [px(c.cx), c.bottom - 2],
+                  [px(c.cx), y],
+                  [turn, y],
+                  [turn, entry],
+                  [m.left + 2, entry],
+                ],
+                11,
+              ),
+            });
+          } else {
+            const left = px(span.left + 4);
+            const right = px(span.right - 4);
+            wires.push({
+              tone: row.dataset.tone === 'branch' ? 'branch' : 'main',
+              off,
+              d: route(
+                [
+                  [left - 14, from],
+                  [left, from],
+                  [left, y],
+                  [right, y],
+                  [right, from],
+                  [right + 14, from],
+                ],
+                11,
+              ),
+            });
+          }
+        }
+      }
+
+      for (const loop of root.querySelectorAll('.zone[data-zone$=".loop"]')) {
+        const amp = loop.previousElementSibling?.querySelector('[data-thumb]');
+        if (!amp) continue;
+        const compact = loop.classList.contains('zone--compact');
+        const y = lineOf(loop);
+        const under = px(y + (compact ? 31 : 51));
+        wires.push({
+          tone: loop.closest('.lane--branch') ? 'branch' : 'main',
+          d: route(
+            [
+              [px(box(amp).cx), y],
+              [px(box(amp).cx), under],
+              [px(box(loop).right + 3), under],
+              [px(box(loop).right + 3), y],
+            ],
+            compact ? 8 : 11,
+          ),
+        });
+      }
+
+      wires.push({ tone: 'main', d: `M${input.cx} ${mainY} L${output.cx} ${mainY}` });
+      const next = {
+        w: Math.ceil(root.scrollWidth),
+        h: Math.ceil(root.scrollHeight),
+        wires,
+        heads: [
+          [input.right + 5, mainY],
+          [output.left - 14, mainY],
+        ] as [number, number][],
+      };
+      setDrawn((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
+    // Once per burst of changes, after they have all been made.
+    let queued = false;
+    let live = true;
+    const later = () => {
+      if (queued) return;
+      queued = true;
+      queueMicrotask(() => {
+        queued = false;
+        if (live) measure();
+      });
+    };
+    const sizes = new ResizeObserver(later);
+    sizes.observe(root);
+    if (root.parentElement) sizes.observe(root.parentElement);
+    // Gear swapped for gear of the same size moves nothing the observer sees.
+    const changes = new MutationObserver((list) => list.some((m) => !svg.contains(m.target)) && later());
+    changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    measure();
+    return () => {
+      live = false;
+      sizes.disconnect();
+      changes.disconnect();
+    };
+  }, []);
+  return (
+    <svg ref={ref} className="wires" width={drawn.w} height={drawn.h} aria-hidden="true">
+      {drawn.wires.map((w, i) => (
+        <g key={i} className={`wire wire--${w.tone}${w.off ? ' is-off' : ''}`}>
+          <path className="wire__glow" d={w.d} />
+          <path className="wire__core" d={w.d} />
+          <path className="wire__shine" d={w.d} />
+        </g>
+      ))}
+      {drawn.heads.map(([x, y], i) => (
+        <g key={`h${i}`} className="wire wire--main">
+          <path className="wire__head-glow" d={`M${x} ${y - 6} L${x + 9} ${y} L${x} ${y + 6} Z`} />
+          <path className="wire__head" d={`M${x} ${y - 6} L${x + 9} ${y} L${x} ${y + 6} Z`} />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -381,8 +552,19 @@ function Endpoint({ label, selected, onClick }: { label: string; selected: boole
       title={label === 'IN' ? 'Input' : 'Output'}
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="12" cy="12" r="3" fill="currentColor" />
+        {label === 'IN' ? (
+          // A jack plug: sleeve, ring, tip.
+          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2.5" y="8" width="8" height="8" rx="2" />
+            <path d="M10.5 10h5v4h-5M15.5 11h3.2l2.3 1-2.3 1h-3.2M13 10v4" />
+          </g>
+        ) : (
+          // A loudspeaker.
+          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 9.5h3.2L11.5 5.5v13L6.7 14.5H3.5z" fill="currentColor" fillOpacity="0.25" />
+            <path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" />
+          </g>
+        )}
       </svg>
       <span>{label}</span>
     </button>

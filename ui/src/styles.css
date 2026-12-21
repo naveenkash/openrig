@@ -1332,27 +1332,37 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .chain__path {
   --spine: 61px; --spine-compact: 33px; --pad-top: 14px;
   display: flex; align-items: flex-start; gap: 8px; min-height: 100%; padding: var(--pad-top) 20px 12px;
-  position: relative; width: max-content; min-width: 100%; box-sizing: border-box;
+  position: relative; width: max-content; box-sizing: border-box; margin-right: 20px;
 }
 .chain--compact .chain__path { --spine: 33px; --pad-top: 12px; }
-/* The signal path: a lit cable running under the gear. */
-.chain__path::before, .lane__cable {
-  content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px;
-  background: linear-gradient(#fff1c4, var(--path) 40%, #a77a17);
-  box-shadow: 0 0 10px rgba(242, 193, 78, 0.45), 0 2px 3px rgba(0, 0, 0, 0.8);
-}
-.chain__path::before { top: calc(var(--pad-top) + var(--spine) - 2px); }
+/* The signal path: lit lines in one drawn layer under the gear (ChainView's Wires). Each is a soft glow, a core and a fine highlight. */
+.wires { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.wire { --c: #f6b436; --hi: #fff0c2; }
+.wire--branch { --c: #ff6a2b; --hi: #ffd9c2; }
+.wire--di { --c: #3894ff; --hi: #d3e8ff; }
+.wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.wire__glow { stroke: var(--c); stroke-width: 11; opacity: 0.2; }
+.wire__core { stroke: var(--c); stroke-width: 3; filter: drop-shadow(0 0 3px var(--c)); }
+.wire__shine { stroke: var(--hi); stroke-width: 1; opacity: 0.75; }
+.wire .wire__head { fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
+.wire .wire__head-glow { fill: var(--c); stroke: var(--c); stroke-width: 8; opacity: 0.2; }
+/* A path that isn't heard (the DI while it's muted in the mixer): the line is there, unlit. */
+.wire.is-off { --c: #2c527f; }
+.wire.is-off .wire__glow, .wire.is-off .wire__shine { display: none; }
+.wire.is-off .wire__core { filter: none; }
 .chain__path > .chain-icon { margin-top: calc(var(--spine) - 26px); }
 .chain-icon {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 40px; height: 52px;
   border-radius: 8px; padding: 5px 7px; cursor: pointer; color: var(--muted); position: relative; z-index: 1;
   font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
-  background: linear-gradient(#26282d, #18191c); border: 0;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 6px rgba(0, 0, 0, 0.6), 0 0 0 1px #000;
+  background: #141518; border: 0;
+  box-shadow: inset 0 0 0 1.5px #5d6068, 0 0 0 3px #0d0e10, 0 3px 6px rgba(0, 0, 0, 0.6);
 }
 .chain-icon:hover { color: var(--text); }
-.chain-icon--tuner.is-on { color: #8dffb6; }
-.chain-icon--tuner.is-on svg { filter: drop-shadow(0 0 5px rgba(77, 255, 142, 0.7)); }
+/* Room for the arrowheads after the input and before the output. */
+.wires + .chain-icon--jack { margin-right: 12px; }
+.chain-icon--jack:last-child { margin-left: 14px; }
+.chain-icon--tuner.is-on { color: #6dff7c; box-shadow: inset 0 0 0 1.5px #4de35f, 0 0 0 3px #0d0e10, 0 0 12px rgba(77, 227, 95, 0.45); }
 .chain-icon.is-selected { color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1.5px var(--select), 0 0 14px rgba(242, 193, 78, 0.35); }
 
 .zone {
@@ -1409,38 +1419,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .lane { --cable-y: var(--spine); position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 0 12px; }
 .lane .lane { padding: 0 12px; }
 .lane--di { --cable-y: var(--spine-compact); }
-.lane__cable { top: calc(var(--cable-y) - 2px); z-index: 0; }
-.lane--branch > .lane__cable {
-  background: linear-gradient(#ffd9b0, var(--branch) 40%, #b0601c);
-  box-shadow: 0 0 10px rgba(255, 159, 67, 0.4), 0 2px 3px rgba(0, 0, 0, 0.8);
-}
-.lane--di > .lane__cable {
-  background: linear-gradient(#cfe6ff, var(--di) 40%, #2160b0);
-  box-shadow: 0 0 10px rgba(74, 163, 255, 0.45), 0 2px 3px rgba(0, 0, 0, 0.8);
-}
-/* Where a side path leaves the main cable and comes back: one bent piece
-   of cable with a rounded corner, and a solder dot on the main cable. */
-.riser {
-  --c: var(--path); --glow: rgba(242, 193, 78, 0.45);
-  position: absolute; width: 18px; box-sizing: border-box; z-index: 0; pointer-events: none;
-  border: 0 solid var(--c); border-bottom-width: 4px; filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7));
-}
-.riser--start { left: 0; border-left-width: 4px; border-bottom-left-radius: 14px; }
-.riser--end { right: 0; border-right-width: 4px; border-bottom-right-radius: 14px; }
-.riser--branch { --c: var(--branch); --glow: rgba(255, 159, 67, 0.4); }
-.riser--di { --c: var(--di); --glow: rgba(74, 163, 255, 0.45); }
-.riser::before {
-  content: ''; position: absolute; top: -3px; width: 10px; height: 10px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%); box-shadow: 0 0 0 2px #0d0e10;
-}
-.riser--start::before { left: -7px; }
-.riser--end::before { right: -7px; }
-/* A side path's own cable starts after the bend. */
-.lane + .lane > .lane__cable { left: 14px; right: 14px; }
-/* A path that isn't heard (the DI while it's muted) goes dark. */
-.lane.is-off > .lane__cable { background: #2b4666; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.8); }
-.riser.is-off { --c: #2b4666; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
-.riser.is-off::before { background: #2b4666; }
+/* The DI lane: its gear sits on the line's run under the main path, clear of the bend. */
+.lane--di { padding-left: 62px; }
 .lane__tag {
   position: relative; z-index: 1; margin-top: calc(var(--cable-y) - 9px); min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box;
   display: grid; place-items: center; border-radius: 4px; font-family: var(--display); font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
@@ -1448,16 +1428,15 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .lane--branch > .lane__tag { background: linear-gradient(#ffd2a6, var(--branch)); }
 
-/* The DI path's start: a blue chip; its LED shows whether the DI is heard. */
+/* The DI box on the main line: blue while the DI is heard. */
 .di-chip {
-  position: relative; z-index: 1; margin-top: calc(var(--cable-y) - 12px); height: 24px; padding: 0 9px 0 7px; display: flex; align-items: center; gap: 5px;
-  border: 0; border-radius: 12px; cursor: pointer; font-family: var(--display); font-size: 12px; font-weight: 800; letter-spacing: 0.12em; color: #d8eaff;
-  background: linear-gradient(#20406b, #142a47); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 0 1px #08121f;
+  position: relative; z-index: 1; flex: none; margin-top: calc(var(--cable-y) - 20px); width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 6px; cursor: pointer; font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #4b6f99;
+  background: #10141a; box-shadow: inset 0 0 0 1.5px #2b4666, 0 0 0 3px #0d0e10;
 }
-.di-chip__led { width: 7px; height: 7px; border-radius: 50%; background: #1b2a3c; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8); }
-.di-chip.is-on .di-chip__led { background: #8fd0ff; box-shadow: 0 0 6px 1px rgba(74, 163, 255, 0.9); }
-.di-chip:hover { color: #fff; }
-.di-chip.is-selected { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 0 1.5px var(--di), 0 0 12px rgba(74, 163, 255, 0.5); }
+.di-chip.is-on { color: #5aa9ff; box-shadow: inset 0 0 0 1.5px #3d97ff, 0 0 0 3px #0d0e10, 0 0 12px rgba(50, 140, 255, 0.5); text-shadow: 0 0 8px rgba(50, 140, 255, 0.6); }
+.di-chip:hover { color: #cfe6ff; }
+.di-chip.is-selected { box-shadow: inset 0 0 0 2px #8fc4ff, 0 0 0 3px #0d0e10, 0 0 14px rgba(50, 140, 255, 0.7); }
 .chain-icon--mixer span { font-size: 11px; }
 
 /* ------------------------------------------------------------- mixer */
@@ -2037,52 +2016,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* ------------------------------------------------------------- tuner */
 
-/* A stage tuner on the floor: a machined gunmetal chassis, two toggles and
-   a deep glass display with an LED ring. */
-.tuner-unit {
-  position: relative; display: grid; grid-template-columns: 128px 470px 128px; align-items: center; gap: 22px;
-  padding: 34px 28px 46px; border-radius: 16px;
-  background-color: #2a2c31;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 16%, rgba(0, 0, 0, 0.28)), var(--tex-brushed);
-  background-size: auto, 512px 128px; background-blend-mode: normal, soft-light;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 0 0 1px #070708, 0 26px 40px -6px rgba(0, 0, 0, 0.6), 0 8px 12px rgba(0, 0, 0, 0.45);
-}
-/* Rubber feet. */
-.tuner-unit::before, .tuner-unit::after {
-  content: ''; position: absolute; bottom: -7px; width: 70px; height: 9px; border-radius: 0 0 5px 5px;
-  background: linear-gradient(#151618, #050506); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
-}
-.tuner-unit::before { left: 46px; }
-.tuner-unit::after { right: 46px; }
-.tuner-unit__screw {
-  position: absolute; width: 11px; height: 11px; border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #e3e6e9, #7a7e84 55%, #34373b);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.6);
-}
-.tuner-unit__screw::after { content: ''; position: absolute; left: 2px; right: 2px; top: 4.5px; height: 2px; background: rgba(0, 0, 0, 0.55); transform: rotate(35deg); }
-.tuner-unit__screw--tl { left: 12px; top: 12px; }
-.tuner-unit__screw--tr { right: 12px; top: 12px; }
-.tuner-unit__screw--bl { left: 12px; bottom: 12px; }
-.tuner-unit__screw--br { right: 12px; bottom: 12px; }
-.tuner-unit__brand {
-  position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; pointer-events: none;
-  font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase;
-  color: rgba(236, 232, 223, 0.5); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
-}
-.tuner-unit__logo { font-weight: 800; color: rgba(242, 193, 78, 0.85); }
-.tuner-unit__side { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.tuner-unit__caption {
-  font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-align: center;
-  color: rgba(236, 232, 223, 0.5); text-wrap: balance;
-}
-.tuner-switch { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.tuner-switch__label {
-  font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
-  color: #e7e3d9; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
-}
-
+/* The LED-arc display (Live Mode's tuner). */
 .tuner-display {
   position: relative; height: 256px; border-radius: 12px; overflow: hidden;
   background: radial-gradient(ellipse 80% 70% at 50% 35%, #10161a, #050607 75%);
@@ -2146,82 +2080,132 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .quick-tuner__seg.is-centre.is-lit { background: #4dff8e; box-shadow: 0 0 5px rgba(77, 255, 142, 0.8); }
 .quick-tuner__cents { min-width: 22px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
 
-/* ------------------------------------------------------------- tuner: advanced */
+/* ------------------------------------------------------------- tuner: the rack unit */
 
-.tuner-unit { grid-template-rows: auto auto; row-gap: 14px; }
-.tuner-unit__modes { grid-column: 2; justify-self: center; }
-.tuner-unit__modes .seg__btn { padding: 4px 18px; font-family: var(--display); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-.tuner-unit--advanced { padding-bottom: 50px; }
+.tuner-rig { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+/* A flight case standing open: black board edged with aluminium extrusion, the units bolted to its rails. */
+.tuner-case {
+  position: relative; display: flex; flex-direction: column; gap: 3px; padding: 15px;
+  background: #050506;
+  box-shadow:
+    inset 0 0 0 2px #0a0a0b, inset 0 0 0 3.5px rgba(214, 205, 178, 0.55), inset 0 0 0 9px #111214, inset 0 0 0 10px rgba(255, 255, 255, 0.16), inset 0 0 0 12px #000,
+    0 0 0 1px #000, 0 0 0 4px #8e8a7c, 0 0 0 5px #e9e4d2, 0 0 0 7px #6a675d, 0 0 0 8px #000,
+    0 40px 46px -8px rgba(0, 0, 0, 0.85), 0 10px 14px rgba(0, 0, 0, 0.6);
+}
+/* Butterfly latches on the case's sides. */
+.tuner-case__latch {
+  position: absolute; top: 50%; width: 22px; height: 92px; margin-top: -46px; border-radius: 5px; z-index: -1;
+  background: linear-gradient(90deg, #4a4b4f, #d5d6d9 30%, #8c8e93 55%, #2c2d30); box-shadow: 0 6px 8px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 12px 0 -1px rgba(0, 0, 0, 0.25), inset 0 -12px 0 -1px rgba(0, 0, 0, 0.25);
+}
+.tuner-case__latch--left { left: -22px; }
+.tuner-case__latch--right { right: -22px; transform: scaleX(-1); }
 
-.strobe { height: 282px; }
-.strobe__window {
-  position: absolute; left: 16px; right: 16px; top: 14px; height: 66px; border-radius: 5px; overflow: hidden; background: #050708;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
+.tuner-unit {
+  position: relative; width: 1010px; height: 236px; box-sizing: border-box; display: grid; grid-template-columns: 62px 118px 1fr 118px 62px; align-items: center; gap: 0 10px;
+  padding: 0 10px; border-radius: 3px; color: #cfcbc1;
+  background-color: #1b1c1f;
+  background-image:
+    var(--tex-scuffs),
+    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 12%, rgba(0, 0, 0, 0.3)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, rgba(0, 0, 0, 0.12) 2px 4px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 2px, rgba(0, 0, 0, 0.1) 2px 4px),
+    var(--tex-powder);
+  background-size: 512px 512px, auto, auto, auto, 96px 96px; background-blend-mode: normal, normal, normal, normal, overlay;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), inset 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 -2px 0 rgba(0, 0, 0, 0.7), inset -1px 0 0 rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.8);
 }
-.strobe__canvas { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 4px rgba(255, 196, 77, 0.45)); }
-.strobe.is-in-tune .strobe__canvas { filter: drop-shadow(0 0 5px rgba(109, 255, 166, 0.5)); }
-/* The fixed index mark the pattern is read against. */
-.strobe__index {
-  position: absolute; left: 50%; top: -1px; bottom: -1px; width: 2px; margin-left: -1px;
-  background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08) 30%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.55));
+.tuner-unit__ear { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 0; box-sizing: border-box; position: relative; }
+.tuner-unit__bolt { width: 30px; height: 30px; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='w' cx='.35' cy='.3' r='.95'%3E%3Cstop offset='0' stop-color='%23777b82'/%3E%3Cstop offset='.6' stop-color='%232a2c30'/%3E%3Cstop offset='1' stop-color='%230a0a0b'/%3E%3C/radialGradient%3E%3CradialGradient id='b' cx='.38' cy='.32' r='.9'%3E%3Cstop offset='0' stop-color='%23c9ccd1'/%3E%3Cstop offset='.55' stop-color='%2356595f'/%3E%3Cstop offset='1' stop-color='%2318191b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23w)' stroke='%23000'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='url(%23b)' stroke='%23000' stroke-opacity='.8'/%3E%3Cpath d='M16 9.5v13M9.5 16h13' stroke='%23050506' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M17.3 10v5.2M10 17.3h5.2' stroke='%23fff' stroke-opacity='.35' stroke-width='.7'/%3E%3C/svg%3E") center / 100% 100% no-repeat; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.9); }
+.tuner-unit__ear--left .tuner-unit__bolt:last-child, .tuner-unit__ear--right .tuner-unit__bolt:first-child { transform: rotate(38deg); }
+.tuner-unit__ear--right .tuner-unit__bolt:last-child { transform: rotate(-22deg); }
+/* The handle: a black bar standing off the panel on two posts. */
+.tuner-unit__handle {
+  position: absolute; top: 26px; bottom: 26px; width: 15px; border-radius: 8px;
+  background: linear-gradient(90deg, #020203, #3a3b3f 28%, #6a6c71 38%, #18191b 62%, #000);
+  box-shadow: 5px 6px 7px rgba(0, 0, 0, 0.75), 0 0 0 1px #000, inset 0 2px 1px rgba(255, 255, 255, 0.2);
 }
-.strobe__middle { position: absolute; left: 22px; right: 22px; top: 88px; height: 106px; display: flex; align-items: center; gap: 18px; }
-.strobe__note { flex: 1; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; line-height: 1; color: #f1ece1; }
-.strobe__letter { font-size: 92px; text-shadow: 0 0 22px rgba(255, 244, 220, 0.2); transition: color 0.15s, text-shadow 0.15s; }
-.strobe__marks { display: flex; flex-direction: column; justify-content: space-between; height: 70px; margin-left: 4px; width: 22px; font-size: 28px; }
-.strobe__octave { font-size: 20px; color: rgba(241, 236, 225, 0.55); }
-.strobe.is-in-tune .strobe__letter { color: #c4ffd8; text-shadow: 0 0 26px rgba(67, 209, 122, 0.75), 0 0 6px rgba(67, 209, 122, 0.6); }
-.strobe__readouts { width: 196px; display: flex; flex-direction: column; gap: 8px; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, 0.07); }
-.strobe__cents {
-  display: flex; align-items: baseline; gap: 6px; font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1;
-  font-variant-numeric: tabular-nums; color: #ffc44d; text-shadow: 0 0 12px rgba(255, 196, 77, 0.35);
+.tuner-unit__ear--left .tuner-unit__handle { right: -6px; }
+.tuner-unit__ear--right .tuner-unit__handle { left: -6px; }
+
+.tuner-key { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tuner-key__label { font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #e6e2d8; text-shadow: 0 -1px 0 #000; }
+.tuner-key__caption { height: 12px; font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(236, 232, 223, 0.45); white-space: nowrap; }
+.tuner-key__cap {
+  --lamp: #4dff6a; position: relative; width: 48px; height: 48px; border: 0; border-radius: 4px; cursor: pointer; padding: 0;
+  background: linear-gradient(#4b4e53, #2b2d31 45%, #1c1d20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -2px 0 rgba(0, 0, 0, 0.5), 0 0 0 1px #000, 0 0 0 4px #0c0c0d, 0 1px 0 4px rgba(255, 255, 255, 0.12), 0 4px 5px 2px rgba(0, 0, 0, 0.6);
+  transition: transform 0.06s;
 }
-.strobe.is-in-tune .strobe__cents { color: #8dffb6; text-shadow: 0 0 12px rgba(77, 255, 142, 0.4); }
+.tuner-key__cap--red { --lamp: #ff5140; }
+.tuner-key__cap.is-on { transform: translateY(1px); background: linear-gradient(#3a3d41, #232528 45%, #191a1c); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px #000, 0 0 0 4px #0c0c0d, 0 1px 0 4px rgba(255, 255, 255, 0.12), 0 0 18px color-mix(in srgb, var(--lamp) 28%, transparent); }
+.tuner-key__lamp { position: absolute; left: 13px; right: 13px; top: 9px; height: 5px; border-radius: 2px; background: #0b0c0d; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.1); }
+.tuner-key__cap.is-on .tuner-key__lamp { background: linear-gradient(#fff, var(--lamp) 60%); box-shadow: 0 0 8px 1px var(--lamp), 0 0 18px 3px color-mix(in srgb, var(--lamp) 45%, transparent); }
+
+/* The window: smoked glass set into the panel, the unit's name on a tab over it. */
+.tuner-window {
+  position: relative; height: 178px; margin-top: 22px; border-radius: 9px; display: flex; flex-direction: column; padding: 8px 20px 12px; box-sizing: border-box;
+  background: radial-gradient(ellipse 70% 120% at 50% 55%, #17181a, #060607 75%);
+  box-shadow: inset 0 3px 10px #000, inset 0 0 0 1px #000, 0 0 0 3px #0b0b0c, 0 1px 0 3px rgba(255, 255, 255, 0.16), 0 -1px 0 3px rgba(0, 0, 0, 0.8);
+}
+.tuner-window__name {
+  position: absolute; left: 50%; top: -25px; transform: translateX(-50%); padding: 0 16px; white-space: nowrap;
+  font-family: var(--display); font-size: 17px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #cfcbc1; text-shadow: 0 -1px 0 #000;
+}
+.tuner-window__name b { font-weight: 800; color: #f1ece1; }
+.tuner-window__top { display: flex; align-items: center; justify-content: center; gap: 18px; height: 62px; flex: none; }
+.tuner-window__figure { flex: 1; font-family: var(--display); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: rgba(236, 232, 223, 0.6); display: flex; gap: 12px; align-items: baseline; }
+.tuner-window__figure--right { justify-content: flex-end; }
+.tuner-window__note { min-width: 96px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; line-height: 1; color: #f1ece1; }
+.tuner-window__letter { font-size: 60px; text-shadow: 0 0 18px rgba(255, 244, 220, 0.22); }
+.tuner-window__marks { display: flex; flex-direction: column; justify-content: space-between; height: 48px; margin-left: 3px; width: 18px; font-size: 22px; }
+.tuner-window__octave { font-size: 16px; color: rgba(241, 236, 225, 0.55); }
+.tuner-window.is-in-tune .tuner-window__letter { color: #c4ffd8; text-shadow: 0 0 22px rgba(67, 209, 122, 0.75), 0 0 6px rgba(67, 209, 122, 0.6); }
+.tuner-window .tuner-arrow { border-top-width: 8px; border-bottom-width: 8px; }
+.tuner-window .tuner-arrow--flat { border-left-width: 14px; }
+.tuner-window .tuner-arrow--sharp { border-right-width: 14px; }
+.tuner-window__bars { display: block; width: 100%; flex: 1; min-height: 0; }
+
+/* The lower unit (Advanced). */
+.tuner-unit--lower { grid-template-columns: 62px 150px 1fr 1fr 150px 62px; }
+.tuner-fields { display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+.tuner-field { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.tuner-field__label { font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(236, 232, 223, 0.6); text-shadow: 0 -1px 0 #000; }
+/* A small window showing a setting in green. */
+.tuner-lcd {
+  width: 100%; height: 34px; box-sizing: border-box; border: 0; border-radius: 3px; background: #040505; color: #6dff7c;
+  font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-shadow: 0 0 8px rgba(77, 255, 110, 0.45);
+  box-shadow: inset 0 2px 5px #000, 0 0 0 1px #000, 0 1px 0 1px rgba(255, 255, 255, 0.13);
+}
+.tuner-lcd--select { appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; padding: 0 8px; cursor: pointer; text-overflow: ellipsis; }
+.tuner-lcd--select:disabled { color: #2c5a33; text-shadow: none; cursor: default; }
+.tuner-lcd--select:hover:not(:disabled), .tuner-stepper__btn:hover:not(:disabled) { color: #c9ffd0; }
+.tuner-lcd option { background: #17181b; color: var(--text); }
+.tuner-stepper { display: flex; align-items: stretch; }
+.tuner-stepper__btn { width: 30px; border: 0; background: none; color: #3f9a4b; font-size: 17px; cursor: pointer; }
+.tuner-stepper__btn:disabled { opacity: 0.35; cursor: default; }
+.tuner-stepper__value { flex: 1; display: grid; place-items: center; font-variant-numeric: tabular-nums; cursor: default; user-select: none; }
+.tuner-screen {
+  position: relative; height: 172px; border-radius: 7px; background: linear-gradient(#0e0f11, #060607); overflow: hidden;
+  box-shadow: inset 0 3px 9px #000, inset 0 0 0 1px #000, 0 0 0 3px #0b0b0c, 0 1px 0 3px rgba(255, 255, 255, 0.14);
+}
+.tuner-screen--facts { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 26px; }
+.strobe__history { display: block; width: 100%; height: 100%; }
+.strobe__band { fill: rgba(77, 255, 142, 0.16); }
+.strobe__grid { stroke: rgba(255, 255, 255, 0.1); stroke-width: 1; }
+.strobe__centre { stroke: rgba(77, 255, 142, 0.4); stroke-width: 1; }
+.strobe__axis { fill: rgba(236, 232, 223, 0.5); font: 600 10px Inter, sans-serif; text-anchor: end; }
+.strobe__trace { fill: none; stroke: #6dff7c; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(77, 255, 110, 0.7)); }
+.strobe__cents { display: flex; align-items: baseline; gap: 8px; font-family: var(--display); font-size: 40px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: #ffc44d; text-shadow: 0 0 12px rgba(255, 196, 77, 0.35); }
+.strobe__cents.is-in-tune { color: #8dffb6; text-shadow: 0 0 12px rgba(77, 255, 142, 0.4); }
 .strobe__cents.is-idle { color: rgba(236, 232, 223, 0.3); text-shadow: none; }
 .strobe__unit { font-family: Inter, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(236, 232, 223, 0.45); text-shadow: none; }
-.strobe__facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.strobe__facts dt { color: rgba(236, 232, 223, 0.4); font-weight: 600; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 1px; }
-.strobe__facts dd { margin: 0; color: rgba(236, 232, 223, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.strobe__history {
-  position: absolute; left: 16px; right: 16px; bottom: 14px; width: calc(100% - 32px); height: 62px; border-radius: 5px; background: #07090a;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-.strobe__band { fill: rgba(77, 255, 142, 0.1); }
-.strobe__grid { stroke: rgba(255, 255, 255, 0.06); stroke-width: 1; stroke-dasharray: 2 4; }
-.strobe__centre { stroke: rgba(77, 255, 142, 0.35); stroke-width: 1; }
-.strobe__axis { fill: rgba(236, 232, 223, 0.28); font: 600 8.5px Inter, sans-serif; }
-.strobe__trace { fill: none; stroke: #ffc44d; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255, 196, 77, 0.6)); }
-.strobe__muted {
-  position: absolute; right: 22px; top: 88px; color: #ff6b5e; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
-  text-shadow: 0 0 8px rgba(255, 75, 59, 0.6);
-}
+.strobe__facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.strobe__facts dt { color: rgba(236, 232, 223, 0.4); font-weight: 600; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 2px; }
+.strobe__facts dd { margin: 0; color: rgba(236, 232, 223, 0.85); white-space: nowrap; }
 
-/* The settings strip under the display: engraved labels over recessed
-   controls, on the chassis. */
-.tuner-settings {
-  grid-column: 1 / -1; display: flex; justify-content: center; gap: 22px; padding: 12px 18px 2px;
-  border-top: 1px solid rgba(0, 0, 0, 0.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.tuner-settings__item { display: flex; flex-direction: column; gap: 6px; }
-.tuner-settings__label {
-  font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
-  color: rgba(236, 232, 223, 0.62); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
-}
-.tuner-settings__select { width: 186px; padding: 5px 8px; font-size: 12.5px; }
-.tuner-settings__select--short { width: 74px; }
-.tuner-settings__select:disabled { opacity: 0.45; }
-.tuner-stepper { display: flex; align-items: stretch; height: 30px; border-radius: 6px; border: 1px solid #000; background: var(--well); box-shadow: var(--recess); }
-.tuner-stepper__btn {
-  width: 28px; border: 0; background: linear-gradient(#34373d, #24262b); color: var(--text); font-size: 15px; cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-.tuner-stepper__btn:first-child { border-radius: 5px 0 0 5px; border-right: 1px solid #000; }
-.tuner-stepper__btn:last-child { border-radius: 0 5px 5px 0; border-left: 1px solid #000; }
-.tuner-stepper__btn:disabled { opacity: 0.4; cursor: default; }
-.tuner-stepper__value {
-  min-width: 70px; display: grid; place-items: center; font-family: var(--display); font-size: 15px; font-weight: 700;
-  font-variant-numeric: tabular-nums; color: #ffc44d; text-shadow: 0 0 8px rgba(255, 196, 77, 0.35); cursor: default; user-select: none;
-}
+/* Easy and Advanced: two keys under the case. */
+.tuner-unit__modes { padding: 3px; gap: 3px; }
+.tuner-unit__modes .seg__btn { padding: 9px 30px; font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.tuner-unit__modes .seg__btn.is-on { color: var(--path); background: #0c0c0e; box-shadow: inset 0 2px 4px #000; }
 
 /* ------------------------------------------------------------- MIDI learn */
 
