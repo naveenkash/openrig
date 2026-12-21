@@ -32,18 +32,17 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 
 ## Listen
 
-These clips were rendered with `openrig_render` (see [Demo clips](#demo-clips)). The guitar part was **synthesised**, not played: it's a physically modelled string, so it's stiffer than a real guitar. The rig's tone is real, but expect a real guitar to sound better.
+A real electric guitar, played by a professional guitarist and recorded dry, run through five factory presets with `openrig_render` (see [Demo clips](#demo-clips)). Nothing else was done to the sound.
 
-| Preset | Clip | Played as |
+| Preset | Through OpenRig | The dry guitar |
 | --- | --- | --- |
-| Glass Clean | [glass-clean.ogg](media/audio/glass-clean.ogg) | clean arpeggios |
-| Amber Crunch | [amber-crunch.ogg](media/audio/amber-crunch.ogg) | palm-muted power chords |
-| Iron Rhythm | [iron-rhythm.ogg](media/audio/iron-rhythm.ogg) | palm-muted power chords |
-| Molten Solo | [molten-solo.ogg](media/audio/molten-solo.ogg) | a lead line with bends |
-| Night Swells | [night-swells.ogg](media/audio/night-swells.ogg) | clean arpeggios |
-| Deep Pocket | [deep-pocket.ogg](media/audio/deep-pocket.ogg) | a fingerstyle bass line |
+| Glass Clean | [glass-clean.ogg](media/audio/glass-clean.ogg) | [di-clean.flac](media/audio/di-clean.flac) |
+| Amber Crunch | [amber-crunch.ogg](media/audio/amber-crunch.ogg) | [di-crunch.flac](media/audio/di-crunch.flac) |
+| Iron Rhythm | [iron-rhythm.ogg](media/audio/iron-rhythm.ogg) | [di-riff.flac](media/audio/di-riff.flac) |
+| Molten Solo | [molten-solo.ogg](media/audio/molten-solo.ogg) | [di-lead.flac](media/audio/di-lead.flac) |
+| Night Swells | [night-swells.ogg](media/audio/night-swells.ogg) | [di-ambient.flac](media/audio/di-ambient.flac) |
 
-The dry guitar parts are there too, for comparison: [clean](media/audio/di-clean.ogg), [rock](media/audio/di-rock.ogg), [lead](media/audio/di-lead.ogg) and [bass](media/audio/di-bass.ogg).
+The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.org/records/14963133) (Pedroza, Abreu, Corey and Roman, ICASSP 2025), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut to length, faded, set to a common level and made mono; the playing is theirs.
 
 ## Install
 
@@ -179,7 +178,7 @@ build/tools/render/openrig_render --preset my-tone.openrig --demo auto --output 
 
 - `--input` takes WAV, AIFF, FLAC or OGG. `--demo` uses a synthesised performance instead (`rock`, `clean`, `lead`, `bass`, or `auto` to match the preset's tags).
 - The output format follows the extension: `.wav`, `.flac` or `.ogg`.
-- `scripts/make-demos.sh` regenerates `media/audio/`.
+- `scripts/make-demos.sh` renders the clips in `media/audio/` again from the dry recordings there.
 
 ## Built with
 
