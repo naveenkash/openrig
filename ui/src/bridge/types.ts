@@ -108,8 +108,8 @@ export interface Session {
   imported: ImportReport;
 }
 
-// What a rack preset from another program (.ngrr) became when it was
-// translated to OpenRig's gear (src/presets/NgrrImport.h). Sent once after
+// What a preset from another program (.ngrr, .at5p) became when it was
+// translated to OpenRig's gear (src/presets/ImportReport.h). Sent once after
 // such an import; an empty name means there is nothing to report.
 export interface ImportReport {
   name: string;

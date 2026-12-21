@@ -1,5 +1,6 @@
 #pragma once
 
+#include "presets/At5pImport.h"
 #include "presets/NgrrImport.h"
 #include "presets/Preset.h"
 
@@ -51,7 +52,7 @@ public:
     bool remove(const std::string& id, std::string& error);
 
     // Copies a preset file into the user folder. Returns its id. A .ngrr
-    // file (another program's rack) is translated to OpenRig's gear first:
+    // or .at5p file (another program's preset) is translated to OpenRig's gear first:
     // `report` then says what became what, and any impulse response in the
     // file is saved in the IRs/Imported folder beside the presets.
     std::string importFile(const juce::File& file, std::string& error, ImportReport* report = nullptr);

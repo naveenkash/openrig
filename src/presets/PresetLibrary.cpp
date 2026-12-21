@@ -218,10 +218,12 @@ bool PresetLibrary::remove(const std::string& id, std::string& error)
 std::string PresetLibrary::importFile(const juce::File& file, std::string& error, ImportReport* report)
 {
     error.clear();
-    if (file.hasFileExtension("ngrr"))
+    // Another program's preset: rebuilt from OpenRig's gear, with a report.
+    const bool ngrr = file.hasFileExtension("ngrr");
+    if (ngrr || file.hasFileExtension("at5p"))
     {
         ImportedPreset imported;
-        if (!importNgrr(file, importedIrDir(), imported, error))
+        if (!(ngrr ? importNgrr(file, importedIrDir(), imported, error) : importAt5p(file, imported, error)))
             return {};
         const auto id = save(imported.info, imported.rig, {}, error);
         if (!id.empty() && report != nullptr)

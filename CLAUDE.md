@@ -17,7 +17,7 @@ Read `ARCHITECTURE.md` for how the code fits together. This file is the short li
 ## Rules
 
 - Audio thread: no allocation, locks, file access or logging. New audio code gets a test under `test::AllocationGuard`.
-- No real gear brand names, and nothing copied from the reference app but layout and workflow. The one exception is the name table in `src/presets/NgrrImport.cpp`, which has to name another program's components to translate its preset files.
+- No real gear brand names, and nothing copied from the reference app but layout and workflow. The one exception is the name tables in `src/presets/NgrrImport.cpp` and `src/presets/At5pImport.cpp`, which have to name other programs' components to translate their preset files.
 - Commit locally with `git -c user.name=naveenkash commit`, no AI credit lines. Don't push or create a remote without asking.
 - Don't launch the standalone app or open audio inputs from tests or scripts: it writes to the user's real settings and raises a microphone prompt on their screen.
 

@@ -760,12 +760,12 @@ export function createMockBackend(): Backend {
     return { ok: true };
   };
   commands.importPreset = () => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.openrig,.json,.ngrr' });
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.openrig,.json,.ngrr,.at5p' });
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.name.toLowerCase().endsWith('.ngrr')) {
-        emit('values', { session: { error: 'Rack presets from other programs are translated by the app itself, not by this browser preview.' } });
+      if (/\.(ngrr|at5p)$/i.test(file.name)) {
+        emit('values', { session: { error: 'Presets from other programs are translated by the app itself, not by this browser preview.' } });
         return;
       }
       const doc = JSON.parse(await file.text()) as PresetDoc;

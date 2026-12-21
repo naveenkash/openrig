@@ -569,20 +569,6 @@ struct Builder
 
 // ------------------------------------------------------------------ public
 
-nlohmann::json ImportReport::toJson() const
-{
-    json j{{"name", name}, {"lines", json::array()}};
-    for (const auto& l : lines)
-    {
-        const char* kind = l.kind == ImportLine::Kind::Carried       ? "carried"
-                           : l.kind == ImportLine::Kind::Substituted ? "substituted"
-                           : l.kind == ImportLine::Kind::Skipped     ? "skipped"
-                                                                     : "note";
-        j["lines"].push_back({{"kind", kind}, {"source", l.source}, {"text", l.text}});
-    }
-    return j;
-}
-
 namespace {
 
 // The rack's text out of one " LMX" block: a twelve-byte header (the tag, a

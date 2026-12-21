@@ -97,7 +97,7 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
           type="button"
           className="btn btn--small btn--icon"
           onClick={rig.importPreset}
-          title="Import a preset file into your library: an OpenRig preset (.openrig), or a Guitar Rig rack (.ngrr), which is rebuilt from OpenRig's gear"
+          title="Import a preset file into your library: an OpenRig preset (.openrig), or a Guitar Rig rack (.ngrr) or AmpliTube 5 preset (.at5p), which is rebuilt from OpenRig's gear"
         >
           <ImportIcon />
           Import…

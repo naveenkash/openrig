@@ -1,6 +1,6 @@
 #pragma once
 
-#include "presets/Preset.h"
+#include "presets/ImportReport.h"
 
 #include <juce_core/juce_core.h>
 #include <nlohmann/json.hpp>
@@ -22,35 +22,6 @@ namespace openrig::presets {
 // versions 6 and 7, with the same XML stored as it is. Nothing here comes
 // from that program's code or documentation, and no preset of theirs ships
 // with OpenRig: users convert their own files.
-
-struct ImportLine
-{
-    enum class Kind
-    {
-        Carried,     // taken from the file as it is (an embedded IR)
-        Substituted, // replaced by OpenRig's nearest gear
-        Skipped,     // OpenRig has nothing like it, or no room for it
-        Note
-    };
-    Kind kind = Kind::Note;
-    std::string source; // the component's name in the file ("" for a note)
-    std::string text;
-};
-
-struct ImportReport
-{
-    std::string name; // the preset's name ("" means there is no report)
-    std::vector<ImportLine> lines;
-
-    nlohmann::json toJson() const;
-};
-
-struct ImportedPreset
-{
-    PresetInfo info;
-    nlohmann::json rig;
-    ImportReport report;
-};
 
 // The rack's XML out of a .ngrr file's bytes. False with a reason if the
 // file isn't in the layout described above.

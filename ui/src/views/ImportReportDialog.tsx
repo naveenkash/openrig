@@ -1,5 +1,5 @@
-// Shown after a rack preset from another program was imported: what each of
-// its components became, what was left out, and that it's a translation.
+// Shown after a preset from another program was imported: what each of
+// its parts became, what was left out, and that it's a translation.
 import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
 import type { ImportReport } from '../bridge/types';

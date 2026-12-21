@@ -1454,7 +1454,7 @@ json UiController::handle(const std::string& command, const json& args)
     {
         if (!fileChooser)
             return fail("No file chooser available");
-        fileChooser("Import a preset", "*.openrig;*.json;*.ngrr", {}, [this](const std::string& path) {
+        fileChooser("Import a preset", "*.openrig;*.json;*.ngrr;*.at5p", {}, [this](const std::string& path) {
             if (path.empty())
                 return;
             std::string error;
@@ -1682,7 +1682,7 @@ json UiController::sessionJson() const
             {"undo", {{"can", h.canUndo()}, {"label", h.undoLabel()}}},
             {"redo", {{"can", h.canRedo()}, {"label", h.redoLabel()}}},
             {"error", pendingError},
-            // What a translated import (a .ngrr rack) became: sent once, like an error.
+            // What a translated import (.ngrr, .at5p) became: sent once, like an error.
             {"imported", pendingImport.toJson()}};
 }
 
