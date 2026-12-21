@@ -6526,5 +6526,352 @@
     ],
     "traits": {},
     "type": "rack.enhancer"
+  },
+  {
+    "category": "rack",
+    "description": "Lowers the sample rate and the word length for a gritty, digital sound.",
+    "group": "Colour",
+    "name": "Bit Crusher",
+    "params": [
+      {
+        "default": 12000.0,
+        "id": "rate",
+        "kind": "continuous",
+        "max": 48000.0,
+        "min": 500.0,
+        "name": "Sample Rate",
+        "skew": 6000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 12.0,
+        "id": "bits",
+        "kind": "continuous",
+        "max": 16.0,
+        "min": 2.0,
+        "name": "Bits",
+        "skew": 0.0,
+        "unit": "bit"
+      },
+      {
+        "default": 0.0,
+        "id": "smooth",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Smooth",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 100.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.crusher"
+  },
+  {
+    "category": "rack",
+    "description": "Louder or softer pick attack, longer or shorter tails, at any playing level.",
+    "group": "Dynamics",
+    "name": "Transient Shaper",
+    "params": [
+      {
+        "default": 0.0,
+        "id": "attack",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Attack",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "sustain",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Sustain",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "output",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Output",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "rack.transient"
+  },
+  {
+    "category": "rack",
+    "description": "Chops the sound in time with the tempo.",
+    "group": "Modulation",
+    "name": "Rhythm Gate",
+    "params": [
+      {
+        "default": 8.0,
+        "id": "rate",
+        "kind": "continuous",
+        "max": 30.0,
+        "min": 0.5,
+        "name": "Rate",
+        "skew": 6.0,
+        "unit": "Hz"
+      },
+      {
+        "choices": [
+          "Free",
+          "1/4",
+          "1/8",
+          "1/8T",
+          "1/16",
+          "1/16T",
+          "1/32"
+        ],
+        "default": 4.0,
+        "id": "sync",
+        "kind": "choice",
+        "max": 6.0,
+        "min": 0.0,
+        "name": "Sync",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 50.0,
+        "id": "gate",
+        "kind": "continuous",
+        "max": 95.0,
+        "min": 5.0,
+        "name": "Gate",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 10.0,
+        "id": "shape",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Soften",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 100.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.gater"
+  },
+  {
+    "category": "rack",
+    "description": "Adds hiss and mains hum at a level you set.",
+    "group": "Colour",
+    "name": "Noise Floor",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "hissOn",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Hiss",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -60.0,
+        "id": "hiss",
+        "kind": "continuous",
+        "max": -30.0,
+        "min": -90.0,
+        "name": "Hiss Level",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "choices": [
+          "White",
+          "Pink",
+          "Dark"
+        ],
+        "default": 1.0,
+        "id": "colour",
+        "kind": "choice",
+        "max": 2.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "humOn",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Hum",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -60.0,
+        "id": "hum",
+        "kind": "continuous",
+        "max": -30.0,
+        "min": -90.0,
+        "name": "Hum Level",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "choices": [
+          "50 Hz",
+          "60 Hz"
+        ],
+        "default": 0.0,
+        "id": "mains",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mains",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "rack.noise"
+  },
+  {
+    "category": "rack",
+    "description": "Six tuned resonators that ring at the notes of a chord.",
+    "group": "Filter",
+    "name": "Resonator",
+    "params": [
+      {
+        "choices": [
+          "C",
+          "C#",
+          "D",
+          "D#",
+          "E",
+          "F",
+          "F#",
+          "G",
+          "G#",
+          "A",
+          "A#",
+          "B"
+        ],
+        "default": 4.0,
+        "id": "key",
+        "kind": "choice",
+        "max": 11.0,
+        "min": 0.0,
+        "name": "Key",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Low",
+          "Mid",
+          "High"
+        ],
+        "default": 1.0,
+        "id": "octave",
+        "kind": "choice",
+        "max": 2.0,
+        "min": 0.0,
+        "name": "Octave",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Octaves",
+          "Fifths",
+          "Major",
+          "Minor",
+          "Sus4",
+          "Maj7",
+          "Min7",
+          "Dom7"
+        ],
+        "default": 1.0,
+        "id": "chord",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Chord",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.5,
+        "id": "decay",
+        "kind": "continuous",
+        "max": 8.0,
+        "min": 0.05000000074505806,
+        "name": "Decay",
+        "skew": 1.0,
+        "unit": "s"
+      },
+      {
+        "default": 6000.0,
+        "id": "bright",
+        "kind": "continuous",
+        "max": 16000.0,
+        "min": 500.0,
+        "name": "Bright",
+        "skew": 3000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 70.0,
+        "id": "spread",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Spread",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 30.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      }
+    ],
+    "traits": {},
+    "type": "rack.resonator"
   }
 ]

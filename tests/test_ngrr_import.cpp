@@ -446,6 +446,30 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         CHECK(mod["params"]["rate"].get<double>() == Approx(6.0));
     }
 
+    // Five effects that had no counterpart now have one.
+    {
+        const auto made = [&](const std::string& one) {
+            presets::ImportedPreset p;
+            REQUIRE(presets::ngrrToRig(rack(component("Plex", {}) + one), scratch.dir, p, error));
+            CHECK(count(p.report, presets::ImportLine::Kind::Skipped) == 0);
+            return p.rig["zones"]["b0.loop"][0];
+        };
+        const auto crusher = made(component("Digital LoFi", {{"Mix", 0.5}}));
+        CHECK(crusher["type"] == "rack.crusher");
+        CHECK(crusher["params"]["mix"].get<double>() == Approx(50.0));
+        const auto shaper = made(component("Transient Master", {{"Attack", 0.75}, {"Sustain", 0.25}}));
+        CHECK(shaper["type"] == "rack.transient");
+        CHECK(shaper["params"]["attack"].get<double>() == Approx(50.0)); // both are centred knobs: three quarters up is +50%
+        CHECK(shaper["params"]["sustain"].get<double>() == Approx(-50.0));
+        const auto gate = made(component("Gater", {{"Mix", 1.0}}));
+        CHECK(gate["type"] == "rack.gater");
+        CHECK(gate["params"]["depth"].get<double>() == Approx(100.0));
+        CHECK(made(component("Noise Machine", {}))["type"] == "rack.noise");
+        const auto resonator = made(component("Resochord", {{"Mix", 0.2}}));
+        CHECK(resonator["type"] == "rack.resonator");
+        CHECK(resonator["params"]["mix"].get<double>() == Approx(20.0));
+    }
+
     // Nothing recognisable is an error, not an empty preset.
     presets::ImportedPreset none;
     CHECK_FALSE(presets::ngrrToRig(rack(component("Some Future Thing", {})), scratch.dir, none, error));

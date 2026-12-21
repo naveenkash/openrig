@@ -18,7 +18,9 @@ const std::vector<const char*>& rackTypes()
         Phaser::typeName,        Flanger::typeName,      Ensemble::typeName,       Rotary::typeName,
         AutoPan::typeName,       RingModulator::typeName, StereoDelay::typeName,   TapeEcho::typeName,
         PlateReverb::typeName,   HallReverb::typeName,   RoomReverb::typeName,     ShimmerReverb::typeName,
-        ReverseReverb::typeName, PitchShift::typeName,   TapeSaturator::typeName,  StereoEnhancer::typeName};
+        ReverseReverb::typeName, PitchShift::typeName,   TapeSaturator::typeName,  StereoEnhancer::typeName,
+        BitCrusher::typeName,    TransientShaper::typeName, RhythmGate::typeName,  NoiseFloor::typeName,
+        Resonator::typeName};
     return types;
 }
 

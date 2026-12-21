@@ -150,7 +150,7 @@ std::vector<Rig> rigs()
                     },
                     [](juce::AudioProcessor&) {}, waitForRig});
     // Every rack effect at once, in the master and FX loop slots that hold them.
-    list.push_back({"rack effects: all 24 in series", 25.0,
+    list.push_back({"rack effects: all 29 in series", 25.0,
                     [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         p->setChainType(engine::ChainType::Split3);

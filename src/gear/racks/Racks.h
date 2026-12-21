@@ -15,6 +15,7 @@
 #include <juce_dsp/juce_dsp.h>
 
 #include <array>
+#include <cstdint>
 #include <memory>
 
 namespace openrig::gear::racks {
@@ -516,6 +517,115 @@ private:
     float lastBass = -1.0f;
     bool sideFiltered = false;
     dsp::Ramp width, haasSamples, output;
+};
+
+// ------------------------------------------------------------- creative
+
+// Lowers the sample rate (sample and hold) and the word length.
+class BitCrusher final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.crusher";
+    enum Param { Rate, Bits, Smooth, Mix };
+    BitCrusher();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0, phase = 1.0;
+    std::array<float, 2> held{}, smoothed{};
+    dsp::Ramp mix;
+};
+
+// Makes the start of each note louder or softer, and its tail longer or
+// shorter, whatever the level it is played at.
+class TransientShaper final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.transient";
+    enum Param { Attack, Sustain, Output };
+    TransientShaper();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    // The most either control can add or take away, in dB.
+    static constexpr float rangeDb = 12.0f;
+
+private:
+    double sampleRate = 48000.0;
+    float fast = 0.0f, slow = 0.0f, body = 0.0f, tail = 0.0f, gainDb = 0.0f;
+    float fastDown = 0.0f, slowUp = 0.0f, bodyDown = 0.0f, tailDown = 0.0f, gainCoef = 0.0f;
+    dsp::Ramp output;
+};
+
+// Chops the sound in time: open for part of each step, shut for the rest.
+class RhythmGate final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.gater";
+    enum Param { Rate, Sync, Gate, Shape, Depth };
+    RhythmGate();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    void setContext(const engine::ProcessContext& c) noexcept override { bpm = c.bpm; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0, bpm = 120.0;
+    float level = 1.0f;
+    dsp::Ramp depth;
+};
+
+// Adds hiss and mains hum under the signal. Each level is the RMS level of
+// what is added, in dBFS.
+class NoiseFloor final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.noise";
+    enum Param { HissOn, Hiss, Colour, HumOn, Hum, Mains };
+    NoiseFloor();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    struct Voice
+    {
+        std::uint32_t seed = 1;
+        std::array<float, 3> pink{};
+        float dark = 0.0f;
+        float next(int colour, float darkCoef) noexcept;
+    };
+    double sampleRate = 48000.0, humPhase = 0.0;
+    std::array<Voice, 2> voices;
+    std::array<float, 3> colourGain{1.0f, 1.0f, 1.0f}; // brings each colour to an RMS of 1
+    float darkCoef = 0.0f;
+    dsp::Ramp hiss, hum;
+};
+
+// Six tuned comb filters: the sound rings at the notes of a chord.
+class Resonator final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.resonator";
+    static constexpr int voiceCount = 6;
+    enum Param { Key, Octave, Chord, Decay, Bright, Spread, Mix };
+    Resonator();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    // The note voice `voice` rings at, in Hz, for these settings.
+    static double voiceHz(int key, int octave, int chord, int voice) noexcept;
+
+private:
+    double sampleRate = 48000.0;
+    std::array<dsp::DelayLine, voiceCount> lines;
+    std::array<float, voiceCount> damp{};
+    float blockIn = 0.0f, blockOut = 0.0f;
+    dsp::Ramp mix;
 };
 
 } // namespace openrig::gear::racks

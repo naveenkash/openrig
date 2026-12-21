@@ -79,6 +79,11 @@ void registerAllGear(Registry& r)
     r.add(rack<PitchShift>("Pitch Shifter", "Pitch", "Shift up or down two octaves, with feedback."));
     r.add(rack<TapeSaturator>("Tape Machine", "Colour", "Tape saturation, head bump and roll-off by tape speed."));
     r.add(rack<StereoEnhancer>("Stereo Enhancer", "Colour", "Width, mono lows and Haas widening."));
+    r.add(rack<BitCrusher>("Bit Crusher", "Colour", "Lowers the sample rate and the word length for a gritty, digital sound."));
+    r.add(rack<TransientShaper>("Transient Shaper", "Dynamics", "Louder or softer pick attack, longer or shorter tails, at any playing level."));
+    r.add(rack<RhythmGate>("Rhythm Gate", "Modulation", "Chops the sound in time with the tempo."));
+    r.add(rack<NoiseFloor>("Noise Floor", "Colour", "Adds hiss and mains hum at a level you set."));
+    r.add(rack<Resonator>("Resonator", "Filter", "Six tuned resonators that ring at the notes of a chord."));
 }
 
 } // namespace openrig::gear
