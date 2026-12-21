@@ -17,10 +17,11 @@ namespace openrig::presets {
 // which components are on, and an impulse response stored inside the file,
 // which is written out as a .wav and loaded in the IR Loader.
 //
-// The layout was worked out from files written by version 5 of that program
-// (an "-in-" container holding a zlib-compressed XML rack). Nothing here
-// comes from its code or documentation, and no preset of theirs ships with
-// OpenRig: users convert their own files.
+// Two layouts are read: the "-in-" container of version 5 and earlier, with
+// the rack as zlib-compressed XML, and the nested "hsin" container of
+// versions 6 and 7, with the same XML stored as it is. Nothing here comes
+// from that program's code or documentation, and no preset of theirs ships
+// with OpenRig: users convert their own files.
 
 struct ImportLine
 {

@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <memory>
 
@@ -60,61 +61,83 @@ struct GearMap
     const char* type; // OpenRig gear ("" for Cab: it follows the amp)
 };
 
-// The other program's components and the nearest kind of gear here. Only
-// the components in the sample files were read from real presets; the rest
-// are matched by name alone, and a name that isn't listed is reported as
-// skipped rather than guessed at.
+// The other program's components and the nearest kind of gear here. The
+// names are the ones its files use, checked against a catalogue of all 147
+// components of version 7 (github.com/aleivag/ngrr, MIT, built from saved
+// presets). A component that isn't listed has no counterpart here and is
+// reported as left out, as is any name a later version adds.
 const GearMap kGear[] = {
     // Amps, by character.
     {"twangreverb", Role::Amp, "amp.clearwater"},
     {"jazzamp", Role::Amp, "amp.clearwater"},
+    {"reverbdelight", Role::Amp, "amp.clearwater"},
     {"tweedman", Role::Amp, "amp.clearwater"},
-    {"tweeddelight", Role::Amp, "amp.amberline"},
     {"acbox", Role::Amp, "amp.amberline"},
-    {"plex", Role::Amp, "amp.amberline"},
+    {"acboxxv", Role::Amp, "amp.amberline"},
+    {"chicago", Role::Amp, "amp.amberline"},
+    {"citrus", Role::Amp, "amp.amberline"},
     {"coolplex", Role::Amp, "amp.amberline"},
     {"hotplex", Role::Amp, "amp.amberline"},
     {"jump", Role::Amp, "amp.amberline"},
     {"lead800", Role::Amp, "amp.amberline"},
-    {"citrus", Role::Amp, "amp.amberline"},
+    {"plex", Role::Amp, "amp.amberline"},
     {"highwhite", Role::Amp, "amp.amberline"},
+    {"tweeddelight", Role::Amp, "amp.amberline"},
+    {"fireseeker", Role::Amp, "amp.amberline"},
+    {"firebreather", Role::Amp, "amp.amberline"},
     {"hotsolo", Role::Amp, "amp.redline"},
     {"van51", Role::Amp, "amp.redline"},
+    {"superfast100", Role::Amp, "amp.redline"},
     {"gratifier", Role::Amp, "amp.ironclad"},
     {"ultrasonic", Role::Amp, "amp.ironclad"},
     {"rammfire", Role::Amp, "amp.ironclad"},
-    {"basspro", Role::Amp, "amp.deepwell"},
     {"bassinvader", Role::Amp, "amp.deepwell"},
+    {"basspro", Role::Amp, "amp.deepwell"},
+    {"bassrage", Role::Amp, "amp.deepwell"},
     // Cabinets: the cab OpenRig pairs with the amp.
-    {"cabinetsmics", Role::Cab, ""},
-    {"matchedcabinet", Role::Cab, ""},
-    {"matchedcabinetpro", Role::Cab, ""},
+    {"cabinetirloader", Role::Cab, ""},
     {"controlroom", Role::Cab, ""},
     {"controlroompro", Role::Cab, ""},
+    {"matchedcabinet", Role::Cab, ""},
+    {"matchedcabinetpro", Role::Cab, ""},
+    {"cabinetsmics", Role::Cab, ""},
+    {"cabpanel", Role::Cab, ""},
     // Drive.
-    {"skreamer", Role::Effect, "overdrive"},
-    {"distortion", Role::Effect, "overdrive"},
-    {"cat", Role::Effect, "overdrive"},
-    {"demon", Role::Effect, "overdrive"},
-    {"mezone", Role::Effect, "overdrive"},
     {"bigfuzz", Role::Effect, "overdrive"},
+    {"bite", Role::Effect, "overdrive"},
+    {"cat", Role::Effect, "overdrive"},
+    {"chainsaw", Role::Effect, "overdrive"},
+    {"demon", Role::Effect, "overdrive"},
+    {"dirt", Role::Effect, "overdrive"},
+    {"distortion", Role::Effect, "overdrive"},
     {"fuzz", Role::Effect, "overdrive"},
-    {"sledgehammer", Role::Effect, "overdrive"},
     {"gainbooster", Role::Effect, "overdrive"},
-    {"treblebooster", Role::Effect, "overdrive"},
+    {"ivpstomp", Role::Effect, "overdrive"},
+    {"kolor", Role::Effect, "overdrive"},
+    {"mezone", Role::Effect, "overdrive"},
+    {"mulhollanddrive", Role::Effect, "overdrive"},
+    {"redfuzz", Role::Effect, "overdrive"},
+    {"seattlefuzz", Role::Effect, "overdrive"},
+    {"skreamer", Role::Effect, "overdrive"},
+    {"skreamerdeluxe", Role::Effect, "overdrive"},
+    {"sledgehammer", Role::Effect, "overdrive"},
     {"transamp", Role::Effect, "overdrive"},
+    {"treblebooster", Role::Effect, "overdrive"},
     // Dynamics.
     {"noisegate", Role::Effect, "gate"},
     {"noisereduction", Role::Effect, "gate"},
+    {"fastcomp", Role::Effect, "compressor"},
     {"stompcompressor", Role::Effect, "compressor"},
     {"tubecompressor", Role::Effect, "compressor"},
-    {"fastcomp", Role::Effect, "compressor"},
+    {"supercharger", Role::Effect, "compressor"},
+    {"superchargergt", Role::Effect, "compressor"},
     {"vc76", Role::Effect, "rack.fet"},
     {"vc2a", Role::Effect, "rack.opto"},
     {"vc160", Role::Effect, "rack.varimu"},
     {"solidbuscomp", Role::Effect, "rack.varimu"},
+    {"soliddynamics", Role::Effect, "rack.varimu"},
     {"limiter", Role::Effect, "rack.limiter"},
-    {"volume", Role::Effect, "volume"},
+    {"maximizer", Role::Effect, "rack.limiter"},
     {"volumepedal", Role::Effect, "volume"},
     // EQ and filters.
     {"eqgraphic", Role::Effect, "rack.graphic10"},
@@ -125,41 +148,61 @@ const GearMap kGear[] = {
     {"crywah", Role::Effect, "wah"},
     {"realwah", Role::Effect, "wah"},
     {"talkwah", Role::Effect, "wah"},
+    {"wahwah", Role::Effect, "wah"},
     {"autofilter", Role::Effect, "rack.filter"},
     {"profilter", Role::Effect, "rack.filter"},
     {"filterbank", Role::Effect, "rack.filter"},
+    {"doppelfilter", Role::Effect, "rack.filter"},
+    {"driver", Role::Effect, "rack.filter"},
+    {"formantfilter", Role::Effect, "rack.filter"},
+    {"peakfilter", Role::Effect, "rack.filter"},
     // Modulation and pitch.
-    {"chorusflanger", Role::Effect, "chorus"},
+    {"choral", Role::Effect, "rack.ensemble"},
     {"ensemble", Role::Effect, "rack.ensemble"},
-    {"flanger", Role::Effect, "rack.flanger"},
     {"electriclady", Role::Effect, "rack.flanger"},
+    {"flanger", Role::Effect, "rack.flanger"},
+    {"flair", Role::Effect, "rack.flanger"},
     {"phasernine", Role::Effect, "rack.phaser"},
     {"stonedphaser", Role::Effect, "rack.phaser"},
+    {"phasis", Role::Effect, "rack.phaser"},
     {"rotator", Role::Effect, "rack.rotary"},
     {"tremolo", Role::Effect, "rack.autopan"},
+    {"tapewobble", Role::Effect, "chorus"},
+    {"vintagevibrato", Role::Effect, "chorus"},
     {"ringmodulator", Role::Effect, "rack.ringmod"},
+    {"ringmod", Role::Effect, "rack.ringmod"},
+    {"harmonicsynthesizer", Role::Effect, "rack.pitch"},
     {"oktaver", Role::Effect, "rack.pitch"},
     {"pitchpedal", Role::Effect, "rack.pitch"},
-    {"harmonicsynthesizer", Role::Effect, "rack.pitch"},
+    {"transposestretch", Role::Effect, "rack.pitch"},
     // Delay and reverb.
     {"delayman", Role::Effect, "delay"},
+    {"replikagr", Role::Effect, "delay"},
+    {"traktordelay", Role::Effect, "delay"},
     {"tapeecho", Role::Effect, "rack.tapeecho"},
     {"psychedelay", Role::Effect, "rack.stereodelay"},
     {"quaddelay", Role::Effect, "rack.stereodelay"},
     {"twindelay", Role::Effect, "rack.stereodelay"},
     {"springreverb", Role::Effect, "reverb"},
     {"studioreverb", Role::Effect, "rack.hall"},
+    {"raum", Role::Effect, "rack.hall"},
+    {"rc24", Role::Effect, "rack.hall"},
+    {"rc48", Role::Effect, "rack.hall"},
+    {"traktorreverb", Role::Effect, "rack.hall"},
     {"vintageverb", Role::Effect, "rack.plate"},
-    {"octaverb", Role::Effect, "rack.shimmer"},
     {"iceverb", Role::Effect, "rack.shimmer"},
+    {"octaverb", Role::Effect, "rack.shimmer"},
+    {"replikashimmer", Role::Effect, "rack.shimmer"},
+    // Convolution: a cab when it holds its own IR and passes no dry signal.
     {"reflektor", Role::Convolution, "rack.hall"},
     {"littlereflektor", Role::Convolution, "rack.hall"},
-    // Tools with nothing to translate.
+    // Modifiers and tools: nothing to translate.
     {"loopmachine", Role::Tool, ""},
-    {"tapedeckpre", Role::Tool, ""},
-    {"tapedeckpost", Role::Tool, ""},
-    {"tuner", Role::Tool, ""},
-    {"metronome", Role::Tool, ""},
+    {"analogsequencer", Role::Tool, ""},
+    {"envelope", Role::Tool, ""},
+    {"inputlevel", Role::Tool, ""},
+    {"lfo", Role::Tool, ""},
+    {"stepsequencer", Role::Tool, ""},
 };
 
 const GearMap* findGear(const std::string& source)
@@ -540,44 +583,72 @@ nlohmann::json ImportReport::toJson() const
     return j;
 }
 
+namespace {
+
+// The rack's text out of one " LMX" block: a twelve-byte header (the tag, a
+// version, the text's length), then the XML.
+bool rackText(const char* block, std::size_t available, juce::String& xml)
+{
+    if (available < 13 || std::memcmp(block, " LMX", 4) != 0)
+        return false;
+    const std::size_t length = le32(block + 8);
+    if (length == 0 || length > available - 12 || length > kMaxXmlBytes)
+        return false;
+    const char* start = block + 12;
+    const char* end = start + length;
+    while (end > start && (end[-1] == '\0' || end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' '))
+        --end;
+    if (end - start < 5 || std::memcmp(start, "<?xml", 5) != 0 || !juce::CharPointer_UTF8::isValidString(start, static_cast<int>(end - start)))
+        return false;
+    auto text = juce::String::fromUTF8(start, static_cast<int>(end - start));
+    // The file holds two documents; the rack is this one. No document types
+    // or entities: a preset has no use for them.
+    if (!text.contains("<gr-instrument-chunk") || text.contains("<!DOCTYPE") || text.contains("<!ENTITY"))
+        return false;
+    xml = std::move(text);
+    return true;
+}
+
+} // namespace
+
 bool ngrrRackXml(const juce::MemoryBlock& file, juce::String& xml, std::string& error)
 {
-    static const char* unreadable = "This isn't a rack preset OpenRig can read. Files saved by Guitar Rig 5 are supported.";
+    static const char* unreadable = "This isn't a Guitar Rig rack preset OpenRig can read.";
     const auto* data = static_cast<const char*>(file.getData());
     const std::size_t size = file.getSize();
-    if (size < 64 || std::memcmp(data, "-in-", 4) != 0)
+    if (size < 64)
     {
         error = unreadable;
         return false;
     }
-    // Chunks are "atad", a version, the tag backwards, "bilz" (zlib), then
-    // the packed and unpacked sizes. The rack is the "prst" chunk.
-    for (std::size_t i = 8; i + 24 <= size; ++i)
+    // Version 5 and earlier: an "-in-" file of chunks, each "atad", a
+    // version, the tag backwards, "bilz" (zlib), then the packed and
+    // unpacked sizes. The rack is the "prst" chunk.
+    if (std::memcmp(data, "-in-", 4) == 0)
     {
-        if (std::memcmp(data + i, "atad", 4) != 0 || std::memcmp(data + i + 8, "tsrpbilz", 8) != 0)
-            continue;
-        const std::size_t packed = le32(data + i + 16), unpacked = le32(data + i + 20);
-        if (packed > size - (i + 24) || unpacked < 16 || unpacked > kMaxXmlBytes)
+        for (std::size_t i = 8; i + 24 <= size; ++i)
+        {
+            if (std::memcmp(data + i, "atad", 4) != 0 || std::memcmp(data + i + 8, "tsrpbilz", 8) != 0)
+                continue;
+            const std::size_t packed = le32(data + i + 16), unpacked = le32(data + i + 20);
+            if (packed > size - (i + 24) || unpacked < 16 || unpacked > kMaxXmlBytes)
+                break;
+            juce::MemoryInputStream in(data + i + 24, packed, false);
+            juce::GZIPDecompressorInputStream inflate(&in, false, juce::GZIPDecompressorInputStream::zlibFormat);
+            juce::MemoryBlock raw;
+            inflate.readIntoMemoryBlock(raw, static_cast<ssize_t>(unpacked) + 1);
+            if (raw.getSize() == unpacked && rackText(static_cast<const char*>(raw.getData()), raw.getSize(), xml))
+                return true;
             break;
-        juce::MemoryInputStream in(data + i + 24, packed, false);
-        juce::GZIPDecompressorInputStream inflate(&in, false, juce::GZIPDecompressorInputStream::zlibFormat);
-        juce::MemoryBlock raw;
-        inflate.readIntoMemoryBlock(raw, static_cast<ssize_t>(unpacked) + 1);
-        if (raw.getSize() != unpacked)
-            break;
-        // A twelve-byte header (" LMX", a version, the length), then the text.
-        const auto* text = static_cast<const char*>(raw.getData());
-        const auto* end = text + raw.getSize();
-        const auto* start = std::find(text, end, '<');
-        while (end > start && (end[-1] == '\0' || end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' '))
-            --end;
-        if (start == end || !juce::CharPointer_UTF8::isValidString(start, static_cast<int>(end - start)))
-            break;
-        xml = juce::String::fromUTF8(start, static_cast<int>(end - start));
-        // No document types or entities: a preset has no use for them.
-        if (xml.contains("<!DOCTYPE") || xml.contains("<!ENTITY"))
-            break;
-        return true;
+        }
+    }
+    // Versions 6 and 7: nested "hsin" items, with the same " LMX" blocks
+    // stored as they are, not compressed.
+    else if (std::memcmp(data + 12, "hsin", 4) == 0)
+    {
+        for (std::size_t i = 16; i + 13 <= size; ++i)
+            if (data[i] == ' ' && rackText(data + i, size - i, xml))
+                return true;
     }
     error = unreadable;
     return false;
@@ -591,7 +662,7 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
     const auto* list = rack != nullptr ? rack->getChildByName("non-fix-components") : nullptr;
     if (list == nullptr)
     {
-        error = "This isn't a rack preset OpenRig can read. Files saved by Guitar Rig 5 are supported.";
+        error = "This isn't a Guitar Rig rack preset OpenRig can read.";
         return false;
     }
 
@@ -599,37 +670,57 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
     // it: "Split" starts path A, "Split B" starts path B, "Split Mix" ends
     // both.
     std::vector<Component> all;
-    all.reserve(static_cast<std::size_t>(list->getNumChildElements()));
-    for (const auto* e : list->getChildWithTagNameIterator("component"))
-    {
-        Component c;
-        c.name = e->getStringAttribute("name").toStdString();
-        c.id = key(e->getStringAttribute("name"));
-        c.xml = e;
-        if (const auto* audio = e->getChildByName("component-audio"))
-            if (const auto* params = audio->getChildByName("parameters"))
-                for (const auto* p : params->getChildWithTagNameIterator("parameter"))
-                    c.params[key(p->getStringAttribute("name"))] = p->getDoubleAttribute("value");
-        c.on = param(c, "onoff", 1.0) >= 0.5;
-        c.gear = findGear(c.id);
-        // A convolution component that holds its own IR and passes no dry
-        // signal is doing a cabinet's job.
-        c.asCab = c.gear != nullptr && c.gear->role == Role::Convolution && param(c, "dry", 1.0) <= 0.0 &&
-                  param(c, "wet", 0.0) > 0.0 && e->getChildByName("convolutionreverb") != nullptr &&
-                  e->getChildByName("convolutionreverb")->hasAttribute("channel0");
-        all.push_back(std::move(c));
-    }
+    bool containers = false;
+    const std::function<void(const juce::XmlElement&, int)> read = [&](const juce::XmlElement& parent, int depth) {
+        for (const auto* e : parent.getChildWithTagNameIterator("component"))
+        {
+            if (all.size() >= 512)
+                return;
+            // A container is a rack within the rack: its components, in
+            // order, where it stood.
+            if (const auto* inner = e->getChildByName("component-container"); inner != nullptr && depth < 8)
+            {
+                containers = true;
+                for (const auto* data : inner->getChildWithTagNameIterator("component-data"))
+                    read(*data, depth + 1);
+                continue;
+            }
+            Component c;
+            c.name = e->getStringAttribute("name").toStdString();
+            c.id = key(e->getStringAttribute("name"));
+            c.xml = e;
+            if (const auto* audio = e->getChildByName("component-audio"))
+                if (const auto* params = audio->getChildByName("parameters"))
+                    for (const auto* p : params->getChildWithTagNameIterator("parameter"))
+                        c.params[key(p->getStringAttribute("name"))] = p->getDoubleAttribute("value");
+            c.on = param(c, "onoff", 1.0) >= 0.5;
+            c.gear = findGear(c.id);
+            // A convolution component that holds its own IR and passes no
+            // dry signal is doing a cabinet's job.
+            c.asCab = c.gear != nullptr && c.gear->role == Role::Convolution && param(c, "dry", 1.0) <= 0.0 &&
+                      param(c, "wet", 0.0) > 0.0 && e->getChildByName("convolutionreverb") != nullptr &&
+                      e->getChildByName("convolutionreverb")->hasAttribute("channel0");
+            all.push_back(std::move(c));
+        }
+    };
+    read(*list, 0);
 
+    // The three kinds of split (plain, by frequency, mid/side) are written the
+    // same way; OpenRig has the plain one.
+    const auto opens = [](const std::string& id) { return id == "split" || id == "crossover" || id == "splitms"; };
+    const auto second = [](const std::string& id) { return id == "splitb" || id == "crossoverb" || id == "splitmsb"; };
+    const auto closes = [](const std::string& id) { return id == "splitmix" || id == "crossovermix" || id == "splitmsmix"; };
     std::vector<const Component*> before, a, b, after;
     const Component* mix = nullptr;
-    bool split = false, nested = false;
+    bool split = false, nested = false, special = false;
     {
         int depth = 0;
         auto* into = &before;
         for (const auto& c : all)
         {
-            if (c.id == "split")
+            if (opens(c.id))
             {
+                special = special || c.id != "split";
                 if (++depth == 1 && !split)
                 {
                     split = true;
@@ -638,12 +729,12 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
                 else
                     nested = true;
             }
-            else if (c.id == "splitb")
+            else if (second(c.id))
             {
                 if (depth == 1 && into == &a)
                     into = &b;
             }
-            else if (c.id == "splitmix")
+            else if (closes(c.id))
             {
                 if (depth > 0 && --depth == 0 && into != &after)
                 {
@@ -697,10 +788,14 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             const auto pan = [&](const char* name, double fallback) {
                 return std::clamp(param(*mix, name, fallback), 0.0, 1.0) * 200.0 - 100.0;
             };
-            rig["mixer"] = {{"params", {{"a.pan", pan("pana", 0.5)}, {"b.pan", pan("panb", 0.5)}}}};
-            if (std::abs(param(*mix, "crossfade", 0.5) - 0.5) > 0.005)
+            // A plain split's mixer has a pan for each path; the names differ between versions.
+            if (mix->id == "splitmix")
+                rig["mixer"] = {{"params", {{"a.pan", pan("pana", 0.5)}, {"b.pan", pan("panb", 0.5)}}}};
+            if (std::abs(param(*mix, "crossfade", param(*mix, "xfade", 0.5)) - 0.5) > 0.005)
                 report.lines.push_back({K::Note, "", "The split's A/B balance wasn't carried over: set the two levels in the mixer."});
         }
+        if (special)
+            report.lines.push_back({K::Note, "", "The rack splits the signal by frequency or into mid and side. OpenRig's split sends the whole signal down both paths."});
         if (nested)
             report.lines.push_back({K::Note, "", "A split inside a split was flattened into the path it sat on."});
     }

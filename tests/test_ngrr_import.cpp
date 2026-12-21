@@ -126,6 +126,40 @@ TEST_CASE("A .ngrr rack is unpacked from its container, and anything else is ref
     REQUIRE(presets::ngrrRackXml(container(xml), read, error));
     CHECK(read.trim().toStdString() == juce::String(xml).trim().toStdString());
 
+    // The newer container: nested items with the same block stored as it is, among other things.
+    {
+        const auto block = [](const std::string& text) {
+            juce::MemoryOutputStream out;
+            out.writeInt64(static_cast<juce::int64>(text.size() + 12));
+            out.write(" LMX", 4);
+            put32(out, 1);
+            put32(out, static_cast<std::uint32_t>(text.size()));
+            out.write(text.data(), text.size());
+            return out.getMemoryBlock();
+        };
+        juce::MemoryOutputStream newer;
+        newer.writeInt64(0);
+        put32(newer, 1);
+        newer.write("hsin", 4);
+        newer.writeRepeatedByte(0, 40);
+        newer << block("<?xml version=\"1.0\" ?>\n<soundinfo version=\"400\"/>") << block(xml);
+        newer.write(" LMX then nothing", 17);
+        juce::String fromNewer;
+        REQUIRE(presets::ngrrRackXml(newer.getMemoryBlock(), fromNewer, error));
+        CHECK(fromNewer == read);
+        const auto whole = newer.getMemoryBlock();
+        for (std::size_t i = 0; i < whole.getSize(); i += 3)
+        {
+            auto bad = whole;
+            static_cast<char*>(bad.getData())[i] = static_cast<char>(static_cast<char*>(bad.getData())[i] ^ 0x5a);
+            presets::ImportedPreset out;
+            Scratch scratch;
+            if (presets::ngrrRackXml(bad, fromNewer, error))
+                presets::ngrrToRig(fromNewer, scratch.dir, out, error);
+        }
+        CHECK_FALSE(presets::ngrrRackXml(juce::MemoryBlock(whole.getData(), 200), fromNewer, error));
+    }
+
     // Not the container, cut short, sizes that lie, and a document type.
     const auto good = container(xml);
     CHECK_FALSE(presets::ngrrRackXml(juce::MemoryBlock("{\"format\": \"openrig-preset\"}", 28), read, error));
@@ -214,6 +248,24 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     presets::ImportedPreset normal;
     REQUIRE(presets::ngrrToRig(rack(component("Hot Solo+", {{"Normal", 0.1}, {"Overdrive", 0.7}, {"Channel", 0}})), scratch.dir, normal, error));
     CHECK(normal.rig["zones"]["b0.amp"][0]["params"]["gain"].get<float>() == Approx(1.0f));
+
+    // A container's components take its place, in order; a split by frequency becomes a plain split.
+    presets::ImportedPreset boxed;
+    REQUIRE(presets::ngrrToRig(rack(component("Skreamer", {}) +
+                                    "<component id=\"90000\" name=\"Container\"><component-audio><parameters/></component-audio><component-container num-components=\"2\">"
+                                    "<component-data component-id=\"1\">" + component("Cat", {}) + "</component-data><component-data component-id=\"2\">" +
+                                    component("Lead 800", {}) + "</component-data></component-container></component>" + component("Raum", {})),
+                               scratch.dir, boxed, error));
+    CHECK(types(boxed.rig, "pre") == std::vector<std::string>{"overdrive", "overdrive"});
+    CHECK(types(boxed.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+    CHECK(types(boxed.rig, "b0.loop") == std::vector<std::string>{"rack.hall"});
+    presets::ImportedPreset banded;
+    REQUIRE(presets::ngrrToRig(rack(component("CrossOver", {}) + component("Bass Pro", {}) + component("CrossOver B", {}) + component("Plex", {}) +
+                                    component("CrossOver Mix", {{"Pan Low", 0.5}, {"Pan High", 0.5}, {"X-Fade", 0.5}})),
+                               scratch.dir, banded, error));
+    CHECK(banded.rig["chainType"] == "split2");
+    CHECK(types(banded.rig, "b0.amp") == std::vector<std::string>{"amp.deepwell"});
+    CHECK(types(banded.rig, "b1.amp") == std::vector<std::string>{"amp.amberline"});
 
     // Nothing recognisable is an error, not an empty preset.
     presets::ImportedPreset none;
@@ -416,7 +468,7 @@ TEST_CASE("An imported rack is saved to the library, loads and plays", "[presets
         ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) { done(junk.getFullPathName().toStdString()); });
         REQUIRE(ui.handle("importPreset", {})["ok"] == true);
         CHECK(proc.currentPreset().id == "user/My Rack 2");
-        CHECK(ui.snapshot()["session"]["error"].get<std::string>().find("Guitar Rig 5") != std::string::npos);
+        CHECK(ui.snapshot()["session"]["error"].get<std::string>().find("Guitar Rig") != std::string::npos);
     }
     test::unsetEnv("OPENRIG_PRESETS_DIR");
 }
