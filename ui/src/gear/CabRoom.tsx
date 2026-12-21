@@ -2,7 +2,7 @@
 // drag over its cones, an overhead pair for the room, and a console with
 // pages for the mics, the speakers in each cone, the room and the cab's
 // tone. Cones glow with how much they bleed into the focused mic.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ToggleSwitch } from '../components/Controls';
 import { Knob } from '../components/Knob';
@@ -10,8 +10,13 @@ import { useRig } from '../state/rig';
 import { CabBox } from './Faceplates';
 import { coneGains, geometryOf } from './cabGeometry';
 import { SPEAKER_MIME, speakerDrag } from './cabParts';
-import { MicArt, OverheadArt, type MicLook } from './MicArt';
+import { RoomArt, SpeakerArt } from './CabArt';
+import { MicArt, OverheadArt, StandArt, type MicLook } from './MicArt';
 import { Dropdown } from '../components/Dropdown';
+
+// How far to each side of the cab the stands' scene reaches, and how far below the cab's front the floor is.
+const STAND_REACH = 190;
+const FLOOR_DROP = 30;
 
 type Page = 'mics' | 'speakers' | 'room' | 'cab';
 const pages: { id: Page; label: string }[] = [
@@ -50,7 +55,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
   const roomOn = v('room.mute', 1) < 0.5 && v('room.level') > -59.9;
 
   return (
-    <div className="cab-scene cab-scene--room">
+    <div className="cab-scene cab-scene--room" data-room={roomOn ? Math.round(v('room.type')) : undefined}>
       <CabFront node={node} focus={focus} onFocus={setFocus} roomOn={roomOn} roomName={rooms[Math.round(v('room.type'))]?.name ?? ''} />
       <div className="cab-panel cab-console">
         <div className="cab-console__tabs" role="tablist" aria-label="Cab room">
@@ -77,22 +82,25 @@ export function CabRoom({ node }: { node: NodeInfo }) {
           )}
           {page === 'speakers' && (
             <div className="cab-speakers">
-              {cones > 1 && (
-                <div className="cab-speakers__shelf" aria-label="Speakers: drag one onto a cone">
-                  {speakers.map((s, i) => (
-                    <span
-                      key={s.name}
-                      className="cab-speakers__chip"
-                      draggable
-                      title={`${s.description ?? s.name}. Drag onto a cone.`}
-                      onDragStart={(e) => speakerDrag.start(e, i)}
-                      onDragEnd={speakerDrag.end}
-                    >
-                      {s.name}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className="cab-speakers__shelf" aria-label="Speakers">
+                {speakers.map((sp, i) => (
+                  <button
+                    key={sp.name}
+                    type="button"
+                    className={`cab-tile cab-tile--speaker${Array.from({ length: cones }, (_, c) => Math.round(v(`speaker${c + 1}`))).every((x) => x === i) ? ' is-on' : ''}`}
+                    draggable={cones > 1}
+                    title={`${sp.description ?? sp.name}. Click to fit it in ${cones > 1 ? 'every cone, or drag it onto one' : 'the cab'}.`}
+                    onDragStart={(e) => speakerDrag.start(e, i)}
+                    onDragEnd={speakerDrag.end}
+                    onClick={() => {
+                      for (let c = 1; c <= cones; c++) set(`speaker${c}`)(i);
+                    }}
+                  >
+                    <SpeakerArt index={i} />
+                    <span className="cab-tile__name">{sp.name}</span>
+                  </button>
+                ))}
+              </div>
               {Array.from({ length: cones }, (_, i) => {
                 const param = p(`speaker${i + 1}`);
                 if (!param) return null;
@@ -139,11 +147,17 @@ export function CabRoom({ node }: { node: NodeInfo }) {
                     type="button"
                     role="radio"
                     aria-checked={Math.round(v('room.type')) === i}
-                    className={`cab-rooms__room${Math.round(v('room.type')) === i ? ' is-on' : ''}`}
+                    className={`cab-tile cab-tile--room${Math.round(v('room.type')) === i ? ' is-on' : ''}`}
                     title={r.description}
-                    onClick={() => set('room.type')(i)}
+                    onClick={() => {
+                      // Choosing a room is asking to hear it: the room mics come on with it.
+                      set('room.type')(i);
+                      if (v('room.mute', 1) >= 0.5) set('room.mute')(0);
+                      if (v('room.level') <= -59.9) set('room.level')(-12);
+                    }}
                   >
-                    {r.name}
+                    <RoomArt index={i} />
+                    <span className="cab-tile__name">{r.name}</span>
                   </button>
                 ))}
               </div>
@@ -196,6 +210,7 @@ function CabFront({
   const rig = useRig();
   const wrap = useRef<HTMLDivElement>(null);
   const [spots, setSpots] = useState<ConeSpot[]>([]);
+  const [front, setFront] = useState({ w: 0, h: 0 });
   const drag = useRef<number | null>(null);
   const [dropCone, setDropCone] = useState<number | null>(null);
   const geometry = geometryOf(node.status);
@@ -212,6 +227,8 @@ function CabFront({
         r: c.offsetWidth * 0.36,
       }));
       setSpots((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      const box = el.querySelector<HTMLElement>('.cab-box__front');
+      if (box) setFront((prev) => (prev.w === box.offsetWidth && prev.h === box.offsetHeight ? prev : { w: box.offsetWidth, h: box.offsetHeight }));
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -228,6 +245,29 @@ function CabFront({
       y: v(`${k}y`) / 10,
       distance: v(`${k}distance`) / 10,
       muted: v(`${k}mute`) >= 0.5 || v(`${k}level`) <= -59.9,
+    };
+  };
+  // Where mic m and its stand are drawn, in the cab front's own pixels. Mic 1's
+  // stand is on the floor to the left of the cab, mic 2's to the right; the
+  // boom runs from the stand's clamp to the mic, which lies along it.
+  const placed = (m: number) => {
+    const at = mic(m);
+    const s = spots[at.cone] ?? spots[0]!;
+    const mx = s.x + at.x * s.r;
+    const my = s.y - at.y * s.r;
+    const px = m === 0 ? -STAND_REACH * 0.62 : front.w + STAND_REACH * 0.62;
+    const py = front.h * (m === 0 ? 0.36 : 0.44);
+    return {
+      ...at,
+      mx,
+      my,
+      px,
+      py,
+      reach: Math.hypot(px - mx, py - my),
+      // MicArt points up the page; turned by this, its boom runs to the clamp.
+      turn: (Math.atan2(-(px - mx), py - my) * 180) / Math.PI,
+      scale: 1 - 0.35 * at.distance,
+      drop: front.h + FLOOR_DROP - py,
     };
   };
   const focused = mic(focus);
@@ -313,28 +353,53 @@ function CabFront({
               style={{ left: spots[dropCone].x, top: spots[dropCone].y, width: spots[dropCone].r * 2.9, height: spots[dropCone].r * 2.9 }}
             />
           )}
-          {spots.length > 0 &&
-            [0, 1].map((m) => {
-              const at = mic(m);
-              const s = spots[at.cone] ?? spots[0]!;
-              const style = {
-                left: s.x + at.x * s.r,
-                top: s.y - at.y * s.r,
-                '--mic-scale': 1 - 0.35 * at.distance,
-              } as CSSProperties;
-              return (
-                <div
-                  key={m}
-                  className={`mic mic--${micLooks[at.model] ?? 'dynamic'} mic--${m ? 'second' : 'first'}${focus === m ? ' is-focused' : ''}${at.muted ? ' is-muted' : ''}${drag.current === m ? ' is-dragging' : ''}`}
-                  style={style}
-                >
-                  <MicArt look={micLooks[at.model] ?? 'dynamic'} />
+          {spots.length > 0 && front.w > 0 && (
+            <>
+              {/* Both mics on their floor stands, as one drawing over the cab and the floor beside it. */}
+              <svg
+                className="mic-scene"
+                width={front.w + 2 * STAND_REACH}
+                height={front.h + STAND_REACH}
+                viewBox={`${-STAND_REACH} ${-40} ${front.w + 2 * STAND_REACH} ${front.h + STAND_REACH}`}
+                aria-hidden="true"
+              >
+                <defs>
+                  {/* A mic that is off stands there unlit. */}
+                  <filter id="mic-off" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+                    <feColorMatrix type="saturate" values="0.15" />
+                    <feComponentTransfer>
+                      <feFuncR type="linear" slope="0.42" />
+                      <feFuncG type="linear" slope="0.42" />
+                      <feFuncB type="linear" slope="0.42" />
+                    </feComponentTransfer>
+                  </filter>
+                </defs>
+                {[0, 1].map((m) => {
+                  const g = placed(m);
+                  return (
+                    <g key={m} filter={g.muted ? 'url(#mic-off)' : undefined}>
+                      <g transform={`translate(${g.px} ${g.py})`}>
+                        <StandArt drop={g.drop} turn={g.turn} />
+                      </g>
+                      <g transform={`translate(${g.mx} ${g.my}) rotate(${g.turn}) scale(${g.scale})`}>
+                        <MicArt look={micLooks[g.model] ?? 'dynamic'} boom={g.reach / g.scale} />
+                      </g>
+                    </g>
+                  );
+                })}
+              </svg>
+              {[0, 1].map((m) => {
+                const g = placed(m);
+                return (
                   <span
+                    key={m}
                     className="mic__handle"
+                    style={{ left: g.mx, top: g.my, transform: `rotate(${g.turn}deg) scale(${g.scale})` }}
                     role="slider"
                     tabIndex={0}
                     aria-label={`Mic ${m + 1} position`}
-                    aria-valuetext={`cone ${at.cone + 1}, offset ${(at.x * 10).toFixed(1)}, height ${(at.y * 10).toFixed(1)}`}
+                    aria-valuetext={`cone ${g.cone + 1}, offset ${(g.x * 10).toFixed(1)}, height ${(g.y * 10).toFixed(1)}`}
+                    title={`Mic ${m + 1}: drag to move`}
                     onPointerDown={(e) => {
                       e.currentTarget.setPointerCapture(e.pointerId);
                       drag.current = m;
@@ -353,11 +418,11 @@ function CabFront({
                       if (dx) rig.setParam(node.id, `${k}x`, Math.max(-10, Math.min(10, v(`${k}x`) + dx)));
                       if (dy) rig.setParam(node.id, `${k}y`, Math.max(-10, Math.min(10, v(`${k}y`) + dy)));
                     }}
-                    data-n={m + 1}
                   />
-                </div>
-              );
-            })}
+                );
+              })}
+            </>
+          )}
         </div>
       </CabBox>
     </div>

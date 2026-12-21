@@ -62,7 +62,10 @@ const rubber: [number, string][] = [
   [100, '#030303'],
 ];
 
-export function MicArt({ look }: { look: MicLook }) {
+// One close mic on the end of its boom, as a group for the scene's svg. The
+// capsule is at the origin and the boom runs down the page for `boom` units,
+// to the stand's clamp.
+export function MicArt({ look, boom }: { look: MicLook; boom: number }) {
   const id = useId().replace(/:/g, '');
   const u = (name: string) => `${id}-${name}`;
   const f = (name: string) => `url(#${u(name)})`;
@@ -171,7 +174,7 @@ export function MicArt({ look }: { look: MicLook }) {
   }
 
   return (
-    <svg className="mic__art" width="1" height="1" aria-hidden="true">
+    <g>
       <defs>
         <Metal id={u('steel')} stops={steel} />
         <Metal id={u('charcoal')} stops={charcoal} />
@@ -211,33 +214,27 @@ export function MicArt({ look }: { look: MicLook }) {
         </pattern>
       </defs>
 
-      {/* The boom: two sections with a locking collar, and a counterweight far down. */}
-      <rect x="-3.5" y={shape.tail - 14} width="7" height={250 - shape.tail} fill={f('steel')} />
-      <rect x="-5" y="236" width="10" height="290" rx="2" fill={f('charcoal')} />
-      <rect x="-7" y="228" width="14" height="20" rx="3" fill={f('rubber')} />
-      {[232, 236, 240, 244].map((y) => (
-        <rect key={y} x="-7" y={y} width="14" height="0.9" fill="rgba(255,255,255,0.13)" />
-      ))}
+      {/* The boom arm, from the mic's clip to the stand's clamp. */}
+      <rect x="-3.5" y={shape.tail - 14} width="7" height={Math.max(0, boom - shape.tail + 14)} fill={f('steel')} />
 
-      {/* The cable: out of the connector, looped once, then tied down the boom. */}
-      <path
-        d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 50}, 20 ${shape.tail + 52}, 17 ${shape.tail + 78} S 7 ${shape.tail + 120}, 7.5 ${shape.tail + 160} L 7.5 520`}
-        fill="none"
-        stroke="#060606"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-      />
-      <path
-        d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 50}, 20 ${shape.tail + 52}, 17 ${shape.tail + 78} S 7 ${shape.tail + 120}, 7.5 ${shape.tail + 160} L 7.5 520`}
-        fill="none"
-        stroke="rgba(255,255,255,0.14)"
-        strokeWidth="1"
-        strokeLinecap="round"
-        transform="translate(-0.9 0)"
-      />
-      {[shape.tail + 170, 340, 470].map((y) => (
-        <rect key={y} x="-6.5" y={y} width="17" height="4" rx="1.5" fill="#0c0c0d" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
+      {/* The cable: out of the connector, looped once, then tied along the boom. */}
+      {[4.2, 1].map((width) => (
+        <path
+          key={width}
+          d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 44}, 16 ${shape.tail + 44}, 14 ${shape.tail + 62} S 6.5 ${shape.tail + 84}, 6.5 ${Math.min(boom - 6, shape.tail + 104)} L 6.5 ${boom - 6}`}
+          fill="none"
+          stroke={width > 2 ? '#060606' : 'rgba(255,255,255,0.14)'}
+          strokeWidth={width}
+          strokeLinecap="round"
+          transform={width > 2 ? undefined : 'translate(-0.9 0)'}
+        />
       ))}
+      {[0.45, 0.8].map((at) => {
+        const y = shape.tail + 104 + (boom - shape.tail - 120) * at;
+        return y < boom - 14 && y > shape.tail + 100 ? (
+          <rect key={at} x="-5.5" y={y} width="15" height="4" rx="1.5" fill="#0c0c0d" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
+        ) : null;
+      })}
 
       {/* Connector and strain relief on the end of the mic. */}
       <rect x="-7.5" y={shape.tail - 1} width="15" height="17" rx="2" fill={f('charcoal')} />
@@ -258,7 +255,70 @@ export function MicArt({ look }: { look: MicLook }) {
       <circle cx={half + 15} cy={clipTop + 10} r="6.5" fill={f('charcoal')} stroke="#040404" strokeWidth="0.8" />
       <circle cx={half + 15} cy={clipTop + 10} r="6.5" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.6" strokeDasharray="1.2 1.5" />
       <circle cx={half + 15} cy={clipTop + 10} r="2.2" fill="#b4b8be" />
-    </svg>
+    </g>
+  );
+}
+
+// The floor stand a boom hangs from: a tripod, an upright in two sections, the
+// clamp the boom passes through, and the boom's short tail with its
+// counterweight. Drawn about the clamp at the origin; `drop` is how far below
+// it the floor is, `turn` the boom's angle (degrees, as MicArt is turned).
+export function StandArt({ drop, turn }: { drop: number; turn: number }) {
+  const id = useId().replace(/:/g, '');
+  const u = (name: string) => `${id}-${name}`;
+  const f = (name: string) => `url(#${u(name)})`;
+  const mid = drop * 0.46;
+  return (
+    <g>
+      <defs>
+        <Metal id={u('steel')} stops={steel} />
+        <Metal id={u('charcoal')} stops={charcoal} />
+        <Metal id={u('rubber')} stops={rubber} />
+      </defs>
+      {/* Tripod: two legs out to the sides, one toward us, each on a rubber foot. */}
+      <ellipse cx="0" cy={drop + 5} rx="66" ry="7" fill="rgba(0,0,0,0.45)" />
+      {[
+        [-60, 2],
+        [60, 2],
+        [14, 13],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <path d={`M0 ${drop - 22} L${x} ${drop + y!}`} stroke="#050506" strokeWidth="7.5" strokeLinecap="round" />
+          <path d={`M0 ${drop - 22} L${x} ${drop + y!}`} stroke="#3b3d42" strokeWidth="4" strokeLinecap="round" />
+          <path d={`M${x! * 0.08} ${drop - 21.4} L${x! * 0.96} ${drop + y! - 1.6}`} stroke="rgba(255,255,255,0.22)" strokeWidth="1" strokeLinecap="round" />
+          <rect x={x! - 6} y={drop + y! - 3.5} width="12" height="8" rx="3.5" fill={f('rubber')} stroke="#000" strokeWidth="0.6" />
+        </g>
+      ))}
+      {/* The upright: a wide lower tube, a locking collar, a narrower upper one. */}
+      <rect x="-5.5" y={mid} width="11" height={drop - mid - 14} fill={f('charcoal')} />
+      <rect x="-3.6" y="6" width="7.2" height={mid} fill={f('steel')} />
+      <rect x="-7.5" y={mid - 5} width="15" height="18" rx="3" fill={f('rubber')} />
+      {[0, 4, 8].map((dy) => (
+        <rect key={dy} x="-7.5" y={mid - 1 + dy} width="15" height="0.9" fill="rgba(255,255,255,0.13)" />
+      ))}
+      <rect x="-8.5" y={drop - 30} width="17" height="16" rx="3.5" fill={f('rubber')} stroke="#000" strokeWidth="0.6" />
+      {/* The cable, off the boom and down the upright to the floor. */}
+      <path
+        d={`M5 2 C 13 ${drop * 0.2}, 4 ${drop * 0.3}, 7 ${drop * 0.5} S 9 ${drop * 0.8}, 6 ${drop - 30} L 22 ${drop + 7}`}
+        fill="none"
+        stroke="#060606"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* The boom's tail beyond the clamp, and its counterweight. */}
+      <g transform={`rotate(${turn})`}>
+        <rect x="-3.5" y="-4" width="7" height="62" fill={f('steel')} />
+        <rect x="-7.5" y="40" width="15" height="26" rx="4" fill={f('charcoal')} stroke="#040404" strokeWidth="0.7" />
+        <rect x="-7.5" y="45" width="15" height="1" fill="rgba(255,255,255,0.18)" />
+      </g>
+      {/* The clamp, with its T-handle. */}
+      <circle r="10.5" fill={f('charcoal')} stroke="#030303" strokeWidth="0.9" />
+      <circle r="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" strokeDasharray="1.4 1.8" />
+      <circle r="3.6" fill="#b4b8be" stroke="#1a1b1d" strokeWidth="0.8" />
+      <rect x="-13" y="-20" width="26" height="5.5" rx="2.7" fill={f('rubber')} stroke="#000" strokeWidth="0.5" />
+      <rect x="-2" y="-16" width="4" height="8" fill="#17181a" />
+    </g>
   );
 }
 

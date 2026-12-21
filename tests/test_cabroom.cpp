@@ -508,3 +508,84 @@ TEST_CASE("A cab fades in when its first IR arrives", "[cabroom][realtime]")
     // From once the rig has swapped in (its own short duck) to the end.
     CHECK(residualDb(out, 8 * block) < -55.0);
 }
+
+TEST_CASE("Every mic, speaker and room on the lists gives the cab a sound of its own", "[cabroom][choices]")
+{
+    // What the cab plays is the impulse response buildCabRoom makes. Two
+    // choices sound different when their responses differ: the difference's
+    // energy against the first one's, in dB. Identical is -infinity; a
+    // difference a player hears across a list is well above -30.
+    gear::RoomCache cache;
+    const auto differenceDb = [](const juce::AudioBuffer<float>& a, const juce::AudioBuffer<float>& b) {
+        const int n = std::max(a.getNumSamples(), b.getNumSamples());
+        double diff = 0.0, ref = 0.0;
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < n; ++i)
+            {
+                const double x = i < a.getNumSamples() ? a.getSample(ch, i) : 0.0;
+                const double y = i < b.getNumSamples() ? b.getSample(ch, i) : 0.0;
+                diff += (x - y) * (x - y);
+                ref += x * x;
+            }
+        REQUIRE(ref > 1.0e-6); // not a comparison of two silences
+        return 10.0 * std::log10(std::max(diff, 1.0e-30) / ref);
+    };
+    const auto allDiffer = [&](const std::vector<juce::AudioBuffer<float>>& irs) {
+        for (std::size_t a = 0; a < irs.size(); ++a)
+            for (std::size_t b = a + 1; b < irs.size(); ++b)
+            {
+                INFO("choices " << a << " and " << b);
+                CHECK(differenceDb(irs[a], irs[b]) > -30.0);
+            }
+    };
+
+    SECTION("the six mics")
+    {
+        std::vector<juce::AudioBuffer<float>> irs;
+        for (std::size_t m = 0; m < dsp::micNames().size(); ++m)
+        {
+            auto setup = defaultSetup("cab.vintage412");
+            setup.mics[0].placement.mic = static_cast<dsp::Mic>(m);
+            irs.push_back(gear::buildCabRoom(setup, cache));
+        }
+        REQUIRE(irs.size() == 6);
+        allDiffer(irs);
+    }
+    SECTION("the speakers, the cab's own among them")
+    {
+        std::vector<juce::AudioBuffer<float>> irs;
+        for (std::size_t s = 0; s < dsp::speakers().size(); ++s)
+        {
+            auto setup = defaultSetup("cab.vintage412");
+            setup.speakers.assign(setup.speakers.size(), static_cast<int>(s));
+            irs.push_back(gear::buildCabRoom(setup, cache));
+        }
+        REQUIRE(irs.size() >= 7);
+        allDiffer(irs);
+    }
+    SECTION("the eight rooms, with the room mics up")
+    {
+        std::vector<juce::AudioBuffer<float>> irs;
+        auto dry = defaultSetup("cab.vintage412");
+        const auto close = gear::buildCabRoom(dry, cache);
+        for (std::size_t r = 0; r < dsp::rooms().size(); ++r)
+        {
+            auto setup = defaultSetup("cab.vintage412");
+            setup.room = static_cast<int>(r);
+            setup.roomMuted = false;
+            irs.push_back(gear::buildCabRoom(setup, cache));
+            // And each is heard: the cab with the room differs from the cab without.
+            INFO("room " << r);
+            CHECK(differenceDb(close, irs.back()) > -30.0);
+        }
+        REQUIRE(irs.size() == 8);
+        allDiffer(irs);
+    }
+    SECTION("a room that is muted changes nothing, whichever it is")
+    {
+        auto a = defaultSetup("cab.vintage412");
+        auto b = a;
+        b.room = 5;
+        CHECK(differenceDb(gear::buildCabRoom(a, cache), gear::buildCabRoom(b, cache)) < -120.0);
+    }
+}
