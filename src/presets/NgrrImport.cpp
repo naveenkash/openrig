@@ -100,6 +100,8 @@ const GearMap kGear[] = {
     {"controlroompro", Role::Cab, ""},
     {"matchedcabinet", Role::Cab, ""},
     {"matchedcabinetpro", Role::Cab, ""},
+    {"freak", Role::Effect, "rack.ringmod"},
+    {"stereotune", Role::Effect, "rack.enhancer"},
     {"cabinetsmics", Role::Cab, ""},
     {"cabpanel", Role::Cab, ""},
     // Drive.
@@ -226,35 +228,36 @@ struct Carry
 const std::vector<Carry>& carriesFor(const std::string& type)
 {
     static const std::vector<Carry> amp = {
-        {"gain", {"gain", "overdrive", "drive", "pregain", "lead", "volume"}},
-        {"bass", {"bass"}},
-        {"middle", {"middle", "mid"}},
+        {"gain", {"gain", "preamp", "preampvolume", "overdrive", "drive", "pregain", "lead", "volume"}},
+        {"bass", {"bass", "low"}},
+        {"middle", {"middle", "mid", "midrange"}},
         {"treble", {"treble"}},
         {"presence", {"presence"}},
         {"depth", {"depth", "resonance"}},
-        {"master", {"master", "mastervolume"}},
+        {"master", {"master", "mastervolume", "postgain", "volume"}},
     };
     static const std::map<std::string, std::vector<Carry>> byType = {
-        {"overdrive", {{"drive", {"drive", "gain", "distortion", "fuzz", "sustain", "boost"}}, {"tone", {"tone", "filter"}}, {"level", {"volume", "level", "output"}}}},
-        {"compressor", {{"sustain", {"sustain", "compression"}}}},
+        {"overdrive", {{"drive", {"drive", "gain", "distortion", "fuzz", "sustain", "boost", "overdrive", "harmonics"}}, {"tone", {"tone", "filter"}}, {"level", {"volume", "level", "output"}}}},
+        {"compressor", {{"sustain", {"sustain", "compression", "compress"}}}},
+        {"rack.opto", {{"peakReduction", {"peakred"}}}},
         {"wah", {{"pedal", {"pedal", "wah"}}}},
         {"volume", {{"position", {"volume", "pedal"}}}},
         {"chorus", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
-        {"rack.ensemble", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
-        {"rack.phaser", {{"depth", {"depth", "intensity"}}, {"feedback", {"feedback", "resonance"}}, {"mix", {"mix", "drywet"}}}},
-        {"rack.flanger", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.ensemble", {{"depth", {"depth", "intensity", "amount"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.phaser", {{"depth", {"depth", "intensity", "amount"}}, {"feedback", {"feedback", "resonance"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.flanger", {{"depth", {"depth", "intensity", "amount"}}, {"mix", {"mix", "drywet"}}}},
         {"rack.rotary", {{"mix", {"mix", "drywet"}}}},
         {"rack.autopan", {{"depth", {"depth", "intensity"}}}},
-        {"rack.ringmod", {{"mix", {"mix", "drywet"}}}},
+        {"rack.ringmod", {{"mix", {"mix", "drywet", "dw"}}}},
         {"rack.pitch", {{"mix", {"mix", "drywet"}}}},
-        {"rack.filter", {{"resonance", {"resonance"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.filter", {{"resonance", {"resonance", "res"}}, {"mix", {"mix", "drywet"}}}},
         {"delay", {{"feedback", {"feedback"}}, {"mix", {"mix", "wet", "drywet"}}}},
-        {"rack.stereodelay", {{"feedback", {"feedback"}}, {"cross", {"crossfeedback"}}, {"mix", {"wet", "mix", "drywet"}}}},
+        {"rack.stereodelay", {{"feedback", {"feedback", "feedbackl", "feedbackleft"}}, {"cross", {"crossfeedback", "xfb"}}, {"mix", {"wet", "mix", "drywet"}}}},
         {"rack.tapeecho", {{"feedback", {"feedback"}}, {"wow", {"warble"}}, {"mix", {"echovolume", "mix", "drywet"}}}},
         {"reverb", {{"mix", {"mix", "wet", "drywet"}}}},
         {"rack.hall", {{"mix", {"mix", "wet", "drywet"}}}},
         {"rack.plate", {{"mix", {"mix", "wet", "drywet"}}}},
-        {"rack.shimmer", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.shimmer", {{"shimmer", {"shimmer", "ice"}}, {"mix", {"mix", "wet", "drywet"}}}},
     };
     static const std::vector<Carry> none;
     if (type.rfind("amp.", 0) == 0)
@@ -301,17 +304,38 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
     if (made == nullptr)
         return block;
     const auto& set = made->params();
+    // What drives an amp isn't always called Gain. Amps with a knob per
+    // channel and a switch between them: the switch says which is heard.
+    // Amps whose two channels are both always on: the louder one.
+    static const std::map<std::string, std::pair<const char*, const char*>> switched = {
+        {"hotsolo", {"normal", "overdrive"}}, {"superfast100", {"normal", "overdrive"}}, {"van51", {"rhythm", "lead"}}};
+    static const std::map<std::string, std::pair<const char*, const char*>> blended = {
+        {"acbox", {"nvolume", "bvolume"}},     {"coolplex", {"brightvolume", "warmvolume"}}, {"highwhite", {"normal", "brilliant"}},
+        {"hotplex", {"volumei", "volumeii"}},  {"plex", {"volumei", "volumeii"}},            {"tweeddelight", {"bright", "normal"}},
+        {"tweedman", {"bright", "normal"}}};
+    std::vector<std::string> used; // a knob in the file sets one knob here
     for (const auto& carry : carries)
     {
         std::vector<const char*> from = carry.from;
-        // This amp has a knob per channel; the switch says which one is heard.
-        if (c.id == "hotsolo" && std::strcmp(carry.to, "gain") == 0)
-            from = {param(c, "channel", 1.0) < 0.5 ? "normal" : "overdrive"};
+        if (std::strcmp(carry.to, "gain") == 0)
+        {
+            if (const auto sw = switched.find(c.id); sw != switched.end())
+            {
+                // Older files spell this amp's switch and its two knobs differently.
+                const bool lead = param(c, "channel", param(c, "leadchannel", 1.0)) >= 0.5;
+                from = {lead ? sw->second.second : sw->second.first};
+                if (c.id == "van51")
+                    from.push_back(lead ? "leadpregain" : "rhythmpregain");
+            }
+            else if (const auto bl = blended.find(c.id); bl != blended.end())
+                from = {param(c, bl->second.first, 0.0) >= param(c, bl->second.second, 0.0) ? bl->second.first : bl->second.second};
+        }
         for (const auto* name : from)
         {
             const auto it = c.params.find(name);
-            if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0))
+            if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0) || std::find(used.begin(), used.end(), name) != used.end())
                 continue;
+            used.emplace_back(name);
             for (int i = 0; i < set.size(); ++i)
                 if (set.spec(i).id == carry.to)
                 {
@@ -515,6 +539,9 @@ struct Builder
             {
                 if (hasCab)
                 {
+                    // The older cabinet component is written as one unit and a panel for each of its cabinets.
+                    if (c->id == "cabpanel")
+                        continue;
                     line(K::Skipped, *c, label, "OpenRig has one cab on each path");
                     continue;
                 }
@@ -690,6 +717,20 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
         }
     };
     read(*list, 0);
+    // The rack's fixed parts include one that holds effects after everything
+    // else ("Master FX" in version 5, "Global FX" since).
+    const std::size_t rackCount = all.size();
+    if (const auto* fixed = rack->getChildByName("fix-components"))
+        for (const auto* part : fixed->getChildWithTagNameIterator("fix-component"))
+        {
+            const auto name = key(part->getStringAttribute("name"));
+            if (name != "globalfx" && name != "masterfx")
+                continue;
+            if (const auto* complete = part->getChildByName("complete"))
+                read(*complete, 0);
+        }
+    std::vector<Component> global(std::make_move_iterator(all.begin() + static_cast<std::ptrdiff_t>(rackCount)), std::make_move_iterator(all.end()));
+    all.resize(rackCount);
 
     // The three kinds of split (plain, by frequency, mid/side) are written the
     // same way; OpenRig has the plain one.
@@ -786,6 +827,17 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             report.lines.push_back({K::Note, "", "A split inside a split was flattened into the path it sat on."});
     }
 
+    // What the fixed section holds comes after everything, where OpenRig has its master effects.
+    for (const auto& c : global)
+    {
+        if (opens(c.id) || second(c.id) || closes(c.id))
+            continue;
+        if (isAmp(c) || isCabLike(c))
+            build.line(K::Skipped, c, "", "it sits after the whole rack, where OpenRig has effects only");
+        else
+            build.effect(c, {"master"}, "");
+    }
+
     const bool anything = std::any_of(report.lines.begin(), report.lines.end(),
                                       [](const ImportLine& l) { return l.kind == K::Carried || l.kind == K::Substituted; });
     if (!anything)
@@ -795,6 +847,7 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
     }
     report.lines.push_back({K::Note, "", "Knobs are carried over by position. Times, frequencies, EQ bands and thresholds are left at OpenRig's defaults."});
     report.lines.push_back({K::Note, "", "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear."});
+    report.lines.push_back({K::Note, "", "Check the output level before playing loud: the same knob positions can be much louder here than in the original."});
 
     rig["zones"] = std::move(build.zones);
     out.rig = std::move(rig);
@@ -804,9 +857,22 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
         out.info.name = meta->getStringAttribute("preset-name").trim().toStdString();
         out.info.author = meta->getStringAttribute("preset-author").trim().toStdString();
     }
+    // The metronome's tempo is the one setting the file holds as a plain number.
+    if (const auto* fixed = rack->getChildByName("fix-components"))
+        for (const auto* part : fixed->getChildWithTagNameIterator("fix-component"))
+            if (const auto* preset = part->getChildByName("preset-part"))
+                if (const auto* metronome = preset->getChildByName("metronom-preset-part"))
+                    for (const auto* p : metronome->getChildWithTagNameIterator("parameter"))
+                        if (const double bpm = p->getDoubleAttribute("value"); p->getStringAttribute("name") == "Tempo" && bpm >= 20.0 && bpm <= 400.0)
+                            out.info.tempo = std::round(bpm * 100.0) / 100.0;
     out.info.description = "Imported from a Guitar Rig preset and rebuilt from OpenRig's gear.";
     out.info.tags = {"Imported"};
     out.report = std::move(report);
+    if (out.info.tempo > 0.0)
+    {
+        const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const ImportLine& l) { return l.kind == K::Note; });
+        out.report.lines.insert(firstNote, {K::Carried, "Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM, as in the file"});
+    }
     out.report.name = out.info.name;
     return true;
 }

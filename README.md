@@ -127,7 +127,7 @@ Standard and Lite captures run comfortably; larger ones use more CPU.
 
 Keep the files in `Documents/OpenRig` (for example `Documents/OpenRig/Captures` and `Documents/OpenRig/IRs`). If a preset refers to a file that has moved, OpenRig searches that folder for it by name and by content.
 
-Guitar Rig rack presets (`.ngrr`, from version 5 or 7) and AmpliTube 5 presets (`.at5p`) can be imported from the Preset Browser. OpenRig rebuilds the preset from its own gear, in the same order, and tells you what each part became. It is a starting point, not the same sound: the amps and effects themselves are different, and the result can be louder or quieter than the original. An impulse response stored inside a `.ngrr` file is kept and loaded as the cab. Presets from other apps can't be imported.
+Guitar Rig rack presets (`.ngrr`, from version 5, 6 or 7) and AmpliTube 5 presets (`.at5p`) can be imported from the Preset Browser. OpenRig rebuilds the preset from its own gear, in the same order, and tells you what each part became. It is a starting point, not the same sound: the amps and effects themselves are different, and the result can be louder or quieter than the original. An impulse response stored inside a `.ngrr` file is kept and loaded as the cab. Presets from other apps can't be imported.
 
 ## Build from source
 

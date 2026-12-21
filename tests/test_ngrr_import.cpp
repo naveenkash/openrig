@@ -240,7 +240,9 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     CHECK(count(out.report, K::Skipped) == 1); // the unknown one; the looper, off, isn't worth a line
     const auto skipped = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const auto& l) { return l.kind == K::Skipped; });
     CHECK(skipped->source == "Some Future Thing");
-    CHECK(out.report.lines.back().text.find("won't sound the same") != std::string::npos);
+    REQUIRE(out.report.lines.size() >= 2);
+    CHECK(out.report.lines[out.report.lines.size() - 2].text.find("won't sound the same") != std::string::npos);
+    CHECK(out.report.lines.back().text.find("Check the output level") != std::string::npos);
     CHECK(out.info.name == "From The File");
     CHECK(out.info.author == "Someone");
 
@@ -266,6 +268,77 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     CHECK(banded.rig["chainType"] == "split2");
     CHECK(types(banded.rig, "b0.amp") == std::vector<std::string>{"amp.deepwell"});
     CHECK(types(banded.rig, "b1.amp") == std::vector<std::string>{"amp.amberline"});
+
+    // The fixed section that holds effects after the whole rack ("Global FX"; "Master FX" in older files) goes to the
+    // master zone, and the metronome's tempo, the one plain number in the file, is the preset's.
+    {
+        const std::string fixed = "<fix-components num-items=\"2\"><fix-component id=\"12000\" name=\"Metronome\"><complete/><preset-part>"
+                                  "<metronom-preset-part><parameter id=\"Tmp\" name=\"Tempo\" value=\"109.999992\"/></metronom-preset-part></preset-part>"
+                                  "</fix-component><fix-component id=\"99000\" name=\"Global FX\"><complete><component id=\"99000\" name=\"Global FX\">"
+                                  "<component-audio version=\"2\"/><component-container num-components=\"2\"><component-data component-id=\"1\">" +
+                                  component("Raum", {{"Mix", 0.25}}) + "</component-data><component-data component-id=\"2\">" + component("Plex", {}) +
+                                  "</component-data></component-container></component></complete><preset-part/></fix-component></fix-components>";
+        auto text = rack(component("Skreamer", {}) + component("Lead 800", {{"Preamp", 0.7}, {"Master", 0.3}}) + component("Twin Delay", {}));
+        const std::string empty = "<fix-components num-items=\"0\"/>";
+        REQUIRE(text.find(empty) != std::string::npos);
+        text.replace(text.find(empty), empty.size(), fixed);
+        presets::ImportedPreset global;
+        REQUIRE(presets::ngrrToRig(text, scratch.dir, global, error));
+        CHECK(types(global.rig, "pre") == std::vector<std::string>{"overdrive"});
+        CHECK(types(global.rig, "b0.loop") == std::vector<std::string>{"rack.stereodelay"});
+        CHECK(types(global.rig, "master") == std::vector<std::string>{"rack.hall"});
+        CHECK(global.rig["zones"]["master"][0]["params"]["mix"].get<double>() == Approx(25.0));
+        CHECK(types(global.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+        CHECK(global.rig["zones"]["b0.amp"][0]["params"]["gain"].get<double>() == Approx(7.0)); // this amp's gain is its Preamp
+        CHECK(global.rig["zones"]["b0.amp"][0]["params"]["master"].get<double>() == Approx(3.0));
+        CHECK(global.info.tempo == Approx(110.0));
+        bool tempoLine = false, ampLeftOut = false;
+        for (const auto& l : global.report.lines)
+        {
+            tempoLine = tempoLine || (l.source == "Tempo" && l.text.find("110") == 0);
+            ampLeftOut = ampLeftOut || (l.source == "Plex" && l.kind == presets::ImportLine::Kind::Skipped);
+        }
+        CHECK(tempoLine);
+        CHECK(ampLeftOut);
+    }
+
+    // What drives an amp: the louder of two channels that are both always on; the channel the switch selects; and a
+    // volume is the gain on an amp with nothing else, the master on one that has a gain.
+    {
+        const auto gainOf = [&](const std::string& components) {
+            presets::ImportedPreset p;
+            REQUIRE(presets::ngrrToRig(rack(components), scratch.dir, p, error));
+            return p.rig["zones"]["b0.amp"][0]["params"];
+        };
+        CHECK(gainOf(component("Plex", {{"Volume I", 0.2}, {"Volume II", 0.8}}))["gain"].get<double>() == Approx(8.0));
+        CHECK(gainOf(component("High White", {{"Normal", 0.6}, {"Brilliant", 0.1}, {"Master", 0.4}}))["gain"].get<double>() == Approx(6.0));
+        CHECK(gainOf(component("Van 51", {{"Rhythm", 0.3}, {"Lead", 0.9}, {"Channel", 0}, {"Post Gain", 0.5}}))["gain"].get<double>() == Approx(3.0));
+        CHECK(gainOf(component("Van 51", {{"Rhythm", 0.3}, {"Lead", 0.9}, {"Channel", 1}, {"Post Gain", 0.5}}))["master"].get<double>() == Approx(5.0));
+        // Names as older files spell them.
+        CHECK(gainOf(component("Van 51", {{"Rhythm Pre Gain", 0.3}, {"Lead Pre Gain", 0.9}, {"LeadChannel", 1}}))["gain"].get<double>() == Approx(9.0));
+        CHECK(gainOf(component("Van 51", {{"Rhythm Pre Gain", 0.3}, {"Lead Pre Gain", 0.9}, {"LeadChannel", 0}}))["gain"].get<double>() == Approx(3.0));
+        const auto jump = gainOf(component("Jump", {{"Pre Amp Volume", 0.6}, {"Master Volume", 0.2}}));
+        CHECK(jump["gain"].get<double>() == Approx(6.0));
+        CHECK(jump["master"].get<double>() == Approx(2.0));
+        const auto jazz = gainOf(component("Jazz Amp", {{"Volume", 0.4}}));
+        CHECK(jazz["gain"].get<double>() == Approx(4.0));
+        CHECK_FALSE(jazz.contains("master")); // one knob in the file sets one knob here
+        const auto rage = gainOf(component("Bass Rage", {{"Gain", 0.2}, {"Volume", 0.9}, {"Midrange", 0.3}}));
+        CHECK(rage["gain"].get<double>() == Approx(2.0));
+        CHECK(rage["master"].get<double>() == Approx(9.0));
+        CHECK(rage["middle"].get<double>() == Approx(3.0));
+    }
+
+    // The older cabinet component is one unit and a panel per cabinet: one cab here, and nothing reported as left out.
+    {
+        presets::ImportedPreset legacy;
+        REQUIRE(presets::ngrrToRig(rack(component("Twang Reverb", {}) + component("Cabinets &amp; Mics", {}) + component("CabPanel", {}) + component("CabPanel", {}) +
+                                        component("Freak", {}) + component("Stereo Tune", {})),
+                                   scratch.dir, legacy, error));
+        CHECK(types(legacy.rig, "b0.cab").size() == 1);
+        CHECK(types(legacy.rig, "b0.post") == std::vector<std::string>{"rack.ringmod", "rack.enhancer"});
+        CHECK(count(legacy.report, presets::ImportLine::Kind::Skipped) == 0);
+    }
 
     // Nothing recognisable is an error, not an empty preset.
     presets::ImportedPreset none;
