@@ -343,7 +343,8 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
       x: r.left,
       y: r.bottom + 4,
       items: [
-        ...family.slice(0, 14).map((g) => ({ label: `Swap for ${g.name}`, action: () => void rig.replaceGear(unit.id, g.type) })),
+        // A rack module's models are in its slot menu (the name under it), so its own menu stays short.
+        ...(asRack ? [] : family.slice(0, 14).map((g) => ({ label: `Swap for ${g.name}`, action: () => void rig.replaceGear(unit.id, g.type) }))),
         { label: unit.bypass ? 'Turn on' : 'Bypass', action: () => rig.setBypass(unit.id, !unit.bypass) },
         { label: 'Reset to defaults', action: () => rig.resetNode(unit.id) },
         ...modelMenuItems(unit, clipboardType),

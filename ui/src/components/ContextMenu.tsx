@@ -24,7 +24,8 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
     };
   }, [onClose]);
   const left = Math.min(x, window.innerWidth - 200);
-  const top = Math.min(y, window.innerHeight - items.length * 30 - 16);
+  // Never above the window: a list too long for it scrolls instead.
+  const top = Math.max(6, Math.min(y, window.innerHeight - items.length * 34 - 16));
   // Portalled to the body: a scaled ancestor (the Gear View stage) would
   // otherwise become the containing block for position: fixed.
   return createPortal(

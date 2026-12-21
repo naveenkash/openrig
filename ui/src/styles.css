@@ -1127,8 +1127,15 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* A knob stands off the plate: its shadow falls down and to the right. */
 .module .knob__dial { filter: drop-shadow(2.5px 5px 3.5px rgba(0, 0, 0, 0.5)); }
 .knob__ticks circle { fill: var(--ink); opacity: 0.78; }
-.module .choice__buttons { flex-wrap: wrap; justify-content: center; max-width: 160px; }
-.module .choice__button { font-size: 10px; padding: 3px 6px; }
+/* A selector takes a row of the module to itself, its options on one line: two side by side would run into each other. */
+.module__switches .choice { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.module .choice__buttons { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.module .choice__button { flex: 1 0 auto; }
+.module .choice__button { font-size: 9.5px; padding: 4px 5px; white-space: nowrap; letter-spacing: 0.02em; }
+.module__switches { row-gap: 10px; }
+/* On a wide panel there is room for selectors side by side. */
+.module[style*='--span: 2'] .module__switches .choice { flex: 0 0 auto; }
+.module[style*='--span: 2'] .module__switches { column-gap: 18px; }
 .module .rack-sliders { padding: 10px 8px 6px; }
 .module[style*='--span: 3'] .module__body { flex-direction: row; justify-content: center; gap: 14px; }
 .module[style*='--span: 3'] .module__dials { width: auto; grid-template-columns: 1fr; }
@@ -1320,15 +1327,17 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 6px 12px rgba(0, 0, 0, 0.6);
 }
 .chain__types {
-  display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 6px 7px; border-right: 1px solid #000;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 12px; border-right: 1px solid #000;
   box-shadow: var(--bevel);
 }
+/* The layout keys: flat grey with a white arrow; the one in use is dark, its arrow lit. */
 .chain-type {
-  width: 36px; height: 27px; border-radius: 5px; border: 0; cursor: pointer; display: grid; place-items: center;
-  background: linear-gradient(#26282d, #1a1b1f); color: var(--muted);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px #000;
+  width: 44px; height: 36px; border-radius: 3px; border: 0; cursor: pointer; display: grid; place-items: center; padding: 0;
+  background: #3b3c40; color: #f2f2f2; transition: background-color 0.12s, color 0.12s;
 }
-.chain-type.is-on { color: var(--path); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px #5a4511, 0 0 8px rgba(242, 193, 78, 0.25); }
+.chain-type:hover { background: #47484d; }
+.chain-type.is-on { background: #131416; color: #f6a623; }
+.chain-type.is-on svg { filter: drop-shadow(0 0 4px rgba(246, 166, 35, 0.6)); }
 .chain-type:disabled { opacity: 0.35; cursor: default; }
 .chain__scroll { flex: 1; overflow-x: auto; overflow-y: hidden; min-width: 0; }
 /* Everything hangs from one straight main cable, the spine: gear sits on
@@ -1341,34 +1350,37 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .chain--compact .chain__path { --spine: 33px; --pad-top: 12px; }
 /* The signal path: lit lines in one drawn layer under the gear (ChainView's Wires). Each is a soft glow, a core and a fine highlight. */
 .wires { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
-.wire { --c: #f6b436; --hi: #fff0c2; }
-.wire--branch { --c: #ff6a2b; --hi: #ffd9c2; }
+.wire { --c: #f6a623; --hi: #ffe2ad; }
+.wire--branch { --c: #ff5a26; --hi: #ffd0bd; }
 .wire--di { --c: #3894ff; --hi: #d3e8ff; }
 /* Square ends: a line stops exactly on the line it joins, with no cap standing proud of it. */
 .wire path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
-.wire__glow { stroke: var(--c); stroke-width: 11; opacity: 0.2; }
-.wire__core { stroke: var(--c); stroke-width: 3; filter: drop-shadow(0 0 3px var(--c)); }
-.wire__shine { stroke: var(--hi); stroke-width: 1; opacity: 0.75; }
-.wire .wire__head { fill: var(--c); stroke: var(--c); stroke-width: 1.5; }
-.wire .wire__head-glow { fill: var(--c); stroke: var(--c); stroke-width: 8; opacity: 0.2; }
+.wire__glow { stroke: var(--c); stroke-width: 8; opacity: 0.16; }
+.wire__core { stroke: var(--c); stroke-width: 2; filter: drop-shadow(0 0 2.5px var(--c)); }
+.wire__shine { stroke: var(--hi); stroke-width: 0.6; opacity: 0.6; }
+/* A small sharp arrowhead on the line, lit like it. */
+.wire .wire__head { fill: var(--hi); stroke: var(--c); stroke-width: 1; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--c)); }
 /* A path that isn't heard (the DI while it's muted in the mixer): the line is there, unlit. */
-.wire.is-off { --c: #2c527f; }
+.wire.is-off { --c: #3a5f8f; }
 .wire.is-off .wire__glow, .wire.is-off .wire__shine { display: none; }
 .wire.is-off .wire__core { filter: none; }
-.chain__path > .chain-icon { margin-top: calc(var(--spine) - 26px); }
-.chain-icon {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 40px; height: 52px;
-  border-radius: 8px; padding: 5px 7px; cursor: pointer; color: var(--muted); position: relative; z-index: 1;
-  font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
-  background: #141518; border: 0;
-  box-shadow: inset 0 0 0 1.5px #5d6068, 0 0 0 3px #0d0e10, 0 3px 6px rgba(0, 0, 0, 0.6);
+/* The boxes on the line (tuner, DI, split, mixer): a thin grey outline round a glyph, sitting on whichever line they belong to. */
+.chain-icon, .di-chip {
+  flex: none; width: 46px; height: 46px; margin-top: calc(var(--cable-y, var(--spine)) - 23px); box-sizing: border-box; display: grid; place-items: center; padding: 0;
+  border-radius: 7px; cursor: pointer; color: #8d9097; position: relative; z-index: 1;
+  background: #111214; border: 1.5px solid #6b6e75; transition: color 0.12s, border-color 0.12s, box-shadow 0.12s;
 }
-.chain-icon:hover { color: var(--text); }
-/* Room for the arrowheads after the input and before the output. */
-.wires + .chain-icon--jack { margin-right: 12px; }
-.chain-icon--jack:last-child { margin-left: 14px; }
-.chain-icon--tuner.is-on { color: #6dff7c; box-shadow: inset 0 0 0 1.5px #4de35f, 0 0 0 3px #0d0e10, 0 0 12px rgba(77, 227, 95, 0.45); }
-.chain-icon.is-selected { color: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1.5px var(--select), 0 0 14px rgba(242, 193, 78, 0.35); }
+.chain-icon:hover, .di-chip:hover { color: #e6e6e6; border-color: #a3a6ad; }
+.chain-icon--split { cursor: default; }
+.chain-icon--split:hover { color: #8d9097; border-color: #6b6e75; }
+/* The two ends are bare glyphs, with room beside them for the line's arrowheads. */
+.chain-icon--jack { background: none; border-color: transparent; color: #8d9097; width: 40px; }
+.chain-icon--jack:hover { border-color: transparent; }
+.wires + .chain-icon--jack { margin-right: 20px; }
+.chain-icon--jack:last-child { margin-left: 18px; }
+.chain-icon--tuner.is-on { color: #6dff7c; border-color: #4de35f; box-shadow: 0 0 10px rgba(77, 227, 95, 0.4); }
+.chain-icon.is-selected { color: #fff; border-color: var(--select); box-shadow: 0 0 10px rgba(242, 193, 78, 0.35); }
+.chain-icon--jack.is-selected { color: var(--select); border-color: transparent; box-shadow: none; }
 
 .zone {
   display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 5px 8px 6px; border-radius: 10px;
@@ -1433,16 +1445,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .lane--branch > .lane__tag { background: linear-gradient(#ffd2a6, var(--branch)); }
 
-/* The DI box on the main line: blue while the DI is heard. */
-.di-chip {
-  position: relative; z-index: 1; flex: none; margin-top: calc(var(--cable-y) - 20px); width: 40px; height: 40px; display: grid; place-items: center;
-  border: 0; border-radius: 6px; cursor: pointer; font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #4b6f99;
-  background: #10141a; box-shadow: inset 0 0 0 1.5px #2b4666, 0 0 0 3px #0d0e10;
-}
-.di-chip.is-on { color: #5aa9ff; box-shadow: inset 0 0 0 1.5px #3d97ff, 0 0 0 3px #0d0e10, 0 0 12px rgba(50, 140, 255, 0.5); text-shadow: 0 0 8px rgba(50, 140, 255, 0.6); }
-.di-chip:hover { color: #cfe6ff; }
-.di-chip.is-selected { box-shadow: inset 0 0 0 2px #8fc4ff, 0 0 0 3px #0d0e10, 0 0 14px rgba(50, 140, 255, 0.7); }
-.chain-icon--mixer span { font-size: 11px; }
+/* The DI box: grey like the others while the DI is muted, blue while it is heard. */
+.di-chip { font-family: var(--display); font-size: 21px; font-weight: 800; letter-spacing: 0.02em; }
+.di-chip.is-on { color: #4a9eff; border-color: #3d97ff; box-shadow: 0 0 10px rgba(50, 140, 255, 0.45); text-shadow: 0 0 8px rgba(50, 140, 255, 0.55); }
+.di-chip.is-selected { border-color: #8fc4ff; box-shadow: 0 0 12px rgba(50, 140, 255, 0.6); }
 
 /* ------------------------------------------------------------- mixer */
 
@@ -1831,14 +1837,17 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* ------------------------------------------------------------- menu */
 
 .menu {
-  position: fixed; z-index: 100; min-width: 190px; padding: 4px; border-radius: 8px;
+  position: fixed; z-index: 100; min-width: 190px; padding: 5px; border-radius: 8px; max-height: calc(100vh - 12px); overflow-y: auto; box-sizing: border-box;
   background: rgba(32, 34, 39, 0.97); backdrop-filter: blur(10px);
   box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.6);
 }
 .menu__item { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
-.menu__item:hover, .menu__item:focus { background: #f2c14e; color: #1c1503; outline: none; }
+.menu__item + .menu__item { margin-top: 3px; }
+/* One row lit at a time: the one under the pointer, or the one the keyboard is on. */
+.menu__item:hover, .menu__item:focus-visible { background: #f2c14e; color: #1c1503; outline: none; }
+.menu__item:focus { outline: none; }
 .menu__item.is-danger { color: #ff8a8a; }
-.menu__item.is-danger:hover, .menu__item.is-danger:focus { background: #b3302c; color: #fff; }
+.menu__item.is-danger:hover, .menu__item.is-danger:focus-visible { background: #b3302c; color: #fff; }
 .menu__item:disabled { opacity: 0.4; }
 .menu__heading {
   padding: 8px 10px 3px; font-family: var(--display); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
@@ -1851,15 +1860,17 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .slot-menu__main .menu__item { padding: 7px 12px 7px 26px; font-size: 14px; }
 .slot-menu__row { display: flex !important; align-items: center; gap: 0; }
 .slot-menu__row > span { margin-right: auto; padding-right: 18px; }
-.slot-menu__row.is-open:not(:hover):not(:focus) { background: rgba(255, 255, 255, 0.08); }
+.slot-menu__row.is-open:not(:hover):not(:focus-visible) { background: rgba(255, 255, 255, 0.08); }
 .slot-menu__rule { height: 1px; margin: 4px 8px; background: rgba(255, 255, 255, 0.12); }
 .slot-menu .menu__item.is-current::before { margin: 0 9px 0 -16px; }
 .slot-menu .menu.slot-menu__list { position: absolute; left: calc(100% + 3px); min-width: 210px; max-height: 70vh; overflow-y: auto; }
 .slot-menu--flip .menu.slot-menu__list { left: auto; right: calc(100% + 3px); }
 .slot-menu__list .menu__item { padding: 7px 12px 7px 26px; font-size: 14px; white-space: nowrap; }
 .menu__item.is-current { color: #f4e3b5; }
+/* On the highlight the marked row reads dark like any other. */
+.menu__item.is-current:hover, .menu__item.is-current:focus-visible { color: #1c1503; }
 .menu__item.is-current::before { content: '●'; font-size: 7px; vertical-align: 2px; margin: 0 7px 0 -3px; color: var(--path); }
-.menu__item.is-current:hover::before, .menu__item.is-current:focus::before { color: #1c1503; }
+.menu__item.is-current:hover::before, .menu__item.is-current:focus-visible::before { color: #1c1503; }
 .preset-menu { padding: 0; display: flex; flex-direction: column; max-width: 360px; }
 .preset-menu__list { max-height: min(60vh, 520px); overflow-y: auto; padding: 4px; }
 .preset-menu__actions {

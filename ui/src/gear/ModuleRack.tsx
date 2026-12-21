@@ -22,14 +22,20 @@ interface ModuleProps {
 // Many-position choices are rotary switches, so they sit with the knobs.
 const isDial = (p: ParamInfo) => p.kind === 'continuous' || (p.kind === 'choice' && (p.choices?.length ?? 0) > 4);
 
-// How many slot widths a unit's panel takes: a bank of sliders or more than
-// eight knobs doesn't fit one.
+// How many slot widths a unit's panel takes: a bank of sliders doesn't fit
+// one, nor do more rows of knobs and switches than the panel is tall.
 function spanOf(node: NodeInfo): number {
   const look = lookFor(node.type, node.category);
   if (look.sliders) return 3;
   const dials = node.params.filter(isDial).length;
+  const rest = node.params.filter((p) => !isDial(p));
+  // Knobs go two to a row; each selector takes a row to itself, and the toggles share one.
   // A glass face shows each knob's value under it, so its rows are taller.
-  return dials > (look.face === 'glass' ? 6 : 8) ? 2 : 1;
+  const rows =
+    (dials <= 2 ? dials * 1.1 : Math.ceil(dials / 2)) * (look.face === 'glass' ? 1.3 : 1) +
+    rest.filter((p) => p.kind === 'choice').length * 0.55 +
+    (rest.some((p) => p.kind !== 'choice') ? 0.6 : 0);
+  return rows > 4.2 ? 2 : 1;
 }
 
 function ModuleScrews() {
@@ -93,7 +99,8 @@ export function RackModule({ node, selected, onSelect, onMenu }: ModuleProps) {
         )}
         {switches.length > 0 && (
           <div className="module__switches">
-            {switches.map((p) =>
+            {/* The toggles share a row; each selector then has one to itself. */}
+            {[...switches.filter((p) => p.kind !== 'choice'), ...switches.filter((p) => p.kind === 'choice')].map((p) =>
               p.kind === 'choice' ? <ChoiceSelector key={p.id} param={p} onChange={set(p)} /> : <ToggleSwitch key={p.id} param={p} onChange={set(p)} />,
             )}
           </div>

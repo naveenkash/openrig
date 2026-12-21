@@ -84,6 +84,11 @@ export function ChainView() {
   const body = (
     <>
       {split && zoneEl(split)}
+      {branches > 1 && type !== 'parallel' && (
+        <span className="chain-icon chain-icon--split" title="The signal splits here into the paths below" aria-hidden="true">
+          <SplitIcon />
+        </span>
+      )}
       {branches > 1 ? (
         <Lanes>
           {Array.from({ length: branches }, (_, b) => (
@@ -188,7 +193,6 @@ export function ChainView() {
             title="Mixer"
           >
             <MixerIcon />
-            <span>MIX</span>
           </button>
           {zoneEl(master)}
           <Endpoint label="OUT" selected={rig.selection.kind === 'output'} onClick={() => rig.select({ kind: 'output' })} />
@@ -357,14 +361,18 @@ function Wires() {
         });
       }
 
-      wires.push({ tone: 'main', d: `M${input.cx} ${mainY} L${output.cx} ${mainY}` });
+      // The main line: out of the lead's plug, into the loudspeaker, an arrowhead at each end.
+      const start = px(input.right + 5);
+      const end = px(output.left - 15);
+      wires.push({ tone: 'main', d: `M${start + 6} ${mainY} L${end + 2} ${mainY}` });
       const next = {
         w: Math.ceil(root.scrollWidth),
         h: Math.ceil(root.scrollHeight),
         wires,
+        // An arrowhead in the middle of the gap after the input and of the one before the output.
         heads: [
-          [input.right + 5, mainY],
-          [output.left - 14, mainY],
+          [start, mainY],
+          [end, mainY],
         ] as [number, number][],
       };
       setDrawn((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -404,8 +412,7 @@ function Wires() {
       ))}
       {drawn.heads.map(([x, y], i) => (
         <g key={`h${i}`} className="wire wire--main">
-          <path className="wire__head-glow" d={`M${x} ${y - 6} L${x + 9} ${y} L${x} ${y + 6} Z`} />
-          <path className="wire__head" d={`M${x} ${y - 6} L${x + 9} ${y} L${x} ${y + 6} Z`} />
+          <path className="wire__head" d={`M${x} ${y - 5} L${x + 9} ${y} L${x} ${y + 5} Z`} />
         </g>
       ))}
     </svg>
@@ -543,63 +550,83 @@ function isOutsideChain(x: number, y: number): boolean {
   return y < chain.top - 20 || y > chain.bottom + 20;
 }
 
+// The two ends of the path: a lead coming in, a loudspeaker going out. No box: they are not gear.
 function Endpoint({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       className={`chain-icon chain-icon--jack${selected ? ' is-selected' : ''}`}
       onClick={onClick}
+      aria-label={label === 'IN' ? 'Input' : 'Output'}
       title={label === 'IN' ? 'Input' : 'Output'}
     >
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
         {label === 'IN' ? (
-          // A jack plug: sleeve, ring, tip.
-          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="2.5" y="8" width="8" height="8" rx="2" />
-            <path d="M10.5 10h5v4h-5M15.5 11h3.2l2.3 1-2.3 1h-3.2M13 10v4" />
+          // A lead: its plug at the top right, the cable doubling back under it.
+          <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M13 9.5H9.5a5 5 0 0 0 0 10h13a4.2 4.2 0 0 1 0 8.4H6" strokeWidth="2.2" />
+            <rect x="13" y="6.6" width="9" height="5.8" rx="1.6" fill="currentColor" stroke="none" />
+            <path d="M22 9.5h4.6" strokeWidth="2.6" />
           </g>
         ) : (
-          // A loudspeaker.
-          <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3.5 9.5h3.2L11.5 5.5v13L6.7 14.5H3.5z" fill="currentColor" fillOpacity="0.25" />
-            <path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" />
+          <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12.5h4.6L16 7v18l-6.4-5.5H5z" fill="currentColor" />
+            <path d="M20.5 12.4a5.2 5.2 0 0 1 0 7.2M24 9a10 10 0 0 1 0 14" />
           </g>
         )}
       </svg>
-      <span>{label}</span>
     </button>
   );
 }
 
+// A tuning fork, ringing.
 function TunerIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M9 3v8a3 3 0 0 0 6 0V3M12 14v7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeLinecap="round">
+        <path d="M11 6v7a3 3 0 0 0 6 0V6M14 16v7" strokeWidth="2" />
+        <path d="M7.4 7.5a7 7 0 0 0 0 7M20.6 7.5a7 7 0 0 1 0 7" strokeWidth="1.5" />
+        <path d="M4.3 5.8a11 11 0 0 0 0 10.4M23.7 5.8a11 11 0 0 1 0 10.4" strokeWidth="1.3" opacity="0.6" />
+      </g>
     </svg>
   );
 }
 
 function MixerIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M6 3v18M12 3v18M18 3v18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity="0.55" />
-      <rect x="3.5" y="12" width="5" height="3.2" rx="1" fill="currentColor" />
-      <rect x="9.5" y="6" width="5" height="3.2" rx="1" fill="currentColor" />
-      <rect x="15.5" y="14.5" width="5" height="3.2" rx="1" fill="currentColor" />
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <path d="M8 5v18M14 5v18M20 5v18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
+      <rect x="5.2" y="14" width="5.6" height="3.6" rx="1" fill="currentColor" />
+      <rect x="11.2" y="8" width="5.6" height="3.6" rx="1" fill="currentColor" />
+      <rect x="17.2" y="16.5" width="5.6" height="3.6" rx="1" fill="currentColor" />
     </svg>
   );
 }
 
+// One line becoming two.
+function SplitIcon() {
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 14h5M9 14c3 0 2-5 5-5h7M9 14c3 0 2 5 5 5h7" />
+        <path d="M18.8 6.6 21.4 9l-2.6 2.4M18.8 16.6 21.4 19l-2.6 2.4" />
+      </g>
+    </svg>
+  );
+}
+
+// The four layouts, as arrows: one path, one that forks in two or in three, two side by side.
 function ChainTypeIcon({ type }: { type: ChainType }) {
+  const head = (x: number, y: number) => `M${x - 3} ${y - 3}L${x} ${y}L${x - 3} ${y + 3}`;
   const paths: Record<ChainType, string> = {
-    single: 'M2 12h20',
-    split2: 'M2 12h5M7 12l4-5h11M7 12l4 5h11',
-    split3: 'M2 12h5M7 12l4-6h11M7 12h15M7 12l4 6h11',
-    parallel: 'M2 7h20M2 17h20',
+    single: `M4 14h20${head(24, 14)}`,
+    split2: `M4 14h5M9 14c3.5 0 2.5-5 6-5h9M9 14c3.5 0 2.5 5 6 5h9${head(24, 9)}${head(24, 19)}`,
+    split3: `M4 14h20M8 14c3.5 0 2.5-7 6-7h10M8 14c3.5 0 2.5 7 6 7h10${head(24, 7)}${head(24, 14)}${head(24, 21)}`,
+    parallel: `M4 9.5h20M4 18.5h20${head(24, 9.5)}${head(24, 18.5)}`,
   };
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d={paths[type]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <path d={paths[type]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
