@@ -465,7 +465,7 @@ interface UnitProps {
   onMenu?: (e: MouseEvent) => void;
 }
 
-function UnitName({ node, onMenu, className }: { node: NodeInfo; onMenu?: (e: MouseEvent) => void; className: string }) {
+export function UnitName({ node, onMenu, className }: { node: NodeInfo; onMenu?: (e: MouseEvent) => void; className: string }) {
   if (!onMenu) return <div className={className}>{node.name}</div>;
   return (
     <button type="button" className={`${className} unit-name`} aria-haspopup="menu" title="Change model, bypass or remove" onClick={onMenu}>

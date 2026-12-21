@@ -2,11 +2,11 @@
 // large. Stomps show the whole pedalboard of their zone; racks show the
 // rack they sit in; amps and cabs fill the stage.
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
-import { CaptureAmp, GearFace, Pedal, RackUnit } from '../gear/Faceplates';
-import { lookFor } from '../gear/looks';
+import { CaptureAmp, GearFace, Pedal } from '../gear/Faceplates';
+import { BlankPanel, CarrierModule, moduleShape, RackEnd, RackModule } from '../gear/ModuleRack';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
@@ -236,12 +236,9 @@ function Stage({ children }: { children: ReactNode }) {
 
 function NodeStage({ node, zone }: { node: NodeInfo; zone: ZoneInfo }) {
   const rig = useRig();
-  const look = lookFor(node.type, node.category);
   const siblings = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
-  if (zone.role === 'stomps' || zone.role === 'inserts') {
-    const asRack = zone.role === 'inserts' && look.shape !== 'pedal';
-    return <Board selected={node} zone={zone} units={siblings} asRack={asRack} />;
-  }
+  // Stomps stand on a pedalboard. The FX loop, rack, DI and master slots are a module rack.
+  if (zone.role === 'stomps' || zone.role === 'inserts') return <Board selected={node} zone={zone} units={siblings} asRack={zone.role === 'inserts'} />;
   return (
     <SwapTarget node={node} zone={zone}>
       <MidiNode id={node.id}>
@@ -298,6 +295,17 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   const midiState = useMidi();
   const full = zone.nodes.length >= zone.capacity;
   const accepts = !!drag && zoneAccepts(zone.role, drag.category);
+  // A pedal or capture in a rack slot rides in a carrier; Edit opens it on its own.
+  const [editing, setEditing] = useState<number | null>(null);
+  useEffect(() => {
+    setEditing((open) => (open !== null && open !== selected.id ? null : open));
+  }, [selected.id]);
+  const opened = asRack ? units.find((n) => n.id === editing) : undefined;
+  const openCarrier = (n: NodeInfo) => {
+    // It stays open while it is the selected unit, so select it first.
+    rig.select({ kind: 'node', id: n.id });
+    setEditing(n.id);
+  };
 
   const dropOnUnit = (unit: NodeInfo, index: number) => {
     const item = currentDrag();
@@ -347,71 +355,153 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
     });
   };
 
-  return (
+  const boardDrop = {
+    onDragOver: (e: React.DragEvent) => {
+      if (!accepts) return;
+      e.preventDefault();
+      setTarget('board');
+    },
+    onDragLeave: (e: React.DragEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget(null);
+    },
+    onDrop: (e: React.DragEvent) => {
+      e.preventDefault();
+      dropOnBoard();
+    },
+  };
+  // One unit's place on the board: it can be dragged to reorder, and takes gear dropped on it.
+  const slot = (n: NodeInfo, i: number, className: string, children: ReactNode) => (
     <div
-      className={`${asRack ? 'rack' : 'pedalboard'}${target === 'board' ? ' is-target' : ''}`}
+      key={n.id}
+      className={`board-slot ${className}${target === i ? ' is-target' : ''}${drag?.kind === 'node' && drag.id === n.id ? ' is-dragging' : ''}`}
+      draggable
+      onPointerDownCapture={(e) => {
+        fromControl.current = isControl(e.target);
+      }}
+      onDragStart={(e) => {
+        if (fromControl.current) {
+          e.preventDefault();
+          return;
+        }
+        startDrag(e, { kind: 'node', id: n.id, category: n.category, fromZone: zone.id });
+      }}
+      onDragEnd={() => endDrag()}
       onDragOver={(e) => {
         if (!accepts) return;
         e.preventDefault();
-        setTarget('board');
-      }}
-      onDragLeave={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget(null);
+        e.stopPropagation();
+        setTarget(i);
       }}
       onDrop={(e) => {
         e.preventDefault();
-        dropOnBoard();
+        e.stopPropagation();
+        dropOnUnit(n, i);
       }}
     >
-      {units.map((n, i) => {
-        const props = {
-          node: n,
-          selected: n.id === selected.id,
-          onSelect: () => rig.select({ kind: 'node', id: n.id }),
-          onMenu: openMenu(n),
-        };
-        return (
-          <div
-            key={n.id}
-            className={`board-slot${target === i ? ' is-target' : ''}${drag?.kind === 'node' && drag.id === n.id ? ' is-dragging' : ''}`}
-            draggable
-            onPointerDownCapture={(e) => {
-              fromControl.current = isControl(e.target);
-            }}
-            onDragStart={(e) => {
-              if (fromControl.current) {
-                e.preventDefault();
-                return;
-              }
-              startDrag(e, { kind: 'node', id: n.id, category: n.category, fromZone: zone.id });
-            }}
-            onDragEnd={() => endDrag()}
-            onDragOver={(e) => {
-              if (!accepts) return;
-              e.preventDefault();
-              e.stopPropagation();
-              setTarget(i);
-            }}
-            onDrop={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              dropOnUnit(n, i);
-            }}
-          >
-            <MidiNode id={n.id}>
-              {/* A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal. */}
-              {n.type === 'nam' ? (
-                <CaptureAmp node={n} unit={props} />
-              ) : lookFor(n.type, n.category).shape === 'rack' ? (
-                <RackUnit {...props} />
-              ) : (
-                <Pedal {...props} />
-              )}
-            </MidiNode>
+      {children}
+    </div>
+  );
+  const unitProps = (n: NodeInfo) => ({
+    node: n,
+    selected: n.id === selected.id,
+    onSelect: () => rig.select({ kind: 'node', id: n.id }),
+    onMenu: openMenu(n),
+  });
+  const contextMenu = menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />;
+
+  if (opened)
+    return (
+      <div className="carrier-open">
+        <button type="button" className="btn btn--small btn--icon carrier-open__back" onClick={() => setEditing(null)}>
+          <ChevronIcon dir="left" />
+          Back to {zone.label}
+        </button>
+        <MidiNode id={opened.id}>{opened.type === 'nam' ? <CaptureAmp node={opened} unit={unitProps(opened)} /> : <Pedal {...unitProps(opened)} />}</MidiNode>
+        {contextMenu}
+      </div>
+    );
+
+  if (asRack)
+    return (
+      <div className={`lunchbox${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
+        <RackEnd zone={zone} units={units} />
+        {units.map((n, i) =>
+          slot(
+            n,
+            i,
+            'module-slot',
+            <>
+              <div className="module-slot__bay">
+                <MidiNode id={n.id}>
+                  {moduleShape(n) === 'module' ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => openCarrier(n)} />}
+                </MidiNode>
+              </div>
+              <ModuleStrip node={n} zone={zone} selected={n.id === selected.id} />
+            </>,
+          ),
+        )}
+        {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
+          <div key={`blank-${i}`} className="module-slot">
+            <div className="module-slot__bay">
+              <BlankPanel armed={accepts && !full} onPick={() => rig.select({ kind: 'zone', zone: zone.id })} />
+            </div>
+            <div className="module-strip module-strip--empty" />
           </div>
-        );
-      })}
-      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
+        ))}
+        {contextMenu}
+      </div>
+    );
+
+  return (
+    <div className={`pedalboard${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
+      {units.map((n, i) =>
+        slot(
+          n,
+          i,
+          '',
+          <MidiNode id={n.id}>
+            {/* A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal. */}
+            {n.type === 'nam' ? <CaptureAmp node={n} unit={unitProps(n)} /> : <Pedal {...unitProps(n)} />}
+          </MidiNode>,
+        ),
+      )}
+      {contextMenu}
+    </div>
+  );
+}
+
+// Under each module: its power, its name, and arrows to the model before and after it in the list.
+function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
+  const rig = useRig();
+  const options = rig.gear.filter((g) => zoneAccepts(zone.role, g.category) && sameFamily(g, node));
+  const index = options.findIndex((g) => g.type === node.type);
+  const step = (d: number) => {
+    if (options.length < 2 || index < 0) return;
+    void rig.replaceGear(node.id, options[(index + d + options.length) % options.length]!.type);
+  };
+  return (
+    <div className={`module-strip${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}>
+      <button
+        type="button"
+        className="module-strip__power"
+        aria-pressed={!node.bypass}
+        aria-label={`${node.name} on/off`}
+        title={node.bypass ? 'Bypassed. Click to switch it on' : 'On. Click to bypass'}
+        onClick={() => rig.setBypass(node.id, !node.bypass)}
+      >
+        <PowerIcon />
+      </button>
+      <button type="button" className="module-strip__name" title={node.name} onClick={() => rig.select({ kind: 'node', id: node.id })}>
+        {node.name}
+      </button>
+      <span className="module-strip__arrows">
+        <button type="button" aria-label="Previous model" title="Previous model in this slot" disabled={options.length < 2} onClick={() => step(-1)}>
+          <ChevronIcon dir="up" />
+        </button>
+        <button type="button" aria-label="Next model" title="Next model in this slot" disabled={options.length < 2} onClick={() => step(1)}>
+          <ChevronIcon dir="down" />
+        </button>
+      </span>
     </div>
   );
 }
@@ -437,6 +527,18 @@ function EmptyZone({ zone }: { zone: ZoneInfo }) {
         }
       }}
     >
+      {zone.role === 'inserts' && (
+        <div className="lunchbox lunchbox--empty">
+          <RackEnd zone={zone} units={[]} />
+          {Array.from({ length: zone.capacity }, (_, i) => (
+            <div key={i} className="module-slot">
+              <div className="module-slot__bay">
+                <BlankPanel armed={canTake} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="empty-zone__title">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
       <div className="empty-zone__hint">Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}</div>
       {!full && (
