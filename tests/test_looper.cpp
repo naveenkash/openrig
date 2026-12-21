@@ -12,6 +12,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <thread>
@@ -491,4 +492,28 @@ TEST_CASE("The UI drives the looper and the tempo, and exports loops", "[looper]
     test::unsetEnv("OPENRIG_SETTINGS_DIR");
 #endif
     dir.deleteRecursively();
+}
+
+TEST_CASE("A loop's meter reads the loop as it is heard", "[looper][meters]")
+{
+    Rig r;
+    r.setMode(0, Looper::Mode::RecPlayOd);
+    r.command(Op::Press);
+    r.run(1000, ramp);
+    r.command(Op::Press); // close: REC→PLAY
+    r.silence(1000);
+    REQUIRE(r.track(0).state == State::Playing);
+
+    // With nothing coming in, the output is the loop alone: one whole pass of it peaks where the meter says.
+    r.looper.takePeak(0);
+    r.outL.clear();
+    r.silence(1000);
+    float heard = 0.0f;
+    for (const float v : r.outL)
+        heard = std::max(heard, std::abs(v));
+    CHECK(heard > 0.05f); // the ramp's top is 0.097
+    CHECK(r.looper.takePeak(0) == Catch::Approx(heard).margin(1e-5));
+    CHECK(r.looper.takePeak(0) == 0.0f); // reading clears it
+    CHECK(r.looper.takePeak(1) == 0.0f); // an empty track reads nothing
+    CHECK(r.allocs == 0);
 }

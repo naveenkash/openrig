@@ -11,6 +11,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <set>
 #include <thread>
@@ -702,4 +703,39 @@ TEST_CASE("The UI drives the recorder through the bridge", "[recorder][ui]")
     const auto mix = readAudioFile(out, 48000.0, error);
     CHECK(mix.getNumSamples() == 48000 + 30 * Studio::block);
     out.deleteFile();
+}
+
+TEST_CASE("A track's meter reads that track's own sound, after its fader", "[recorder][processor][meters]")
+{
+    Studio s;
+    auto& d = s.doc();
+    auto dc = std::make_shared<juce::AudioBuffer<float>>(1, 48000);
+    for (int i = 0; i < 48000; ++i)
+        dc->setSample(0, i, 0.5f);
+    d.place(0, clip(d.addSource("dc", dc), 0, 48000));
+    d.tracks[0].rigBypass = true;
+    d.tracks[0].volumeDb = -6.0f;
+    s.session->changed();
+    s.command(Op::Play);
+    s.silence(20);
+    auto& engine = s.proc.recorderEngine();
+    engine.takePeak(0); // what was held while it started
+    s.outL.clear();
+    s.silence(10);
+    // Track 1 alone is playing, so its meter is the output's peak.
+    float heard = 0.0f;
+    for (const float v : s.outL)
+        heard = std::max(heard, std::abs(v));
+    CHECK(heard == Catch::Approx(0.5f * 0.5012f).margin(1e-3));
+    CHECK(engine.takePeak(0) == Catch::Approx(heard).margin(1e-3));
+    CHECK(engine.takePeak(0) == 0.0f); // reading clears it
+    CHECK(engine.takePeak(1) == 0.0f); // an empty track reads nothing
+
+    // Muted, it falls to nothing.
+    d.tracks[0].mute = true;
+    s.session->changed();
+    s.silence(20);
+    engine.takePeak(0);
+    s.silence(10);
+    CHECK(engine.takePeak(0) == 0.0f);
 }
