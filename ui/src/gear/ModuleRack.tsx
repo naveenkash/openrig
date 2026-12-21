@@ -80,10 +80,11 @@ export function RackModule({ node, selected, onSelect, onMenu }: ModuleProps) {
             {dials.map((p, i) => (
               <div key={p.id} className={`rack-control${lead && i === 0 ? ' module__lead' : ''}`}>
                 <ParamControl
+                  ticks
                   param={p}
                   onChange={set(p)}
                   look={look.knob}
-                  size={(lead && i === 0) || dials.length <= 2 ? 62 : dials.length > 6 && span === 1 ? 44 : 50}
+                  size={(lead && i === 0) || dials.length <= 2 ? 62 : dials.length > 8 && span === 1 ? 44 : dials.length > 6 ? 52 : 56}
                 />
                 {readout && <span className="rack-control__lcd">{formatValue(p, p.value)}</span>}
               </div>
@@ -153,8 +154,8 @@ export function BlankPanel({ onPick, armed }: { onPick?: () => void; armed?: boo
     >
       <ModuleScrews />
       <span className="module__vent" />
-      <span className="module__emblem" aria-hidden="true">
-        +
+      <span className="module__badge" aria-hidden="true">
+        <span className="module__emblem">+</span>
       </span>
       <span className="module__vent" />
     </button>
@@ -169,9 +170,11 @@ export function RackEnd({ zone, units }: { zone: ZoneInfo; units: NodeInfo[] }) 
   return (
     <div className="lunchbox__end">
       <ModuleScrews />
+      {/* The section's name, punched into a strip of label tape. */}
       <div className="lunchbox__tag">
         <span>{zone.label}</span>
       </div>
+      <span className="lunchbox__louvres" aria-hidden="true" />
       <div className="lunchbox__power">
         <Led on={anyOn} color="red" size={9} />
         <Rocker

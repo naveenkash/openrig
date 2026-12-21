@@ -21,12 +21,15 @@ function rng(seed: number) {
 function noiseField(size: number, cells: number, seed: number): (x: number, y: number) => number {
   const r = rng(seed);
   const lattice = new Float32Array(cells * cells).map(() => r());
-  const at = (i: number, j: number) => lattice[((j % cells) + cells) % cells * cells + (((i % cells) + cells) % cells)]!;
+  const at = (i: number, j: number) => lattice[(((j % cells) + cells) % cells) * cells + (((i % cells) + cells) % cells)]!;
   const fade = (t: number) => t * t * (3 - 2 * t);
   return (x, y) => {
-    const fx = (x / size) * cells, fy = (y / size) * cells;
-    const i = Math.floor(fx), j = Math.floor(fy);
-    const u = fade(fx - i), v = fade(fy - j);
+    const fx = (x / size) * cells,
+      fy = (y / size) * cells;
+    const i = Math.floor(fx),
+      j = Math.floor(fy);
+    const u = fade(fx - i),
+      v = fade(fy - j);
     const a = at(i, j) + (at(i + 1, j) - at(i, j)) * u;
     const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
     return a + (b - a) * v;
@@ -36,7 +39,9 @@ function noiseField(size: number, cells: number, seed: number): (x: number, y: n
 function fbm(size: number, baseCells: number, octaves: number, seed: number, gain = 0.5) {
   const layers = Array.from({ length: octaves }, (_, o) => noiseField(size, baseCells << o, seed + o * 101));
   return (x: number, y: number) => {
-    let sum = 0, amp = 1, norm = 0;
+    let sum = 0,
+      amp = 1,
+      norm = 0;
     for (const layer of layers) {
       sum += layer(x, y) * amp;
       norm += amp;
@@ -83,7 +88,8 @@ function tolex(): string {
   const pebble = noiseField(size, 96, 19);
   const h = (x: number, y: number) => height(x, y) * 0.6 + pebble(x, y) * 0.4;
   return paint(size, size, (x, y) => {
-    const dx = h(x + 1, y) - h(x - 1, y), dy = h(x, y + 1) - h(x, y - 1);
+    const dx = h(x + 1, y) - h(x - 1, y),
+      dy = h(x, y + 1) - h(x, y - 1);
     const light = 0.5 - (dx * 0.7 + dy * 0.7) * 5.5; // light from up-left
     const cavity = (h(x, y) - 0.5) * 0.6;
     const v = clamp(128 + (light - 0.5) * 70 + cavity * 40);
@@ -93,7 +99,8 @@ function tolex(): string {
 
 // Brushed metal: long horizontal streaks.
 function brushed(): string {
-  const w = 512, h = 128;
+  const w = 512,
+    h = 128;
   const r = rng(23);
   const rows = Array.from({ length: h }, () => r());
   const streak = noiseField(w, 6, 29);
@@ -109,7 +116,8 @@ function grille(): string {
   const slub = fbm(size, 8, 2, 31);
   return paint(size, size, (x, y) => {
     const cell = 4;
-    const cx = x % cell, cy = y % cell;
+    const cx = x % cell,
+      cy = y % cell;
     const over = (Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0;
     const thread = over ? Math.sin((cy / cell) * Math.PI) : Math.sin((cx / cell) * Math.PI);
     const v = clamp(70 + thread * 120 + (slub(x, y) - 0.5) * 60);
@@ -119,7 +127,8 @@ function grille(): string {
 
 // Floor boards: planks with grain lines, knots and seams, warm brown.
 function wood(): string {
-  const w = 512, h = 512;
+  const w = 512,
+    h = 512;
   const plankH = 64;
   const grainNoise = fbm(w, 4, 3, 41);
   const fine = noiseField(w, 128, 43);
@@ -133,7 +142,7 @@ function wood(): string {
     const xx = (x + offsets[plank]!) % w;
     const g = Math.sin((local + grainNoise(xx, y) * 70) * 0.55 + xx * 0.004) * 0.5 + 0.5;
     const seam = local < 1 ? 0.35 : local > plankH - 2 ? 0.6 : 1;
-    const endSeam = (xx % 256) < 1 ? 0.5 : 1;
+    const endSeam = xx % 256 < 1 ? 0.5 : 1;
     const k = plankTone[plank]! * (0.78 + g * 0.3 + (fine(x, y) - 0.5) * 0.12) * seam * endSeam;
     return [clamp(base[0] * k), clamp(base[1] * k), clamp(base[2] * k), 255];
   });
@@ -141,7 +150,8 @@ function wood(): string {
 
 // Studio wall: dark fabric-covered panels with soft seams.
 function wall(): string {
-  const w = 256, h = 256;
+  const w = 256,
+    h = 256;
   const weave = fbm(w, 64, 2, 53);
   const blotch = fbm(w, 4, 3, 59);
   return paint(w, h, (x, y) => {
@@ -149,6 +159,97 @@ function wall(): string {
     const v = (34 + (weave(x, y) - 0.5) * 18 + (blotch(x, y) - 0.5) * 14) * seam;
     return [clamp(v * 0.95), clamp(v * 0.93), clamp(v), 255];
   });
+}
+
+// Wrinkle-finish powder coat: a fine bumpy surface lit from the top left,
+// as a neutral overlay for painted steel.
+function powder(): string {
+  const size = 192;
+  const fine = noiseField(size, 96, 71);
+  const mid = noiseField(size, 48, 73);
+  const cloud = fbm(size, 6, 2, 79);
+  const h = (x: number, y: number) => fine(x, y) * 0.55 + mid(x, y) * 0.45;
+  return paint(size, size, (x, y) => {
+    const dx = h(x + 1, y) - h(x - 1, y),
+      dy = h(x, y + 1) - h(x, y - 1);
+    const v = clamp(128 - (dx + dy) * 150 + (cloud(x, y) - 0.5) * 26);
+    return [v, v, v, 255];
+  });
+}
+
+// Perforated steel: staggered round holes punched through a dark sheet.
+// Each hole shows the far wall of the sheet's thickness catching the light,
+// and a rolled edge that is bright toward the light and dark away from it.
+// Drawn at four times its shown size so the holes stay round.
+function perforated(): string {
+  const tile = 80;
+  const radius = 14.5,
+    wall = 4.5;
+  const speck = rng(83);
+  const centres: [number, number][] = [
+    [20, 20],
+    [60, 60],
+  ];
+  return paint(tile, tile, (x, y) => {
+    let best = 1e9,
+      bx = 0,
+      by = 0;
+    for (const [cx, cy] of centres)
+      for (const ox of [-tile, 0, tile])
+        for (const oy of [-tile, 0, tile]) {
+          const dx = x + 0.5 - cx - ox,
+            dy = y + 0.5 - cy - oy;
+          const d = Math.hypot(dx, dy);
+          if (d < best) {
+            best = d;
+            bx = dx;
+            by = dy;
+          }
+        }
+    // +1 toward the lower right (away from the light), -1 toward the upper left.
+    const away = best > 0 ? (bx + by) / (best * Math.SQRT2) : 0;
+    let v: number;
+    if (best < radius - wall) v = 3;
+    else if (best < radius) v = 12 + Math.max(0, away) * 62;
+    else if (best < radius + 2.6) v = 50 - away * 36;
+    else v = 43 + (speck() - 0.5) * 7;
+    return [clamp(v), clamp(v), clamp(v * 1.05), 255];
+  });
+}
+
+// Wear: a few fine scratches and soft smudges, as a see-through overlay for
+// gear that has been carried about.
+function scuffs(): string {
+  const size = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const r = rng(89);
+  for (let i = 0; i < 14; i++) {
+    const x = r() * size,
+      y = r() * size,
+      radius = 30 + r() * 90;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, `rgba(0,0,0,${0.05 + r() * 0.09})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 90; i++) {
+    const x = r() * size,
+      y = r() * size;
+    const angle = r() < 0.7 ? (r() - 0.5) * 0.5 : r() * Math.PI;
+    const length = 6 + r() * r() * 120;
+    ctx.strokeStyle = `rgba(255,255,255,${0.025 + r() * 0.075})`;
+    ctx.lineWidth = 0.4 + r() * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
+    ctx.stroke();
+  }
+  return canvas.toDataURL('image/png');
 }
 
 let installed = false;
@@ -163,4 +264,7 @@ export function installTextures(root: HTMLElement = document.documentElement) {
   set('grille', grille());
   set('wood', wood());
   set('wall', wall());
+  set('powder', powder());
+  set('perforated', perforated());
+  set('scuffs', scuffs());
 }

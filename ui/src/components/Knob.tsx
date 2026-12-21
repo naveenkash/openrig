@@ -19,11 +19,13 @@ interface KnobProps {
   hideLabel?: boolean;
   // Print a 0-10 scale around the knob, as on amp panels.
   scale?: boolean;
+  // Print a ring of dots around the knob: one for each position of a switch, eleven for a knob.
+  ticks?: boolean;
 }
 
 const SWEEP = 270;
 
-export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', label, hideLabel, scale }: KnobProps) {
+export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', label, hideLabel, scale, ticks }: KnobProps) {
   const [active, setActive] = useState(false);
   const [hover, setHover] = useState(false);
   const drag = useRef<{ y: number; n: number } | null>(null);
@@ -89,7 +91,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
   return (
     <div
       className={`knob knob--${look}${active ? ' is-active' : ''}${learn.learning ? ' is-learning' : ''}`}
-      style={{ width: Math.max(size + (scale ? 22 : 0), 44), '--angle': `${angle}deg` } as CSSProperties}
+      style={{ width: Math.max(size + (scale ? 22 : ticks ? 18 : 0), 44), '--angle': `${angle}deg` } as CSSProperties}
     >
       <div
         className="knob__dial"
@@ -114,6 +116,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
         onMouseLeave={() => setHover(false)}
       >
         {scale && <KnobScale size={size} />}
+        {ticks && !scale && <KnobTicks size={size} count={param.kind === 'choice' ? (param.choices?.length ?? 2) : 11} />}
         {look === 'flat' ? (
           <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden="true">
             <FlatKnob angle={angle} norm={norm} />
@@ -142,6 +145,20 @@ function KnobScale({ size }: { size: number }) {
             {i}
           </text>
         );
+      })}
+    </svg>
+  );
+}
+
+// Dots around a knob, from its lowest position to its highest; the two ends are larger.
+function KnobTicks({ size, count }: { size: number; count: number }) {
+  const r = size / 2 + 6.5;
+  const box = size + 22;
+  return (
+    <svg className="knob__scale knob__ticks" width={box} height={box} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const a = ((-SWEEP / 2 + (i * SWEEP) / Math.max(1, count - 1) - 90) * Math.PI) / 180;
+        return <circle key={i} cx={r * Math.cos(a)} cy={r * Math.sin(a)} r={i === 0 || i === count - 1 ? 1.7 : 1.05} />;
       })}
     </svg>
   );

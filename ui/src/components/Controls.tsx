@@ -93,10 +93,22 @@ export function Footswitch({ on, onToggle, label }: { on: boolean; onToggle: () 
   );
 }
 
-export function ParamControl({ param, onChange, look, size }: { param: ParamInfo; onChange: (v: number) => void; look?: KnobStyle; size?: number }) {
+export function ParamControl({
+  param,
+  onChange,
+  look,
+  size,
+  ticks,
+}: {
+  param: ParamInfo;
+  onChange: (v: number) => void;
+  look?: KnobStyle;
+  size?: number;
+  ticks?: boolean;
+}) {
   if (param.kind === 'toggle') return <ToggleSwitch param={param} onChange={onChange} />;
   if (param.kind === 'choice' && (param.choices?.length ?? 0) <= 4) return <ChoiceSelector param={param} onChange={onChange} />;
-  return <Knob param={param} onChange={onChange} look={look} size={size} />;
+  return <Knob param={param} onChange={onChange} look={look} size={size} ticks={ticks} />;
 }
 
 export function ValueReadout({ param }: { param: ParamInfo }) {

@@ -495,7 +495,7 @@ export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
         <Screws />
         <div className="pedal__knobs">
           {knobs.map((p) => (
-            <Knob key={p.id} param={p} onChange={set(p)} look={look.knob} size={knobs.length > 3 ? 36 : 44} />
+            <Knob ticks key={p.id} param={p} onChange={set(p)} look={look.knob} size={knobs.length > 3 ? 36 : 44} />
           ))}
         </div>
         {others.length > 0 && (
