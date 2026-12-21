@@ -340,6 +340,60 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         CHECK(count(legacy.report, presets::ImportLine::Kind::Skipped) == 0);
     }
 
+    // Knobs whose real value was measured on the other program carry as that value, not as a position: the parametric
+    // EQ's gain (40 dB across the knob) and centre (20 Hz * 1000^position), and the tremolo's rate (0.2555 Hz * 64^position).
+    {
+        const auto first = [&](const std::string& components, std::string& text) {
+            presets::ImportedPreset p;
+            REQUIRE(presets::ngrrToRig(rack(component("Plex", {}) + components), scratch.dir, p, error));
+            for (const auto& l : p.report.lines)
+                if (l.source != "Plex" && l.kind == presets::ImportLine::Kind::Substituted)
+                    text = l.text;
+            return p.rig["zones"]["b0.loop"][0];
+        };
+        std::string text;
+        // 0.5 -> 632.5 Hz, 0.75 -> +10 dB; 0.8 -> 5024 Hz, 0.25 -> -10 dB. Written high band first: they are placed by frequency.
+        auto eq = first(component("EQ Parametric", {{"Freq 1", 0.8}, {"Gain 1", 0.25}, {"Q 1", 0.1}, {"Freq 2", 0.5}, {"Gain 2", 0.75}, {"Volume", 0.6}}), text);
+        CHECK(eq["type"] == "rack.parametric");
+        CHECK(eq["params"]["mid1Freq"].get<double>() == Approx(632.5).margin(0.1));
+        CHECK(eq["params"]["mid1Gain"].get<double>() == Approx(10.0));
+        CHECK(eq["params"]["mid2Freq"].get<double>() == Approx(5023.8).margin(0.1));
+        CHECK(eq["params"]["mid2Gain"].get<double>() == Approx(-10.0));
+        CHECK_FALSE(eq["params"].contains("mid1Q")); // measured at three points only: not carried
+        CHECK_FALSE(eq["params"].contains("output"));
+        CHECK(text.find("Lo-Mid +10.0 dB at 632 Hz") != std::string::npos);
+        CHECK(text.find("Hi-Mid -10.0 dB at 5.0 kHz") != std::string::npos);
+
+        // A band at centre does nothing and isn't mentioned. One that has no place here is named, not bent to fit:
+        // 20 Hz * 1000^0.95 is 14.2 kHz, above the upper band; -20 dB is more than the 15 dB there is.
+        eq = first(component("EQ Parametric", {{"Freq 1", 0.95}, {"Gain 1", 0.7}, {"Freq 2", 0.5}, {"Gain 2", 0.5}}), text);
+        CHECK(eq["params"].empty());
+        CHECK(text.find("at OpenRig's default settings; not carried: +8.0 dB at 14.2 kHz (outside this EQ's two bands)") != std::string::npos);
+        eq = first(component("EQ Parametric", {{"Freq 1", 0.5}, {"Gain 1", 0.0}, {"Freq 2", 0.6}, {"Gain 2", 0.5}}), text);
+        CHECK(eq["params"].empty());
+        CHECK(text.find("not carried: -20.0 dB at 632 Hz (more than this EQ's 15 dB)") != std::string::npos);
+        // Two bands that both fit only the lower slot: the second has no place.
+        eq = first(component("EQ Parametric", {{"Freq 1", 0.3}, {"Gain 1", 0.6}, {"Freq 2", 0.35}, {"Gain 2", 0.4}}), text);
+        CHECK(eq["params"]["mid1Freq"].get<double>() == Approx(158.9).margin(0.1));
+        CHECK_FALSE(eq["params"].contains("mid2Freq"));
+        CHECK(text.find("not carried: -4.0 dB at 224 Hz") != std::string::npos);
+
+        // Tremolo: 0.5 -> 2.044 Hz as measured; depth is the same law in both (quietest point 1 - depth).
+        auto trem = first(component("Tremolo", {{"Rate", 0.5}, {"Intensity", 0.75}, {"Sync", 0}}), text);
+        CHECK(trem["type"] == "rack.autopan");
+        CHECK(trem["params"]["mode"].get<int>() == 1);
+        CHECK(trem["params"]["rate"].get<double>() == Approx(2.044).margin(0.001));
+        CHECK(trem["params"]["depth"].get<double>() == Approx(75.0));
+        CHECK(text.find("Rate 2.04 Hz") != std::string::npos);
+        // Synced to tempo in the file: the knob isn't a rate. Faster than OpenRig's goes: said, not clamped.
+        trem = first(component("Tremolo", {{"Rate", 0.5}, {"Sync", 1}}), text);
+        CHECK_FALSE(trem["params"].contains("rate"));
+        trem = first(component("Tremolo", {{"Rate", 1.0}, {"Sync", 0}, {"Pan", 1}}), text);
+        CHECK_FALSE(trem["params"].contains("rate"));
+        CHECK(trem["params"]["mode"].get<int>() == 0);
+        CHECK(text.find("not carried: its rate of 16.4 Hz") != std::string::npos);
+    }
+
     // Nothing recognisable is an error, not an empty preset.
     presets::ImportedPreset none;
     CHECK_FALSE(presets::ngrrToRig(rack(component("Some Future Thing", {})), scratch.dir, none, error));

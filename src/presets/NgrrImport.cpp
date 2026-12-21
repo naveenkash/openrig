@@ -7,6 +7,7 @@
 #include <juce_audio_formats/juce_audio_formats.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstring>
 #include <functional>
@@ -217,8 +218,9 @@ const GearMap* findGear(const std::string& source)
 
 // Knobs carried across by position, where the two controls do the same
 // job: {OpenRig parameter, the other program's names for it, first found
-// wins}. Times, frequencies and thresholds are not carried: the files give
-// a knob position, not a value, and the ranges behind them aren't known.
+// wins}. Times, frequencies and thresholds are not carried this way: the
+// files give a knob position, not a value. The few whose value at each
+// position has been measured are in carryMeasured().
 struct Carry
 {
     const char* to;
@@ -292,11 +294,94 @@ std::string gearName(const std::string& type)
     return info == nullptr ? type : info->name;
 }
 
+// Knobs whose real value is known, because someone measured what the other
+// program does at each position (github.com/IamP5/tubamp, docs/research/fx:
+// renders through the plug-in at 44.1, 48 and 96 kHz). Only what was measured
+// is here; a law read out of the program's code alone is not.
+//
+// Two-band parametric EQ: gain is 40 dB across the knob (-20.00 at 0, +10.00
+// at 0.75, +20.00 at 1) and the centre is 20 Hz * 1000^position (633 Hz at
+// 0.5, 4980 at 0.8, 9686 at 0.9). Its width knob was measured at three
+// points only, so the width stays at OpenRig's default.
+//
+// Tremolo: the rate is 0.2555 Hz * 64^position (eight points from 0.43 to
+// 16.35 Hz), the quietest point is 1 - Intensity, and the wave is a pulse.
+std::string hzText(double hz) { return hz >= 1000.0 ? juce::String(hz / 1000.0, 1).toStdString() + " kHz" : juce::String(juce::roundToInt(hz)).toStdString() + " Hz"; }
+
+void carryMeasured(const Component& c, const std::string& type, json& params, std::vector<std::string>& carried, std::vector<std::string>& missed)
+{
+    const auto position = [&](const std::string& name, double& v) {
+        const auto it = c.params.find(name);
+        if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0))
+            return false;
+        v = it->second;
+        return true;
+    };
+    if (c.id == "eqparametric" && type == "rack.parametric")
+    {
+        struct Band
+        {
+            double hz, db;
+        };
+        std::vector<Band> bands;
+        for (const char* n : {"1", "2"})
+            if (double f = 0.0, g = 0.0; position(std::string("freq") + n, f) && position(std::string("gain") + n, g))
+                if (const double db = 40.0 * g - 20.0; std::abs(db) >= 0.05) // a band at centre does nothing
+                    bands.push_back({20.0 * std::pow(1000.0, f), db});
+        std::sort(bands.begin(), bands.end(), [](const Band& x, const Band& y) { return x.hz < y.hz; });
+        // OpenRig's two bell bands: 100 Hz to 2 kHz and 500 Hz to 8 kHz, 15 dB each way.
+        struct Slot
+        {
+            const char *freq, *gain, *name;
+            double lo, hi;
+            bool taken;
+        };
+        std::array<Slot, 2> slots{{{"mid1Freq", "mid1Gain", "Lo-Mid", 100.0, 2000.0, false}, {"mid2Freq", "mid2Gain", "Hi-Mid", 500.0, 8000.0, false}}};
+        for (const auto& b : bands)
+        {
+            // Bands come lowest first: each takes the lowest free slot it fits in.
+            Slot* slot = nullptr;
+            for (auto& candidate : slots)
+                if (slot == nullptr && !candidate.taken && b.hz >= candidate.lo && b.hz <= candidate.hi)
+                    slot = &candidate;
+            const std::string what = juce::String(b.db > 0.0 ? "+" : "").toStdString() + juce::String(b.db, 1).toStdString() + " dB at " + hzText(b.hz);
+            if (slot == nullptr || std::abs(b.db) > 15.0)
+            {
+                missed.push_back(what + (slot == nullptr ? " (outside this EQ's two bands)" : " (more than this EQ's 15 dB)"));
+                continue;
+            }
+            slot->taken = true;
+            params[slot->freq] = std::round(b.hz * 10.0) / 10.0;
+            params[slot->gain] = std::round(b.db * 100.0) / 100.0;
+            carried.push_back(std::string(slot->name) + " " + what);
+        }
+    }
+    else if (c.id == "tremolo" && type == "rack.autopan")
+    {
+        params["mode"] = param(c, "pan", 0.0) >= 0.5 ? 0 : 1;
+        params["shape"] = 2;
+        double r = 0.0;
+        if (param(c, "sync", 0.0) < 0.5 && position("rate", r))
+        {
+            const double hz = 0.2555 * std::pow(64.0, r);
+            if (hz >= 0.05 && hz <= 12.0)
+            {
+                params["rate"] = std::round(hz * 1000.0) / 1000.0;
+                carried.push_back("Rate " + juce::String(hz, 2).toStdString() + " Hz");
+            }
+            else
+                missed.push_back("its rate of " + juce::String(hz, 1).toStdString() + " Hz (faster than this one goes)");
+        }
+    }
+}
+
 // One OpenRig block with the knobs that carry over. `carried` gets their
-// names as OpenRig shows them.
-json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried)
+// names as OpenRig shows them, `missed` what was in the file and has no
+// place here.
+json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried, std::vector<std::string>& missed)
 {
     json block{{"type", type}, {"bypass", !c.on}, {"params", json::object()}};
+    carryMeasured(c, type, block["params"], carried, missed);
     const auto& carries = carriesFor(type);
     if (carries.empty())
         return block;
@@ -499,11 +584,12 @@ struct Builder
         for (const auto& zone : into)
             if (hasRoom(zone))
             {
-                std::vector<std::string> carried;
-                add(zone, makeBlock(c, c.gear->type, carried));
+                std::vector<std::string> carried, missed;
+                add(zone, makeBlock(c, c.gear->type, carried, missed));
                 line(K::Substituted, c, path,
                      "became OpenRig's " + gearName(c.gear->type) +
-                         (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried)));
+                         (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried)) +
+                         (missed.empty() ? "" : "; not carried: " + joined(missed)));
                 return;
             }
         line(K::Skipped, c, path, "that part of OpenRig's chain is full");
@@ -526,9 +612,9 @@ struct Builder
                     line(K::Skipped, *c, label, hasAmp ? "OpenRig has one amp on each path" : "OpenRig's amp comes before its cab");
                     continue;
                 }
-                std::vector<std::string> carried;
+                std::vector<std::string> carried, missed;
                 ampType = c->gear->type;
-                add(branch + ".amp", makeBlock(*c, ampType, carried));
+                add(branch + ".amp", makeBlock(*c, ampType, carried, missed));
                 line(K::Substituted, *c, label,
                      "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp" +
                          (carried.empty() ? ", at its default settings" : "; carried over: " + joined(carried)));
@@ -649,7 +735,7 @@ bool ngrrRackXml(const juce::MemoryBlock& file, juce::String& xml, std::string& 
             juce::MemoryInputStream in(data + i + 24, packed, false);
             juce::GZIPDecompressorInputStream inflate(&in, false, juce::GZIPDecompressorInputStream::zlibFormat);
             juce::MemoryBlock raw;
-            inflate.readIntoMemoryBlock(raw, static_cast<ssize_t>(unpacked) + 1);
+            inflate.readIntoMemoryBlock(raw, static_cast<juce::pointer_sized_int>(unpacked) + 1);
             if (raw.getSize() == unpacked && rackText(static_cast<const char*>(raw.getData()), raw.getSize(), xml))
                 return true;
             break;
@@ -845,7 +931,7 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
         error = "Nothing in this preset could be translated to OpenRig's gear.";
         return false;
     }
-    report.lines.push_back({K::Note, "", "Knobs are carried over by position. Times, frequencies, EQ bands and thresholds are left at OpenRig's defaults."});
+    report.lines.push_back({K::Note, "", "Knobs are carried over by position. Most times, frequencies and thresholds are left at OpenRig's defaults: the file doesn't say what they are."});
     report.lines.push_back({K::Note, "", "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear."});
     report.lines.push_back({K::Note, "", "Check the output level before playing loud: the same knob positions can be much louder here than in the original."});
 
