@@ -94,12 +94,64 @@ function InputJacks() {
 
 // ---------------------------------------------------------------- amp heads
 
+// The carry handle: one drawing, so the strap and the two end caps it runs
+// into can't come apart. The caps sit on the amp's top edge; the strap rises
+// out of them and its ends are hidden under them.
+function AmpHandle() {
+  const cap = (x: number) => (
+    <g>
+      <path d={`M${x} 26 V17 a3 3 0 0 1 3 -3 h30 a3 3 0 0 1 3 3 V26 Z`} fill="url(#amp-handle-metal)" stroke="rgba(0,0,0,0.55)" strokeWidth="0.6" />
+      <path d={`M${x + 1.2} 17.2 a2 2 0 0 1 2 -2 h29.6 a2 2 0 0 1 2 2`} fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="0.7" />
+      <circle cx={x + 18} cy="20.4" r="3.1" fill="#4b4e53" />
+      <circle cx={x + 18} cy="20.1" r="2.5" fill="url(#amp-handle-rivet)" />
+    </g>
+  );
+  return (
+    <svg className="amp-head__handle" viewBox="0 0 236 26" aria-hidden="true">
+      <defs>
+        <linearGradient id="amp-handle-strap" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a4a4d" />
+          <stop offset="0.35" stopColor="#2a2a2c" />
+          <stop offset="1" stopColor="#0e0e0f" />
+        </linearGradient>
+        <linearGradient id="amp-handle-metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e2e4e7" />
+          <stop offset="0.5" stopColor="#a9adb3" />
+          <stop offset="1" stopColor="#6c7076" />
+        </linearGradient>
+        <radialGradient id="amp-handle-rivet" cx="0.4" cy="0.35" r="0.8">
+          <stop offset="0" stopColor="#f4f5f6" />
+          <stop offset="1" stopColor="#8b8f95" />
+        </radialGradient>
+        <filter id="amp-handle-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0" result="specks" />
+          <feComposite in="specks" in2="SourceAlpha" operator="in" result="grain" />
+          <feMerge>
+            <feMergeNode in="SourceGraphic" />
+            <feMergeNode in="grain" />
+          </feMerge>
+        </filter>
+      </defs>
+      {/* The shadow the strap throws on the amp's top. */}
+      <path d="M40 25 H196" stroke="rgba(0,0,0,0.45)" strokeWidth="2.4" strokeLinecap="round" />
+      {/* The strap: flat along the top, bending down into each cap. */}
+      <path
+        d="M21 26 C24 12 34 3 54 3 H182 C202 3 212 12 215 26 H203 C201 18 194 14 180 14 H56 C42 14 35 18 33 26 Z"
+        fill="url(#amp-handle-strap)"
+        filter="url(#amp-handle-grain)"
+      />
+      <path d="M26 17 C31 8 40 4.6 54 4.6 H182 C196 4.6 205 8 210 17" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1" strokeLinecap="round" />
+      {cap(9)}
+      {cap(191)}
+    </svg>
+  );
+}
+
 function AmpBox({ look, node, children }: { look: Look; node: NodeInfo; children: ReactNode }) {
   return (
     <div className={`amp-head${node.bypass ? ' is-bypassed' : ''}`} style={styleFor(look)}>
-      <div className="amp-head__handle" aria-hidden="true">
-        <span />
-      </div>
+      <AmpHandle />
       <div className="amp-head__box">
         <Corners />
         <div className="amp-head__front">

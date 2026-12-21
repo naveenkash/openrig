@@ -468,21 +468,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 .amp-stack { display: flex; flex-direction: column; align-items: center; }
 .amp-head { position: relative; width: 880px; color: var(--ink); padding-top: 26px; }
+/* One SVG (Faceplates.tsx): its bottom edge is the amp's top edge. */
 .amp-head__handle {
-  position: absolute; left: 50%; top: 0; width: 220px; height: 30px; transform: translateX(-50%);
-}
-.amp-head__handle::before, .amp-head__handle::after {
-  content: ''; position: absolute; bottom: 0; width: 34px; height: 16px; border-radius: 4px 4px 0 0;
-  background: radial-gradient(circle at 50% 60%, #d9dce0 0 3px, #555 4px, transparent 5px), linear-gradient(#cfd2d6, #6e7278);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-}
-.amp-head__handle::before { left: 0; }
-.amp-head__handle::after { right: 0; }
-.amp-head__handle span {
-  position: absolute; left: 22px; right: 22px; top: 2px; height: 16px; border-radius: 8px;
-  background: var(--tex-tolex) 0 0 / 128px, linear-gradient(#3a3a3c, #121213);
-  background-blend-mode: overlay;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 4px rgba(0, 0, 0, 0.6), 0 3px 4px rgba(0, 0, 0, 0.5);
+  position: absolute; left: 50%; top: 0; width: 236px; height: 26px; transform: translateX(-50%); overflow: visible; display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
 }
 .amp-head__box {
   position: relative; border-radius: 12px; padding: 16px;
@@ -874,7 +863,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedal__jack--in { right: -7px; }
 .pedal__jack--out { left: -7px; }
 .pedal__knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; }
-.pedal__switches { display: flex; gap: 10px; }
+/* A unit with many switches (a capture in a stomp slot has five) wraps them
+   into rows inside the face instead of running off both sides. */
+.pedal__switches { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 4px; max-width: 100%; }
+.pedal__switches .toggle, .pedal__switches .choice { flex: 0 0 58px; min-width: 0; }
+.pedal__switches .knob__label { max-width: 58px; white-space: nowrap; }
 .pedal__label { margin-top: auto; text-align: center; }
 .pedal__name {
   font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1;

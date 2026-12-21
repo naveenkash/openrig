@@ -1060,7 +1060,7 @@
         "kind": "toggle",
         "max": 1.0,
         "min": 0.0,
-        "name": "After Model",
+        "name": "Comp Post",
         "skew": 0.0,
         "unit": ""
       },
@@ -1100,7 +1100,7 @@
         "kind": "toggle",
         "max": 1.0,
         "min": 0.0,
-        "name": "After Model",
+        "name": "EQ Post",
         "skew": 0.0,
         "unit": ""
       },
