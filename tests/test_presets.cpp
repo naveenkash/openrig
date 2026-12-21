@@ -16,6 +16,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <thread>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 
@@ -77,6 +79,43 @@ void prepare(OpenRigProcessor& proc)
     host.prepare(48000.0, 256);
     proc.waitForLoads();
     proc.serviceMessageThread();
+}
+
+// Runs silence until the rig plays what was just loaded (cab responses are
+// built and swapped in on other threads), then half a second more for the
+// new response's fade-in. One block and a wait for the loader isn't that:
+// on a slow machine the note was played into a cab still arriving.
+bool settle(OpenRigProcessor& proc)
+{
+    constexpr int blockSize = 256;
+    juce::AudioBuffer<float> silence(2, blockSize);
+    juce::MidiBuffer midi;
+    const auto run = [&] {
+        silence.clear();
+        proc.processBlock(silence, midi);
+        proc.serviceMessageThread();
+    };
+    const auto ready = [&] {
+        if (!proc.isRigSettled())
+            return false;
+        for (const auto& b : proc.rig().allBlocks())
+            if (!b->isSettled())
+                return false;
+        return true;
+    };
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    bool ok = false;
+    for (int i = 0; !ok && std::chrono::steady_clock::now() < deadline; ++i)
+    {
+        proc.waitForLoads();
+        run();
+        ok = i >= 4 && ready();
+        if (!ok)
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    for (int i = 0; i < 48000 / 2 / blockSize; ++i)
+        run();
+    return ok;
 }
 
 float levelDb(const juce::AudioBuffer<float>& b, int from = 0)
@@ -177,8 +216,7 @@ TEST_CASE("Factory presets load, use only known gear and play at sane levels", "
         REQUIRE(proc.loadPreset(e.id, error));
         CHECK(proc.currentPreset().id == e.id);
         CHECK_FALSE(proc.currentPreset().modified);
-        proc.waitForLoads();
-        proc.serviceMessageThread();
+        REQUIRE(settle(proc));
         const auto out = play(proc, test::pluckedString(48000.0, 2.0));
         const float level = levelDb(out, 24000);
         INFO(level << " dBFS");
