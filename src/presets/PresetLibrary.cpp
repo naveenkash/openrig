@@ -215,9 +215,19 @@ bool PresetLibrary::remove(const std::string& id, std::string& error)
     return true;
 }
 
-std::string PresetLibrary::importFile(const juce::File& file, std::string& error)
+std::string PresetLibrary::importFile(const juce::File& file, std::string& error, ImportReport* report)
 {
     error.clear();
+    if (file.hasFileExtension("ngrr"))
+    {
+        ImportedPreset imported;
+        if (!importNgrr(file, importedIrDir(), imported, error))
+            return {};
+        const auto id = save(imported.info, imported.rig, {}, error);
+        if (!id.empty() && report != nullptr)
+            *report = std::move(imported.report);
+        return id;
+    }
     const auto json = readJsonFile(file, error);
     PresetInfo info;
     nlohmann::json rig;

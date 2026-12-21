@@ -366,6 +366,7 @@ std::vector<UiController::Event> UiController::poll()
     }
     // An async error is delivered once; the next poll sends it cleared.
     pendingError.clear();
+    pendingImport = {};
     const auto m = processor.takeMeters();
     json meters{{"in", {m.inL, m.inR}}, {"out", {m.outL, m.outR}}};
     // The mixer's strips, post-fader: branches A..C, then the DI.
@@ -1453,13 +1454,14 @@ json UiController::handle(const std::string& command, const json& args)
     {
         if (!fileChooser)
             return fail("No file chooser available");
-        fileChooser("Import a preset", "*.openrig;*.json", {}, [this](const std::string& path) {
+        fileChooser("Import a preset", "*.openrig;*.json;*.ngrr", {}, [this](const std::string& path) {
             if (path.empty())
                 return;
             std::string error;
-            const auto id = processor.presetLibrary().importFile(juce::File(juce::String(path)), error);
-            if (!id.empty())
-                processor.loadPreset(id, error);
+            presets::ImportReport report;
+            const auto id = processor.presetLibrary().importFile(juce::File(juce::String(path)), error, &report);
+            if (!id.empty() && processor.loadPreset(id, error))
+                pendingImport = std::move(report);
             pendingError = error;
         });
         return ok();
@@ -1679,7 +1681,9 @@ json UiController::sessionJson() const
             {"ab", processor.activeAbSlot()},
             {"undo", {{"can", h.canUndo()}, {"label", h.undoLabel()}}},
             {"redo", {{"can", h.canRedo()}, {"label", h.redoLabel()}}},
-            {"error", pendingError}};
+            {"error", pendingError},
+            // What a translated import (a .ngrr rack) became: sent once, like an error.
+            {"imported", pendingImport.toJson()}};
 }
 
 } // namespace openrig

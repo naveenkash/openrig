@@ -2,25 +2,29 @@
 // with the value diffs it streams, plus the actions that send commands.
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
-import type { ChainType, CommandResult, GearInfo, NodeInfo, PresetInfo, PresetSummary, RigSnapshot, Session, TagVocabulary, ValuesEvent } from '../bridge/types';
+import type {
+  ChainType,
+  CommandResult,
+  GearInfo,
+  ImportReport,
+  NodeInfo,
+  PresetInfo,
+  PresetSummary,
+  RigSnapshot,
+  Session,
+  TagVocabulary,
+  ValuesEvent,
+} from '../bridge/types';
 
 export type Selection =
-  | { kind: 'node'; id: number }
-  | { kind: 'zone'; zone: string }
-  | { kind: 'tuner' }
-  | { kind: 'mixer' }
-  | { kind: 'input' }
-  | { kind: 'output' };
+  { kind: 'node'; id: number } | { kind: 'zone'; zone: string } | { kind: 'tuner' } | { kind: 'mixer' } | { kind: 'input' } | { kind: 'output' };
 
 interface State {
   rig: RigSnapshot | null;
   gear: GearInfo[];
 }
 
-type Action =
-  | { type: 'snapshot'; rig: RigSnapshot }
-  | { type: 'gear'; gear: GearInfo[] }
-  | { type: 'values'; values: ValuesEvent };
+type Action = { type: 'snapshot'; rig: RigSnapshot } | { type: 'gear'; gear: GearInfo[] } | { type: 'values'; values: ValuesEvent };
 
 export function applyValues(rig: RigSnapshot, values: ValuesEvent): RigSnapshot {
   let nodes = rig.nodes;
@@ -98,6 +102,9 @@ export interface RigApi {
   // Bumped whenever the preset list may have changed (save, delete, import).
   presetsVersion: number;
   lastError: string;
+  // The report of the last translated import, until it's dismissed.
+  importReport: ImportReport | null;
+  dismissImportReport(): void;
 }
 
 const RigContext = createContext<RigApi | null>(null);
@@ -107,6 +114,7 @@ export function RigProvider({ children }: { children: ReactNode }) {
   const [selection, select] = useState<Selection>({ kind: 'zone', zone: 'b0.amp' });
   const [lastError, setLastError] = useState('');
   const [presetsVersion, setPresetsVersion] = useState(0);
+  const [importReport, setImportReport] = useState<ImportReport | null>(null);
 
   useEffect(() => {
     const offRig = backend.on('rig', (p) => dispatch({ type: 'snapshot', rig: p as RigSnapshot }));
@@ -143,6 +151,12 @@ export function RigProvider({ children }: { children: ReactNode }) {
     if (asyncError) setLastError(asyncError);
   }, [asyncError]);
 
+  // So does the report of a translated import. It's sent once: keep it.
+  const imported = state.rig?.session?.imported;
+  useEffect(() => {
+    if (imported?.name) setImportReport(imported);
+  }, [imported]);
+
   const run = useCallback(async (command: string, args: Record<string, unknown>) => {
     const result = await backend.invoke(command, args);
     setLastError(result.ok ? '' : (result.error ?? 'Something went wrong'));
@@ -158,6 +172,8 @@ export function RigProvider({ children }: { children: ReactNode }) {
       selection,
       select,
       lastError,
+      importReport,
+      dismissImportReport: () => setImportReport(null),
       node: (id) => rig?.nodes[String(id)],
       zoneOf,
       setParam(node, param, value) {
@@ -223,7 +239,7 @@ export function RigProvider({ children }: { children: ReactNode }) {
       copyAb: () => void run('copyAb', {}),
       presetsVersion,
     };
-  }, [state, selection, lastError, run, presetsVersion]);
+  }, [state, selection, lastError, importReport, run, presetsVersion]);
 
   return <RigContext.Provider value={api}>{children}</RigContext.Provider>;
 }

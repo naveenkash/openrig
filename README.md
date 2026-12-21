@@ -127,7 +127,7 @@ Standard and Lite captures run comfortably; larger ones use more CPU.
 
 Keep the files in `Documents/OpenRig` (for example `Documents/OpenRig/Captures` and `Documents/OpenRig/IRs`). If a preset refers to a file that has moved, OpenRig searches that folder for it by name and by content.
 
-Presets from other apps can't be imported: they refer to gear that only exists in those apps.
+Rack presets saved by Guitar Rig 5 (`.ngrr`) can be imported from the Preset Browser. OpenRig rebuilds the rack from its own gear, in the same order, and tells you what each part became. It is a starting point, not the same sound: the amps and effects themselves are different. An impulse response stored inside the file is kept and loaded as the cab. Presets from other apps can't be imported.
 
 ## Build from source
 

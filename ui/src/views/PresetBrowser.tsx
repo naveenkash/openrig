@@ -93,7 +93,12 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
           {results.length === list.presets.length ? `${list.presets.length} presets` : `${results.length} of ${list.presets.length}`}
         </span>
         <div className="top-bar__spacer" />
-        <button type="button" className="btn btn--small btn--icon" onClick={rig.importPreset} title="Import a .openrig preset file into your library">
+        <button
+          type="button"
+          className="btn btn--small btn--icon"
+          onClick={rig.importPreset}
+          title="Import a preset file into your library: an OpenRig preset (.openrig), or a Guitar Rig 5 rack (.ngrr), which is rebuilt from OpenRig's gear"
+        >
           <ImportIcon />
           Import…
         </button>

@@ -1,0 +1,751 @@
+#include "presets/NgrrImport.h"
+
+#include "engine/FileRef.h"
+#include "engine/Rig.h"
+#include "gear/Registry.h"
+
+#include <juce_audio_formats/juce_audio_formats.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+#include <map>
+#include <memory>
+
+namespace openrig::presets {
+
+using json = nlohmann::json;
+
+namespace {
+
+// ---------------------------------------------------------------- container
+
+constexpr std::size_t kMaxXmlBytes = 64u * 1024u * 1024u;
+constexpr int kMaxIrSamples = 4'000'000;
+
+std::uint32_t le32(const char* p) noexcept
+{
+    const auto* b = reinterpret_cast<const unsigned char*>(p);
+    return static_cast<std::uint32_t>(b[0]) | static_cast<std::uint32_t>(b[1]) << 8 |
+           static_cast<std::uint32_t>(b[2]) << 16 | static_cast<std::uint32_t>(b[3]) << 24;
+}
+
+// ------------------------------------------------------------- translation
+
+// "Hot Solo+" -> "hotsolo": names are matched without case, spaces or signs.
+std::string key(const juce::String& s)
+{
+    std::string out;
+    for (const auto c : s.toStdString())
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+            out.push_back(c);
+        else if (c >= 'A' && c <= 'Z')
+            out.push_back(static_cast<char>(c - 'A' + 'a'));
+    return out;
+}
+
+enum class Role
+{
+    Amp,
+    Cab,
+    Effect,
+    Convolution, // a cab when it holds its own IR and passes no dry signal
+    Tool         // the other program's looper and so on: nothing to translate
+};
+
+struct GearMap
+{
+    const char* source; // key() of the component's name
+    Role role;
+    const char* type; // OpenRig gear ("" for Cab: it follows the amp)
+};
+
+// The other program's components and the nearest kind of gear here. Only
+// the components in the sample files were read from real presets; the rest
+// are matched by name alone, and a name that isn't listed is reported as
+// skipped rather than guessed at.
+const GearMap kGear[] = {
+    // Amps, by character.
+    {"twangreverb", Role::Amp, "amp.clearwater"},
+    {"jazzamp", Role::Amp, "amp.clearwater"},
+    {"tweedman", Role::Amp, "amp.clearwater"},
+    {"tweeddelight", Role::Amp, "amp.amberline"},
+    {"acbox", Role::Amp, "amp.amberline"},
+    {"plex", Role::Amp, "amp.amberline"},
+    {"coolplex", Role::Amp, "amp.amberline"},
+    {"hotplex", Role::Amp, "amp.amberline"},
+    {"jump", Role::Amp, "amp.amberline"},
+    {"lead800", Role::Amp, "amp.amberline"},
+    {"citrus", Role::Amp, "amp.amberline"},
+    {"highwhite", Role::Amp, "amp.amberline"},
+    {"hotsolo", Role::Amp, "amp.redline"},
+    {"van51", Role::Amp, "amp.redline"},
+    {"gratifier", Role::Amp, "amp.ironclad"},
+    {"ultrasonic", Role::Amp, "amp.ironclad"},
+    {"rammfire", Role::Amp, "amp.ironclad"},
+    {"basspro", Role::Amp, "amp.deepwell"},
+    {"bassinvader", Role::Amp, "amp.deepwell"},
+    // Cabinets: the cab OpenRig pairs with the amp.
+    {"cabinetsmics", Role::Cab, ""},
+    {"matchedcabinet", Role::Cab, ""},
+    {"matchedcabinetpro", Role::Cab, ""},
+    {"controlroom", Role::Cab, ""},
+    {"controlroompro", Role::Cab, ""},
+    // Drive.
+    {"skreamer", Role::Effect, "overdrive"},
+    {"distortion", Role::Effect, "overdrive"},
+    {"cat", Role::Effect, "overdrive"},
+    {"demon", Role::Effect, "overdrive"},
+    {"mezone", Role::Effect, "overdrive"},
+    {"bigfuzz", Role::Effect, "overdrive"},
+    {"fuzz", Role::Effect, "overdrive"},
+    {"sledgehammer", Role::Effect, "overdrive"},
+    {"gainbooster", Role::Effect, "overdrive"},
+    {"treblebooster", Role::Effect, "overdrive"},
+    {"transamp", Role::Effect, "overdrive"},
+    // Dynamics.
+    {"noisegate", Role::Effect, "gate"},
+    {"noisereduction", Role::Effect, "gate"},
+    {"stompcompressor", Role::Effect, "compressor"},
+    {"tubecompressor", Role::Effect, "compressor"},
+    {"fastcomp", Role::Effect, "compressor"},
+    {"vc76", Role::Effect, "rack.fet"},
+    {"vc2a", Role::Effect, "rack.opto"},
+    {"vc160", Role::Effect, "rack.varimu"},
+    {"solidbuscomp", Role::Effect, "rack.varimu"},
+    {"limiter", Role::Effect, "rack.limiter"},
+    {"volume", Role::Effect, "volume"},
+    {"volumepedal", Role::Effect, "volume"},
+    // EQ and filters.
+    {"eqgraphic", Role::Effect, "rack.graphic10"},
+    {"eqparametric", Role::Effect, "rack.parametric"},
+    {"eqshelving", Role::Effect, "rack.parametric"},
+    {"customeq", Role::Effect, "rack.parametric"},
+    {"solideq", Role::Effect, "rack.parametric"},
+    {"crywah", Role::Effect, "wah"},
+    {"realwah", Role::Effect, "wah"},
+    {"talkwah", Role::Effect, "wah"},
+    {"autofilter", Role::Effect, "rack.filter"},
+    {"profilter", Role::Effect, "rack.filter"},
+    {"filterbank", Role::Effect, "rack.filter"},
+    // Modulation and pitch.
+    {"chorusflanger", Role::Effect, "chorus"},
+    {"ensemble", Role::Effect, "rack.ensemble"},
+    {"flanger", Role::Effect, "rack.flanger"},
+    {"electriclady", Role::Effect, "rack.flanger"},
+    {"phasernine", Role::Effect, "rack.phaser"},
+    {"stonedphaser", Role::Effect, "rack.phaser"},
+    {"rotator", Role::Effect, "rack.rotary"},
+    {"tremolo", Role::Effect, "rack.autopan"},
+    {"ringmodulator", Role::Effect, "rack.ringmod"},
+    {"oktaver", Role::Effect, "rack.pitch"},
+    {"pitchpedal", Role::Effect, "rack.pitch"},
+    {"harmonicsynthesizer", Role::Effect, "rack.pitch"},
+    // Delay and reverb.
+    {"delayman", Role::Effect, "delay"},
+    {"tapeecho", Role::Effect, "rack.tapeecho"},
+    {"psychedelay", Role::Effect, "rack.stereodelay"},
+    {"quaddelay", Role::Effect, "rack.stereodelay"},
+    {"twindelay", Role::Effect, "rack.stereodelay"},
+    {"springreverb", Role::Effect, "reverb"},
+    {"studioreverb", Role::Effect, "rack.hall"},
+    {"vintageverb", Role::Effect, "rack.plate"},
+    {"octaverb", Role::Effect, "rack.shimmer"},
+    {"iceverb", Role::Effect, "rack.shimmer"},
+    {"reflektor", Role::Convolution, "rack.hall"},
+    {"littlereflektor", Role::Convolution, "rack.hall"},
+    // Tools with nothing to translate.
+    {"loopmachine", Role::Tool, ""},
+    {"tapedeckpre", Role::Tool, ""},
+    {"tapedeckpost", Role::Tool, ""},
+    {"tuner", Role::Tool, ""},
+    {"metronome", Role::Tool, ""},
+};
+
+const GearMap* findGear(const std::string& source)
+{
+    for (const auto& g : kGear)
+        if (source == g.source)
+            return &g;
+    return nullptr;
+}
+
+// Knobs carried across by position, where the two controls do the same
+// job: {OpenRig parameter, the other program's names for it, first found
+// wins}. Times, frequencies and thresholds are not carried: the files give
+// a knob position, not a value, and the ranges behind them aren't known.
+struct Carry
+{
+    const char* to;
+    std::vector<const char*> from;
+};
+
+const std::vector<Carry>& carriesFor(const std::string& type)
+{
+    static const std::vector<Carry> amp = {
+        {"gain", {"gain", "overdrive", "drive", "pregain", "lead", "volume"}},
+        {"bass", {"bass"}},
+        {"middle", {"middle", "mid"}},
+        {"treble", {"treble"}},
+        {"presence", {"presence"}},
+        {"depth", {"depth", "resonance"}},
+        {"master", {"master", "mastervolume"}},
+    };
+    static const std::map<std::string, std::vector<Carry>> byType = {
+        {"overdrive", {{"drive", {"drive", "gain", "distortion", "fuzz", "sustain", "boost"}}, {"tone", {"tone", "filter"}}, {"level", {"volume", "level", "output"}}}},
+        {"compressor", {{"sustain", {"sustain", "compression"}}}},
+        {"wah", {{"pedal", {"pedal", "wah"}}}},
+        {"volume", {{"position", {"volume", "pedal"}}}},
+        {"chorus", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.ensemble", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.phaser", {{"depth", {"depth", "intensity"}}, {"feedback", {"feedback", "resonance"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.flanger", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.rotary", {{"mix", {"mix", "drywet"}}}},
+        {"rack.autopan", {{"depth", {"depth", "intensity"}}}},
+        {"rack.ringmod", {{"mix", {"mix", "drywet"}}}},
+        {"rack.pitch", {{"mix", {"mix", "drywet"}}}},
+        {"rack.filter", {{"resonance", {"resonance"}}, {"mix", {"mix", "drywet"}}}},
+        {"delay", {{"feedback", {"feedback"}}, {"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.stereodelay", {{"feedback", {"feedback"}}, {"cross", {"crossfeedback"}}, {"mix", {"wet", "mix", "drywet"}}}},
+        {"rack.tapeecho", {{"feedback", {"feedback"}}, {"wow", {"warble"}}, {"mix", {"echovolume", "mix", "drywet"}}}},
+        {"reverb", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.hall", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.plate", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.shimmer", {{"mix", {"mix", "wet", "drywet"}}}},
+    };
+    static const std::vector<Carry> none;
+    if (type.rfind("amp.", 0) == 0)
+        return amp;
+    const auto it = byType.find(type);
+    return it == byType.end() ? none : it->second;
+}
+
+struct Component
+{
+    std::string name; // as written in the file
+    std::string id;   // key(name)
+    bool on = true;
+    std::map<std::string, double> params; // key(parameter name) -> value
+    const juce::XmlElement* xml = nullptr;
+    const GearMap* gear = nullptr;
+    bool asCab = false; // a convolution component used as the cabinet
+};
+
+double param(const Component& c, const char* name, double fallback)
+{
+    const auto it = c.params.find(name);
+    return it == c.params.end() ? fallback : it->second;
+}
+
+bool isCabLike(const Component& c) { return c.gear != nullptr && (c.gear->role == Role::Cab || c.asCab); }
+bool isAmp(const Component& c) { return c.gear != nullptr && c.gear->role == Role::Amp; }
+
+std::string gearName(const std::string& type)
+{
+    const auto* info = gear::Registry::instance().find(type);
+    return info == nullptr ? type : info->name;
+}
+
+// One OpenRig block with the knobs that carry over. `carried` gets their
+// names as OpenRig shows them.
+json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried)
+{
+    json block{{"type", type}, {"bypass", !c.on}, {"params", json::object()}};
+    const auto& carries = carriesFor(type);
+    if (carries.empty())
+        return block;
+    const auto made = gear::Registry::instance().create(type, {});
+    if (made == nullptr)
+        return block;
+    const auto& set = made->params();
+    for (const auto& carry : carries)
+    {
+        std::vector<const char*> from = carry.from;
+        // This amp has a knob per channel; the switch says which one is heard.
+        if (c.id == "hotsolo" && std::strcmp(carry.to, "gain") == 0)
+            from = {param(c, "channel", 1.0) < 0.5 ? "normal" : "overdrive"};
+        for (const auto* name : from)
+        {
+            const auto it = c.params.find(name);
+            if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0))
+                continue;
+            for (int i = 0; i < set.size(); ++i)
+                if (set.spec(i).id == carry.to)
+                {
+                    block["params"][carry.to] = set.spec(i).fromNormalised(static_cast<float>(it->second));
+                    carried.push_back(set.spec(i).name);
+                }
+            break;
+        }
+    }
+    return block;
+}
+
+std::string joined(const std::vector<std::string>& names)
+{
+    std::string out;
+    for (std::size_t i = 0; i < names.size(); ++i)
+        out += (i == 0 ? "" : ", ") + names[i];
+    return out;
+}
+
+// ------------------------------------------------------- impulse responses
+
+// Writes the IR inside a convolution component as a 32-bit float .wav in
+// `folder`, or finds the copy an earlier import made. Returns the file, or
+// an empty one with a reason.
+juce::File saveEmbeddedIr(const Component& c, const juce::File& folder, double& seconds, std::string& reason)
+{
+    const auto* conv = c.xml->getChildByName("convolutionreverb");
+    if (conv == nullptr || !conv->hasAttribute("channel0"))
+    {
+        reason = "its impulse response isn't stored in the file";
+        return {};
+    }
+    const int channels = conv->getIntAttribute("numchannels", 1);
+    const int samples = conv->getIntAttribute("numsamples", 0);
+    const double rate = conv->getDoubleAttribute("samplerate", 0.0);
+    if (channels < 1 || channels > 2 || samples < 1 || samples > kMaxIrSamples || rate < 8000.0 || rate > 384000.0)
+    {
+        reason = "its impulse response has a size or sample rate OpenRig can't use";
+        return {};
+    }
+    juce::AudioBuffer<float> ir(channels, samples);
+    for (int ch = 0; ch < channels; ++ch)
+    {
+        juce::MemoryOutputStream raw;
+        const auto text = conv->getStringAttribute("channel" + juce::String(ch));
+        if (!juce::Base64::convertFromBase64(raw, text) || raw.getDataSize() != static_cast<std::size_t>(samples) * 4u)
+        {
+            reason = "its impulse response is damaged";
+            return {};
+        }
+        const auto* bytes = static_cast<const char*>(raw.getData());
+        auto* dest = ir.getWritePointer(ch);
+        for (int i = 0; i < samples; ++i)
+        {
+            const auto bits = le32(bytes + static_cast<std::size_t>(i) * 4u);
+            float value;
+            std::memcpy(&value, &bits, sizeof value);
+            if (!std::isfinite(value))
+            {
+                reason = "its impulse response is damaged";
+                return {};
+            }
+            dest[i] = value;
+        }
+    }
+    seconds = samples / rate;
+
+    juce::MemoryBlock wav;
+    {
+        std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::MemoryOutputStream>(wav, false);
+        const auto options = juce::AudioFormatWriterOptions{}
+                                 .withSampleRate(rate)
+                                 .withNumChannels(channels)
+                                 .withBitsPerSample(32)
+                                 .withSampleFormat(juce::AudioFormatWriterOptions::SampleFormat::floatingPoint);
+        auto writer = juce::WavAudioFormat().createWriterFor(stream, options);
+        if (writer == nullptr || !writer->writeFromAudioSampleBuffer(ir, 0, samples))
+        {
+            reason = "its impulse response couldn't be converted";
+            return {};
+        }
+    }
+
+    auto base = juce::File::createLegalFileName(conv->getStringAttribute("irname").trim());
+    if (base.isEmpty())
+        base = "Imported IR";
+    base = base.substring(0, 80);
+    if (!folder.createDirectory())
+    {
+        reason = "the folder " + folder.getFullPathName().toStdString() + " couldn't be made";
+        return {};
+    }
+    for (int n = 1; n < 1000; ++n)
+    {
+        const auto file = folder.getChildFile(base + (n == 1 ? juce::String() : " " + juce::String(n)) + ".wav");
+        if (file.existsAsFile())
+        {
+            juce::MemoryBlock existing;
+            if (file.getSize() == static_cast<juce::int64>(wav.getSize()) && file.loadFileAsData(existing) && existing == wav)
+                return file; // the same IR, from an earlier import
+            continue;
+        }
+        if (file.replaceWithData(wav.getData(), wav.getSize()))
+            return file;
+        break;
+    }
+    reason = "its impulse response couldn't be written to " + folder.getFullPathName().toStdString();
+    return {};
+}
+
+// ---------------------------------------------------------------- placement
+
+struct Builder
+{
+    json zones = json::object();
+    std::map<std::string, int> capacity;
+    ImportReport& report;
+    const juce::File& irFolder;
+
+    explicit Builder(engine::ChainType type, ImportReport& r, const juce::File& irs) : report(r), irFolder(irs)
+    {
+        for (const auto& z : engine::Rig::zonesFor(type))
+            capacity[z.id] = z.capacity;
+    }
+
+    bool hasRoom(const std::string& zone) const
+    {
+        const auto cap = capacity.find(zone);
+        const auto it = zones.find(zone);
+        return cap != capacity.end() && static_cast<int>(it == zones.end() ? 0 : it->size()) < cap->second;
+    }
+
+    void add(const std::string& zone, json block)
+    {
+        if (!zones.contains(zone))
+            zones[zone] = json::array();
+        zones[zone].push_back(std::move(block));
+    }
+
+    void line(ImportLine::Kind kind, const Component& c, const std::string& path, const std::string& text)
+    {
+        report.lines.push_back({kind, c.name, path + text + (c.on || kind == ImportLine::Kind::Skipped ? "" : " (off, as in the file)")});
+    }
+
+    // An effect into the first of `into` that has room.
+    void effect(const Component& c, const std::vector<std::string>& into, const std::string& path)
+    {
+        using K = ImportLine::Kind;
+        if (c.gear == nullptr)
+        {
+            line(K::Skipped, c, path, "OpenRig doesn't know this component yet");
+            return;
+        }
+        if (c.gear->role == Role::Tool)
+        {
+            if (c.on)
+                line(K::Skipped, c, path, "it's a tool of the other program, not part of the sound");
+            return;
+        }
+        for (const auto& zone : into)
+            if (hasRoom(zone))
+            {
+                std::vector<std::string> carried;
+                add(zone, makeBlock(c, c.gear->type, carried));
+                line(K::Substituted, c, path,
+                     "became OpenRig's " + gearName(c.gear->type) +
+                         (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried)));
+                return;
+            }
+        line(K::Skipped, c, path, "that part of OpenRig's chain is full");
+    }
+
+    // One signal path with (at most) an amp and a cab, in order.
+    void path(const std::vector<const Component*>& items, const std::string& pre, const std::string& branch,
+              const std::vector<std::string>& after, const std::string& label)
+    {
+        using K = ImportLine::Kind;
+        enum { BeforeAmp, AfterAmp, AfterCab } stage = BeforeAmp;
+        std::string ampType;
+        bool hasAmp = false, hasCab = false;
+        for (const auto* c : items)
+        {
+            if (isAmp(*c))
+            {
+                if (hasAmp || stage == AfterCab)
+                {
+                    line(K::Skipped, *c, label, hasAmp ? "OpenRig has one amp on each path" : "OpenRig's amp comes before its cab");
+                    continue;
+                }
+                std::vector<std::string> carried;
+                ampType = c->gear->type;
+                add(branch + ".amp", makeBlock(*c, ampType, carried));
+                line(K::Substituted, *c, label,
+                     "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp" +
+                         (carried.empty() ? ", at its default settings" : "; carried over: " + joined(carried)));
+                hasAmp = true;
+                stage = AfterAmp;
+            }
+            else if (isCabLike(*c))
+            {
+                if (hasCab)
+                {
+                    line(K::Skipped, *c, label, "OpenRig has one cab on each path");
+                    continue;
+                }
+                if (c->asCab)
+                {
+                    double seconds = 0.0;
+                    std::string reason;
+                    const auto file = saveEmbeddedIr(*c, irFolder, seconds, reason);
+                    if (file == juce::File())
+                    {
+                        line(K::Skipped, *c, label, reason);
+                        continue;
+                    }
+                    json block{{"type", "ircab"}, {"bypass", !c->on}, {"params", json::object()}, {"ir", file.getFullPathName().toStdString()}};
+                    if (const auto sha = engine::sha256Of(file); !sha.empty())
+                        block["irSha256"] = sha;
+                    add(branch + ".cab", std::move(block));
+                    line(K::Carried, *c, label,
+                         "its own impulse response is loaded in the IR Loader, saved as " + file.getFileName().toStdString() +
+                             (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""));
+                }
+                else
+                {
+                    const auto* amp = gear::Registry::instance().find(ampType);
+                    std::string cab = "cab.vintage412";
+                    if (amp != nullptr)
+                        if (const auto made = amp->make({}))
+                        {
+                            json traits = json::object();
+                            made->describe(traits);
+                            cab = traits.value("defaultCab", cab);
+                        }
+                    add(branch + ".cab", json{{"type", cab}, {"bypass", !c->on}, {"params", json::object()}});
+                    line(K::Substituted, *c, label,
+                         "became OpenRig's " + gearName(cab) + (hasAmp ? ", the cab it pairs with " + gearName(ampType) : "") +
+                             "; its cabinets and microphones don't exist here");
+                }
+                hasCab = true;
+                stage = AfterCab;
+            }
+            else if (stage == BeforeAmp)
+                effect(*c, {pre}, label);
+            else if (stage == AfterAmp)
+                effect(*c, {branch + ".loop"}, label);
+            else
+                effect(*c, after, label);
+        }
+    }
+};
+
+} // namespace
+
+// ------------------------------------------------------------------ public
+
+nlohmann::json ImportReport::toJson() const
+{
+    json j{{"name", name}, {"lines", json::array()}};
+    for (const auto& l : lines)
+    {
+        const char* kind = l.kind == ImportLine::Kind::Carried       ? "carried"
+                           : l.kind == ImportLine::Kind::Substituted ? "substituted"
+                           : l.kind == ImportLine::Kind::Skipped     ? "skipped"
+                                                                     : "note";
+        j["lines"].push_back({{"kind", kind}, {"source", l.source}, {"text", l.text}});
+    }
+    return j;
+}
+
+bool ngrrRackXml(const juce::MemoryBlock& file, juce::String& xml, std::string& error)
+{
+    static const char* unreadable = "This isn't a rack preset OpenRig can read. Files saved by Guitar Rig 5 are supported.";
+    const auto* data = static_cast<const char*>(file.getData());
+    const std::size_t size = file.getSize();
+    if (size < 64 || std::memcmp(data, "-in-", 4) != 0)
+    {
+        error = unreadable;
+        return false;
+    }
+    // Chunks are "atad", a version, the tag backwards, "bilz" (zlib), then
+    // the packed and unpacked sizes. The rack is the "prst" chunk.
+    for (std::size_t i = 8; i + 24 <= size; ++i)
+    {
+        if (std::memcmp(data + i, "atad", 4) != 0 || std::memcmp(data + i + 8, "tsrpbilz", 8) != 0)
+            continue;
+        const std::size_t packed = le32(data + i + 16), unpacked = le32(data + i + 20);
+        if (packed > size - (i + 24) || unpacked < 16 || unpacked > kMaxXmlBytes)
+            break;
+        juce::MemoryInputStream in(data + i + 24, packed, false);
+        juce::GZIPDecompressorInputStream inflate(&in, false, juce::GZIPDecompressorInputStream::zlibFormat);
+        juce::MemoryBlock raw;
+        inflate.readIntoMemoryBlock(raw, static_cast<ssize_t>(unpacked) + 1);
+        if (raw.getSize() != unpacked)
+            break;
+        // A twelve-byte header (" LMX", a version, the length), then the text.
+        const auto* text = static_cast<const char*>(raw.getData());
+        const auto* end = text + raw.getSize();
+        const auto* start = std::find(text, end, '<');
+        while (end > start && (end[-1] == '\0' || end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' '))
+            --end;
+        if (start == end || !juce::CharPointer_UTF8::isValidString(start, static_cast<int>(end - start)))
+            break;
+        xml = juce::String::fromUTF8(start, static_cast<int>(end - start));
+        // No document types or entities: a preset has no use for them.
+        if (xml.contains("<!DOCTYPE") || xml.contains("<!ENTITY"))
+            break;
+        return true;
+    }
+    error = unreadable;
+    return false;
+}
+
+bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPreset& out, std::string& error)
+{
+    using K = ImportLine::Kind;
+    const auto root = juce::parseXML(xml);
+    const auto* rack = root != nullptr && root->hasTagName("gr-instrument-chunk") ? root->getChildByName("gr-rack") : nullptr;
+    const auto* list = rack != nullptr ? rack->getChildByName("non-fix-components") : nullptr;
+    if (list == nullptr)
+    {
+        error = "This isn't a rack preset OpenRig can read. Files saved by Guitar Rig 5 are supported.";
+        return false;
+    }
+
+    // The rack is a flat list, top to bottom. A split is three markers in
+    // it: "Split" starts path A, "Split B" starts path B, "Split Mix" ends
+    // both.
+    std::vector<Component> all;
+    all.reserve(static_cast<std::size_t>(list->getNumChildElements()));
+    for (const auto* e : list->getChildWithTagNameIterator("component"))
+    {
+        Component c;
+        c.name = e->getStringAttribute("name").toStdString();
+        c.id = key(e->getStringAttribute("name"));
+        c.xml = e;
+        if (const auto* audio = e->getChildByName("component-audio"))
+            if (const auto* params = audio->getChildByName("parameters"))
+                for (const auto* p : params->getChildWithTagNameIterator("parameter"))
+                    c.params[key(p->getStringAttribute("name"))] = p->getDoubleAttribute("value");
+        c.on = param(c, "onoff", 1.0) >= 0.5;
+        c.gear = findGear(c.id);
+        // A convolution component that holds its own IR and passes no dry
+        // signal is doing a cabinet's job.
+        c.asCab = c.gear != nullptr && c.gear->role == Role::Convolution && param(c, "dry", 1.0) <= 0.0 &&
+                  param(c, "wet", 0.0) > 0.0 && e->getChildByName("convolutionreverb") != nullptr &&
+                  e->getChildByName("convolutionreverb")->hasAttribute("channel0");
+        all.push_back(std::move(c));
+    }
+
+    std::vector<const Component*> before, a, b, after;
+    const Component* mix = nullptr;
+    bool split = false, nested = false;
+    {
+        int depth = 0;
+        auto* into = &before;
+        for (const auto& c : all)
+        {
+            if (c.id == "split")
+            {
+                if (++depth == 1 && !split)
+                {
+                    split = true;
+                    into = &a;
+                }
+                else
+                    nested = true;
+            }
+            else if (c.id == "splitb")
+            {
+                if (depth == 1 && into == &a)
+                    into = &b;
+            }
+            else if (c.id == "splitmix")
+            {
+                if (depth > 0 && --depth == 0 && into != &after)
+                {
+                    mix = &c;
+                    into = &after;
+                }
+            }
+            else
+                into->push_back(&c);
+        }
+    }
+
+    ImportReport report;
+    Builder build(split ? engine::ChainType::Split2 : engine::ChainType::Single, report, irFolder);
+    json rig{{"chainType", split ? "split2" : "single"}};
+
+    if (!split)
+        build.path(before, "pre", "b0", {"b0.post", "master"}, "");
+    else
+    {
+        // OpenRig's split has an amp and a cab on each path. An amp above
+        // the split, or a cab below it, goes on both paths: that's the same
+        // signal flow.
+        const auto firstAmp = std::find_if(before.begin(), before.end(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
+        if (firstAmp != before.end())
+        {
+            const std::vector<const Component*> shared(firstAmp, before.end());
+            before.erase(firstAmp, before.end());
+            a.insert(a.begin(), shared.begin(), shared.end());
+            b.insert(b.begin(), shared.begin(), shared.end());
+            report.lines.push_back({K::Note, "", "The amp section above the split is on both paths, as OpenRig's split comes before its amps."});
+        }
+        const auto lastCab = std::find_if(after.rbegin(), after.rend(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
+        if (lastCab != after.rend())
+        {
+            const std::vector<const Component*> shared(after.begin(), lastCab.base());
+            after.erase(after.begin(), lastCab.base());
+            a.insert(a.end(), shared.begin(), shared.end());
+            b.insert(b.end(), shared.begin(), shared.end());
+            report.lines.push_back({K::Note, "", "The amp section below the split is on both paths, as OpenRig's paths meet after their cabs."});
+        }
+        for (const auto* c : before)
+            build.effect(*c, {"pre"}, "");
+        build.path(a, "b0.pre", "b0", {"b0.post"}, "Path A: ");
+        build.path(b, "b1.pre", "b1", {"b1.post"}, "Path B: ");
+        for (const auto* c : after)
+            build.effect(*c, {"master"}, "");
+
+        if (mix != nullptr)
+        {
+            const auto pan = [&](const char* name, double fallback) {
+                return std::clamp(param(*mix, name, fallback), 0.0, 1.0) * 200.0 - 100.0;
+            };
+            rig["mixer"] = {{"params", {{"a.pan", pan("pana", 0.5)}, {"b.pan", pan("panb", 0.5)}}}};
+            if (std::abs(param(*mix, "crossfade", 0.5) - 0.5) > 0.005)
+                report.lines.push_back({K::Note, "", "The split's A/B balance wasn't carried over: set the two levels in the mixer."});
+        }
+        if (nested)
+            report.lines.push_back({K::Note, "", "A split inside a split was flattened into the path it sat on."});
+    }
+
+    const bool anything = std::any_of(report.lines.begin(), report.lines.end(),
+                                      [](const ImportLine& l) { return l.kind == K::Carried || l.kind == K::Substituted; });
+    if (!anything)
+    {
+        error = "Nothing in this preset could be translated to OpenRig's gear.";
+        return false;
+    }
+    report.lines.push_back({K::Note, "", "Knobs are carried over by position. Times, frequencies, EQ bands and thresholds are left at OpenRig's defaults."});
+    report.lines.push_back({K::Note, "", "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear."});
+
+    rig["zones"] = std::move(build.zones);
+    out.rig = std::move(rig);
+    out.info = {};
+    if (const auto* meta = root->getChildByName("metadata"))
+    {
+        out.info.name = meta->getStringAttribute("preset-name").trim().toStdString();
+        out.info.author = meta->getStringAttribute("preset-author").trim().toStdString();
+    }
+    out.info.description = "Imported from a Guitar Rig preset and rebuilt from OpenRig's gear.";
+    out.info.tags = {"Imported"};
+    out.report = std::move(report);
+    out.report.name = out.info.name;
+    return true;
+}
+
+bool importNgrr(const juce::File& file, const juce::File& irFolder, ImportedPreset& out, std::string& error)
+{
+    error.clear();
+    juce::MemoryBlock bytes;
+    if (!file.existsAsFile() || file.getSize() > 256 * 1024 * 1024 || !file.loadFileAsData(bytes))
+    {
+        error = "The preset file couldn't be read";
+        return false;
+    }
+    juce::String xml;
+    if (!ngrrRackXml(bytes, xml, error) || !ngrrToRig(xml, irFolder, out, error))
+        return false;
+    // The program that wrote the file goes by the file's name too.
+    out.info.name = file.getFileNameWithoutExtension().toStdString();
+    out.report.name = out.info.name;
+    return true;
+}
+
+} // namespace openrig::presets

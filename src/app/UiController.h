@@ -4,6 +4,7 @@
 
 #include "engine/Block.h"
 #include "gear/Registry.h"
+#include "presets/NgrrImport.h"
 
 #include <nlohmann/json.hpp>
 
@@ -96,6 +97,7 @@ private:
     std::function<void(bool)> fullScreen;
     // Error from an asynchronous command (a file dialog), shown by the UI.
     std::string pendingError;
+    presets::ImportReport pendingImport;
     Settings settings;
     bool connected = false;
     int sentRevision = -1;

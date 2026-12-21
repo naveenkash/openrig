@@ -105,6 +105,15 @@ export interface Session {
   undo: { can: boolean; label: string };
   redo: { can: boolean; label: string };
   error: string;
+  imported: ImportReport;
+}
+
+// What a rack preset from another program (.ngrr) became when it was
+// translated to OpenRig's gear (src/presets/NgrrImport.h). Sent once after
+// such an import; an empty name means there is nothing to report.
+export interface ImportReport {
+  name: string;
+  lines: { kind: 'carried' | 'substituted' | 'skipped' | 'note'; source: string; text: string }[];
 }
 
 export interface GearInfo {

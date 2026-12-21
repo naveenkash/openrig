@@ -97,7 +97,12 @@ jobs:
             scripts/validate.sh build Release
           fi
 
+      # The budgets were set on Apple Silicon, which is what the macOS runner
+      # is. The Linux and Windows runners are shared x86 machines three to
+      # four times slower, so there the figures are printed but not enforced.
       - name: CPU benchmark
+        env:
+          OPENRIG_BENCH_REPORT_ONLY: ${{ runner.os == 'macOS' && '0' || '1' }}
         run: scripts/bench.sh build Release
 
       - name: Upload plugins

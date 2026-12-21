@@ -225,6 +225,10 @@ TEST_CASE("Amp tone controls shape the response", "[amps]")
         return 20.0 * std::log10(toneLevel(s, freq, 48000.0));
     };
     CHECK(levelAt("bass", 10.0f, 80.0) > levelAt("bass", 0.0f, 80.0) + 6.0);
+    // A knob at its end stop still passes sound: "lower" above must not be silence.
+    CHECK(levelAt("bass", 0.0f, 1000.0) > -60.0);
+    CHECK(levelAt("treble", 0.0f, 200.0) > -60.0);
+    CHECK(levelAt("middle", 0.0f, 200.0) > -60.0);
     CHECK(levelAt("treble", 10.0f, 4000.0) > levelAt("treble", 0.0f, 4000.0) + 6.0);
     CHECK(levelAt("middle", 10.0f, 600.0) > levelAt("middle", 0.0f, 600.0) + 3.0);
     CHECK(levelAt("presence", 10.0f, 6000.0) > levelAt("presence", 0.0f, 6000.0) + 4.0);
@@ -343,4 +347,54 @@ TEST_CASE("Built-in cabs load in the processor and rebuild when the mic moves", 
         diff += std::abs(before[i] - after[i]);
     CHECK(diff > 0.1);
     CHECK(host.runNoise(256, 50) == 0);
+}
+
+// Found by importing a preset with Bass at 0: the tone stack's fitted filter
+// was unstable there and the amp put out nothing at all.
+TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tonestack]")
+{
+    // The filter itself, over the whole range of the three pots and the
+    // sample rates the amps run it at: an impulse dies away.
+    for (const auto& model : gear::ampModels())
+        for (const double rate : {44100.0, 88200.0, 96000.0, 192000.0, 384000.0, 768000.0})
+            for (int li = 0; li <= 40; ++li)
+                for (int mi = 0; mi <= 10; ++mi)
+                    for (int ti = 0; ti <= 10; ++ti)
+                    {
+                        const double knob = li <= 20 ? li / 400.0 : (li - 20) / 20.0; // dense near zero
+                        dsp::ToneStack stack;
+                        stack.set(model.stack, rate, knob * knob, mi / 10.0, ti / 10.0);
+                        stack.process(1.0f);
+                        float tail = 0.0f;
+                        for (int i = 0; i < 20000; ++i)
+                            tail = stack.process(0.0f);
+                        if (!(std::abs(tail) < 1.0e-3f))
+                            FAIL(model.name << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0 << ", treble " << ti / 10.0
+                                            << ": the impulse response doesn't decay (" << tail << ")");
+                    }
+    SUCCEED();
+
+    // The amp as a player meets it: a note in, with each combination of the
+    // three knobs fully down or fully up, comes out finite and audible.
+    for (const auto& model : gear::ampModels())
+        for (int combo = 0; combo < 8; ++combo)
+            for (const double rate : {44100.0, 48000.0, 96000.0})
+            {
+                gear::AmpBlock amp(model);
+                amp.params().set("bass", combo & 1 ? 10.0f : 0.0f);
+                amp.params().set("middle", combo & 2 ? 10.0f : 0.0f);
+                amp.params().set("treble", combo & 4 ? 10.0f : 0.0f);
+                amp.params().set("gain", 10.0f);
+                amp.prepare({rate, 256});
+                auto s = sineBuffer(196.0, rate, 0.2f, 1.0);
+                runBlock(amp, s);
+                const int n = s.getNumSamples();
+                bool finite = true;
+                for (int i = 0; i < n; ++i)
+                    finite = finite && std::isfinite(s.getSample(0, i));
+                INFO(model.name << ", bass/middle/treble " << (combo & 1 ? 10 : 0) << "/" << (combo & 2 ? 10 : 0) << "/" << (combo & 4 ? 10 : 0)
+                                << " at " << rate << " Hz");
+                REQUIRE(finite);
+                CHECK(s.getRMSLevel(0, n / 2, n / 2) > 1.0e-4f); // above -80 dBFS: both tone pots at zero is a real, very quiet, setting
+            }
 }

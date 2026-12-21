@@ -17,7 +17,7 @@ Read `ARCHITECTURE.md` for how the code fits together. This file is the short li
 ## Rules
 
 - Audio thread: no allocation, locks, file access or logging. New audio code gets a test under `test::AllocationGuard`.
-- No real gear brand names, and nothing copied from the reference app but layout and workflow.
+- No real gear brand names, and nothing copied from the reference app but layout and workflow. The one exception is the name table in `src/presets/NgrrImport.cpp`, which has to name another program's components to translate its preset files.
 - Commit locally with `git -c user.name=naveenkash commit`, no AI credit lines. Don't push or create a remote without asking.
 - Don't launch the standalone app or open audio inputs from tests or scripts: it writes to the user's real settings and raises a microphone prompt on their screen.
 
@@ -58,6 +58,9 @@ Read `ARCHITECTURE.md` for how the code fits together. This file is the short li
 
 12. **Only one build type and one compiler were ever tested.** The first push to GitHub failed four ways: GCC's stricter `-Wshadow`, a newer Clang warning, the WebView2 SDK missing on Windows, and tests that only failed in Release (a threshold tuned in Debug) or on a slow machine ("settled" judged by an impulse response's length, which doesn't change when a mic moves; a fixed sleep before reading the tuner).
     *Rule:* run `ctest` in `build-release` as well as `build`. A readiness check must tell the new thing from the old one of the same size (`IrCabBlock::Stamp`), and must be false while work is still queued. After pushing, look at the Actions run before calling it done.
+
+13. **A test passed on silence.** With Bass at 0 the amp's tone filter was unstable and the amp put out nothing; "bass at 10 is louder than bass at 0" was true of nothing at all. It was found by rendering an imported preset, not by the suite.
+    *Rule:* a "lower than" or "quieter than" check needs a floor as well (finite, and above a level a player would hear). Test every knob at both end stops, not only in the middle. Render any new preset source (import, factory, converter) to audio and look at its level before trusting it.
 
 ## Before saying a change is done
 

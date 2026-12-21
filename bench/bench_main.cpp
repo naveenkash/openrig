@@ -1,12 +1,17 @@
 // CPU benchmark (PRD N3): measures how much of one core the processor needs
 // at 48 kHz / 128 samples, for each benchmark rig. Prints one line per rig and
-// exits non-zero if any rig exceeds its budget.
+// exits non-zero if any rig exceeds its budget. The budgets are for the
+// machine they were set on (an Apple Silicon laptop): with
+// OPENRIG_BENCH_REPORT_ONLY=1 the figures are printed and nothing fails,
+// which is what a shared build machine several times slower needs.
 #include "bench/BenchRigs.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <random>
 
 int main(int argc, char** argv)
@@ -17,6 +22,8 @@ int main(int argc, char** argv)
     const int blockSize = 128;
     const double seconds = argc > 1 ? std::atof(argv[1]) : 10.0;
     const int numBlocks = static_cast<int>(seconds * sampleRate / blockSize);
+    const char* reportEnv = std::getenv("OPENRIG_BENCH_REPORT_ONLY");
+    const bool reportOnly = reportEnv != nullptr && std::strcmp(reportEnv, "1") == 0;
 
     bool ok = true;
     for (const auto& rig : openrig::bench::rigs())
@@ -60,9 +67,9 @@ int main(int argc, char** argv)
         const double audio = numBlocks * blockSize / sampleRate;
         const double percent = 100.0 * busy / audio;
         const bool pass = percent <= rig.budgetPercent;
-        ok = ok && pass;
+        ok = ok && (pass || reportOnly);
         std::printf("%-28s %6.2f%% of one core (budget %.0f%%) %s\n", rig.name.c_str(), percent, rig.budgetPercent,
-                    pass ? "PASS" : "FAIL");
+                    pass ? "PASS" : reportOnly ? "over (not enforced here)" : "FAIL");
         proc->releaseResources();
     }
     return ok ? 0 : 1;

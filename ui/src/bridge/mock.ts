@@ -535,6 +535,10 @@ export function createMockBackend(): Backend {
   let lastKey = '';
   let lastMs = -1e9;
 
+  // The preview has no translator for other programs' racks; "?importReport"
+  // in the address shows what the report looks like.
+  if (window.location.search.includes('importReport')) window.setTimeout(() => emit('values', { session: { imported: sampleImportReport } }), 300);
+
   function sessionJson(): Session {
     return {
       preset: { id: preset.id, name: preset.info.name, modified: preset.modified, info: structuredClone(preset.info) },
@@ -542,6 +546,7 @@ export function createMockBackend(): Backend {
       undo: { can: undoStack.length > 0, label: undoStack.at(-1)?.label ?? '' },
       redo: { can: redoStack.length > 0, label: redoStack.at(-1)?.label ?? '' },
       error: '',
+      imported: { name: '', lines: [] },
     };
   }
   const pushSession = () => emit('values', { session: sessionJson() });
@@ -755,10 +760,14 @@ export function createMockBackend(): Backend {
     return { ok: true };
   };
   commands.importPreset = () => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.openrig,.json' });
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.openrig,.json,.ngrr' });
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
+      if (file.name.toLowerCase().endsWith('.ngrr')) {
+        emit('values', { session: { error: 'Rack presets from other programs are translated by the app itself, not by this browser preview.' } });
+        return;
+      }
       const doc = JSON.parse(await file.text()) as PresetDoc;
       const info = infoOf({ ...doc, name: doc.name || file.name.replace(/\.[^.]+$/, '') });
       const all = userPresets();
@@ -1640,3 +1649,24 @@ export function createMockBackend(): Backend {
     },
   };
 }
+
+const sampleImportReport: Session['imported'] = {
+  name: 'My Old Rack',
+  lines: [
+    { kind: 'substituted', source: 'Skreamer', text: "became OpenRig's Overdrive; carried over: Drive, Tone, Level" },
+    {
+      kind: 'substituted',
+      source: 'Ultrasonic',
+      text: "Path A: became OpenRig's Ironclad, its nearest kind of amp; carried over: Gain, Bass, Middle, Treble, Presence, Master",
+    },
+    { kind: 'carried', source: 'Reflektor', text: 'Path A: its own impulse response is loaded in the IR Loader, saved as Studio 412.wav' },
+    { kind: 'substituted', source: 'PsycheDelay', text: "Path B: became OpenRig's Stereo Delay; carried over: Feedback, Cross, Mix" },
+    { kind: 'skipped', source: 'Resochord', text: "OpenRig doesn't know this component yet" },
+    { kind: 'note', source: '', text: "Knobs are carried over by position. Times, frequencies, EQ bands and thresholds are left at OpenRig's defaults." },
+    {
+      kind: 'note',
+      source: '',
+      text: "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear.",
+    },
+  ],
+};

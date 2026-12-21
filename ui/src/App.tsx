@@ -10,6 +10,7 @@ import { ModelPresetsDialog } from './components/ModelMenu';
 import { LiveView } from './views/LiveView';
 import { RecorderView } from './views/RecorderView';
 import { MidiLearnBanner } from './components/MidiLearn';
+import { ImportReportDialog } from './views/ImportReportDialog';
 import { BottomBar } from './views/BottomBar';
 import { ChainView } from './views/ChainView';
 import { GearSelector } from './views/GearSelector';
@@ -49,6 +50,7 @@ export function App() {
       <BottomBar />
       <MidiLearnBanner />
       <ModelPresetsDialog />
+      <ImportReportDialog />
     </div>
   );
 }

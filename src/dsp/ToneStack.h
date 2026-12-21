@@ -32,7 +32,13 @@ public:
     template <typename S>
     static S solve(const Components& c, double l, double m, double t, S s) noexcept
     {
-        const double rl = std::max(l * c.R2, 1.0), rm = std::max(m * c.R3, 1.0);
+        // A pot never reaches zero ohms, and the bass pot mustn't here: with
+        // it shorted the network is only second order, the third-order fit
+        // in analog() has a pole and a zero that cancel, and that pole can
+        // land outside the unit circle (the amp then went silent with Bass
+        // at 0). 100 ohms of a megohm pot moves the response by 0.5 dB at
+        // most, at the very bottom of the knob.
+        const double rl = std::max(l * c.R2, minBassOhms), rm = std::max(m * c.R3, 1.0);
         const S y1 = s * c.C1, y2 = s * c.C2, y3 = s * c.C3;
         const double g1 = 1.0 / c.R1, g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm;
         // Unknowns T, N, B, M; the last column is the input's contribution.
@@ -46,6 +52,8 @@ public:
         const S T = a[0][4] / a[0][0], B = a[2][4] / a[2][2];
         return t * T + (1.0 - t) * B;
     }
+
+    static constexpr double minBassOhms = 100.0;
 
     // Analog coefficients b[0..3], a[0..3] (ascending powers of s, a[0] = 1)
     // in units where s is normalised to sNorm rad/s.
@@ -99,11 +107,26 @@ public:
             }
             kPow *= K;
         }
+        std::array<double, 4> newB{}, newA{};
         for (std::size_t i = 0; i < 4; ++i)
         {
-            bz[i] = nb[i] / na[0];
-            az[i] = na[i] / na[0];
+            newB[i] = nb[i] / na[0];
+            newA[i] = na[i] / na[0];
         }
+        // Never run a filter that would blow up: keep the last good one.
+        if (!stable(newA))
+            return;
+        bz = newB;
+        az = newA;
+    }
+
+    // Whether 1 + a1 q + a2 q^2 + a3 q^3 has all its poles inside the unit
+    // circle (the Jury test for a cubic).
+    static bool stable(const std::array<double, 4>& a) noexcept
+    {
+        const double a1 = a[1], a2 = a[2], a3 = a[3];
+        return std::isfinite(a1) && std::isfinite(a2) && std::isfinite(a3) && std::abs(a3) < 1.0 && 1.0 + a1 + a2 + a3 > 0.0 &&
+               1.0 - a1 + a2 - a3 > 0.0 && 1.0 - a3 * a3 > std::abs(a2 - a1 * a3);
     }
 
     void reset() noexcept { s1 = s2 = s3 = 0.0; }
