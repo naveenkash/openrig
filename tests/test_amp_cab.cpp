@@ -377,8 +377,13 @@ TEST_CASE("Stereo IRs give a stereo cab", "[cab]")
     ir.setSample(0, 0, 1.0f);
     ir.setSample(1, 10, 1.0f);
     cab->loadIr(test::writeWav("stereo.wav", ir, 48000.0));
-    settle(proc, host, [&] { return cab->activeIrLength() == 256 && cab->isStereoIr(); });
+    // A stereo IR runs in two convolvers that each take it in their own time. The length alone is read from the
+    // left one, so it can be right while the right channel is still on its way: wait for the block to say both are.
+    settle(proc, host, [&] { return cab->isSettled() && cab->activeIrLength() == 256 && cab->isStereoIr(); });
+    INFO("status " << static_cast<int>(cab->status()) << ", settled " << cab->isSettled() << ", active length " << cab->activeIrLength() << ", loaded length "
+                   << cab->loadedIrLength());
     REQUIRE(cab->isStereoIr());
+    REQUIRE(cab->isSettled());
 
     const auto left = impulseResponse(proc, host, 64, 0);
     settle(proc, host, [] { return true; });
