@@ -56,7 +56,7 @@ jobs:
           dest="$USERPROFILE/AppData/Local/PackageManagement/NuGet/Packages/Microsoft.Web.WebView2.1.0.3485.44"
           mkdir -p "$dest"
           curl -sSL -o webview2.zip https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.3485.44
-          unzip -q webview2.zip -d "$dest"
+          powershell -NoProfile -Command "Expand-Archive -Path webview2.zip -DestinationPath '$dest' -Force"
           rm webview2.zip
           test -f "$dest/build/native/include/WebView2.h"
 
