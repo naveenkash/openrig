@@ -294,11 +294,14 @@ std::string gearName(const std::string& type)
     return info == nullptr ? type : info->name;
 }
 
-// Knobs whose real value is known, because someone measured what the other
-// program does at each position (github.com/IamP5/tubamp, docs/research/fx:
-// renders through the plug-in at 44.1, 48 and 96 kHz). Only what was measured
-// is here; a law read out of the program's code alone is not.
+// Knobs whose real value is known (github.com/IamP5/tubamp, docs/research/fx).
+// Two kinds of figure come from there, and each one below says which it is:
+// "measured" was found by rendering sound through the other program at each
+// knob position; "read" was taken from that program's own code and not
+// checked by ear or meter. Only a full law is used (what every position
+// gives), never just the two ends of a range.
 //
+// Measured.
 // Two-band parametric EQ: gain is 40 dB across the knob (-20.00 at 0, +10.00
 // at 0.75, +20.00 at 1) and the centre is 20 Hz * 1000^position (633 Hz at
 // 0.5, 4980 at 0.8, 9686 at 0.9). Its width knob was measured at three
@@ -306,10 +309,36 @@ std::string gearName(const std::string& type)
 //
 // Tremolo: the rate is 0.2555 Hz * 64^position (eight points from 0.43 to
 // 16.35 Hz), the quietest point is 1 - Intensity, and the wave is a pulse.
+// Ensemble, chorus mode: its Intensity knob is the speed, 0.1 + 2.9 * position
+// Hz (1.55 Hz at 0.5, 3.01 at 1), and the sweep is a fixed 2.6 ms, so nothing
+// of it is a depth.
+//
+// Read.
+// Noise gate: threshold 60 * position - 63 dB; release time constant
+// 10^(4 * position) ms. OpenRig's Release is four of its time constants.
+// Noise reduction: threshold 90 * position - 80 dB.
+// Ensemble, vibrato mode: rate 8.1758 Hz * 2^((22 * position - 16) / 12).
+// Phaser Nine: one sweep takes 30 - 230x seconds below 0.1, 8.9667 - 19.6667x
+// below 0.4, 1.765 - 1.6625x above.
+// Vintage Vibrato: rate 6 Hz * 2^(5 * position - 3).
 std::string hzText(double hz) { return hz >= 1000.0 ? juce::String(hz / 1000.0, 1).toStdString() + " kHz" : juce::String(juce::roundToInt(hz)).toStdString() + " Hz"; }
 
-void carryMeasured(const Component& c, const std::string& type, json& params, std::vector<std::string>& carried, std::vector<std::string>& missed)
+// `handled` gets the OpenRig knobs that must not then be set by position.
+void carryMeasured(const Component& c, const std::string& type, json& params, std::vector<std::string>& carried, std::vector<std::string>& missed,
+                   std::vector<std::string>& handled)
 {
+    // A rate in Hz onto OpenRig's Rate knob, if it goes that fast or slow.
+    const auto rate = [&](double hz, double lo, double hi) {
+        handled.emplace_back("rate");
+        if (hz >= lo && hz <= hi)
+        {
+            params["rate"] = std::round(hz * 1000.0) / 1000.0;
+            carried.push_back("Rate " + juce::String(hz, 2).toStdString() + " Hz");
+        }
+        else
+            missed.push_back("its rate of " + juce::String(hz, 2).toStdString() + " Hz (" + (hz > hi ? "faster" : "slower") + " than this one goes)");
+    };
+    const bool synced = param(c, "sync", param(c, "temposync", 0.0)) >= 0.5; // then the knob is a note length
     const auto position = [&](const std::string& name, double& v) {
         const auto it = c.params.find(name);
         if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0))
@@ -360,17 +389,55 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
     {
         params["mode"] = param(c, "pan", 0.0) >= 0.5 ? 0 : 1;
         params["shape"] = 2;
-        double r = 0.0;
-        if (param(c, "sync", 0.0) < 0.5 && position("rate", r))
+        if (double r = 0.0; !synced && position("rate", r))
+            rate(0.2555 * std::pow(64.0, r), 0.05, 12.0);
+    }
+    else if (c.id == "ensemble" && type == "rack.ensemble")
+    {
+        double v = 0.0;
+        if (param(c, "mode", 0.0) < 0.5)
         {
-            const double hz = 0.2555 * std::pow(64.0, r);
-            if (hz >= 0.05 && hz <= 12.0)
+            handled.emplace_back("depth"); // in this mode the sweep is fixed: no knob of it is a depth
+            if (position("intensity", v) || position("chorusintens", v))
+                rate(0.1 + 2.9 * v, 0.05, 5.0);
+        }
+        else if (!synced && (position("rate", v) || position("vibratorate", v)))
+            rate(8.1758 * std::pow(2.0, (22.0 * v - 16.0) / 12.0), 0.05, 5.0);
+    }
+    else if (c.id == "phasernine" && type == "rack.phaser")
+    {
+        if (double x = 0.0; !synced && position("rate", x))
+            rate(1.0 / (x < 0.1 ? 30.0 - 230.0 * x : x < 0.4 ? 8.9667 - 19.6667 * x : 1.765 - 1.6625 * x), 0.02, 8.0);
+    }
+    else if (c.id == "vintagevibrato" && type == "chorus")
+    {
+        if (double x = 0.0; !synced && position("rate", x))
+            rate(6.0 * std::pow(2.0, 5.0 * x - 3.0), 0.05, 8.0);
+    }
+    else if ((c.id == "noisegate" || c.id == "noisereduction") && type == "gate")
+    {
+        if (double t = 0.0; position("threshold", t))
+        {
+            const double db = c.id == "noisegate" ? 60.0 * t - 63.0 : 90.0 * t - 80.0;
+            const std::string what = "Threshold " + juce::String(db, 1).toStdString() + " dB";
+            if (db <= 0.0)
             {
-                params["rate"] = std::round(hz * 1000.0) / 1000.0;
-                carried.push_back("Rate " + juce::String(hz, 2).toStdString() + " Hz");
+                params["threshold"] = std::round(db * 10.0) / 10.0;
+                carried.push_back(what);
             }
             else
-                missed.push_back("its rate of " + juce::String(hz, 1).toStdString() + " Hz (faster than this one goes)");
+                missed.push_back(what + " (above full scale)");
+        }
+        if (double r = 0.0; c.id == "noisegate" && position("release", r))
+        {
+            const double ms = 4.0 * std::pow(10.0, 4.0 * r);
+            if (ms >= 5.0 && ms <= 1000.0)
+            {
+                params["release"] = std::round(ms * 10.0) / 10.0;
+                carried.push_back("Release " + juce::String(juce::roundToInt(ms)).toStdString() + " ms");
+            }
+            else
+                missed.push_back("its release of " + juce::String(juce::roundToInt(ms)).toStdString() + " ms (" + (ms > 1000.0 ? "longer" : "shorter") + " than this one goes)");
         }
     }
 }
@@ -381,7 +448,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
 json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried, std::vector<std::string>& missed)
 {
     json block{{"type", type}, {"bypass", !c.on}, {"params", json::object()}};
-    carryMeasured(c, type, block["params"], carried, missed);
+    std::vector<std::string> handled;
+    carryMeasured(c, type, block["params"], carried, missed, handled);
     const auto& carries = carriesFor(type);
     if (carries.empty())
         return block;
@@ -401,6 +469,8 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
     std::vector<std::string> used; // a knob in the file sets one knob here
     for (const auto& carry : carries)
     {
+        if (std::find(handled.begin(), handled.end(), carry.to) != handled.end())
+            continue;
         std::vector<const char*> from = carry.from;
         if (std::strcmp(carry.to, "gain") == 0)
         {

@@ -228,8 +228,9 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     const auto& drive = rig["zones"]["pre"][1]["params"];
     CHECK(drive["drive"].get<float>() == Approx(2.0f));
     CHECK(drive["level"].get<float>() == Approx(12.0f)); // fully up
-    // Nothing whose unit isn't known: thresholds, times and enum values stay at the defaults.
-    CHECK(rig["zones"]["pre"][0]["params"].empty());
+    // The noise reduction's threshold is known in dB (90 * position - 80); nothing else of it is.
+    CHECK(rig["zones"]["pre"][0]["params"].size() == 1);
+    CHECK(rig["zones"]["pre"][0]["params"]["threshold"].get<double>() == Approx(-57.5));
     CHECK_FALSE(rig["zones"]["b0.post"][0]["params"].contains("time"));
     CHECK_FALSE(rig["zones"]["b0.post"][0]["params"].contains("heads"));
     CHECK(rig["zones"]["b0.post"][0]["params"]["mix"].get<float>() == Approx(20.0f));
@@ -391,7 +392,58 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         trem = first(component("Tremolo", {{"Rate", 1.0}, {"Sync", 0}, {"Pan", 1}}), text);
         CHECK_FALSE(trem["params"].contains("rate"));
         CHECK(trem["params"]["mode"].get<int>() == 0);
-        CHECK(text.find("not carried: its rate of 16.4 Hz") != std::string::npos);
+        CHECK(text.find("not carried: its rate of 16.35 Hz (faster than this one goes)") != std::string::npos);
+    }
+
+    // Laws read from the other program's code (not measured): gate threshold and release, noise reduction threshold,
+    // the ensemble's and the phaser's speed.
+    {
+        const auto first = [&](const std::string& components, std::string& text) {
+            presets::ImportedPreset p;
+            REQUIRE(presets::ngrrToRig(rack(components + component("Plex", {})), scratch.dir, p, error));
+            for (const auto& l : p.report.lines)
+                if (l.source != "Plex" && l.kind == presets::ImportLine::Kind::Substituted)
+                    text = l.text;
+            return p.rig["zones"]["pre"][0];
+        };
+        std::string text;
+        // 60 * 0.5 - 63 = -33 dB. Release: time constant 10^(4 * 0.25) = 10 ms, and OpenRig's knob is four of those.
+        auto gate = first(component("Noise Gate", {{"Threshold", 0.5}, {"Release", 0.25}, {"Hold", 0.3}, {"Attack", 0.2}}), text);
+        CHECK(gate["type"] == "gate");
+        CHECK(gate["params"]["threshold"].get<double>() == Approx(-33.0));
+        CHECK(gate["params"]["release"].get<double>() == Approx(40.0));
+        CHECK(gate["params"].size() == 2);
+        CHECK(text.find("carried over: Threshold -33.0 dB, Release 40 ms") != std::string::npos);
+        // A release of 10^(4 * 0.9) * 4 = 15.9 s is longer than OpenRig's goes: said, not clamped.
+        gate = first(component("Noise Gate", {{"Threshold", 0.0}, {"Release", 0.9}}), text);
+        CHECK(gate["params"]["threshold"].get<double>() == Approx(-63.0));
+        CHECK_FALSE(gate["params"].contains("release"));
+        CHECK(text.find("not carried: its release of 15924 ms (longer than this one goes)") != std::string::npos);
+        // Noise reduction: 90 * 0.91 - 80 = +1.9 dB is above full scale, where a gate's threshold can't sit.
+        gate = first(component("Noise Reduction", {{"Threshold", 0.91}, {"Release", 0.6}}), text);
+        CHECK(gate["params"].empty());
+        CHECK(text.find("not carried: Threshold 1.9 dB (above full scale)") != std::string::npos);
+
+        // Ensemble in chorus mode: Intensity is the speed (0.1 + 2.9 * 0.5 = 1.55 Hz, as measured) and nothing is a depth.
+        auto mod = first(component("Ensemble", {{"Mode", 0}, {"Intensity", 0.5}, {"Depth", 0.9}, {"Rate", 0.2}, {"Mix", 0.4}}), text);
+        CHECK(mod["type"] == "rack.ensemble");
+        CHECK(mod["params"]["rate"].get<double>() == Approx(1.55));
+        CHECK_FALSE(mod["params"].contains("depth"));
+        CHECK(mod["params"]["mix"].get<double>() == Approx(40.0));
+        // Vibrato mode: 8.1758 * 2^((22 * 0.2 - 16) / 12) = 4.18 Hz, and Depth is a depth again.
+        mod = first(component("Ensemble", {{"Mode", 1}, {"Intensity", 0.5}, {"Depth", 0.9}, {"Rate", 0.2}}), text);
+        CHECK(mod["params"]["rate"].get<double>() == Approx(4.184).margin(0.002));
+        CHECK(mod["params"]["depth"].get<double>() == Approx(90.0));
+        // Phaser Nine: at 0.5 one sweep takes 1.765 - 1.6625 * 0.5 = 0.934 s; at 0.05, 30 - 230 * 0.05 = 18.5 s.
+        mod = first(component("Phaser Nine", {{"Rate", 0.5}}), text);
+        CHECK(mod["type"] == "rack.phaser");
+        CHECK(mod["params"]["rate"].get<double>() == Approx(1.071).margin(0.001));
+        mod = first(component("Phaser Nine", {{"Rate", 0.05}}), text);
+        CHECK(mod["params"]["rate"].get<double>() == Approx(0.054).margin(0.001));
+        // Vintage Vibrato: 6 * 2^(5 * 0.6 - 3) = 6 Hz.
+        mod = first(component("Vintage Vibrato", {{"Rate", 0.6}}), text);
+        CHECK(mod["type"] == "chorus");
+        CHECK(mod["params"]["rate"].get<double>() == Approx(6.0));
     }
 
     // Nothing recognisable is an error, not an empty preset.
