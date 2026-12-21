@@ -1,9 +1,8 @@
 // Talks to the C++ editor through JUCE's WebView integration. JUCE injects
 // window.__JUCE__.backend; calling a native function means emitting
 // "__juce__invoke" and waiting for the matching "__juce__complete".
-// Outside the plugin (plain browser, `npm run dev`) a mock backend stands in.
+// Outside the plugin (`npm run dev` in a plain browser, and the tests) a mock backend stands in.
 import type { CommandResult } from './types';
-import { createMockBackend } from './mock';
 
 interface JuceBackend {
   emitEvent(eventId: string, payload: unknown): void;
@@ -73,6 +72,17 @@ function hasNativeBackend(): boolean {
   return !!juce?.backend && Array.isArray(juce.initialisationData?.__juce__functions);
 }
 
+// The mock engine, the gear catalog and the factory presets it carries are for
+// the browser preview and the tests. They are left out of the built UI: the
+// plugin always has the native backend.
+const absent: Backend = {
+  isNative: false,
+  invoke: () => Promise.resolve({ ok: false, error: 'OpenRig is not attached to this window' }),
+  on: () => () => {},
+};
+
 export const backend: Backend = hasNativeBackend()
   ? createNativeBackend(window.__JUCE__!.backend!)
-  : createMockBackend();
+  : import.meta.env.DEV
+    ? (await import('./mock')).createMockBackend()
+    : absent;

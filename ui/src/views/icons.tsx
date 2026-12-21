@@ -215,20 +215,6 @@ export const RackIcon = () => (
   </Icon>
 );
 
-export const MicIcon = () => (
-  <Icon>
-    <rect x="5.8" y="1.8" width="4.4" height="7.4" rx="2.2" />
-    <path d="M3.5 7.500a4.5 4.5 0 0 0 9 0M8 12v2.200M5.5 14.200h5" />
-  </Icon>
-);
-
-export const RoomIcon = () => (
-  <Icon>
-    <path d="M2 13.500V5.200L8 2l6 3.200v8.300z" />
-    <path d="M6.3 13.500V9.500h3.400v4" />
-  </Icon>
-);
-
 export const SlidersIcon = GearIcon;
 
 // Radio waves from a point: learn from the controller.
@@ -253,5 +239,3 @@ export const ControllerIcon = () => (
     <path d="M4 6.500h8" />
   </Icon>
 );
-
-export const FolderOpenIcon = FolderIcon;

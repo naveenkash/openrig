@@ -25,7 +25,10 @@ target_compile_options(openrig_tests PRIVATE
     $<$<CXX_COMPILER_ID:Clang,AppleClang>:-Wno-function-effects -Wno-unknown-warning-option>)
 
 include("${CMAKE_SOURCE_DIR}/external/Catch2/extras/Catch.cmake")
-catch_discover_tests(openrig_tests DISCOVERY_MODE PRE_TEST)
+catch_discover_tests(openrig_tests TEST_SPEC "~[clock]" DISCOVERY_MODE PRE_TEST)
+# Tests paced by the wall clock measure something else when the machine is
+# busy with seven others, so each runs on its own.
+catch_discover_tests(openrig_tests TEST_SPEC "[clock]" DISCOVERY_MODE PRE_TEST PROPERTIES RUN_SERIAL TRUE)
 
 # UI smoke test: the real editor and web view, no audio device.
 juce_add_gui_app(openrig_uihost

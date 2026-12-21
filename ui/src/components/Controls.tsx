@@ -3,7 +3,6 @@
 import type { ParamInfo } from '../bridge/types';
 import { Knob, type KnobStyle } from './Knob';
 import { FootswitchArt, ToggleArt } from './KnobArt';
-import { formatValue } from './paramMath';
 
 // An LED in a bezel; its glow spills onto the panel when lit.
 export function Led({ on, color = 'red', size = 10 }: { on: boolean; color?: string; size?: number }) {
@@ -109,8 +108,4 @@ export function ParamControl({
   if (param.kind === 'toggle') return <ToggleSwitch param={param} onChange={onChange} />;
   if (param.kind === 'choice' && (param.choices?.length ?? 0) <= 4) return <ChoiceSelector param={param} onChange={onChange} />;
   return <Knob param={param} onChange={onChange} look={look} size={size} ticks={ticks} />;
-}
-
-export function ValueReadout({ param }: { param: ParamInfo }) {
-  return <span className="readout">{formatValue(param, param.value)}</span>;
 }

@@ -4,8 +4,19 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 // The plugin serves the UI from memory, so everything is inlined into one
 // index.html (see src/CMakeLists.txt).
+// Every WebView the plugin runs in reads WOFF2, so the older WOFF copy of each
+// font is not inlined beside it.
+const woff2Only = {
+  name: 'woff2-only',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!id.includes('@fontsource') || !id.endsWith('.css')) return null;
+    return code.replace(/,\s*url\([^)]*\.woff\)\s*format\('woff'\)/g, '');
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), viteSingleFile()],
+  plugins: [woff2Only, react(), viteSingleFile()],
   build: { target: 'es2022', assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 4096 },
   // The mock backend reads the factory presets from ../assets.
   server: { port: 5173, strictPort: true, fs: { allow: ['..'] } },

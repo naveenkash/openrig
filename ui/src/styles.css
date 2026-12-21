@@ -243,7 +243,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.9), inset 0 3px 6px rgba(0, 0, 0, 0.6);
 }
 .stage__content { position: absolute; left: 50%; transform-origin: 50% 100%; width: max-content; }
-.stage-note { color: var(--muted); font-size: 15px; }
 
 /* A soft contact shadow under anything that stands on the floor. */
 .amp-stack, .cab-scene__cab, .pedalboard, .rack { position: relative; }
@@ -792,7 +791,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .cab-panel__head .toggle { flex-direction: row; gap: 8px; }
 .cab-panel__title { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: #e9e3d4; }
 .cab-panel__section { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.cab-panel__knobs { display: flex; gap: 28px; }
 .cab-panel__buttons { display: flex; gap: 6px; align-self: flex-start; }
 .cab-panel__rule { height: 1px; background: rgba(0, 0, 0, 0.6); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07); margin: 2px -8px; }
 .cab-panel__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; justify-items: center; }
@@ -848,8 +846,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   content: ''; position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
   background: var(--tex-scuffs) 0 0 / 360px 360px, var(--tex-powder) 0 0 / 96px 96px; mix-blend-mode: overlay; opacity: 0.5;
 }
-.zone-slot:nth-child(3n) .pedal__face::before { background-position: 120px 250px, 0 0; }
-.zone-slot:nth-child(3n + 1) .pedal__face::before { background-position: 290px 70px, 30px 10px; }
 .pedal__face > :not(.screw) { position: relative; }
 .pedal .knob__dial { filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); }
 .pedal .screw { width: 7px; height: 7px; }
@@ -1069,7 +1065,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 16px, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.26));
 }
 .module-slot:last-child .module-slot__bay { border-radius: 0 0 5px 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 #000, inset -4px 0 0 #1f2023, inset -5px 0 0 rgba(255, 255, 255, 0.1); }
-.module-slot__bay > .midi-node { display: flex; }
 
 .module {
   --span: 1;
@@ -1490,16 +1485,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .strip__title { font-family: var(--display); font-size: 15px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.05; }
 .strip__subtitle { font-size: 10px; font-weight: 600; color: #6a604c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.strip__spacer { flex: 1; }
 /* Faders and readouts line up along the bottom of every strip. */
 .strip > .fader { margin-top: auto; }
-.strip__mute {
-  display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-radius: 4px; cursor: pointer;
-  font-family: var(--display); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #a9aeb7;
-  background: linear-gradient(#34373d, #22242a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 3px rgba(0, 0, 0, 0.7), 0 0 0 1px #000;
-}
-.strip__mute.is-on { color: #ffd6d0; background: linear-gradient(#5a1f1b, #3c1210); }
-.strip__mute:active { transform: translateY(1px); }
 .strip.is-muted .fader__cap { filter: brightness(0.7); }
 .strip__readout {
   min-width: 64px; padding: 3px 6px; border-radius: 3px; text-align: center; font-family: var(--display); font-size: 13px; font-weight: 700;
@@ -2528,7 +2515,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   animation: rec-toast 0.18s var(--ease-out);
 }
 @keyframes rec-toast { from { opacity: 0; transform: translate(-50%, 6px); } }
-.rec-label { font-family: var(--display); font-size: 10.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
 
 /* -- Transport deck */
 .rec-transport {

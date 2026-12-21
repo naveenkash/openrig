@@ -28,12 +28,31 @@ export interface Look {
 
 const byType: Record<string, Partial<Look>> = {
   // Amps
-  'amp.clearwater': { body: '#1b1b1d', panel: 'silver', piping: '#c9ccd1', grille: '#70757c', knob: 'cream', accent: '#8fd0ff', ink: '#1b1d22', logo: 'script' },
+  'amp.clearwater': {
+    body: '#1b1b1d',
+    panel: 'silver',
+    piping: '#c9ccd1',
+    grille: '#70757c',
+    knob: 'cream',
+    accent: '#8fd0ff',
+    ink: '#1b1d22',
+    logo: 'script',
+  },
   'amp.amberline': { body: '#5b3b22', panel: 'gold', piping: '#efe3c6', grille: '#b49d74', knob: 'amp', accent: '#f2c14e', ink: '#2a1c0c', logo: 'script' },
   'amp.redline': { body: '#19191a', panel: 'red', piping: '#d6d6d6', grille: '#2c2c2e', knob: 'chrome', accent: '#ff4b3e', ink: '#fff4f0', logo: 'block' },
   'amp.ironclad': { body: '#2a2c30', panel: 'black', piping: '#8a8f96', grille: '#19191b', knob: 'chrome', accent: '#ff2b2b', ink: '#e8e8e8', logo: 'stencil' },
   'amp.deepwell': { body: '#1e2a37', panel: 'silver', piping: '#dfe4ea', grille: '#5b6570', knob: 'pedal', accent: '#4fc3f7', ink: '#141820', logo: 'block' },
-  nam: { shape: 'amp', body: '#17191d', panel: 'display', piping: '#2ec4b6', grille: '#222428', ink: '#e8e2d0', accent: '#2ec4b6', knob: 'chrome', logo: 'block' },
+  nam: {
+    shape: 'amp',
+    body: '#17191d',
+    panel: 'display',
+    piping: '#2ec4b6',
+    grille: '#222428',
+    ink: '#e8e2d0',
+    accent: '#2ec4b6',
+    knob: 'chrome',
+    logo: 'block',
+  },
   // Cabinets
   'cab.open112': { body: '#1b1b1d', grille: '#70757c', piping: '#c9ccd1', accent: '#8fd0ff', logo: 'script' },
   'cab.studio212': { body: '#222224', grille: '#2c2c2e', piping: '#bfbfbf', accent: '#d0d0d0', logo: 'block' },
@@ -58,13 +77,34 @@ const byType: Record<string, Partial<Look>> = {
   'rack.varimu': { face: 'anodised', body: '#33414e', ink: '#eef1f4', accent: '#f2c14e', knob: 'cream' },
   'rack.limiter': { face: 'black', body: '#18191b', ink: '#f2f2f2', accent: '#ff3b30', knob: 'rack' },
   'rack.parametric': {
-    face: 'steel', body: '#b9bec5', ink: '#17191c', accent: '#2f8cff', knob: 'rack',
-    columns: [['lowCut'], ['lowFreq', 'lowGain'], ['mid1Freq', 'mid1Gain', 'mid1Q'], ['mid2Freq', 'mid2Gain', 'mid2Q'], ['highFreq', 'highGain'], ['highCut'], ['output']],
+    face: 'steel',
+    body: '#b9bec5',
+    ink: '#17191c',
+    accent: '#2f8cff',
+    knob: 'rack',
+    columns: [
+      ['lowCut'],
+      ['lowFreq', 'lowGain'],
+      ['mid1Freq', 'mid1Gain', 'mid1Q'],
+      ['mid2Freq', 'mid2Gain', 'mid2Q'],
+      ['highFreq', 'highGain'],
+      ['highCut'],
+      ['output'],
+    ],
   },
   'rack.graphic10': { face: 'black', body: '#141516', ink: '#e7e7e7', accent: '#43d17a', knob: 'rack', sliders: true },
   'rack.programeq': {
-    face: 'anodised', body: '#3c5970', ink: '#f1ead8', accent: '#ffb347', knob: 'amp',
-    columns: [['lowFreq', 'lowBoost', 'lowAtten'], ['highFreq', 'highBoost', 'bandwidth'], ['attenFreq', 'highAtten'], ['drive', 'output']],
+    face: 'anodised',
+    body: '#3c5970',
+    ink: '#f1ead8',
+    accent: '#ffb347',
+    knob: 'amp',
+    columns: [
+      ['lowFreq', 'lowBoost', 'lowAtten'],
+      ['highFreq', 'highBoost', 'bandwidth'],
+      ['attenFreq', 'highAtten'],
+      ['drive', 'output'],
+    ],
   },
   'rack.filter': { face: 'anodised', body: '#4b2d57', ink: '#f3e9f7', accent: '#d17bff', knob: 'chrome' },
   'rack.phaser': { face: 'anodised', body: '#a9502a', ink: '#fff1e6', accent: '#ffd25e', knob: 'cream' },
@@ -96,7 +136,18 @@ const byType: Record<string, Partial<Look>> = {
 
 const byCategory: Record<Category, Look> = {
   stomp: { shape: 'pedal', body: '#3a7bd5', ink: '#ffffff', accent: '#ff3b30', knob: 'pedal', finish: 'gloss' },
-  amp: { shape: 'amp', body: '#1b1b1b', ink: '#efe6cf', accent: '#d4a017', knob: 'amp', finish: 'tolex', panel: 'black', piping: '#cfcfcf', grille: '#3a3a3a', logo: 'block' },
+  amp: {
+    shape: 'amp',
+    body: '#1b1b1b',
+    ink: '#efe6cf',
+    accent: '#d4a017',
+    knob: 'amp',
+    finish: 'tolex',
+    panel: 'black',
+    piping: '#cfcfcf',
+    grille: '#3a3a3a',
+    logo: 'block',
+  },
   cab: { shape: 'cab', body: '#211e1b', ink: '#d9cfbc', accent: '#c9a227', knob: 'amp', finish: 'tolex', grille: '#3b352c', piping: '#cfcfcf', logo: 'block' },
   rack: { shape: 'rack', body: '#2b2d31', ink: '#e6e6e6', accent: '#4fc3f7', knob: 'rack', finish: 'metal', face: 'black' },
   capture: { shape: 'pedal', body: '#123c3a', ink: '#e8f7f5', accent: '#2ec4b6', knob: 'chrome', finish: 'matte' },
@@ -105,10 +156,6 @@ const byCategory: Record<Category, Look> = {
 
 export function lookFor(type: string, category: Category): Look {
   return { ...byCategory[category], ...byType[type] };
-}
-
-export function registerLooks(looks: Record<string, Partial<Look>>) {
-  Object.assign(byType, looks);
 }
 
 // Cone layout for a cabinet, from its status (built-in cabs report it).

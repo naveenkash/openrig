@@ -354,7 +354,10 @@ TEST_CASE("v0.5 cab presets load their mic into mic 1", "[cabroom][presets]")
     CHECK(p.get(p.indexOf("room.mute")) == 1.0f);
 }
 
-TEST_CASE("Moving a mic sweeps smoothly with no zipper noise", "[cabroom][realtime]")
+// [clock]: paced by the wall clock, so ctest runs it with nothing beside it
+// (tests/CMakeLists.txt). Among seven other tests its sleeps overrun, the
+// rebuilds bunch up and the residual it measures rises by a few dB.
+TEST_CASE("Moving a mic sweeps smoothly with no zipper noise", "[cabroom][realtime][clock]")
 {
     // M8's "done when". A 500 Hz tone plays while mic 1 sweeps across the
     // cone and back from the grille in real time. The cab is linear, so the
