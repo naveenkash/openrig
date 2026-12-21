@@ -1,6 +1,7 @@
 // The UI protocol (M2): commands from React and the events sent back.
 #include "app/UiController.h"
 #include "plugin/PluginProcessor.h"
+#include "support/Env.h"
 #include "support/TestHost.h"
 
 #include <catch2/catch_approx.hpp>
@@ -169,7 +170,7 @@ struct ScopedSettingsDir
 #if JUCE_WINDOWS
         _putenv_s("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8());
 #else
-        setenv("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8(), 1);
+        test::setEnv("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8());
 #endif
     }
 
@@ -178,7 +179,7 @@ struct ScopedSettingsDir
 #if JUCE_WINDOWS
         _putenv_s("OPENRIG_SETTINGS_DIR", "");
 #else
-        unsetenv("OPENRIG_SETTINGS_DIR");
+        test::unsetEnv("OPENRIG_SETTINGS_DIR");
 #endif
         dir.deleteRecursively();
     }

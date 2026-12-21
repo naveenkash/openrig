@@ -6,6 +6,7 @@
 #include "app/UiController.h"
 #include "engine/Looper.h"
 #include "plugin/PluginProcessor.h"
+#include "support/Env.h"
 #include "support/TestHost.h"
 
 #include <catch2/catch_approx.hpp>
@@ -415,7 +416,7 @@ TEST_CASE("The UI drives the looper and the tempo, and exports loops", "[looper]
 #if JUCE_WINDOWS
     _putenv_s("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8());
 #else
-    setenv("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8(), 1);
+    test::setEnv("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8());
 #endif
     {
         OpenRigProcessor proc;
@@ -487,7 +488,7 @@ TEST_CASE("The UI drives the looper and the tempo, and exports loops", "[looper]
 #if JUCE_WINDOWS
     _putenv_s("OPENRIG_SETTINGS_DIR", "");
 #else
-    unsetenv("OPENRIG_SETTINGS_DIR");
+    test::unsetEnv("OPENRIG_SETTINGS_DIR");
 #endif
     dir.deleteRecursively();
 }

@@ -10,6 +10,7 @@
 #include "presets/Preset.h"
 #include "presets/PresetLibrary.h"
 #include "presets/RigState.h"
+#include "support/Env.h"
 #include "support/Signals.h"
 #include "support/TestHost.h"
 
@@ -50,9 +51,9 @@ struct ScopedDir
         _putenv_s(variable, value.toRawUTF8());
 #else
         if (value.isEmpty())
-            unsetenv(variable);
+            test::unsetEnv(variable);
         else
-            setenv(variable, value.toRawUTF8(), 1);
+            test::setEnv(variable, value.toRawUTF8());
 #endif
     }
 };
@@ -311,8 +312,9 @@ TEST_CASE("The user library saves, renames, avoids clobbering and deletes", "[pr
 
     // Presets in subfolders are listed too.
     userDir.dir.getChildFile("Live").createDirectory();
-    userDir.dir.getChildFile("Live/Set Opener.openrig")
-        .replaceWithText(juce::String(presets::makePreset({.name = "Set Opener"}, rig).dump()));
+    presets::PresetInfo opener;
+    opener.name = "Set Opener";
+    userDir.dir.getChildFile("Live/Set Opener.openrig").replaceWithText(juce::String(presets::makePreset(opener, rig).dump()));
     // Junk is skipped.
     userDir.dir.getChildFile("broken.openrig").replaceWithText("{ nope");
 

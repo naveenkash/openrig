@@ -6,6 +6,7 @@
 #include "gear/cabs/BuiltInCab.h"
 #include "gear/racks/Racks.h"
 #include "plugin/PluginProcessor.h"
+#include "support/Env.h"
 #include "support/Signals.h"
 #include "support/TestHost.h"
 
@@ -578,7 +579,7 @@ TEST_CASE("A dual-mic + room + DI mix with racks saves in a preset and comes bac
     test::ScopedJuce juce;
     const auto dir = juce::File::createTempFile("openrig-m9");
     dir.createDirectory();
-    setenv("OPENRIG_PRESETS_DIR", dir.getFullPathName().toRawUTF8(), 1);
+    test::setEnv("OPENRIG_PRESETS_DIR", dir.getFullPathName().toRawUTF8());
 
     const auto render = [](OpenRigProcessor& proc) {
         test::TestHost host(proc);
@@ -700,6 +701,6 @@ TEST_CASE("A dual-mic + room + DI mix with racks saves in a preset and comes bac
     CHECK(energy > 1.0);
     CHECK(diff == 0.0); // the same rig renders the same samples
 
-    unsetenv("OPENRIG_PRESETS_DIR");
+    test::unsetEnv("OPENRIG_PRESETS_DIR");
     dir.deleteRecursively();
 }

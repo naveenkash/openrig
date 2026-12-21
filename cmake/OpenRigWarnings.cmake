@@ -9,7 +9,9 @@ endif()
 
 function(openrig_strict_sources)
     if(MSVC)
-        set(flags /W4)
+        # C4324: padding after alignas is what the lock-free queues ask for.
+        # C4996: std::getenv is fine here.
+        set(flags /W4 /wd4324 /wd4996)
         if(OPENRIG_WERROR)
             list(APPEND flags /WX)
         endif()
