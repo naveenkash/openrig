@@ -24,8 +24,6 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 - **Other people's gear too.** It plays community [Neural Amp Modeler](https://www.neuralampmodeler.com) captures of real amps and standard cabinet impulse responses.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
 
-The layout and workflow follow AmpliTube 5, and the goal is feature parity with it. OpenRig is not affiliated with IK Multimedia and uses none of IK's code, models, graphics or content.
-
 > **Status: v1.0.** What comes next is content: more gear and more presets. Full documentation of the features is on its way.
 
 | Preset Browser | Tuner |
