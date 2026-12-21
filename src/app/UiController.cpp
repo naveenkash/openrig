@@ -1243,6 +1243,12 @@ json UiController::handle(const std::string& command, const json& args)
         processor.beginEdit("param:" + std::to_string(block->nodeId) + ":" + (spec.editGroup.empty() ? param : spec.editGroup),
                             spec.editGroup.empty() ? spec.name : spec.editGroupName);
         block->params().set(param, v->get<float>());
+        // The window already shows this value. Sending it back on the next poll would pull a control that is still
+        // being dragged back to where it was a moment ago. A value the block changed (clamped, stepped) still goes.
+        if (const float stored = block->params().get(index); stored == v->get<float>())
+            if (auto nodes = lastValues.find("nodes"); nodes != lastValues.end())
+                if (auto node = nodes->find(std::to_string(block->nodeId)); node != nodes->end() && node->contains("params"))
+                    (*node)["params"][param] = stored;
         return ok();
     }
 

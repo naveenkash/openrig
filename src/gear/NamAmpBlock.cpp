@@ -327,6 +327,9 @@ void NamAmpBlock::describe(nlohmann::json& j) const
                       {"sampleRate", i.expectedSampleRate},
                       {"loudness", i.hasLoudness ? nlohmann::json(i.loudnessDb) : nlohmann::json()}};
     }
+    else
+        j["model"] = nullptr; // said, not left out: the window merges updates, so a missing key would keep the old capture's name
+
     j["latency"] = latencySamples();
 }
 

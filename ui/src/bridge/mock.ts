@@ -455,7 +455,7 @@ export function createMockBackend(): Backend {
     clearFile: (a) => {
       const node = nodes.get(Number(a.node));
       if (!node) return { ok: false, error: 'No such block' };
-      node.status = { status: 'empty', error: '', file: '' };
+      node.status = node.type === 'nam' ? { status: 'empty', error: '', file: '', model: null } : { status: 'empty', error: '', file: '', irName: '' };
       emit('values', { nodes: { [String(node.id)]: { status: node.status } } });
       return { ok: true };
     },
@@ -1662,7 +1662,11 @@ const sampleImportReport: Session['imported'] = {
     { kind: 'carried', source: 'Reflektor', text: 'Path A: its own impulse response is loaded in the IR Loader, saved as Studio 412.wav' },
     { kind: 'substituted', source: 'PsycheDelay', text: "Path B: became OpenRig's Stereo Delay; carried over: Feedback, Cross, Mix" },
     { kind: 'skipped', source: 'Resochord', text: "OpenRig doesn't know this component yet" },
-    { kind: 'note', source: '', text: "Knobs are carried over by position. Times, frequencies, EQ bands and thresholds are left at OpenRig's defaults." },
+    {
+      kind: 'note',
+      source: '',
+      text: "Knobs are carried over by position. Most times, frequencies and thresholds are left at OpenRig's defaults: the file doesn't say what they are.",
+    },
     {
       kind: 'note',
       source: '',

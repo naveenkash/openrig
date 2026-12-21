@@ -2,6 +2,7 @@
 #include "app/UiController.h"
 #include "plugin/PluginProcessor.h"
 #include "support/Env.h"
+#include "support/Signals.h"
 #include "support/TestHost.h"
 
 #include <catch2/catch_approx.hpp>
@@ -67,7 +68,7 @@ TEST_CASE("getState describes the rig, its zones and the gear catalog", "[ui]")
     CHECK(result["gear"][0].contains("params"));
 }
 
-TEST_CASE("Parameter edits from the UI reach the block and echo back", "[ui]")
+TEST_CASE("Parameter edits from the UI reach the block, and only what the block changed comes back", "[ui]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
@@ -80,15 +81,65 @@ TEST_CASE("Parameter edits from the UI reach the block and echo back", "[ui]")
     auto block = proc.rig().find(cab);
     CHECK(block->params().get(block->params().indexOf("lowCut")) == Catch::Approx(150.0f));
 
-    const auto events = ui.poll();
-    const auto* values = findEvent(events, "values");
-    REQUIRE(values != nullptr);
-    CHECK(values->payload["nodes"][std::to_string(cab)]["params"]["lowCut"] == Catch::Approx(150.0));
-    // Unchanged values are not repeated.
-    CHECK_FALSE(values->payload["nodes"][std::to_string(cab)]["params"].contains("highCut"));
+    // The window set it, so the window isn't told: an echo arriving mid-drag would pull the control back.
+    const auto paramsIn = [&](const std::vector<UiController::Event>& events) {
+        const auto* values = findEvent(events, "values");
+        const auto id = std::to_string(cab);
+        if (values == nullptr || !values->payload.contains("nodes") || !values->payload["nodes"].contains(id) ||
+            !values->payload["nodes"][id].contains("params"))
+            return json(json::object());
+        return values->payload["nodes"][id]["params"];
+    };
+    CHECK_FALSE(paramsIn(ui.poll()).contains("lowCut"));
+
+    // A value the block had to change does come back, as what it became.
+    const auto& spec = block->params().spec(block->params().indexOf("lowCut"));
+    CHECK(ui.handle("setParam", {{"node", cab}, {"param", "lowCut"}, {"value", spec.max + 1000.0f}})["ok"] == true);
+    auto params = paramsIn(ui.poll());
+    REQUIRE(params.contains("lowCut"));
+    CHECK(params["lowCut"] == Catch::Approx(spec.max));
+    CHECK_FALSE(params.contains("highCut")); // unchanged values are not repeated
+
+    // A change that didn't come from the window (undo, a preset, automation) is still sent.
+    block->params().set("lowCut", 90.0f);
+    params = paramsIn(ui.poll());
+    REQUIRE(params.contains("lowCut"));
+    CHECK(params["lowCut"] == Catch::Approx(90.0));
 
     CHECK(ui.handle("setParam", {{"node", cab}, {"param", "nope"}, {"value", 1}})["ok"] == false);
     CHECK(ui.handle("setParam", {{"node", 999}, {"param", "lowCut"}, {"value", 1}})["ok"] == false);
+}
+
+TEST_CASE("Clearing a capture tells the window there is none", "[ui][nam]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+    const auto rig = ui.handle("getState", json::object())["rig"];
+    const auto swapped = ui.handle("replaceGear", {{"node", firstNode(rig, "b0.amp")}, {"type", "nam"}});
+    REQUIRE(swapped["ok"] == true);
+    const int amp = swapped["node"].get<int>();
+    const auto id = std::to_string(amp);
+    ui.poll();
+
+    REQUIRE(ui.handle("loadFile", {{"node", amp}, {"path", test::exampleModel("wavenet.nam").getFullPathName().toStdString()}})["ok"] == true);
+    proc.waitForLoads();
+    auto events = ui.poll();
+    const auto* loaded = findEvent(events, "values");
+    REQUIRE(loaded != nullptr);
+    REQUIRE(loaded->payload["nodes"][id]["status"]["model"].is_object());
+
+    // The window merges each update into what it has, so the capture must be named as gone: if `model` were only
+    // left out of the update, its name would stay on the amp and Clear would look as if it did nothing.
+    REQUIRE(ui.handle("clearFile", {{"node", amp}})["ok"] == true);
+    events = ui.poll();
+    const auto* cleared = findEvent(events, "values");
+    REQUIRE(cleared != nullptr);
+    const auto& status = cleared->payload["nodes"][id]["status"];
+    REQUIRE(status.contains("model"));
+    CHECK(status["model"].is_null());
+    CHECK(status["status"] == "empty");
+    CHECK(status["file"] == "");
 }
 
 TEST_CASE("Host automation of global parameters reaches the UI", "[ui]")

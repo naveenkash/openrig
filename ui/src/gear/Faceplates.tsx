@@ -222,7 +222,19 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
   const rig = useRig();
   const look = lookFor(node.type, node.category);
   const { set } = useNodeActions(node);
-  const model = node.status.model as { name?: string; architecture?: string; sampleRate?: number; modeledBy?: string; gearType?: string } | undefined;
+  // `model` is null, not missing, once a capture is cleared: updates are merged into what was there.
+  const model = node.status.model as { name?: string; architecture?: string; sampleRate?: number; modeledBy?: string; gearType?: string } | null | undefined;
+  const failed = node.status.status === 'failed' ? statusText(node) : '';
+  const meta = model
+    ? [
+        model.gearType,
+        model.architecture,
+        model.sampleRate ? `${(model.sampleRate / 1000).toFixed(1)} kHz` : '',
+        model.modeledBy ? `by ${model.modeledBy}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : 'Load a .nam capture of any amp or pedal';
   const main = ['inputGain', 'outputLevel', 'mix'];
   const knobs = node.params.filter((p) => main.includes(p.id));
   const toggles = node.params.filter((p) => p.id === 'normalise');
@@ -235,19 +247,10 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
           <div className="capture-display" aria-live="polite">
             <div className="capture-display__label">CAPTURE</div>
             <div className="capture-display__name">{model?.name ?? (node.status.status === 'loading' ? 'Loading…' : 'No capture loaded')}</div>
-            <div className="capture-display__meta">
-              {model
-                ? [
-                    model.gearType,
-                    model.architecture,
-                    model.sampleRate ? `${(model.sampleRate / 1000).toFixed(1)} kHz` : '',
-                    model.modeledBy ? `by ${model.modeledBy}` : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')
-                : 'Load a .nam capture of any amp or pedal'}
+            {/* One line whatever it says, and both buttons always there: loading a capture moves nothing. */}
+            <div className={`capture-display__meta${failed ? ' is-error' : ''}`} title={failed || meta}>
+              {failed || meta}
             </div>
-            {statusText(node) && <div className="capture-display__error">{statusText(node)}</div>}
             <div className="capture-display__buttons">
               <button
                 type="button"
@@ -258,12 +261,10 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
                 <FolderIcon />
                 Load capture…
               </button>
-              {model && (
-                <button type="button" className="btn btn--small btn--icon" title="Unload the capture" onClick={() => rig.clearFile(node.id)}>
-                  <CloseIcon />
-                  Clear
-                </button>
-              )}
+              <button type="button" className="btn btn--small btn--icon" title="Unload the capture" disabled={!model} onClick={() => rig.clearFile(node.id)}>
+                <CloseIcon />
+                Clear
+              </button>
             </div>
           </div>
           <div className="amp-panel__knobs">
@@ -409,12 +410,13 @@ export function Cabinet({ node }: { node: NodeInfo }) {
         <div className="cab-panel__section">
           <div className="lcd">
             <div className="lcd__title">{irName || (node.status.status === 'loading' ? 'Loading…' : 'No IR loaded')}</div>
-            <div className="lcd__meta">
-              {irName
-                ? `${node.status.stereo ? 'Stereo' : 'Mono'} · ${(((node.status.irLength as number) / (node.status.irSampleRate as number)) * 1000).toFixed(0)} ms · ${((node.status.irSampleRate as number) / 1000).toFixed(1)} kHz`
-                : 'Load a .wav impulse response (mono or stereo, up to 500 ms)'}
+            <div className={`lcd__meta${node.status.status === 'failed' ? ' is-error' : ''}`}>
+              {node.status.status === 'failed'
+                ? statusText(node)
+                : irName
+                  ? `${node.status.stereo ? 'Stereo' : 'Mono'} · ${(((node.status.irLength as number) / (node.status.irSampleRate as number)) * 1000).toFixed(0)} ms · ${((node.status.irSampleRate as number) / 1000).toFixed(1)} kHz`
+                  : 'Load a .wav impulse response (mono or stereo, up to 500 ms)'}
             </div>
-            {statusText(node) && <div className="capture-display__error">{statusText(node)}</div>}
           </div>
           <div className="cab-panel__buttons">
             <button
@@ -426,12 +428,16 @@ export function Cabinet({ node }: { node: NodeInfo }) {
               <FolderIcon />
               Load IR…
             </button>
-            {irName && (
-              <button type="button" className="btn btn--small btn--icon" title="Unload the impulse response" onClick={() => rig.clearFile(node.id)}>
-                <CloseIcon />
-                Clear
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn btn--small btn--icon"
+              title="Unload the impulse response"
+              disabled={!irName}
+              onClick={() => rig.clearFile(node.id)}
+            >
+              <CloseIcon />
+              Clear
+            </button>
           </div>
         </div>
         <div className="cab-panel__rule" />

@@ -566,8 +566,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   font-size: 16px; font-weight: 700; color: #e8fffc; text-shadow: 0 0 10px rgba(46, 196, 182, 0.7);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.capture-display__meta { font-size: 11px; opacity: 0.8; margin-top: 2px; min-height: 14px; }
-.capture-display__error { color: #ff9a9a; font-size: 11px; margin-top: 4px; }
+.capture-display__meta { font-size: 11px; line-height: 14px; height: 14px; opacity: 0.8; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-display__meta.is-error, .lcd__meta.is-error { color: #ff9a9a; opacity: 1; }
 .capture-display__buttons { display: flex; gap: 6px; margin-top: 9px; position: relative; z-index: 1; }
 
 /* The capture's own gate, compressor, tone EQ and reverb: a second, lower
