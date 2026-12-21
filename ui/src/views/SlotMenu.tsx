@@ -23,7 +23,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
 
   // Studio effects by kind (or collection), then the pedals in one list of their own.
   const groups = useMemo(() => {
-    const fits = rig.gear.filter((g) => zoneAccepts(zone.role, g.category));
+    const fits = rig.gear.filter((g) => zoneAccepts(zone, g.category));
     const byKey = new Map<string, GearInfo[]>();
     for (const g of fits.filter((g) => g.category !== 'stomp'))
       byKey.set(sortBy === 'collection' ? collectionOf(g) : g.group, [...(byKey.get(sortBy === 'collection' ? collectionOf(g) : g.group) ?? []), g]);

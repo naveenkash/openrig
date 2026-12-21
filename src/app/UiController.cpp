@@ -74,8 +74,13 @@ std::string stringArg(const json& args, const char* key)
 // Which gear a zone takes (features doc §3.1): amps and amp captures in the
 // amp slot, cabinets in the cab slot, effects everywhere else. A rack in a
 // stomp zone becomes a "stomp-in-rack" and the other way round [M 2.4].
-bool accepts(engine::ZoneRole role, gear::Category category)
+//
+// The DI path is the guitar's own signal beside the amp's, so nothing that
+// may be an amp goes on it: a capture is as often a whole amp as a pedal.
+bool accepts(engine::ZoneRole role, engine::ZoneStage stage, gear::Category category)
 {
+    if (stage == engine::ZoneStage::Di && category == gear::Category::Capture)
+        return false;
     switch (role)
     {
     case engine::ZoneRole::Amp:
@@ -94,7 +99,7 @@ bool zoneAccepts(const engine::Rig& rig, const std::string& zone, const std::str
 {
     const auto* spec = rig.zoneSpec(zone);
     const auto* info = gear::Registry::instance().find(type);
-    return spec != nullptr && info != nullptr && accepts(spec->role, info->category);
+    return spec != nullptr && info != nullptr && accepts(spec->role, spec->stage, info->category);
 }
 
 juce::RangedAudioParameter* globalParam(OpenRigProcessor& p, const std::string& id)

@@ -67,7 +67,7 @@ function GearHeader({ title }: { title: string }) {
   const [cabBypass] = useSetting('cabBypass', false);
   const node = sel.kind === 'node' ? rig.node(sel.id) : undefined;
   const zone = node ? rig.rig?.zones.find((z) => z.nodes.includes(node.id)) : undefined;
-  const options = node && zone ? rig.gear.filter((g) => zoneAccepts(zone.role, g.category) && sameFamily(g, node)) : [];
+  const options = node && zone ? rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node)) : [];
   const index = options.findIndex((g) => g.type === node?.type);
   const step = (d: number) => {
     if (!node || options.length < 2) return;
@@ -255,7 +255,7 @@ function SwapTarget({ node, zone, children }: { node: NodeInfo; zone: ZoneInfo; 
   const rig = useRig();
   const drag = useDrag();
   const [over, setOver] = useState(false);
-  const canTake = drag?.kind === 'gear' && zoneAccepts(zone.role, drag.category);
+  const canTake = drag?.kind === 'gear' && zoneAccepts(zone, drag.category);
   return (
     <div
       className={`swap-target${canTake ? ' is-armed' : ''}${canTake && over ? ' is-over' : ''}`}
@@ -296,7 +296,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   const fromControl = useRef(false);
   const midiState = useMidi();
   const full = zone.nodes.length >= zone.capacity;
-  const accepts = !!drag && zoneAccepts(zone.role, drag.category);
+  const accepts = !!drag && zoneAccepts(zone, drag.category);
   // A pedal or capture in a rack slot rides in a carrier; Edit opens it on its own.
   const [editing, setEditing] = useState<number | null>(null);
   useEffect(() => {
@@ -312,7 +312,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   const dropOnUnit = (unit: NodeInfo, index: number) => {
     const item = currentDrag();
     setTarget(null);
-    if (!item || !zoneAccepts(zone.role, item.category)) return;
+    if (!item || !zoneAccepts(zone, item.category)) return;
     markDropped();
     if (item.kind === 'gear') {
       void rig.replaceGear(unit.id, item.type);
@@ -326,7 +326,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   const dropOnBoard = () => {
     const item = currentDrag();
     setTarget(null);
-    if (!item || !zoneAccepts(zone.role, item.category)) return;
+    if (!item || !zoneAccepts(zone, item.category)) return;
     if (item.kind === 'gear' && !full) {
       markDropped();
       void rig.addGear(zone.id, item.type);
@@ -476,7 +476,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
 // Under each module: its power, its name, and arrows to the model before and after it in the list.
 function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
   const rig = useRig();
-  const options = rig.gear.filter((g) => zoneAccepts(zone.role, g.category) && sameFamily(g, node));
+  const options = rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node));
   const index = options.findIndex((g) => g.type === node.type);
   const step = (d: number) => {
     if (options.length < 2 || index < 0) return;
@@ -524,9 +524,9 @@ function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo;
 function EmptyZone({ zone }: { zone: ZoneInfo }) {
   const rig = useRig();
   const drag = useDrag();
-  const options = rig.gear.filter((g) => zoneAccepts(zone.role, g.category));
+  const options = rig.gear.filter((g) => zoneAccepts(zone, g.category));
   const full = zone.nodes.length >= zone.capacity;
-  const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone.role, drag.category) && !full;
+  const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone, drag.category) && !full;
   return (
     <div
       className={`empty-zone${canTake ? ' is-target' : ''}`}

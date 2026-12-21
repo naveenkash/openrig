@@ -48,8 +48,10 @@ export function useDrag(): DragItem | null {
 }
 
 // Which gear a zone takes; mirrors accepts() in src/app/UiController.cpp.
-export function zoneAccepts(role: string, category: Category): boolean {
-  if (role === 'amp') return category === 'amp' || category === 'capture';
-  if (role === 'cab') return category === 'cab';
+// The DI path is the guitar's own signal, so no amp goes on it, captured or not.
+export function zoneAccepts(zone: { role: string; stage: string }, category: Category): boolean {
+  if (zone.role === 'amp') return category === 'amp' || category === 'capture';
+  if (zone.role === 'cab') return category === 'cab';
+  if (zone.stage === 'di' && category === 'capture') return false;
   return category !== 'amp' && category !== 'cab';
 }

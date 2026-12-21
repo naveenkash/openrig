@@ -432,7 +432,7 @@ function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onM
   const swaps = single || zone.role === 'cab';
 
   const canTake = (() => {
-    if (!drag || !zoneAccepts(zone.role, drag.category)) return false;
+    if (!drag || !zoneAccepts(zone, drag.category)) return false;
     if (drag.kind === 'node' && drag.fromZone === zone.id) return true;
     return !full || (swaps && drag.kind === 'gear');
   })();

@@ -336,3 +336,25 @@ TEST_CASE("The window's input and output meters read the sound going in and comi
     CHECK(in[0] == 0.0f);
     CHECK(in[1] == 0.0f);
 }
+
+TEST_CASE("The DI path takes effects but no capture, which may be a whole amp", "[ui][di]")
+{
+    OpenRigProcessor proc;
+    test::TestHost host(proc);
+    host.prepare(48000.0, 256);
+    UiController ui(proc);
+    ui.handle("getState", json::object());
+    REQUIRE(proc.rig().zoneSpec("di") != nullptr);
+
+    CHECK(ui.handle("addGear", {{"zone", "di"}, {"type", "nam"}})["ok"] == false);
+    CHECK(proc.rig().zone("di").empty());
+    // An effect goes there, and a capture still goes in the other racks.
+    const auto fx = ui.handle("addGear", {{"zone", "di"}, {"type", "rack.opto"}});
+    REQUIRE(fx["ok"] == true);
+    CHECK(ui.handle("addGear", {{"zone", "master"}, {"type", "nam"}})["ok"] == true);
+    // Nor by swapping what is there for one, or by moving one in.
+    CHECK(ui.handle("replaceGear", {{"node", fx["node"]}, {"type", "nam"}})["ok"] == false);
+    const auto cap = proc.rig().zone("master").front()->nodeId;
+    CHECK(ui.handle("moveGear", {{"node", cap}, {"zone", "di"}})["ok"] == false);
+    CHECK(proc.rig().zone("di").size() == 1);
+}

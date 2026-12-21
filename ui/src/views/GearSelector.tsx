@@ -68,20 +68,20 @@ export function GearSelector() {
     const sel = rig.selection;
     if (sel.kind === 'node') {
       const zone = rig.rig?.zones.find((z) => z.nodes.includes(sel.id));
-      if (zone && zoneAccepts(zone.role, g.category)) {
+      if (zone && zoneAccepts(zone, g.category)) {
         void rig.replaceGear(sel.id, g.type);
         return;
       }
     }
     if (sel.kind === 'zone') {
       const zone = rig.rig?.zones.find((z) => z.id === sel.zone);
-      if (zone && zoneAccepts(zone.role, g.category)) {
+      if (zone && zoneAccepts(zone, g.category)) {
         void rig.addGear(zone.id, g.type);
         return;
       }
     }
     // Otherwise put it in the first zone that takes it.
-    const target = rig.rig?.zones.find((z) => zoneAccepts(z.role, g.category) && z.nodes.length < z.capacity);
+    const target = rig.rig?.zones.find((z) => zoneAccepts(z, g.category) && z.nodes.length < z.capacity);
     // A cab swaps the one that's there; the second cab is added from the
     // chain's + slot.
     if (target?.role === 'cab' && target.nodes[0] !== undefined) void rig.replaceGear(target.nodes[0], g.type);

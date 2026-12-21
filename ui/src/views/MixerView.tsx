@@ -363,12 +363,12 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const units = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
   const full = units.length >= zone.capacity;
-  const canTake = !!drag && zoneAccepts(zone.role, drag.category);
+  const canTake = !!drag && zoneAccepts(zone, drag.category);
 
   const drop = (unit?: NodeInfo) => {
     const item = currentDrag();
     setOver(null);
-    if (!item || !zoneAccepts(zone.role, item.category)) return;
+    if (!item || !zoneAccepts(zone, item.category)) return;
     if (item.kind === 'gear') {
       if (unit) {
         markDropped();

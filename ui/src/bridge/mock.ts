@@ -62,9 +62,10 @@ const infoOf = (doc: Partial<PresetInfo>): PresetInfo => ({
 type CatalogEntry = GearInfo & { params: Omit<ParamInfo, 'value'>[] };
 const gear = catalog as unknown as CatalogEntry[];
 
-function accepts(role: ZoneRole, category: Category): boolean {
+function accepts(role: ZoneRole, stage: string, category: Category): boolean {
   if (role === 'amp') return category === 'amp' || category === 'capture';
   if (role === 'cab') return category === 'cab';
+  if (stage === 'di' && category === 'capture') return false;
   return category !== 'amp' && category !== 'cab';
 }
 
@@ -145,7 +146,7 @@ export function createMockBackend(): Backend {
   const zoneOk = (zone: string, type: string) => {
     const spec = zoneSpecs.find((z) => z.id === zone);
     const g = gear.find((x) => x.type === type);
-    return !!spec && !!g && accepts(spec.role, g.category);
+    return !!spec && !!g && accepts(spec.role, spec.stage, g.category);
   };
 
   // A default rig like the plugin's: a crunch amp into a 4x12, plus a few stomps.
