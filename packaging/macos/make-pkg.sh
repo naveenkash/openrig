@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the macOS installer: one .pkg with a choice for each format.
+# Builds the macOS installer: one .pkg with a choice for each format, shown
+# as a list of tick boxes (customize="always"), not behind a Customize button.
 #   VST3        -> /Library/Audio/Plug-Ins/VST3
 #   AU          -> /Library/Audio/Plug-Ins/Components
 #   CLAP        -> /Library/Audio/Plug-Ins/CLAP
@@ -32,10 +33,10 @@ osacompile -o "$UNINSTALLER" "$ROOT/packaging/macos/uninstall.applescript"
 
 # name, bundle, install location, package id
 components=(
+  "Standalone|$ART/Standalone/OpenRig.app|/Applications|$ID.app"
   "VST3|$ART/VST3/OpenRig.vst3|/Library/Audio/Plug-Ins/VST3|$ID.vst3"
   "AU|$ART/AU/OpenRig.component|/Library/Audio/Plug-Ins/Components|$ID.au"
   "CLAP|$ART/CLAP/OpenRig.clap|/Library/Audio/Plug-Ins/CLAP|$ID.clap"
-  "Standalone|$ART/Standalone/OpenRig.app|/Applications|$ID.app"
   "Uninstaller|$UNINSTALLER|/Applications|$ID.uninstaller"
 )
 
@@ -65,10 +66,10 @@ for entry in "${components[@]}"; do
     "$WORK/pkgs/$name.pkg"
   title="$name"
   case "$name" in
-    VST3) description="For most DAWs." ;;
-    AU) description="Audio Unit, for Logic Pro, GarageBand and other AU hosts." ;;
-    CLAP) description="For hosts that support CLAP." ;;
-    Standalone) title="Standalone app"; description="Play without a DAW: OpenRig in Applications." ;;
+    VST3) title="VST3 Plug-In"; description="For most DAWs." ;;
+    AU) title="Audio Unit (AU)"; description="For Logic Pro, GarageBand and other AU hosts." ;;
+    CLAP) title="CLAP Plug-In"; description="For hosts that support CLAP." ;;
+    Standalone) title="Standalone App"; description="Play without a DAW: OpenRig in Applications." ;;
     Uninstaller) title="Uninstaller"; description="Uninstall OpenRig, in Applications: removes the app and every plug-in in one step." ;;
   esac
   choices+="  <choice id=\"$pkgid\" title=\"$title\" description=\"$description\"><pkg-ref id=\"$pkgid\"/></choice>
@@ -84,7 +85,7 @@ cat >"$WORK/resources/welcome.html" <<EOF
 <h2>OpenRig $VERSION</h2>
 <p>A free, open-source guitar and bass amp and effects rig.</p>
 <p>This installs the VST3, AU and CLAP plug-ins for all users, and the standalone app in Applications.
-You can leave out any of them under <b>Customize</b>.</p>
+The next steps list each part with a tick box, so you can leave out any you don't need.</p>
 <p>After installing, rescan plug-ins in your DAW if OpenRig doesn't appear.</p>
 <p>To remove OpenRig later, open <b>Uninstall OpenRig</b> in Applications. Moving the app to the Bin does not remove the plug-ins.</p>
 </body></html>
@@ -96,7 +97,7 @@ cat >"$WORK/distribution.xml" <<EOF
   <title>OpenRig $VERSION</title>
   <welcome file="welcome.html" mime-type="text/html"/>
   <license file="LICENSE.txt" mime-type="text/plain"/>
-  <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64"/>
   <domains enable_localSystem="true"/>
   <volume-check><allowed-os-versions><os-version min="12.0"/></allowed-os-versions></volume-check>
   <choices-outline>
