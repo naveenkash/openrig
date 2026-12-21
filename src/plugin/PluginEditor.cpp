@@ -358,12 +358,17 @@ void OpenRigEditor::runSelfTest()
     else if (step == 380)
     {
         const char* script = R"js((() => {
-            const selects = document.querySelectorAll('.tuner-settings select');
+            const selects = document.querySelectorAll('.tuner-settings .select');
             const strobe = !!document.querySelector('.strobe__canvas');
             if (selects.length === 3) {
-                const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-                set.call(selects[1], '3'); // Meantone
-                selects[1].dispatchEvent(new Event('change', { bubbles: true }));
+                // The drop-downs are OpenRig's own: open the temperament's list and click Meantone.
+                // The list is drawn after the click returns, so the choice is clicked a moment later.
+                selects[1].click();
+                setTimeout(() => {
+                    const meantone = [...document.querySelectorAll('.select-menu [role="option"]')].find((o) => /meantone/i.test(o.textContent));
+                    if (meantone) meantone.click();
+                    else document.title = 'no meantone: ' + document.querySelectorAll('.select-menu [role="option"]').length + ' options, open ' + selects[1].getAttribute('aria-expanded');
+                }, 250);
             }
             return JSON.stringify({ selects: selects.length, strobe });
         })())js";

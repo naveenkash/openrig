@@ -217,6 +217,29 @@ function perforated(): string {
   });
 }
 
+// Carbon-fibre cloth under lacquer: a 2/2 twill of flat tows, each one
+// brightest along its middle where it rides over the one beneath and dark
+// where it dives under. Drawn large; shown small.
+function carbon(): string {
+  const cell = 8; // one tow's width
+  const size = cell * 4;
+  const speck = rng(97);
+  return paint(size, size, (x, y) => {
+    const cx = Math.floor(x / cell),
+      cy = Math.floor(y / cell);
+    // In a 2/2 twill the warp is on top for two cells, then the weft for two, stepping one cell each row.
+    const warp = (((cx - cy) % 4) + 4) % 4 < 2;
+    // How far along its two-cell float this point is, 0 at the ends and 1 in the middle.
+    const along = warp ? (((y - cx * cell) % (cell * 2)) + cell * 2) % (cell * 2) : (((x + cy * cell + cell) % (cell * 2)) + cell * 2) % (cell * 2);
+    const rise = Math.sin((along / (cell * 2)) * Math.PI);
+    // Across the tow: darker at its edges, where the next one begins.
+    const across = (warp ? x : y) % cell;
+    const edge = Math.min(across, cell - 1 - across) === 0 ? 0.55 : 1;
+    const v = (warp ? 17 : 13) + rise * rise * (warp ? 30 : 22) * edge + (speck() - 0.5) * 4;
+    return [clamp(v), clamp(v), clamp(v * 1.04), 255];
+  });
+}
+
 // Wear: a few fine scratches and soft smudges, as a see-through overlay for
 // gear that has been carried about.
 function scuffs(): string {
@@ -267,4 +290,5 @@ export function installTextures(root: HTMLElement = document.documentElement) {
   set('powder', powder());
   set('perforated', perforated());
   set('scuffs', scuffs());
+  set('carbon', carbon());
 }

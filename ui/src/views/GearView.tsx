@@ -18,6 +18,7 @@ import { Meter } from './BottomBar';
 import { MixerView } from './MixerView';
 import { SlotMenu } from './SlotMenu';
 import { TunerView } from './TunerView';
+import { Dropdown } from '../components/Dropdown';
 
 export function GearView() {
   const rig = useRig();
@@ -80,7 +81,7 @@ function GearHeader({ title }: { title: string }) {
           <button type="button" className="icon-btn" aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
             <ChevronIcon dir="left" />
           </button>
-          <select className="gear-header__select" aria-label="Model" value={node.type} onChange={(e) => void rig.replaceGear(node.id, e.target.value)}>
+          <Dropdown className="gear-header__select" aria-label="Model" value={node.type} onChange={(e) => void rig.replaceGear(node.id, e.target.value)}>
             {groupBy(options).map(([group, items]) => (
               <optgroup key={group} label={group}>
                 {items.map((g) => (
@@ -90,7 +91,7 @@ function GearHeader({ title }: { title: string }) {
                 ))}
               </optgroup>
             ))}
-          </select>
+          </Dropdown>
           <button type="button" className="icon-btn" aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
             <ChevronIcon dir="right" />
           </button>

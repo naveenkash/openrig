@@ -22,6 +22,7 @@ import { Confirm } from '../components/Modal';
 import { useMeters } from '../state/meters';
 import { clipAt, enableRecorder, formatPosition, onRecorderError, rec, recorderStore, report, update, useRecorder } from '../state/recorder';
 import { Timeline, TRACK_COLORS } from './RecTimeline';
+import { Dropdown } from '../components/Dropdown';
 
 const param = (id: string, name: string, min: number, max: number, value: number, unit: string, def = 0, skew = 0): ParamInfo => ({
   id,
@@ -196,7 +197,7 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
             />
           ))}
         </div>
-        <select
+        <Dropdown
           className="field"
           aria-label="Count-in"
           title="Count-in before recording"
@@ -206,8 +207,8 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
           <option value={0}>Count off</option>
           <option value={1}>Count 1</option>
           <option value={2}>Count 2</option>
-        </select>
-        <select
+        </Dropdown>
+        <Dropdown
           className="field"
           aria-label="Time signature"
           value={project.beatsPerBar}
@@ -218,7 +219,7 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
               {n}/4
             </option>
           ))}
-        </select>
+        </Dropdown>
         <Knob
           param={param('rec.click', 'Click', 0, 100, project.settings.metronomeVolume * 100, '%', 50)}
           onChange={(v) => void rec.set({ metronomeVolume: v / 100 })}

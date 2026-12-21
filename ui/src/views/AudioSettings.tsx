@@ -4,6 +4,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import { SlidersIcon, VolumeIcon } from './icons';
+import { Dropdown } from '../components/Dropdown';
 
 export interface AudioState {
   types: string[];
@@ -208,14 +209,14 @@ function Pick({ value, options, onChange }: { value: string; options: { label: s
   const known = options.some((o) => o.value === value);
   return (
     <label className="cab-select audio__pick">
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <Dropdown value={value} onChange={(e) => onChange(e.target.value)}>
         {!known && <option value={value}>{value || '—'}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
         ))}
-      </select>
+      </Dropdown>
     </label>
   );
 }

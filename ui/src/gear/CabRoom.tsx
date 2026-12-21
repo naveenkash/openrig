@@ -11,6 +11,7 @@ import { CabBox } from './Faceplates';
 import { coneGains, geometryOf } from './cabGeometry';
 import { SPEAKER_MIME, speakerDrag } from './cabParts';
 import { MicArt, OverheadArt, type MicLook } from './MicArt';
+import { Dropdown } from '../components/Dropdown';
 
 type Page = 'mics' | 'speakers' | 'room' | 'cab';
 const pages: { id: Page; label: string }[] = [
@@ -461,13 +462,13 @@ function RotateWheel({ x, y, set }: { x?: ParamInfo; y?: ParamInfo; set: (id: st
 function Select({ param, label, onChange }: { param: ParamInfo; label: string; onChange: (v: number) => void }) {
   return (
     <label className="cab-select">
-      <select aria-label={label} value={Math.round(param.value)} onChange={(e) => onChange(Number(e.target.value))}>
+      <Dropdown aria-label={label} value={Math.round(param.value)} onChange={(e) => onChange(Number(e.target.value))}>
         {(param.choices ?? []).map((c, i) => (
           <option key={c} value={i}>
             {c}
           </option>
         ))}
-      </select>
+      </Dropdown>
     </label>
   );
 }

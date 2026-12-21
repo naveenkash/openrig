@@ -18,6 +18,7 @@ import { midi, useMidi } from '../state/midi';
 import { setMode as setAppMode } from '../state/mode';
 import { TunerDisplay } from './TunerView';
 import { ControllerIcon, LearnIcon, PlusIcon } from './icons';
+import { Dropdown } from '../components/Dropdown';
 
 const LIVE_TIPS: Record<string, string> = {
   preset: 'Presets: the four switches load the presets in this bank',
@@ -462,14 +463,14 @@ function ChoosePreset({ program, onClose }: { program: number; onClose: () => vo
     >
       <label className="form__row">
         <span className="form__label">Preset</span>
-        <select className="field" value={pick} onChange={(e) => setPick(e.target.value)}>
+        <Dropdown className="field" value={pick} onChange={(e) => setPick(e.target.value)}>
           {list.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
               {p.factory ? ' (factory)' : ''}
             </option>
           ))}
-        </select>
+        </Dropdown>
       </label>
     </Modal>
   );
@@ -551,7 +552,7 @@ function LiveSetup({ state, onClose }: { state: LiveState; onClose: () => void }
           {profile.switches.map((s, i) => (
             <div key={i} className="live-setup__switch">
               <span className="live-pad__switch">{i + 1}</span>
-              <select
+              <Dropdown
                 className="field"
                 aria-label={`Switch ${i + 1} sends`}
                 value={s.kind}
@@ -559,7 +560,7 @@ function LiveSetup({ state, onClose }: { state: LiveState; onClose: () => void }
               >
                 <option value="cc">CC</option>
                 <option value="program">Program</option>
-              </select>
+              </Dropdown>
               {number(s.number, (n) => setSwitch(i, { number: n }), `Switch ${i + 1} number`)}
               {learnButton(i)}
             </div>
@@ -568,14 +569,14 @@ function LiveSetup({ state, onClose }: { state: LiveState; onClose: () => void }
         <div className="live-setup__options">
           <label className="form__row">
             <span className="form__label">Channel</span>
-            <select className="field" value={profile.channel} onChange={(e) => set({ channel: Number(e.target.value) })}>
+            <Dropdown className="field" value={profile.channel} onChange={(e) => set({ channel: Number(e.target.value) })}>
               <option value={0}>Any</option>
               {Array.from({ length: 16 }, (_, k) => (
                 <option key={k + 1} value={k + 1}>
                   {k + 1}
                 </option>
               ))}
-            </select>
+            </Dropdown>
           </label>
           <label className="live-setup__check">
             <input type="checkbox" checked={profile.momentary} onChange={(e) => set({ momentary: e.target.checked })} />
@@ -601,7 +602,7 @@ function LiveSetup({ state, onClose }: { state: LiveState; onClose: () => void }
           {learnButton(4)}
           <label className="form__row">
             <span className="form__label">Drives</span>
-            <select
+            <Dropdown
               className="field"
               value={profile.expressionTarget}
               onChange={(e) => set({ expressionTarget: e.target.value as LiveProfile['expressionTarget'] })}
@@ -610,7 +611,7 @@ function LiveSetup({ state, onClose }: { state: LiveState; onClose: () => void }
               <option value="wah">The first wah</option>
               <option value="volume">The first volume pedal</option>
               <option value="off">Nothing (use your own MIDI bindings)</option>
-            </select>
+            </Dropdown>
           </label>
         </div>
         <div className="live-setup__cal">

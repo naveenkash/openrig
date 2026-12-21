@@ -23,6 +23,7 @@ import { useMeters } from '../state/meters';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { NOTE_NAMES, TEMPERAMENTS, transposeLabel, useTunerSettings } from '../state/tuner';
+import { Dropdown } from '../components/Dropdown';
 
 export const IN_TUNE_CENTS = 2;
 
@@ -43,7 +44,7 @@ export function TunerView() {
   }, []);
 
   return (
-    <div className="tuner-rig">
+    <div className={`tuner-rig${advanced ? '' : ' tuner-rig--single'}`}>
       <div className="tuner-case">
         <span className="tuner-case__latch tuner-case__latch--left" aria-hidden="true" />
         <span className="tuner-case__latch tuner-case__latch--right" aria-hidden="true" />
@@ -173,7 +174,7 @@ function TunerWindow({ reading, muted, strobe }: { reading?: TunerReading; muted
       aria-label={strobe ? 'Strobe tuner display' : 'Tuner display'}
     >
       <div className="tuner-window__name">
-        <b>OpenRig</b> {strobe ? 'Strobe Tuner' : 'Rack Tuner'}
+        Open<b>Rig</b> {strobe ? 'Strobe' : 'Tuner'}
       </div>
       <div className="tuner-window__top">
         <span className="tuner-window__figure">{pitched ? `${cents > 0 ? '+' : cents < 0 ? '−' : '±'}${Math.abs(cents).toFixed(1)} ¢` : '— ¢'}</span>
@@ -431,7 +432,7 @@ function TunerSettingsPanel({
           </div>
         </div>
         <label className="tuner-field">
-          <select
+          <Dropdown
             className="tuner-lcd tuner-lcd--select"
             title="Tuning: how far the strings are tuned from concert pitch"
             value={settings.transpose}
@@ -442,7 +443,7 @@ function TunerSettingsPanel({
                 {transposeLabel(s)}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <span className="tuner-field__label">Transp</span>
         </label>
       </div>
@@ -464,7 +465,7 @@ function TunerSettingsPanel({
       <div className="tuner-fields">
         <label className="tuner-field">
           <span className="tuner-field__label">Temp</span>
-          <select
+          <Dropdown
             className="tuner-lcd tuner-lcd--select"
             title="Temperament"
             value={settings.temperament}
@@ -475,10 +476,10 @@ function TunerSettingsPanel({
                 {name}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </label>
         <label className="tuner-field">
-          <select
+          <Dropdown
             className="tuner-lcd tuner-lcd--select"
             title="The temperament's root note"
             value={settings.root}
@@ -490,7 +491,7 @@ function TunerSettingsPanel({
                 {name}
               </option>
             ))}
-          </select>
+          </Dropdown>
           <span className="tuner-field__label">Root</span>
         </label>
       </div>

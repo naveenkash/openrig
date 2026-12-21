@@ -8,7 +8,11 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <array>
+#include <cmath>
 #include <cstdlib>
+#include <tuple>
+#include <utility>
 
 using namespace openrig;
 using nlohmann::json;
@@ -289,4 +293,46 @@ TEST_CASE("The gear catalog carries fixed traits such as cone counts", "[ui]")
         if (g["type"] == "cab.open112")
             CHECK(g["traits"]["cones"] == 1);
     }
+}
+
+TEST_CASE("The window's input and output meters read the sound going in and coming out", "[ui][meters]")
+{
+    OpenRigProcessor proc;
+    test::TestHost host(proc);
+    host.prepare(48000.0, 256);
+    UiController ui(proc);
+    ui.handle("getState", json::object());
+    proc.serviceMessageThread();
+    proc.waitForLoads();
+
+    const auto read = [&] {
+        const auto events = ui.poll();
+        const auto* m = findEvent(events, "meters");
+        REQUIRE(m != nullptr);
+        return std::pair{m->payload["in"].get<std::array<float, 2>>(), m->payload["out"].get<std::array<float, 2>>()};
+    };
+
+    // Half a second of noise peaking at 0.25: the input meter reads that peak, and the rig puts something out.
+    host.runNoise(256, 94);
+    read(); // what was held from before
+    host.runNoise(256, 94);
+    auto [in, out] = read();
+    for (const float v : in)
+    {
+        CHECK(v > 0.24f);
+        CHECK(v <= 0.25f);
+    }
+    for (const float v : out)
+    {
+        CHECK(std::isfinite(v));
+        CHECK(v > 0.003f); // above -50 dBFS: a level a player would see on the bar
+    }
+
+    // Silence in: the input meter falls to nothing on the next reading.
+    host.runNoise(256, 94, 0.0f);
+    read();
+    host.runNoise(256, 94, 0.0f);
+    std::tie(in, out) = read();
+    CHECK(in[0] == 0.0f);
+    CHECK(in[1] == 0.0f);
 }

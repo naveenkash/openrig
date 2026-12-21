@@ -25,6 +25,7 @@ import {
 import { useRig } from '../state/rig';
 import { usePresetList } from '../state/usePresetList';
 import { ChevronIcon, LearnIcon, PlusIcon, TrashIcon } from './icons';
+import { Dropdown } from '../components/Dropdown';
 
 type Tab = MidiScope | 'programs' | 'automation';
 
@@ -337,7 +338,7 @@ function AddBinding({ scope, list }: { scope: MidiScope; list: MidiBinding[] }) 
   return (
     <div className="midi-add">
       <span className="midi-add__label">Add</span>
-      <select className="field midi-add__select" aria-label="Control to assign" value={choice} onChange={(e) => setChoice(Number(e.target.value))}>
+      <Dropdown className="field midi-add__select" aria-label="Control to assign" value={choice} onChange={(e) => setChoice(Number(e.target.value))}>
         {groups.map((g) => (
           <optgroup key={g} label={g}>
             {options.map((o, i) =>
@@ -349,7 +350,7 @@ function AddBinding({ scope, list }: { scope: MidiScope; list: MidiBinding[] }) 
             )}
           </optgroup>
         ))}
-      </select>
+      </Dropdown>
       <button type="button" className="btn btn--icon" title="Add the assignment and type its CC number yourself" onClick={() => add(false)}>
         <PlusIcon />
         Add
@@ -424,7 +425,7 @@ function ProgramTable() {
         {Array.from({ length: Math.min(128, rows) }, (_, n) => (
           <div key={n} className={`midi-programs__row${state.programs[n] ? ' is-set' : ''}`} role="listitem">
             <span className="midi-programs__num">PC {n}</span>
-            <select className="field" aria-label={`Preset for program ${n}`} value={state.programs[n] ?? ''} onChange={(e) => assign(n, e.target.value)}>
+            <Dropdown className="field" aria-label={`Preset for program ${n}`} value={state.programs[n] ?? ''} onChange={(e) => assign(n, e.target.value)}>
               <option value="">— None —</option>
               <optgroup label="Factory">
                 {presets
@@ -445,7 +446,7 @@ function ProgramTable() {
                   ))}
               </optgroup>
               {state.programs[n] && !presets.some((p) => p.id === state.programs[n]) && <option value={state.programs[n]}>Missing: {state.programs[n]}</option>}
-            </select>
+            </Dropdown>
           </div>
         ))}
       </div>
@@ -509,8 +510,8 @@ function NumberField({
 
 function Select({ value, label, onChange, children }: { value: number; label: string; onChange: (v: number) => void; children: ReactNode }) {
   return (
-    <select className="field" aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+    <Dropdown className="field" aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))}>
       {children}
-    </select>
+    </Dropdown>
   );
 }

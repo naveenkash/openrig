@@ -16,6 +16,7 @@ import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
 import { useMeters } from '../state/meters';
 import { TempoControl } from './BottomBar';
+import { Dropdown } from '../components/Dropdown';
 
 const send = (op: string, track = 0) => void backend.invoke('looper', { op, track });
 const setLooper = (change: Record<string, unknown>) => void backend.invoke('setLooper', change);
@@ -321,21 +322,21 @@ function Metronome({ looper }: { looper: LooperStatus }) {
       <div className="metronome__row metronome__row--settings">
         <label className="metronome__field">
           Count-in
-          <select className="field" value={looper.countInBars} onChange={(e) => setLooper({ countInBars: Number(e.target.value) })}>
+          <Dropdown className="field" value={looper.countInBars} onChange={(e) => setLooper({ countInBars: Number(e.target.value) })}>
             <option value={0}>Off</option>
             <option value={1}>1 bar</option>
             <option value={2}>2 bars</option>
-          </select>
+          </Dropdown>
         </label>
         <label className="metronome__field">
           Beats
-          <select className="field" value={looper.beatsPerBar} onChange={(e) => setLooper({ beatsPerBar: Number(e.target.value) })}>
+          <Dropdown className="field" value={looper.beatsPerBar} onChange={(e) => setLooper({ beatsPerBar: Number(e.target.value) })}>
             {[2, 3, 4, 5, 6, 7].map((n) => (
               <option key={n} value={n}>
                 {n}/4
               </option>
             ))}
-          </select>
+          </Dropdown>
         </label>
         <button
           type="button"

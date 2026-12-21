@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { FadeCurve, RecClip, RecProject, RecRegion, RecTrack, RecorderStatus } from '../bridge/types';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { beatSamples, fadeGain, peaksFor, rec, recorderStore, report, update, uploadFile, useRecorder, type RecTool } from '../state/recorder';
+import { Dropdown } from '../components/Dropdown';
 
 export const TRACK_COLORS = ['#d9a441', '#47b3a6', '#d4644f', '#5d8fdb', '#83b85c', '#a97fd6', '#e08c3e', '#d1709f'];
 export const LANE_H = 46;
@@ -420,11 +421,11 @@ function TrackHead({ project, k, track, status }: { project: RecProject; k: numb
             <circle cx="4.5" cy="7.3" r="0.9" fill="currentColor" />
             <circle cx="7.5" cy="7.3" r="0.9" fill="currentColor" />
           </HeadButton>
-          <select className="rec-head__input" aria-label={`${track.name} input`} value={track.input} onChange={(e) => set({ input: e.target.value })}>
+          <Dropdown className="rec-head__input" aria-label={`${track.name} input`} value={track.input} onChange={(e) => set({ input: e.target.value })}>
             <option value="left">In 1</option>
             <option value="right">In 2</option>
             <option value="stereo">1+2</option>
-          </select>
+          </Dropdown>
         </div>
       </div>
       {!track.rigBypass && frozen < 1 && (
