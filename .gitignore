@@ -1,0 +1,24 @@
+# Build output
+/build/
+/dist/
+/build-*/
+/out/
+/cmake-build-*/
+
+# Tools downloaded by scripts
+/tools/bin/
+
+# UI
+/ui/node_modules/
+/ui/dist/
+/ui/.vite/
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Test artefacts
+/tests/output/
+/ui/tsconfig.tsbuildinfo

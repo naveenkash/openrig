@@ -1,0 +1,216 @@
+<div align="center">
+
+<img src="packaging/icon/openrig.svg" width="128" alt="OpenRig logo">
+
+# OpenRig
+
+**A free, open-source guitar and bass rig: amps, cabinets, pedals and studio effects in one window.**
+
+Plugin (VST3, AU, CLAP) and standalone app for macOS, Windows and Linux.
+
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+
+[Listen](#listen) · [Install](#install) · [Quick start](#quick-start) · [More sounds](#more-sounds-captures-and-irs) · [Build](#build-from-source) · [Built with](#built-with)
+
+![OpenRig playing the Arena Lead preset](media/images/rig.jpg)
+
+</div>
+
+## What it is
+
+Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole signal chain on screen (pedals, amp, cabinet with microphones, studio effects and a mixer) and lets you drag gear in and out of it.
+
+- **Its own gear.** Amps, cabinets, pedals and studio effects, all original designs. Nothing to download.
+- **Other people's gear too.** It plays community [Neural Amp Modeler](https://www.neuralampmodeler.com) captures of real amps and standard cabinet impulse responses.
+- **Free to use and to change.** The code is under the AGPL-3.0 licence.
+
+The layout and workflow follow AmpliTube 5, and the goal is feature parity with it. OpenRig is not affiliated with IK Multimedia and uses none of IK's code, models, graphics or content.
+
+> **Status: v1.0.** What comes next is content: more gear and more presets. Full documentation of the features is on its way.
+
+| Preset Browser | Tuner |
+| --- | --- |
+| ![Preset Browser](media/images/presets.jpg) | ![Tuner](media/images/tuner.jpg) |
+
+## Listen
+
+These clips were rendered with `openrig_render` (see [Demo clips](#demo-clips)). The guitar part was **synthesised**, not played: it's a physically modelled string, so it's stiffer than a real guitar. The rig's tone is real, but expect a real guitar to sound better.
+
+| Preset | Clip | Played as |
+| --- | --- | --- |
+| Glass Clean | [glass-clean.ogg](media/audio/glass-clean.ogg) | clean arpeggios |
+| Amber Crunch | [amber-crunch.ogg](media/audio/amber-crunch.ogg) | palm-muted power chords |
+| Iron Rhythm | [iron-rhythm.ogg](media/audio/iron-rhythm.ogg) | palm-muted power chords |
+| Molten Solo | [molten-solo.ogg](media/audio/molten-solo.ogg) | a lead line with bends |
+| Night Swells | [night-swells.ogg](media/audio/night-swells.ogg) | clean arpeggios |
+| Deep Pocket | [deep-pocket.ogg](media/audio/deep-pocket.ogg) | a fingerstyle bass line |
+
+The dry guitar parts are there too, for comparison: [clean](media/audio/di-clean.ogg), [rock](media/audio/di-rock.ogg), [lead](media/audio/di-lead.ogg) and [bass](media/audio/di-bass.ogg).
+
+## Install
+
+Download the installer for your system from the [Releases page](https://github.com/naveenkash/openrig/releases).
+
+<details open>
+<summary><b>macOS</b> (12 or later, Apple Silicon and Intel)</summary>
+
+1. Open `OpenRig-<version>-macOS.pkg`. The installer lets you choose the formats:
+   - VST3, AU and CLAP install to `/Library/Audio/Plug-Ins/`
+   - the standalone app installs to `/Applications`
+2. The package isn't signed by Apple yet, so macOS will refuse to open it the first time. To allow it:
+   1. Right-click (or Control-click) the `.pkg` and choose **Open**, then confirm.
+   2. If there's no Open button, go to **System Settings → Privacy & Security**, scroll down to the message about OpenRig, and click **Open Anyway**.
+3. Rescan plugins in your DAW. For Logic Pro and GarageBand, OpenRig is under **Audio Units → OpenRig**.
+
+On first launch the standalone app asks for microphone access. That's how macOS asks for audio input, so allow it to hear your guitar.
+
+</details>
+
+<details>
+<summary><b>Windows</b> (10 or 11, 64-bit)</summary>
+
+1. Run `OpenRig-<version>-Windows.exe`.
+   - The VST3 and CLAP plugins go to `C:\Program Files\Common Files\VST3` and `...\CLAP`.
+   - The standalone app goes to `C:\Program Files\OpenRig`.
+2. The installer isn't code-signed yet, so SmartScreen may warn you. Click **More info → Run anyway**.
+3. The editor needs the Microsoft Edge WebView2 Runtime. Windows 11 already has it. On Windows 10 the installer checks for it and gives you the download link if it's missing.
+
+For low latency in the standalone app, use your interface's ASIO driver.
+
+</details>
+
+<details>
+<summary><b>Linux</b> (x86-64)</summary>
+
+Install the runtime libraries first. On Debian and Ubuntu:
+
+```sh
+sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libasound2
+```
+
+Then unpack `OpenRig-<version>-Linux-x86_64.tar.gz` and run the install script:
+
+```sh
+./install.sh               # for you only: ~/.vst3, ~/.clap, ~/.local/bin
+sudo ./install.sh --system # for everyone: /usr/local/lib/vst3, /usr/local/lib/clap
+./install.sh --uninstall   # add --system to remove a system install
+```
+
+</details>
+
+## Quick start
+
+1. **Connect your guitar** to your audio interface.
+   - In the standalone app, click the **Preferences** button at the top right, open **Audio & MIDI**, and choose your interface and its input.
+   - In a DAW, put OpenRig on a mono or stereo track with input monitoring on.
+2. **Set your input level.** Play hard and turn the **Input** knob at the bottom left until the meter peaks around −6 dB without reaching the red.
+3. **Tune.** Click the tuner icon at the start of the chain and play a string. Switch the **Tuner** on to mute the output while you tune.
+4. **Pick a preset.** Use the arrows next to the preset name, or open the Preset Browser (the folder icon) to filter by style and character. Double-click a preset to load it.
+5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.
+6. **Compare and keep it.**
+   - Press **B**, change something, and switch between **A** and **B** to compare.
+   - **Cmd/Ctrl+Z** undoes any step.
+   - **Cmd/Ctrl+S** saves to your presets in `Documents/OpenRig/Presets`.
+
+**Reading the chain:** the yellow line is your signal through the pedals, amp and cab. A blue line is the DI path, the clean guitar going around the amp; it is dark while muted. Orange lines are the extra amps in a split rig.
+
+## More sounds: captures and IRs
+
+OpenRig's own amps and cabs need nothing extra. To play a real amp that someone has captured, use the **Capture Amp** (Amps tab) and the **IR Loader** (Cabs tab).
+
+| You want | File type | Where to get it |
+| --- | --- | --- |
+| A real amp or pedal | `.nam` | [TONE3000](https://www.tone3000.com) hosts thousands of free community captures. |
+| To capture your own amp | `.nam` | The [Neural Amp Modeler trainer](https://github.com/sdatkinson/neural-amp-modeler) is free and open source. |
+| A real cabinet | `.wav`, `.aiff`, `.flac` | Free impulse responses are on TONE3000 and from many cab makers. |
+
+Standard and Lite captures run comfortably; larger ones use more CPU.
+
+Keep the files in `Documents/OpenRig` (for example `Documents/OpenRig/Captures` and `Documents/OpenRig/IRs`). If a preset refers to a file that has moved, OpenRig searches that folder for it by name and by content.
+
+Presets from other apps can't be imported: they refer to gear that only exists in those apps.
+
+## Build from source
+
+You need:
+
+- [CMake](https://cmake.org) 3.25 or later and [Ninja](https://ninja-build.org)
+- a C++20 compiler: Xcode 15+, Visual Studio 2022+, or clang/gcc on Linux
+- [Node.js](https://nodejs.org) 20 or later (for the UI)
+- on Linux, the JUCE dependencies: `libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libcurl4-openssl-dev libfreetype-dev libfontconfig1-dev`
+
+```sh
+git clone --recurse-submodules https://github.com/naveenkash/openrig.git
+cd openrig
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build
+```
+
+- Plugins are written to `build/src/OpenRig_artefacts/<Config>/`. To copy them into your user plugin folders after each build, configure with `-DOPENRIG_COPY_PLUGINS=ON`.
+- To work on the UI in a browser against a mock engine, run `cd ui && npm install && npm run dev`.
+- To load the UI from that dev server inside the real plugin, set `OPENRIG_UI_DEV_URL=http://localhost:5173`.
+
+<details>
+<summary><b>Validation, benchmark and installers</b></summary>
+
+```sh
+scripts/validate.sh build Release   # pluginval, clap-validator, auval
+scripts/bench.sh build Release      # CPU benchmark
+```
+
+```sh
+packaging/macos/make-pkg.sh build Release dist        # dist/OpenRig-<version>-macOS.pkg
+packaging/linux/make-tarball.sh build Release dist    # dist/OpenRig-<version>-Linux-<arch>.tar.gz
+iscc /DVersion=1.0.0 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
+```
+
+The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release.
+
+</details>
+
+### Demo clips
+
+`openrig_render` plays a recording through any preset, offline:
+
+```sh
+build/tools/render/openrig_render --list
+build/tools/render/openrig_render --preset factory/amber-crunch --input my-di.wav --output crunch.wav
+build/tools/render/openrig_render --preset my-tone.openrig --demo auto --output demo.ogg
+```
+
+- `--input` takes WAV, AIFF, FLAC or OGG. `--demo` uses a synthesised performance instead (`rock`, `clean`, `lead`, `bass`, or `auto` to match the preset's tags).
+- The output format follows the extension: `.wav`, `.flac` or `.ogg`.
+- `scripts/make-demos.sh` regenerates `media/audio/`.
+
+## Built with
+
+OpenRig stands on these open-source projects:
+
+| Project | What OpenRig uses it for | Licence |
+| --- | --- | --- |
+| [JUCE](https://github.com/juce-framework/JUCE) | Plugin formats, audio and MIDI devices, the app window | AGPL-3.0 |
+| [NeuralAmpModelerCore](https://github.com/sdatkinson/NeuralAmpModelerCore) | Playing `.nam` captures | MIT |
+| [Eigen](https://gitlab.com/libeigen/eigen) | Maths behind the captures | MPL-2.0 |
+| [CLAP](https://github.com/free-audio/clap) and [clap-juce-extensions](https://github.com/free-audio/clap-juce-extensions) | The CLAP plugin format | MIT |
+| [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Practice speed and pitch in the recorder | MIT |
+| [nlohmann/json](https://github.com/nlohmann/json) | Presets and settings | MIT |
+| [React](https://github.com/facebook/react) and [Vite](https://github.com/vitejs/vite) | The user interface and its build | MIT |
+| [Inter](https://github.com/rsms/inter) | The interface typeface | OFL-1.1 |
+| [Catch2](https://github.com/catchorg/Catch2) | Tests | BSL-1.0 |
+| [pluginval](https://github.com/Tracktion/pluginval) and [clap-validator](https://github.com/free-audio/clap-validator) | Checking the plugins against the formats | GPL-3.0, MIT |
+
+The full list, with licence texts, is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). All artwork, amp and cabinet models and effects in OpenRig are original.
+
+## Contributing
+
+Bug reports, presets and new gear are welcome.
+
+- Read [ARCHITECTURE.md](ARCHITECTURE.md) first: it explains how the engine, the gear and the interface fit together.
+- New gear is a C++ block, one catalogue entry and one line describing how it is drawn. `src/gear/stomps/DriveEq.cpp` is a short, complete example.
+- Run the tests before sending a change: `ctest --test-dir build`. Audio code needs a test showing it doesn't allocate on the audio thread.
+- No real gear brand names, and no code, models or artwork from commercial products.
+
+## Licence
+
+[AGPL-3.0](LICENSE). You can use, study, change and share OpenRig; if you distribute a changed version, or run one as a network service, you must share its source under the same licence.

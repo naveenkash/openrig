@@ -1,0 +1,240 @@
+// The UI protocol (M2): commands from React and the events sent back.
+#include "app/UiController.h"
+#include "plugin/PluginProcessor.h"
+#include "support/TestHost.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <cstdlib>
+
+using namespace openrig;
+using nlohmann::json;
+
+namespace {
+const UiController::Event* findEvent(const std::vector<UiController::Event>& events, const std::string& name)
+{
+    for (const auto& e : events)
+        if (e.name == name)
+            return &e;
+    return nullptr;
+}
+
+int firstNode(const json& rig, const std::string& zone)
+{
+    for (const auto& z : rig["zones"])
+        if (z["id"] == zone && !z["nodes"].empty())
+            return z["nodes"][0].get<int>();
+    return 0;
+}
+} // namespace
+
+TEST_CASE("getState describes the rig, its zones and the gear catalog", "[ui]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+    auto result = ui.handle("getState", json::object());
+    REQUIRE(result["ok"] == true);
+    const auto& rig = result["rig"];
+    CHECK(rig["chainType"] == "single");
+    REQUIRE(rig["zones"].size() == 7);
+    CHECK(rig["zones"][0]["id"] == "pre");
+    CHECK(rig["zones"][0]["capacity"] == 12);
+    CHECK(rig["zones"][0]["stage"] == "pre");
+    CHECK(rig["zones"][1]["id"] == "di");
+    CHECK(rig["zones"][1]["stage"] == "di");
+    // The mixer is a node of its own, outside the zones.
+    REQUIRE(rig.contains("mixer"));
+    CHECK(rig["mixer"]["type"] == "sys.mixer");
+    CHECK(rig["nodes"].contains(rig["mixer"]["id"].dump()));
+
+    const int amp = firstNode(rig, "b0.amp");
+    REQUIRE(amp > 0);
+    const auto& node = rig["nodes"][std::to_string(amp)];
+    CHECK(node["type"] == "amp.amberline");
+    CHECK(node["category"] == "amp");
+    CHECK(node["status"]["model"] == "Amberline");
+    CHECK(node["params"].size() >= 7);
+
+    bool hasInputTrim = false;
+    for (const auto& g : rig["globals"])
+        hasInputTrim |= g["id"] == "global.inputTrim";
+    CHECK(hasInputTrim);
+
+    CHECK(result["gear"].size() >= 2);
+    CHECK(result["gear"][0].contains("params"));
+}
+
+TEST_CASE("Parameter edits from the UI reach the block and echo back", "[ui]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+    const auto rig = ui.handle("getState", json::object())["rig"];
+    ui.poll();
+    const int cab = firstNode(rig, "b0.cab");
+
+    CHECK(ui.handle("setParam", {{"node", cab}, {"param", "lowCut"}, {"value", 150.0}})["ok"] == true);
+    auto block = proc.rig().find(cab);
+    CHECK(block->params().get(block->params().indexOf("lowCut")) == Catch::Approx(150.0f));
+
+    const auto events = ui.poll();
+    const auto* values = findEvent(events, "values");
+    REQUIRE(values != nullptr);
+    CHECK(values->payload["nodes"][std::to_string(cab)]["params"]["lowCut"] == Catch::Approx(150.0));
+    // Unchanged values are not repeated.
+    CHECK_FALSE(values->payload["nodes"][std::to_string(cab)]["params"].contains("highCut"));
+
+    CHECK(ui.handle("setParam", {{"node", cab}, {"param", "nope"}, {"value", 1}})["ok"] == false);
+    CHECK(ui.handle("setParam", {{"node", 999}, {"param", "lowCut"}, {"value", 1}})["ok"] == false);
+}
+
+TEST_CASE("Host automation of global parameters reaches the UI", "[ui]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+    ui.handle("getState", json::object());
+    ui.poll();
+
+    // The host moves a parameter (automation), not the UI.
+    auto* trim = proc.getParameters().getParameter("global.inputTrim");
+    trim->setValueNotifyingHost(trim->convertTo0to1(-6.0f));
+    const auto events = ui.poll();
+    const auto* values = findEvent(events, "values");
+    REQUIRE(values != nullptr);
+    CHECK(values->payload["globals"]["global.inputTrim"] == Catch::Approx(-6.0).margin(0.01));
+
+    // And the UI can set it.
+    CHECK(ui.handle("setGlobal", {{"id", "global.outputLevel"}, {"value", -3.0}})["ok"] == true);
+    CHECK(proc.getParameters().getRawParameterValue("global.outputLevel")->load() == Catch::Approx(-3.0f));
+}
+
+TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+    ui.handle("getState", json::object());
+    ui.poll();
+
+    // An amp capture is not a cabinet.
+    CHECK(ui.handle("addGear", {{"zone", "b0.cab"}, {"type", "nam"}})["ok"] == false);
+    // The amp slot holds one amp.
+    CHECK(ui.handle("addGear", {{"zone", "b0.amp"}, {"type", "nam"}})["ok"] == false);
+
+    auto added = ui.handle("addGear", {{"zone", "pre"}, {"type", "nam"}, {"index", 0}});
+    REQUIRE(added["ok"] == true);
+    const int id = added["node"].get<int>();
+    const auto events = ui.poll();
+    const auto* rigEvent = findEvent(events, "rig");
+    REQUIRE(rigEvent != nullptr);
+    CHECK(firstNode(rigEvent->payload, "pre") == id);
+
+    CHECK(ui.handle("moveGear", {{"node", id}, {"zone", "master"}, {"index", 0}})["ok"] == true);
+    CHECK(proc.rig().locate(id).first == "master");
+
+    CHECK(ui.handle("setBypass", {{"node", id}, {"bypass", true}})["ok"] == true);
+    CHECK(proc.rig().find(id)->isBypassed());
+
+    CHECK(ui.handle("removeGear", {{"node", id}})["ok"] == true);
+    CHECK(proc.rig().find(id) == nullptr);
+    const auto afterRemove = ui.poll();
+    CHECK(findEvent(afterRemove, "rig") != nullptr);
+
+    CHECK(ui.handle("bogus", json::object())["ok"] == false);
+}
+
+TEST_CASE("The UI's mock gear catalog matches the engine", "[ui]")
+{
+    // ui/src/bridge/catalog.json lets the UI run in a plain browser. Set
+    // OPENRIG_UPDATE_CATALOG=1 to regenerate it after changing gear.
+    const auto file = juce::File(OPENRIG_SOURCE_DIR).getChildFile("ui/src/bridge/catalog.json");
+    const auto expected = UiController::gearCatalog().dump(2) + "\n";
+    if (std::getenv("OPENRIG_UPDATE_CATALOG") != nullptr)
+        file.replaceWithText(expected, false, false, "\n");
+    CHECK(file.loadFileAsString().toStdString() == expected);
+}
+
+namespace {
+// Points the settings store at a fresh folder for one test.
+struct ScopedSettingsDir
+{
+    juce::File dir = juce::File::createTempFile("openrig-settings");
+
+    ScopedSettingsDir()
+    {
+        dir.createDirectory();
+#if JUCE_WINDOWS
+        _putenv_s("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8());
+#else
+        setenv("OPENRIG_SETTINGS_DIR", dir.getFullPathName().toRawUTF8(), 1);
+#endif
+    }
+
+    ~ScopedSettingsDir()
+    {
+#if JUCE_WINDOWS
+        _putenv_s("OPENRIG_SETTINGS_DIR", "");
+#else
+        unsetenv("OPENRIG_SETTINGS_DIR");
+#endif
+        dir.deleteRecursively();
+    }
+};
+} // namespace
+
+TEST_CASE("Settings persist to disk and are shared between instances", "[ui][settings]")
+{
+    test::ScopedJuce juce;
+    ScopedSettingsDir scoped;
+    const auto file = scoped.dir.getChildFile("settings.json");
+    CHECK(Settings::defaultFile() == file);
+
+    Settings a(file), b(file);
+    CHECK(a.all().empty());
+    a.set("browser.favorites", json::array({"amp.redline", "overdrive"}));
+    a.set("browser.sortBy", "collection");
+    REQUIRE(file.existsAsFile());
+
+    // Another instance sees the change without restarting.
+    const auto seen = b.all();
+    CHECK(seen["browser.sortBy"] == "collection");
+    CHECK(seen["browser.favorites"].size() == 2);
+
+    // A damaged file is ignored rather than crashing or wiping memory.
+    file.replaceWithText("{ not json");
+    CHECK(b.all()["browser.sortBy"] == "collection");
+}
+
+TEST_CASE("The UI reads and writes settings through the bridge", "[ui][settings]")
+{
+    test::ScopedJuce juce;
+    ScopedSettingsDir scoped;
+    OpenRigProcessor proc;
+    UiController ui(proc);
+
+    CHECK(ui.handle("getSettings", json::object())["settings"].empty());
+    CHECK(ui.handle("setSetting", {{"key", "browser.tab"}, {"value", "amps"}})["ok"] == true);
+    CHECK(ui.handle("setSetting", {{"value", 1}})["ok"] == false);
+    CHECK(ui.handle("getSettings", json::object())["settings"]["browser.tab"] == "amps");
+
+    // A second editor (another plugin instance) shares them.
+    UiController other(proc);
+    CHECK(other.handle("getSettings", json::object())["settings"]["browser.tab"] == "amps");
+}
+
+TEST_CASE("The gear catalog carries fixed traits such as cone counts", "[ui]")
+{
+    for (const auto& g : UiController::gearCatalog())
+    {
+        if (g["type"] == "cab.vintage412")
+        {
+            CHECK(g["traits"]["builtIn"] == true);
+            CHECK(g["traits"]["cones"] == 4);
+        }
+        if (g["type"] == "cab.open112")
+            CHECK(g["traits"]["cones"] == 1);
+    }
+}

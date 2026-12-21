@@ -1,0 +1,86 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Indie Jangle",
+  "author": "OpenRig",
+  "description": "Chimey, bright clean with a little chorus and a short room.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Indie",
+      "Pop"
+    ],
+    "character": [
+      "Clean",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 5,
+            "attack": 10,
+            "level": 1,
+            "blend": 70
+          }
+        },
+        {
+          "type": "chorus",
+          "bypass": false,
+          "params": {
+            "rate": 1.2,
+            "depth": 3,
+            "mix": 30
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 4.5,
+            "bass": 4,
+            "middle": 5,
+            "treble": 7,
+            "presence": 6.5,
+            "depth": 3,
+            "master": 6,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 3,
+            "decay": 1.2,
+            "damping": 5,
+            "preDelay": 5,
+            "mix": 18
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 1,
+            "mic1.x": 4,
+            "mic1.distance": 1,
+            "volume": -8.0
+          }
+        }
+      ]
+    }
+  }
+}

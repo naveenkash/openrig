@@ -1,0 +1,467 @@
+// The Gear View (top half of the reference app's split screen): the selected item,
+// large. Stomps show the whole pedalboard of their zone; racks show the
+// rack they sit in; amps and cabs fill the stage.
+import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
+import { Knob } from '../components/Knob';
+import { GearFace, Pedal, RackUnit } from '../gear/Faceplates';
+import { lookFor } from '../gear/looks';
+import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
+import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
+import { ContextMenu, type MenuItem } from '../components/ContextMenu';
+import { useSetting } from '../state/settings';
+import { MidiNode, midiMenuItems } from '../components/MidiLearn';
+import { useMidi } from '../state/midi';
+import { useRig } from '../state/rig';
+import { Meter } from './BottomBar';
+import { MixerView } from './MixerView';
+import { TunerView } from './TunerView';
+
+export function GearView() {
+  const rig = useRig();
+  if (!rig.rig) return <div className="gear-view" />;
+  const sel = rig.selection;
+
+  let content: ReactNode = null;
+  let title = '';
+  if (sel.kind === 'node') {
+    const node = rig.node(sel.id);
+    const zone = rig.rig.zones.find((z) => z.nodes.includes(sel.id));
+    if (node && zone) {
+      title = node.name;
+      content = <NodeStage node={node} zone={zone} />;
+    }
+  } else if (sel.kind === 'zone') {
+    const zone = rig.rig.zones.find((z) => z.id === sel.zone);
+    if (zone) {
+      title = zone.label;
+      content = <EmptyZone zone={zone} />;
+    }
+  } else if (sel.kind === 'tuner') {
+    title = 'Tuner';
+    content = <TunerView />;
+  } else if (sel.kind === 'mixer') {
+    title = 'Mixer';
+    content = <MixerView />;
+  } else {
+    title = sel.kind === 'input' ? 'Input' : 'Output';
+    content = <IoPanel which={sel.kind} />;
+  }
+
+  return (
+    <div className="gear-view">
+      <GearHeader title={title} />
+      <Stage>{content}</Stage>
+    </div>
+  );
+}
+
+// Model menu with previous/next arrows, as on the reference app's gear views.
+function GearHeader({ title }: { title: string }) {
+  const rig = useRig();
+  const sel = rig.selection;
+  const [cabLink, setCabLink] = useSetting('cabLink', true);
+  const [cabBypass] = useSetting('cabBypass', false);
+  const node = sel.kind === 'node' ? rig.node(sel.id) : undefined;
+  const zone = node ? rig.rig?.zones.find((z) => z.nodes.includes(node.id)) : undefined;
+  const options = node && zone ? rig.gear.filter((g) => zoneAccepts(zone.role, g.category) && sameFamily(g, node)) : [];
+  const index = options.findIndex((g) => g.type === node?.type);
+  const step = (d: number) => {
+    if (!node || options.length < 2) return;
+    const next = options[(index + d + options.length) % options.length]!;
+    void rig.replaceGear(node.id, next.type);
+  };
+  return (
+    <div className="gear-header">
+      {node && options.length > 1 ? (
+        <>
+          <button type="button" className="icon-btn" aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
+            <ChevronIcon dir="left" />
+          </button>
+          <select className="gear-header__select" aria-label="Model" value={node.type} onChange={(e) => void rig.replaceGear(node.id, e.target.value)}>
+            {groupBy(options).map(([group, items]) => (
+              <optgroup key={group} label={group}>
+                {items.map((g) => (
+                  <option key={g.type} value={g.type}>
+                    {g.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <button type="button" className="icon-btn" aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
+            <ChevronIcon dir="right" />
+          </button>
+        </>
+      ) : (
+        <div className="gear-header__title">{title}</div>
+      )}
+      {node && (
+        <div className="gear-header__right">
+          {zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1 && <BypassAll zone={zone} />}
+          {node.category === 'cab' && cabBypass && (
+            <span className="gear-header__note" title="Preferences › Bypass all cabs is on">
+              All cabs bypassed
+            </span>
+          )}
+          {(node.category === 'amp' || node.category === 'cab') && (
+            <button
+              type="button"
+              className={`btn btn--small btn--icon${cabLink ? ' btn--on' : ''}`}
+              aria-pressed={cabLink}
+              title="Cab link: changing the amp also loads its matching cabinet"
+              onClick={() => setCabLink(!cabLink)}
+            >
+              <LinkIcon />
+              Cab Link
+            </button>
+          )}
+          <HeaderMenu node={node} />
+          <button
+            type="button"
+            className="btn btn--small btn--icon"
+            title="Reset: put every control on this unit back to its default"
+            onClick={() => rig.resetNode(node.id)}
+          >
+            <ResetIcon />
+            Reset
+          </button>
+          <button
+            type="button"
+            className={`btn btn--small btn--icon${node.bypass ? '' : ' btn--on'}`}
+            aria-pressed={!node.bypass}
+            title={node.bypass ? 'Bypassed: the signal passes through untouched. Click to switch it on' : 'On. Click to bypass this unit'}
+            onClick={() => rig.setBypass(node.id, !node.bypass)}
+          >
+            <PowerIcon />
+            {node.bypass ? 'Bypassed' : 'On'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Stomp View: switch every unit in the zone off, or back on.
+// Copy, paste and presets for the selected model.
+function HeaderMenu({ node }: { node: NodeInfo }) {
+  const clipboardType = useModelClipboard();
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        className="btn btn--small btn--icon"
+        aria-haspopup="menu"
+        aria-label={`${node.name} settings menu`}
+        title="Copy, paste and presets for this model"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMenu({ x: r.left, y: r.bottom + 4 });
+        }}
+      >
+        <SlidersIcon />
+        Settings ▾
+      </button>
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={modelMenuItems(node, clipboardType)} onClose={() => setMenu(null)} />}
+    </>
+  );
+}
+
+function BypassAll({ zone }: { zone: ZoneInfo }) {
+  const rig = useRig();
+  const units = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
+  const anyOn = units.some((n) => !n.bypass);
+  return (
+    <button
+      type="button"
+      className="btn btn--small btn--icon"
+      title={anyOn ? 'Bypass every unit in this section' : 'Switch every unit in this section on'}
+      onClick={() => units.forEach((n) => rig.setBypass(n.id, anyOn))}
+    >
+      <PowerIcon />
+      {anyOn ? 'Bypass all' : 'All on'}
+    </button>
+  );
+}
+
+function sameFamily(g: GearInfo, node: NodeInfo) {
+  // Amps swap with amps, stomps with stomps, racks with racks.
+  if (node.category === 'capture' || node.category === 'amp') return g.category === 'amp' || g.category === 'capture';
+  return g.category === node.category;
+}
+
+function groupBy(items: GearInfo[]): [string, GearInfo[]][] {
+  const map = new Map<string, GearInfo[]>();
+  for (const g of items) map.set(g.group, [...(map.get(g.group) ?? []), g]);
+  return [...map.entries()];
+}
+
+// Scales its content to fit, so faceplates keep their proportions in any
+// window size.
+const FLOOR = 0.11;
+function Stage({ children }: { children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const o = outer.current;
+    const i = inner.current;
+    if (!o || !i) return;
+    const fit = () => {
+      const w = i.scrollWidth;
+      const h = i.scrollHeight;
+      if (!w || !h) return;
+      // Gear stands on the floor: its base sits FLOOR of the way up from
+      // the bottom, and it scales to fit the space above that.
+      const s = Math.min((o.clientWidth - 40) / w, (o.clientHeight * (1 - FLOOR) - 28) / h, 1.6);
+      setScale(Math.max(0.4, s));
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(o);
+    ro.observe(i);
+    fit();
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div className="stage" ref={outer}>
+      <div className="stage__floor" />
+      <div className="stage__content" ref={inner} style={{ bottom: `${FLOOR * 100}%`, transform: `translateX(-50%) scale(${scale})` }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function NodeStage({ node, zone }: { node: NodeInfo; zone: ZoneInfo }) {
+  const rig = useRig();
+  const look = lookFor(node.type, node.category);
+  const siblings = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
+  if (zone.role === 'stomps' || zone.role === 'inserts') {
+    const asRack = zone.role === 'inserts' && look.shape !== 'pedal';
+    return <Board selected={node} zone={zone} units={siblings} asRack={asRack} />;
+  }
+  return (
+    <SwapTarget node={node} zone={zone}>
+      <MidiNode id={node.id}>
+        <GearFace node={node} />
+      </MidiNode>
+    </SwapTarget>
+  );
+}
+
+// Amps and cabs: drop gear from the browser onto the stage to swap models.
+function SwapTarget({ node, zone, children }: { node: NodeInfo; zone: ZoneInfo; children: ReactNode }) {
+  const rig = useRig();
+  const drag = useDrag();
+  const [over, setOver] = useState(false);
+  const canTake = drag?.kind === 'gear' && zoneAccepts(zone.role, drag.category);
+  return (
+    <div
+      className={`swap-target${canTake ? ' is-armed' : ''}${canTake && over ? ' is-over' : ''}`}
+      onDragOver={(e) => {
+        if (!canTake) return;
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        const item = currentDrag();
+        if (item?.kind === 'gear' && canTake) {
+          markDropped();
+          void rig.replaceGear(node.id, item.type);
+        }
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+// Controls inside a unit take the pointer, so dragging starts only from the
+// unit's body.
+const isControl = (t: EventTarget | null) =>
+  t instanceof Element && !!t.closest('.knob__dial, button, input, select, .choice, [role="switch"], [role="slider"]');
+
+// The Stomp View and rack: every unit of a zone side by side. Drag units to
+// reorder, drop gear on a unit to replace it or on the board to add it, and
+// open a unit's menu from its name.
+function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: ZoneInfo; units: NodeInfo[]; asRack: boolean }) {
+  const rig = useRig();
+  const drag = useDrag();
+  const [target, setTarget] = useState<number | 'board' | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const fromControl = useRef(false);
+  const midiState = useMidi();
+  const full = zone.nodes.length >= zone.capacity;
+  const accepts = !!drag && zoneAccepts(zone.role, drag.category);
+
+  const dropOnUnit = (unit: NodeInfo, index: number) => {
+    const item = currentDrag();
+    setTarget(null);
+    if (!item || !zoneAccepts(zone.role, item.category)) return;
+    markDropped();
+    if (item.kind === 'gear') {
+      void rig.replaceGear(unit.id, item.type);
+    } else if (item.id !== unit.id) {
+      // Land in the target's place: after it when moving right.
+      const from = zone.nodes.indexOf(item.id);
+      void rig.moveGear(item.id, zone.id, from >= 0 && from < index ? index + 1 : index);
+    }
+  };
+
+  const dropOnBoard = () => {
+    const item = currentDrag();
+    setTarget(null);
+    if (!item || !zoneAccepts(zone.role, item.category)) return;
+    if (item.kind === 'gear' && !full) {
+      markDropped();
+      void rig.addGear(zone.id, item.type);
+    } else if (item.kind === 'node' && (item.fromZone === zone.id || !full)) {
+      markDropped();
+      void rig.moveGear(item.id, zone.id);
+    }
+  };
+
+  const clipboardType = useModelClipboard();
+  const openMenu = (unit: NodeInfo) => (e: React.MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const family = rig.gear.filter((g) => g.category === unit.category && g.type !== unit.type);
+    setMenu({
+      x: r.left,
+      y: r.bottom + 4,
+      items: [
+        ...family.slice(0, 14).map((g) => ({ label: `Swap for ${g.name}`, action: () => void rig.replaceGear(unit.id, g.type) })),
+        { label: unit.bypass ? 'Turn on' : 'Bypass', action: () => rig.setBypass(unit.id, !unit.bypass) },
+        { label: 'Reset to defaults', action: () => rig.resetNode(unit.id) },
+        ...modelMenuItems(unit, clipboardType),
+        ...midiMenuItems({ target: 'bypass', node: unit.id }, midiState).map((item) => ({
+          ...item,
+          label: item.label.replace('MIDI Learn', 'MIDI Learn On/Off'),
+        })),
+        { label: 'Remove', danger: true, action: () => void rig.removeGear(unit.id) },
+      ],
+    });
+  };
+
+  return (
+    <div
+      className={`${asRack ? 'rack' : 'pedalboard'}${target === 'board' ? ' is-target' : ''}`}
+      onDragOver={(e) => {
+        if (!accepts) return;
+        e.preventDefault();
+        setTarget('board');
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget(null);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        dropOnBoard();
+      }}
+    >
+      {units.map((n, i) => {
+        const props = {
+          node: n,
+          selected: n.id === selected.id,
+          onSelect: () => rig.select({ kind: 'node', id: n.id }),
+          onMenu: openMenu(n),
+        };
+        return (
+          <div
+            key={n.id}
+            className={`board-slot${target === i ? ' is-target' : ''}${drag?.kind === 'node' && drag.id === n.id ? ' is-dragging' : ''}`}
+            draggable
+            onPointerDownCapture={(e) => {
+              fromControl.current = isControl(e.target);
+            }}
+            onDragStart={(e) => {
+              if (fromControl.current) {
+                e.preventDefault();
+                return;
+              }
+              startDrag(e, { kind: 'node', id: n.id, category: n.category, fromZone: zone.id });
+            }}
+            onDragEnd={() => endDrag()}
+            onDragOver={(e) => {
+              if (!accepts) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setTarget(i);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              dropOnUnit(n, i);
+            }}
+          >
+            <MidiNode id={n.id}>{lookFor(n.type, n.category).shape === 'rack' ? <RackUnit {...props} /> : <Pedal {...props} />}</MidiNode>
+          </div>
+        );
+      })}
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
+    </div>
+  );
+}
+
+function EmptyZone({ zone }: { zone: ZoneInfo }) {
+  const rig = useRig();
+  const drag = useDrag();
+  const options = rig.gear.filter((g) => zoneAccepts(zone.role, g.category));
+  const full = zone.nodes.length >= zone.capacity;
+  const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone.role, drag.category) && !full;
+  return (
+    <div
+      className={`empty-zone${canTake ? ' is-target' : ''}`}
+      onDragOver={(e) => {
+        if (canTake) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        const item = currentDrag();
+        if (item?.kind === 'gear' && canTake) {
+          markDropped();
+          void rig.addGear(zone.id, item.type);
+        }
+      }}
+    >
+      <div className="empty-zone__title">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
+      <div className="empty-zone__hint">Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}</div>
+      {!full && (
+        <div className="empty-zone__grid">
+          {options.slice(0, 24).map((g) => (
+            <button key={g.type} type="button" className="btn" title={g.description || `Add ${g.name}`} onClick={() => void rig.addGear(zone.id, g.type)}>
+              {g.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function IoPanel({ which }: { which: 'input' | 'output' }) {
+  const rig = useRig();
+  const id = which === 'input' ? 'global.inputTrim' : 'global.outputLevel';
+  const g = rig.rig?.globals.find((x) => x.id === id);
+  if (!g) return null;
+  return (
+    <div className="io-panel">
+      <Knob
+        param={{ ...g, kind: 'continuous', skew: 0 }}
+        onChange={(v) => rig.setGlobal(g.id, v)}
+        onGesture={(b) => rig.gesture(g.id, b)}
+        look="flat"
+        size={110}
+      />
+      <Meter which={which === 'input' ? 'in' : 'out'} vertical />
+      <div className="io-panel__info">
+        {which === 'input' ? 'Input trim sets the level going into the rig.' : 'Output level sets the master volume.'}
+        {which === 'output' && rig.rig && rig.rig.latency > 0 && <div>Latency: {rig.rig.latency} samples</div>}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,161 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Harmony Trio",
+  "author": "OpenRig",
+  "description": "Three amps stacked in harmony: your note in the middle, a major third above on the left and a fifth above on the right.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock"
+    ],
+    "character": [
+      "Lead",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "split3",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 1.0,
+            "tone": 7.5,
+            "level": 8.0
+          }
+        },
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -58,
+            "release": 160,
+            "range": -70
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 7.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -9.2
+          }
+        }
+      ],
+      "b1.pre": [
+        {
+          "type": "rack.pitch",
+          "bypass": false,
+          "params": {
+            "shift": 4,
+            "fine": 0,
+            "feedback": 0,
+            "mix": 100
+          }
+        }
+      ],
+      "b1.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 6.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b1.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -9.2
+          }
+        }
+      ],
+      "b2.pre": [
+        {
+          "type": "rack.pitch",
+          "bypass": false,
+          "params": {
+            "shift": 7,
+            "fine": 0,
+            "feedback": 0,
+            "mix": 100
+          }
+        }
+      ],
+      "b2.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 6.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b2.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -9.2
+          }
+        }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": {
+        "a.pan": 0,
+        "b.pan": -70,
+        "c.pan": 70,
+        "b.level": -3,
+        "c.level": -5
+      }
+    }
+  }
+}

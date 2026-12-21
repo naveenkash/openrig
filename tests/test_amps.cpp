@@ -1,0 +1,346 @@
+// M4: built-in amps and cabinets.
+#include "dsp/Fft.h"
+#include "dsp/ToneStack.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <array>
+#include <complex>
+#include <numbers>
+
+using namespace openrig;
+using cd = std::complex<double>;
+
+namespace {
+
+cd solveCircuit(const dsp::ToneStack::Components& c, double l, double m, double t, double freq)
+{
+    return dsp::ToneStack::solve<cd>(c, l, m, t, cd(0.0, 2.0 * std::numbers::pi * freq));
+}
+
+double db(double x) { return 20.0 * std::log10(x); }
+
+const dsp::ToneStack::Components american{250e3, 1e6, 25e3, 56e3, 250e-12, 20e-9, 20e-9};
+
+} // namespace
+
+// The fitted third-order transfer function must reproduce the circuit at
+// frequencies other than the six it was fitted at, for any knob setting.
+TEST_CASE("Tone stack transfer function matches the circuit", "[amps]")
+{
+    for (const double l : {0.0, 0.1, 0.5, 1.0})
+        for (const double m : {0.0, 0.1, 0.5, 1.0})
+            for (const double t : {0.0, 0.5, 1.0})
+                for (const double f : {30.0, 75.0, 120.0, 400.0, 1000.0, 3000.0, 8000.0, 15000.0})
+                {
+                    const double closed = db(std::abs(dsp::ToneStack::analogResponse(american, l, m, t, f)));
+                    const double circuit = db(std::abs(solveCircuit(american, l, m, t, f)));
+                    INFO("l " << l << " m " << m << " t " << t << " f " << f);
+                    CHECK(closed == Catch::Approx(circuit).margin(0.05));
+                }
+}
+
+TEST_CASE("Digital tone stack follows the analog one", "[amps]")
+{
+    dsp::ToneStack stack;
+    const double sr = 96000.0;
+    stack.set(american, sr, 0.5, 0.5, 0.5);
+    for (const double f : {50.0, 200.0, 1000.0, 4000.0})
+        CHECK(db(stack.magnitudeAt(f, sr)) ==
+              Catch::Approx(db(std::abs(dsp::ToneStack::analogResponse(american, 0.5, 0.5, 0.5, f)))).margin(0.3));
+}
+
+#include "gear/amps/AmpBlock.h"
+#include "gear/cabs/BuiltInCab.h"
+#include "support/Signals.h"
+
+#include <random>
+
+namespace {
+
+void runBlock(engine::Block& block, juce::AudioBuffer<float>& b, int blockSize = 256)
+{
+    juce::ScopedNoDenormals noDenormals;
+    for (int offset = 0; offset < b.getNumSamples(); offset += blockSize)
+    {
+        const int n = std::min(blockSize, b.getNumSamples() - offset);
+        std::array<float*, 2> io{b.getWritePointer(0, offset), b.getWritePointer(1, offset)};
+        block.process(io.data(), 2, n);
+    }
+}
+
+float levelDb(const juce::AudioBuffer<float>& b)
+{
+    return juce::Decibels::gainToDecibels(test::rms(b.getReadPointer(0), b.getNumSamples()), -200.0f);
+}
+
+} // namespace
+
+TEST_CASE("Amp levels (calibration report)", "[.calibrate]")
+{
+    for (const auto& model : gear::ampModels())
+        for (const float gain : {0.0f, 5.0f, 10.0f})
+        {
+            gear::AmpBlock amp(model);
+            amp.params().set("gain", gain);
+            amp.prepare({48000.0, 256});
+            auto b = test::pluckedString(48000.0, 2.0);
+            runBlock(amp, b);
+            std::printf("%-12s gain %4.1f: %6.1f dBFS\n", model.name, gain, levelDb(b));
+        }
+}
+
+#include "gear/Registry.h"
+#include "plugin/PluginProcessor.h"
+#include "support/TestHost.h"
+
+#include <thread>
+
+namespace {
+
+double toneLevel(const juce::AudioBuffer<float>& b, double freq, double sr)
+{
+    // Goertzel over the second half, Hann-windowed.
+    const int start = b.getNumSamples() / 2, n = b.getNumSamples() - start;
+    const float* d = b.getReadPointer(0, start);
+    const double w = 2.0 * std::numbers::pi * freq / sr, coeff = 2.0 * std::cos(w);
+    double s1 = 0.0, s2 = 0.0;
+    for (int i = 0; i < n; ++i)
+    {
+        const double win = 0.5 - 0.5 * std::cos(2.0 * std::numbers::pi * i / (n - 1));
+        const double s = d[i] * win + coeff * s1 - s2;
+        s2 = s1;
+        s1 = s;
+    }
+    return 2.0 * std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - coeff * s1 * s2)) / (n * 0.5);
+}
+
+juce::AudioBuffer<float> sineBuffer(double freq, double sr, float amp, double seconds)
+{
+    juce::AudioBuffer<float> b(2, static_cast<int>(sr * seconds));
+    double phase = 0.0;
+    test::fillSine(b, b.getNumSamples(), freq, sr, amp, phase);
+    return b;
+}
+
+double thdOf(const juce::AudioBuffer<float>& b, double f0, double sr)
+{
+    double harmonics = 0.0;
+    for (int h = 2; h <= 9; ++h)
+        harmonics += std::pow(toneLevel(b, f0 * h, sr), 2.0);
+    return std::sqrt(harmonics) / std::max(1.0e-9, toneLevel(b, f0, sr));
+}
+
+// Energy (dB) of an IR above a frequency, via a plain DFT on a log grid.
+double bandEnergyDb(const juce::AudioBuffer<float>& ir, double sr, double lo, double hi)
+{
+    std::vector<std::complex<double>> spec(16384);
+    for (int i = 0; i < std::min(ir.getNumSamples(), 16384); ++i)
+        spec[static_cast<std::size_t>(i)] = ir.getSample(0, i);
+    dsp::fft(spec);
+    double e = 0.0;
+    for (std::size_t k = 1; k < spec.size() / 2; ++k)
+    {
+        const double f = static_cast<double>(k) * sr / static_cast<double>(spec.size());
+        if (f >= lo && f < hi)
+            e += std::norm(spec[k]);
+    }
+    return 10.0 * std::log10(e + 1.0e-30);
+}
+
+} // namespace
+
+TEST_CASE("Every amp runs at every rate without allocating and stays finite", "[amps][realtime]")
+{
+    for (const auto& model : gear::ampModels())
+        for (const double sr : {44100.0, 48000.0, 96000.0, 192000.0})
+            for (const int blockSize : {16, 256, 1024})
+            {
+                INFO(model.name << " at " << sr << " / " << blockSize);
+                gear::AmpBlock amp(model);
+                amp.prepare({sr, blockSize});
+                for (int pass = 0; pass < 3; ++pass)
+                {
+                    for (int i = 0; i < amp.params().size() && pass > 0; ++i)
+                        amp.params().set(i, pass == 1 ? amp.params().spec(i).min : amp.params().spec(i).max);
+                    auto b = test::pluckedString(sr, 0.1);
+                    b.applyGain(8.0f); // hot input
+                    juce::ScopedNoDenormals noDenormals;
+                    std::size_t allocs = 0;
+                    for (int offset = 0; offset < b.getNumSamples(); offset += blockSize)
+                    {
+                        const int n = std::min(blockSize, b.getNumSamples() - offset);
+                        std::array<float*, 2> io{b.getWritePointer(0, offset), b.getWritePointer(1, offset)};
+                        test::AllocationGuard guard;
+                        amp.process(io.data(), 2, n);
+                        allocs += guard.allocations();
+                    }
+                    CHECK(allocs == 0);
+                    bool finite = true;
+                    for (int i = 0; i < b.getNumSamples(); ++i)
+                        finite = finite && std::isfinite(b.getSample(0, i)) && std::abs(b.getSample(0, i)) < 8.0f;
+                    CHECK(finite);
+                }
+            }
+}
+
+TEST_CASE("Amps sit at a similar level and gain adds distortion", "[amps]")
+{
+    for (const auto& model : gear::ampModels())
+    {
+        INFO(model.name);
+        gear::AmpBlock amp(model);
+        amp.prepare({48000.0, 256});
+        auto b = test::pluckedString(48000.0, 2.0);
+        runBlock(amp, b);
+        CHECK(levelDb(b) == Catch::Approx(-14.0f).margin(2.0));
+
+        auto thdAt = [&](float gain) {
+            gear::AmpBlock a(model);
+            a.params().set("gain", gain);
+            a.prepare({48000.0, 256});
+            auto s = sineBuffer(220.0, 48000.0, 0.1f, 0.5);
+            runBlock(a, s);
+            return thdOf(s, 220.0, 48000.0);
+        };
+        const double low = thdAt(0.0f), high = thdAt(10.0f);
+        INFO("THD at gain 0: " << low << ", at gain 10: " << high);
+        CHECK(high > low * 1.5);
+        CHECK(high > 0.05); // a -20 dBFS sine; clean amps only start to break up
+    }
+}
+
+TEST_CASE("Amp tone controls shape the response", "[amps]")
+{
+    const auto& clean = gear::ampModels().front();
+    auto levelAt = [&](const char* knob, float value, double freq) {
+        gear::AmpBlock amp(clean);
+        amp.params().set("gain", 0.0f); // stay linear
+        amp.params().set("master", 2.0f);
+        amp.params().set(knob, value);
+        amp.prepare({48000.0, 256});
+        auto s = sineBuffer(freq, 48000.0, 0.05f, 0.5);
+        runBlock(amp, s);
+        return 20.0 * std::log10(toneLevel(s, freq, 48000.0));
+    };
+    CHECK(levelAt("bass", 10.0f, 80.0) > levelAt("bass", 0.0f, 80.0) + 6.0);
+    CHECK(levelAt("treble", 10.0f, 4000.0) > levelAt("treble", 0.0f, 4000.0) + 6.0);
+    CHECK(levelAt("middle", 10.0f, 600.0) > levelAt("middle", 0.0f, 600.0) + 3.0);
+    CHECK(levelAt("presence", 10.0f, 6000.0) > levelAt("presence", 0.0f, 6000.0) + 4.0);
+}
+
+TEST_CASE("Built-in cab IRs follow their design and the mic settings", "[amps][cab]")
+{
+    const double sr = 48000.0;
+    for (const auto& cab : gear::builtInCabs())
+    {
+        INFO(cab.name);
+        dsp::MicSetup close;
+        close.distance = 0.0;
+        const auto ir = dsp::synthesiseCab(cab.design, close, sr);
+        // Minimum phase: the energy arrives in the first few milliseconds.
+        double early = 0.0, total = 0.0;
+        for (int i = 0; i < ir.getNumSamples(); ++i)
+        {
+            const double e = static_cast<double>(ir.getSample(0, i)) * ir.getSample(0, i);
+            total += e;
+            if (i < static_cast<int>(0.005 * sr))
+                early += e;
+        }
+        CHECK(early / total > 0.8);
+
+        // The spectrum follows the design, band by band (third octaves),
+        // relative to the band around 1 kHz: mean power per bin measured
+        // against mean designed power over the same frequencies.
+        auto designedDb = [&](double lo, double hi) {
+            double sum = 0.0;
+            for (int k = 0; k < 64; ++k)
+                sum += std::pow(10.0, dsp::cabMagnitudeDb(cab.design, close, lo + (hi - lo) * (k + 0.5) / 64.0) / 10.0);
+            return 10.0 * std::log10(sum / 64.0);
+        };
+        auto measuredDb = [&](double lo, double hi) {
+            const double binHz = sr / 16384.0;
+            return bandEnergyDb(ir, sr, lo, hi) - 10.0 * std::log10((hi - lo) / binHz);
+        };
+        for (const double f : {150.0, 400.0, 2000.0, 3000.0})
+        {
+            const double lo = f / std::pow(2.0, 1.0 / 6.0), hi = f * std::pow(2.0, 1.0 / 6.0);
+            const double measured = measuredDb(lo, hi) - measuredDb(900.0, 1100.0);
+            const double expected = designedDb(lo, hi) - designedDb(900.0, 1100.0);
+            INFO("band " << f << " Hz: measured " << measured << " dB, designed " << expected << " dB");
+            CHECK(measured == Catch::Approx(expected).margin(2.0));
+        }
+
+        // Towards the cone's edge is darker; a ribbon is darker than a condenser.
+        dsp::MicSetup edge = close;
+        edge.position = 1.0;
+        dsp::MicSetup centre = close;
+        centre.position = 0.0;
+        auto highs = [&](const dsp::MicSetup& m) {
+            const auto x = dsp::synthesiseCab(cab.design, m, sr);
+            return bandEnergyDb(x, sr, 3000.0, 10000.0) - bandEnergyDb(x, sr, 200.0, 800.0);
+        };
+        CHECK(highs(centre) > highs(edge) + 4.0);
+        dsp::MicSetup ribbon = close, condenser = close;
+        ribbon.mic = dsp::Mic::Ribbon;
+        condenser.mic = dsp::Mic::Condenser;
+        CHECK(highs(condenser) > highs(ribbon) + 3.0);
+    }
+}
+
+TEST_CASE("Built-in cabs load in the processor and rebuild when the mic moves", "[amps][cab]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    auto cab = std::dynamic_pointer_cast<gear::BuiltInCabBlock>(proc.createBlock("cab.studio212"));
+    REQUIRE(cab != nullptr);
+    proc.setChain({cab});
+    test::TestHost host(proc);
+    host.prepare(48000.0, 256);
+
+    auto impulseResponse = [&] {
+        for (int i = 0; i < 100; ++i)
+        {
+            proc.waitForLoads();
+            proc.serviceMessageThread();
+            host.buffer.clear();
+            proc.processBlock(host.buffer, host.midi);
+            std::this_thread::sleep_for(std::chrono::milliseconds(3));
+        }
+        std::vector<float> out;
+        host.buffer.clear();
+        host.buffer.setSample(0, 0, 1.0f);
+        host.buffer.setSample(1, 0, 1.0f);
+        for (int b = 0; b < 8; ++b)
+        {
+            proc.processBlock(host.buffer, host.midi);
+            for (int i = 0; i < 256; ++i)
+                out.push_back(host.buffer.getSample(0, i));
+            host.buffer.clear();
+        }
+        return out;
+    };
+    const auto before = impulseResponse();
+    // Cabs are normalised to unity average power gain over 100 Hz-4 kHz.
+    double power = 0.0;
+    constexpr int points = 48;
+    for (int k = 0; k < points; ++k)
+    {
+        const double hz = 100.0 * std::pow(40.0, k / double(points - 1));
+        std::complex<double> h;
+        for (std::size_t i = 0; i < before.size(); ++i)
+            h += static_cast<double>(before[i]) * std::polar(1.0, -2.0 * std::numbers::pi * hz * double(i) / 48000.0);
+        power += std::norm(h) / points;
+    }
+    CHECK(10.0 * std::log10(power) == Catch::Approx(0.0).margin(1.5));
+    CHECK(cab->status() == gear::LoadStatus::Ready);
+
+    cab->params().set("mic1.x", 10.0f);
+    const auto after = impulseResponse();
+    double diff = 0.0;
+    for (std::size_t i = 0; i < before.size(); ++i)
+        diff += std::abs(before[i] - after[i]);
+    CHECK(diff > 0.1);
+    CHECK(host.runNoise(256, 50) == 0);
+}

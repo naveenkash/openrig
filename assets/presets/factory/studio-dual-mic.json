@@ -1,0 +1,61 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Studio Dual Mic",
+  "author": "OpenRig",
+  "description": "A finished studio mix: dynamic and ribbon mics on a 4x12, the live room, a touch of DI, an opto leveler on the cab bus and a plate on the master.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": ["Rock", "Pop"],
+    "character": ["Clean", "Vintage"],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        { "type": "compressor", "bypass": false, "params": {} }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {}
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "mic1.pan": -35,
+            "mic2.model": 2,
+            "mic2.x": -4,
+            "mic2.distance": 2.5,
+            "mic2.mute": 0,
+            "mic2.level": -3,
+            "mic2.pan": 35,
+            "room.mute": 0,
+            "room.type": 1,
+            "room.level": -14,
+            "volume": -7.0
+          }
+        }
+      ],
+      "b0.post": [
+        { "type": "rack.opto", "bypass": false, "params": { "peakReduction": 35, "gain": 4 } }
+      ],
+      "master": [
+        { "type": "rack.plate", "bypass": false, "params": { "mix": 14, "decay": 1.8 } },
+        { "type": "rack.limiter", "bypass": false, "params": {} }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": { "di.mute": 0, "di.level": -14 }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Molten Solo",
+  "author": "OpenRig",
+  "description": "Saturated high-gain lead with delay and reverb after the amp.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Metal",
+      "Fusion"
+    ],
+    "character": [
+      "Lead",
+      "High Gain",
+      "Modern"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -60,
+            "release": 150,
+            "range": -60
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.ironclad",
+          "bypass": false,
+          "params": {
+            "gain": 8,
+            "bass": 5,
+            "middle": 6.5,
+            "treble": 5.5,
+            "presence": 5.5,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "delay",
+          "bypass": false,
+          "params": {
+            "time": 480,
+            "feedback": 35,
+            "mix": 25,
+            "tone": 5
+          }
+        },
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 6,
+            "decay": 2.5,
+            "damping": 5,
+            "preDelay": 20,
+            "mix": 18
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.modern412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 1,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -3.5
+          }
+        }
+      ]
+    }
+  }
+}

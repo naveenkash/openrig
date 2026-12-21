@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-15
+          - name: Linux
+            os: ubuntu-24.04
+          - name: Windows
+            os: windows-2025
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libxi-dev libxext-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libcurl4-openssl-dev xvfb
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: UI typecheck and unit tests
+        working-directory: ui
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm test
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure --parallel 4
+
+      - name: UI end-to-end self-test
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a scripts/ui-selftest.sh build Release
+          else
+            scripts/ui-selftest.sh build Release
+          fi
+
+      - name: Validate plugins
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a scripts/validate.sh build Release
+          else
+            scripts/validate.sh build Release
+          fi
+
+      - name: CPU benchmark
+        run: scripts/bench.sh build Release
+
+      - name: Upload plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenRig-${{ runner.os }}
+          path: |
+            build/src/OpenRig_artefacts/Release/VST3
+            build/src/OpenRig_artefacts/Release/CLAP
+            build/src/OpenRig_artefacts/Release/AU
+            build/src/OpenRig_artefacts/Release/Standalone
+          if-no-files-found: ignore
+
+  rtsan:
+    name: RealtimeSanitizer (Linux, clang)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install clang and dependencies
+        run: |
+          wget -qO- https://apt.llvm.org/llvm.sh | sudo bash -s -- 20
+          sudo apt-get install -y ninja-build libasound2-dev libx11-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxcomposite-dev libxi-dev libxext-dev \
+            libfreetype-dev libfontconfig1-dev libgl1-mesa-dev libgtk-3-dev \
+            libwebkit2gtk-4.1-dev libcurl4-openssl-dev
+
+      - name: Configure
+        run: >
+          cmake -S . -B build-rtsan -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=clang-20 -DCMAKE_CXX_COMPILER=clang++-20
+          -DOPENRIG_RTSAN=ON
+
+      - name: Build tests
+        run: cmake --build build-rtsan --target openrig_tests --parallel
+
+      - name: Run realtime tests under RealtimeSanitizer
+        run: ./build-rtsan/tests/openrig_tests "[realtime]"
+
+  asan:
+    name: AddressSanitizer + UBSan (macOS)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Configure
+        run: cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DOPENRIG_ASAN=ON
+
+      - name: Build tests
+        run: cmake --build build-asan --target openrig_tests --parallel
+
+      # Every test, including the threaded loader, tuner and UI ones.
+      - name: Run the tests under ASan and UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=0:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ./build-asan/tests/openrig_tests

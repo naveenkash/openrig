@@ -1,0 +1,72 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Funk Machine",
+  "author": "OpenRig",
+  "description": "Auto-wah into a compressed, bright clean for chicken-scratch rhythm.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Funk"
+    ],
+    "character": [
+      "Clean",
+      "Rhythm"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "wah",
+          "bypass": false,
+          "params": {
+            "mode": 1,
+            "sensitivity": 6,
+            "resonance": 7,
+            "level": 0
+          }
+        },
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 6.5,
+            "attack": 3,
+            "level": 1,
+            "blend": 80
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 3.5,
+            "bass": 4.5,
+            "middle": 6,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -2.5
+          }
+        }
+      ]
+    }
+  }
+}

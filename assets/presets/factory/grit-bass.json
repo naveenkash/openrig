@@ -1,0 +1,61 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Grit Bass",
+  "author": "OpenRig",
+  "description": "Driven bass with growl on top and the lows intact.",
+  "tags": {
+    "instrument": "Bass",
+    "style": [
+      "Rock",
+      "Punk"
+    ],
+    "character": [
+      "Overdrive"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 4,
+            "tone": 5,
+            "level": 0
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.deepwell",
+          "bypass": false,
+          "params": {
+            "gain": 6,
+            "bass": 6.5,
+            "middle": 6,
+            "treble": 5,
+            "presence": 5,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.bass115",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -5.0
+          }
+        }
+      ]
+    }
+  }
+}

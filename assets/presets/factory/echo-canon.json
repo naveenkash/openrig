@@ -1,0 +1,163 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Echo Canon",
+  "author": "OpenRig",
+  "description": "Three amps: you in the middle, then the same phrase 0.8 s later on the left and 1.6 s later on the right. Play a line and harmonise with yourself.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock"
+    ],
+    "character": [
+      "Lead",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "split3",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 1.0,
+            "tone": 7.5,
+            "level": 8.0
+          }
+        },
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -58,
+            "release": 160,
+            "range": -70
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 7.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -8.8
+          }
+        }
+      ],
+      "b1.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 7.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b1.loop": [
+        {
+          "type": "delay",
+          "bypass": false,
+          "params": {
+            "time": 800,
+            "sync": 0,
+            "feedback": 0,
+            "mix": 100,
+            "tone": 6
+          }
+        }
+      ],
+      "b1.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -8.8
+          }
+        }
+      ],
+      "b2.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 7.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b2.loop": [
+        {
+          "type": "delay",
+          "bypass": false,
+          "params": {
+            "time": 1600,
+            "sync": 0,
+            "feedback": 0,
+            "mix": 100,
+            "tone": 6
+          }
+        }
+      ],
+      "b2.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -8.8
+          }
+        }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": {
+        "a.pan": 0,
+        "b.pan": -100,
+        "c.pan": 100,
+        "b.level": -2,
+        "c.level": -4
+      }
+    }
+  }
+}

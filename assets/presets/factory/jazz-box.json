@@ -1,0 +1,64 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Jazz Box",
+  "author": "OpenRig",
+  "description": "Round, dark clean for warm chords and single lines.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Jazz"
+    ],
+    "character": [
+      "Clean",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 3,
+            "bass": 6,
+            "middle": 5,
+            "treble": 3.5,
+            "presence": 4,
+            "depth": 3,
+            "master": 6,
+            "bright": 0
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 4,
+            "decay": 1.5,
+            "damping": 7,
+            "preDelay": 10,
+            "mix": 15
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.open112",
+          "bypass": false,
+          "params": {
+            "mic1.model": 2,
+            "mic1.x": 6,
+            "mic1.distance": 3,
+            "volume": 3.5
+          }
+        }
+      ]
+    }
+  }
+}

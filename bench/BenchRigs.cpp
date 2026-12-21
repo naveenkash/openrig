@@ -1,0 +1,220 @@
+#include "bench/BenchRigs.h"
+
+#include "gear/IrCabBlock.h"
+#include "gear/NamAmpBlock.h"
+#include "gear/racks/Racks.h"
+#include "plugin/PluginProcessor.h"
+
+#include <cmath>
+#include <thread>
+
+namespace openrig::bench {
+
+namespace {
+juce::File exampleModel(const char* name)
+{
+    return juce::File(OPENRIG_SOURCE_DIR).getChildFile("external/NeuralAmpModelerCore/example_models").getChildFile(name);
+}
+
+// A 200 ms synthetic cabinet IR: a decaying band-limited burst.
+juce::AudioBuffer<float> benchIr()
+{
+    juce::AudioBuffer<float> ir(1, 9600);
+    for (int i = 0; i < ir.getNumSamples(); ++i)
+        ir.setSample(0, i, std::exp(-static_cast<float>(i) / 400.0f) * std::sin(static_cast<float>(i) * 0.37f));
+    return ir;
+}
+
+void waitForRig(juce::AudioProcessor& p)
+{
+    auto& proc = static_cast<OpenRigProcessor&>(p);
+    juce::AudioBuffer<float> silence(2, 128);
+    juce::MidiBuffer midi;
+    for (int i = 0; i < 400; ++i)
+    {
+        proc.waitForLoads();
+        silence.clear();
+        proc.processBlock(silence, midi);
+        proc.serviceMessageThread();
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+}
+} // namespace
+
+std::vector<Rig> rigs()
+{
+    std::vector<Rig> list;
+    list.push_back({"pass-through", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->setChain({});
+                        return p;
+                    }});
+    list.push_back({"NAM standard + 200 ms cab", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->setChain({p->createBlock("nam"), p->createBlock("ircab")});
+                        return p;
+                    },
+                    [](juce::AudioProcessor& p) {
+                        auto& proc = static_cast<OpenRigProcessor&>(p);
+                        auto amp = std::dynamic_pointer_cast<gear::NamAmpBlock>(proc.chain()[0]);
+                        auto cab = std::dynamic_pointer_cast<gear::IrCabBlock>(proc.chain()[1]);
+                        amp->loadModel(exampleModel("wavenet_a1_standard.nam"));
+                        cab->loadIr(benchIr(), 48000.0, "bench");
+                    },
+                    waitForRig});
+    // Every core stomp, active, with no amp or cab.
+    list.push_back({"core stomps (9)", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        std::vector<std::shared_ptr<engine::Block>> chain;
+                        for (const char* type : {"gate", "compressor", "overdrive", "eq5", "wah", "chorus", "delay",
+                                                 "reverb", "volume"})
+                            chain.push_back(p->createBlock(type));
+                        chain[3]->params().set("band3", 4.0f); // EQ not flat, so it runs
+                        p->setChain(chain);
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // N3's "full chain": the stomps a typical rig uses, a standard NAM
+    // capture and a 200 ms cabinet.
+    list.push_back({"full chain", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        std::vector<std::shared_ptr<engine::Block>> chain;
+                        for (const char* type : {"gate", "compressor", "overdrive", "eq5", "nam", "ircab", "chorus",
+                                                 "delay", "reverb"})
+                            chain.push_back(p->createBlock(type));
+                        chain[3]->params().set("band3", 4.0f);
+                        p->setChain(chain);
+                        return p;
+                    },
+                    [](juce::AudioProcessor& p) {
+                        auto& proc = static_cast<OpenRigProcessor&>(p);
+                        for (auto& block : proc.chain())
+                        {
+                            if (auto amp = std::dynamic_pointer_cast<gear::NamAmpBlock>(block))
+                                amp->loadModel(exampleModel("wavenet_a1_standard.nam"));
+                            if (auto cab = std::dynamic_pointer_cast<gear::IrCabBlock>(block))
+                                cab->loadIr(benchIr(), 48000.0, "bench");
+                        }
+                    },
+                    waitForRig});
+    // The default kind of rig: stomps, a built-in high-gain amp (4x
+    // oversampled, three stages) and a built-in cabinet.
+    list.push_back({"built-in amp + cab + stomps", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        std::vector<std::shared_ptr<engine::Block>> chain;
+                        for (const char* type : {"gate", "overdrive", "amp.ironclad", "cab.modern412", "delay", "reverb"})
+                            chain.push_back(p->createBlock(type));
+                        p->setChain(chain);
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // A cab room at its heaviest (M8): two close mics and the concert hall,
+    // the longest room IR.
+    list.push_back({"cab room: 2 mics + hall", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        auto cab = p->createBlock("cab.vintage412");
+                        auto& params = cab->params();
+                        params.set("mic2.mute", 0.0f);
+                        params.set("room.mute", 0.0f);
+                        params.set("room.type", 5.0f);
+                        p->setChain({p->createBlock("amp.redline"), cab});
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // M9's mix: two mics and a room, the DI, and rack inserts on the cab
+    // bus, the DI and the master.
+    list.push_back({"mixer: 2 mics + room + DI + 6 racks", 25.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        auto cab = p->createBlock("cab.vintage412");
+                        auto& params = cab->params();
+                        params.set("mic2.mute", 0.0f);
+                        params.set("room.mute", 0.0f);
+                        p->setChain({p->createBlock("amp.redline"), cab});
+                        p->rig().mixer()->params().set("di.mute", 0.0f);
+                        auto& rig = p->rig();
+                        rig.insert("b0.post", -1, p->createBlock("rack.fet"));
+                        rig.insert("b0.post", -1, p->createBlock("rack.parametric"));
+                        rig.insert("di", -1, p->createBlock("rack.opto"));
+                        rig.insert("master", -1, p->createBlock("rack.stereodelay"));
+                        rig.insert("master", -1, p->createBlock("rack.hall"));
+                        rig.insert("master", -1, p->createBlock("rack.limiter"));
+                        p->rigChanged();
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // Every rack effect at once, in the master and FX loop slots that hold them.
+    list.push_back({"rack effects: all 24 in series", 25.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->setChainType(engine::ChainType::Split3);
+                        auto& rig = p->rig();
+                        const auto& types = gear::racks::rackTypes();
+                        std::size_t next = 0;
+                        for (const char* zone : {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop", "split"})
+                            while (next < types.size() && rig.insert(zone, -1, p->createBlock(types[next])))
+                                ++next;
+                        p->rigChanged();
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // A two-way split: two built-in amps and cabs, the reference app's dual-amp rig.
+    list.push_back({"two-way split, two amps", 25.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->setChain({p->createBlock("gate"), p->createBlock("amp.redline"),
+                                     p->createBlock("cab.vintage412"), p->createBlock("reverb")});
+                        p->setChainType(engine::ChainType::Split2);
+                        auto& rig = p->rig();
+                        rig.replace("b1.amp", 0, p->createBlock("amp.clearwater"));
+                        rig.replace("b1.cab", 0, p->createBlock("cab.open112"));
+                        p->rigChanged();
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    // The largest rig the reference app allows (M7's "done when"): a three-way
+    // split with every one of its 57 slots filled, every block active.
+    list.push_back({"57 models (three-way split)", 30.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->setChain({});
+                        p->setChainType(engine::ChainType::Split3);
+                        auto& rig = p->rig();
+                        const char* stomps[] = {"gate", "compressor", "overdrive", "eq5", "chorus",
+                                                "delay", "reverb", "volume", "wah"};
+                        const char* amps[] = {"amp.amberline", "amp.redline", "amp.ironclad"};
+                        const char* cabs[] = {"cab.vintage412", "cab.modern412", "cab.studio212"};
+                        int next = 0;
+                        for (const auto& spec : rig.zoneSpecs())
+                            for (int i = 0; i < spec.capacity; ++i)
+                            {
+                                std::string type = stomps[next++ % 9];
+                                if (spec.role == engine::ZoneRole::Amp)
+                                    type = amps[spec.branch];
+                                else if (spec.role == engine::ZoneRole::Cab)
+                                    type = cabs[spec.branch];
+                                auto block = p->createBlock(type);
+                                if (type == "eq5")
+                                    block->params().set("band3", 4.0f); // not flat, so it runs
+                                rig.insert(spec.id, -1, block);
+                            }
+                        p->rigChanged();
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
+    return list;
+}
+
+} // namespace openrig::bench
+
+// The benchmark has no editor; the processor still needs a definition.
+juce::AudioProcessorEditor* openrig::OpenRigProcessor::createEditor()
+{
+    return new juce::GenericAudioProcessorEditor(*this);
+}

@@ -1,0 +1,86 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Glass Clean",
+  "author": "OpenRig",
+  "description": "Shimmering clean with gentle compression, chorus and a small room.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Pop",
+      "Indie"
+    ],
+    "character": [
+      "Clean",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 4,
+            "attack": 12,
+            "level": 2,
+            "blend": 60
+          }
+        },
+        {
+          "type": "chorus",
+          "bypass": false,
+          "params": {
+            "rate": 0.6,
+            "depth": 4,
+            "mix": 35
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 3,
+            "bass": 5,
+            "middle": 4.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 6,
+            "decay": 2.5,
+            "damping": 5,
+            "preDelay": 15,
+            "mix": 25
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.open112",
+          "bypass": false,
+          "params": {
+            "mic1.model": 1,
+            "mic1.x": 4,
+            "mic1.distance": 2,
+            "volume": -5.5
+          }
+        }
+      ]
+    }
+  }
+}

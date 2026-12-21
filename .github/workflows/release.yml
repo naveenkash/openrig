@@ -1,0 +1,114 @@
+name: Release
+
+# Builds the installers for a version tag (v0.5.0, ...) and attaches them to
+# a draft GitHub release for a maintainer to check and publish.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS
+            os: macos-15
+            configure: -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          - name: Linux
+            os: ubuntu-24.04
+          - name: Windows
+            os: windows-2025
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libxi-dev libxext-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libcurl4-openssl-dev xvfb
+
+      - name: Install Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        run: choco install innosetup -y --no-progress
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install UI dependencies
+        working-directory: ui
+        run: npm ci --no-audit --no-fund
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ${{ matrix.configure }}
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Unit tests
+        run: ctest --test-dir build --output-on-failure --parallel 4
+
+      - name: Validate plugins
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a scripts/validate.sh build Release
+          else
+            scripts/validate.sh build Release
+          fi
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: packaging/macos/make-pkg.sh build Release dist
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: packaging/linux/make-tarball.sh build Release dist
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          version="$(sed -n 's/^project(OpenRig VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          iscc //DVersion="$version" //DArtefacts="$PWD/build/src/OpenRig_artefacts/Release" //DOutDir="$PWD/dist" packaging/windows/OpenRig.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: dist/*
+
+  release:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*

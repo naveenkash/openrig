@@ -1,0 +1,521 @@
+#pragma once
+
+// Studio rack effects (F19): the dynamics, EQs, filters, modulation, delays,
+// reverbs, pitch and colour processors the reference app's rack section covers, each
+// an original OpenRig design. Any of them can sit in a rack, FX loop, cab
+// bus, DI or master slot.
+
+#include "dsp/Biquad.h"
+#include "dsp/DelayLine.h"
+#include "dsp/Fdn.h"
+#include "dsp/PitchShift.h"
+#include "dsp/Smooth.h"
+#include "engine/Block.h"
+
+#include <juce_dsp/juce_dsp.h>
+
+#include <array>
+#include <memory>
+
+namespace openrig::gear::racks {
+
+// Every rack type id, in browser order (for tests and the catalog).
+const std::vector<const char*>& rackTypes();
+
+// ------------------------------------------------------------- dynamics
+
+// Fast, punchy FET-style compressor: input drives a fixed threshold,
+// ratios from 4:1 to "all buttons", parallel mix.
+class FetCompressor final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.fet";
+    enum Param { Input, Output, Attack, Release, Ratio, Mix };
+    FetCompressor();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    float gainReductionDb() const noexcept { return reduction; }
+
+private:
+    double sampleRate = 48000.0;
+    float reduction = 0.0f;
+    dsp::Ramp input, output, mix;
+};
+
+// Optical leveler: one peak-reduction knob, a smooth knee and a release
+// that slows down the longer it has been working.
+class OptoLeveler final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.opto";
+    enum Param { PeakReduction, Gain, Mode, Mix };
+    OptoLeveler();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0;
+    float reduction = 0.0f, envelope = 0.0f, held = 0.0f;
+    dsp::Ramp gain, mix;
+};
+
+// Variable-mu tube compressor: the ratio rises with the gain reduction,
+// with a little tube colour.
+class TubeCompressor final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.varimu";
+    enum Param { Threshold, Attack, Release, Output, Drive, Mix };
+    TubeCompressor();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0;
+    float reduction = 0.0f;
+    std::array<dsp::OnePole, 2> dcBlock;
+    dsp::Ramp output, mix, drive;
+};
+
+// Look-ahead brickwall limiter for the master bus.
+class BusLimiter final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.limiter";
+    static constexpr double lookaheadMs = 1.5;
+    enum Param { Input, Ceiling, Release };
+    BusLimiter();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    int latencySamples() const noexcept override { return lookahead; }
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0;
+    int lookahead = 72;
+    std::array<dsp::DelayLine, 2> delay;
+    std::vector<float> required; // per-sample gain needed, a ring of lookahead + 1
+    int ringPos = 0;
+    float gain = 1.0f;
+    dsp::Ramp input;
+};
+
+// ------------------------------------------------------------------ EQ
+
+class ParametricEq final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.parametric";
+    enum Param { LowCut, LowFreq, LowGain, Mid1Freq, Mid1Gain, Mid1Q, Mid2Freq, Mid2Gain, Mid2Q, HighFreq, HighGain, HighCut, Output };
+    ParametricEq();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    static constexpr int stages = 6;
+    double sampleRate = 48000.0;
+    std::array<std::array<dsp::Biquad, 2>, stages> filters;
+    std::array<bool, stages> active{};
+    std::array<float, 13> last{};
+    dsp::Ramp output;
+};
+
+class GraphicEq10 final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.graphic10";
+    static constexpr std::array<float, 10> bandHz{31.0f, 62.0f, 125.0f, 250.0f, 500.0f, 1000.0f, 2000.0f, 4000.0f, 8000.0f, 16000.0f};
+    GraphicEq10();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0;
+    std::array<std::array<dsp::Biquad, 2>, 10> bands;
+    std::array<float, 10> lastGain{};
+    std::array<bool, 10> active{};
+    dsp::Ramp level;
+};
+
+// Passive tube program EQ: boost and cut on the same low frequency (the
+// famous bump-and-dip), a high peak with bandwidth, a high shelf cut.
+class ProgramEq final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.programeq";
+    enum Param { LowFreq, LowBoost, LowAtten, HighFreq, HighBoost, Bandwidth, AttenFreq, HighAtten, Output, Drive };
+    ProgramEq();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0;
+    std::array<std::array<dsp::Biquad, 2>, 4> filters;
+    std::array<bool, 4> active{};
+    std::array<float, 8> last{};
+    dsp::Ramp output, drive;
+};
+
+// Multimode resonant filter swept by an LFO or the playing dynamics.
+class MultiFilter final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.filter";
+    enum Param { Type, Cutoff, Resonance, Modulation, Rate, Depth, Mix };
+    MultiFilter();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<dsp::Svf, 2> filters;
+    dsp::EnvelopeFollower envelope;
+    dsp::Ramp mix;
+};
+
+// ----------------------------------------------------------- modulation
+
+class Phaser final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.phaser";
+    static constexpr int maxStages = 12;
+    enum Param { Stages, Rate, Depth, Centre, Feedback, Stereo, Mix };
+    Phaser();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<std::array<float, maxStages>, 2> state{};
+    std::array<float, 2> fb{};
+    dsp::Ramp mix;
+};
+
+class Flanger final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.flanger";
+    enum Param { Rate, Depth, Delay, Feedback, Stereo, Mix };
+    Flanger();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<dsp::DelayLine, 2> lines;
+    std::array<float, 2> fb{};
+    dsp::Ramp mix;
+};
+
+// Rotary speaker: a horn and a drum spinning at their own speeds, with
+// inertia between slow and fast, heard by two mics.
+class Rotary final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.rotary";
+    enum Param { Speed, Acceleration, Balance, Drive, Spread, Mix };
+    Rotary();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    float hornHz() const noexcept { return hornSpeed; }
+
+private:
+    double sampleRate = 48000.0, hornAngle = 0.0, drumAngle = 0.0;
+    float hornSpeed = 0.8f, drumSpeed = 0.67f;
+    dsp::Svf crossover;
+    dsp::DelayLine hornLine;
+    dsp::Ramp mix;
+};
+
+// Auto-pan or tremolo, free or synced to the host tempo.
+class AutoPan final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.autopan";
+    enum Param { Mode, Rate, Sync, Depth, Shape, Mix };
+    AutoPan();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    void setContext(const engine::ProcessContext& c) noexcept override { bpm = c.bpm; }
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0, bpm = 120.0;
+    dsp::Ramp depth, mix;
+};
+
+// Multi-voice stereo chorus ensemble.
+class Ensemble final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.ensemble";
+    enum Param { Voices, Rate, Depth, Delay, Width, Mix };
+    Ensemble();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0;
+    dsp::DelayLine line;
+    dsp::Ramp mix;
+};
+
+class RingModulator final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.ringmod";
+    enum Param { Frequency, Shape, LfoRate, LfoDepth, Mix };
+    RingModulator();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    double sampleRate = 48000.0, carrier = 0.0, lfo = 0.0;
+    dsp::Ramp mix;
+};
+
+// ----------------------------------------------------------------- time
+
+class StereoDelay final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.stereodelay";
+    static constexpr double maxMs = 2000.0;
+    enum Param { TimeL, TimeR, Feedback, Cross, LowCut, HighCut, Modulation, Mix };
+    StereoDelay();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<dsp::DelayLine, 2> lines;
+    std::array<dsp::OnePole, 2> lowCut, highCut;
+    std::array<float, 2> time{};
+    dsp::Ramp feedback, cross, mix;
+};
+
+// Tape echo: three playback heads on one loop of tape, wow and flutter,
+// and a feedback path that saturates instead of running away.
+class TapeEcho final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.tapeecho";
+    static constexpr double maxRepeatMs = 700.0;
+    enum Param { Heads, Time, Feedback, Wow, Tone, Drive, Mix };
+    TapeEcho();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override { return 8.0; }
+
+private:
+    double sampleRate = 48000.0, wowPhase = 0.0, flutterPhase = 0.0;
+    dsp::DelayLine tape;
+    dsp::OnePole toneFilter, lowCut;
+    float spacing = 0.0f;
+    dsp::Ramp feedback, mix;
+};
+
+// ---------------------------------------------------------------- reverb
+
+class PlateReverb final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.plate";
+    enum Param { Decay, PreDelay, Damping, LowCut, Modulation, Mix };
+    PlateReverb();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    dsp::FdnReverb reverb;
+    std::array<dsp::OnePole, 2> lowCut;
+    double sampleRate = 48000.0;
+    dsp::Ramp mix;
+};
+
+class HallReverb final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.hall";
+    enum Param { Size, Decay, PreDelay, Bass, Damping, Width, Mix };
+    HallReverb();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    dsp::FdnReverb reverb;
+    double sampleRate = 48000.0;
+    dsp::Ramp mix, width;
+};
+
+class RoomReverb final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.room";
+    enum Param { Size, Decay, PreDelay, Early, Damping, Mix };
+    RoomReverb();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    dsp::FdnReverb reverb;
+    double sampleRate = 48000.0;
+    dsp::Ramp mix, early;
+};
+
+// A long reverb whose tail is pitch-shifted back into itself.
+class ShimmerReverb final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.shimmer";
+    enum Param { Decay, Shimmer, Interval, Tone, PreDelay, Mix };
+    ShimmerReverb();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    dsp::FdnReverb reverb;
+    dsp::PitchShifter shifter;
+    dsp::OnePole shimmerLowCut;
+    double sampleRate = 48000.0;
+    float lastWet = 0.0f;
+    dsp::Ramp mix, amount;
+};
+
+// Reverse ("inverse") reverb: a swell of reflections that grows louder and
+// stops dead.
+class ReverseReverb final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.reverse";
+    static constexpr int taps = 28;
+    enum Param { Length, PreDelay, Tone, Mix };
+    ReverseReverb();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    double tailSeconds() const noexcept override;
+
+private:
+    struct Allpass
+    {
+        dsp::DelayLine line;
+        int length = 1;
+        float process(float x) noexcept
+        {
+            const float delayed = line.readInteger(length - 1);
+            // Light diffusion: the swell must still stop dead.
+            const float w = x + 0.5f * delayed;
+            line.push(w);
+            return delayed - 0.5f * w;
+        }
+    };
+    double sampleRate = 48000.0;
+    dsp::DelayLine line;
+    std::array<std::array<float, taps>, 2> tapPos{}, tapGain{};
+    std::array<std::array<Allpass, 3>, 2> diffusers;
+    std::array<dsp::OnePole, 2> tone;
+    float lastLength = -1.0f;
+    dsp::Ramp mix;
+};
+
+// ------------------------------------------------------- pitch and colour
+
+class PitchShift final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.pitch";
+    enum Param { Shift, Fine, Feedback, Mix };
+    PitchShift();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    std::array<dsp::PitchShifter, 2> shifters;
+    std::array<float, 2> fb{};
+    dsp::Ramp mix;
+};
+
+// Tape machine colour: saturation at 2x oversampling, head bump and
+// high-frequency loss that depend on the tape speed.
+class TapeSaturator final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.tape";
+    enum Param { Drive, Speed, Bias, Output, Mix };
+    TapeSaturator();
+    ~TapeSaturator() override;
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    int latencySamples() const noexcept override { return latency; }
+
+private:
+    std::unique_ptr<juce::dsp::Oversampling<float>> oversampling;
+    double sampleRate = 48000.0;
+    int latency = 0, lastSpeed = -1;
+    std::array<dsp::Biquad, 2> bump, rolloff, emphasis, deEmphasis;
+    std::array<dsp::DelayLine, 2> dryDelay; // the dry path, aligned with the oversampler
+    dsp::Ramp drive, output, mix;
+};
+
+// Width (mid/side), mono lows, and a short Haas delay for mono sources.
+class StereoEnhancer final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "rack.enhancer";
+    enum Param { Width, BassMono, Haas, Output };
+    StereoEnhancer();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+
+private:
+    double sampleRate = 48000.0;
+    dsp::Biquad sideHighPass;
+    dsp::DelayLine haas;
+    float lastBass = -1.0f;
+    bool sideFiltered = false;
+    dsp::Ramp width, haasSamples, output;
+};
+
+} // namespace openrig::gear::racks

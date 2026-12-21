@@ -1,0 +1,51 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Punk Wall",
+  "author": "OpenRig",
+  "description": "Loud, raw and wide open: a hot amp into a 4x12 and nothing else.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Punk",
+      "Rock"
+    ],
+    "character": [
+      "High Gain",
+      "Rhythm"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "b0.amp": [
+        {
+          "type": "amp.redline",
+          "bypass": false,
+          "params": {
+            "gain": 6,
+            "bass": 6,
+            "middle": 5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -5.0
+          }
+        }
+      ]
+    }
+  }
+}

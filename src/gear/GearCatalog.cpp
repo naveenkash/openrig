@@ -1,0 +1,84 @@
+// The list of every gear model OpenRig ships, in browser order.
+#include "gear/IrCabBlock.h"
+#include "gear/amps/AmpBlock.h"
+#include "gear/cabs/BuiltInCab.h"
+#include "gear/NamAmpBlock.h"
+#include "gear/Registry.h"
+#include "gear/racks/Racks.h"
+#include "gear/stomps/Stomps.h"
+
+namespace openrig::gear {
+
+namespace {
+template <typename T>
+GearInfo stomp(std::string name, std::string group, std::string description)
+{
+    return {T::typeName, std::move(name), Category::Stomp, std::move(group), std::move(description),
+            [](engine::Services) { return std::make_shared<T>(); }};
+}
+
+template <typename T>
+GearInfo rack(std::string name, std::string group, std::string description)
+{
+    return {T::typeName, std::move(name), Category::Rack, std::move(group), std::move(description),
+            [](engine::Services) { return std::make_shared<T>(); }};
+}
+} // namespace
+
+void registerAllGear(Registry& r)
+{
+    // Stomps, in the reference app's browser order: dynamics, drive, EQ, filter,
+    // modulation, delay, reverb, volume.
+    r.add(stomp<NoiseGateBlock>("Noise Gate", "Dynamics", "Silences hum and hiss between notes."));
+    r.add(stomp<CompressorBlock>("Compressor", "Dynamics", "Evens out dynamics and adds sustain."));
+    r.add(stomp<OverdriveBlock>("Overdrive", "Distortion", "Warm, mid-forward drive that stacks well into an amp."));
+    r.add(stomp<GraphicEqBlock>("Graphic EQ", "EQ", "Five-band graphic EQ with level."));
+    r.add(stomp<WahBlock>("Wah", "Filter", "Classic swept wah, played by pedal or by your picking (Auto)."));
+    r.add(stomp<ChorusBlock>("Chorus", "Modulation", "Lush stereo chorus."));
+    r.add(stomp<DelayBlock>("Delay", "Delay", "Echo with tempo sync, tone and ping-pong."));
+    r.add(stomp<ReverbBlock>("Reverb", "Reverb", "Stereo room-to-hall reverb."));
+    r.add(stomp<VolumePedalBlock>("Volume Pedal", "Volume", "Volume pedal with audio or linear taper."));
+
+    // Amps, grouped by type as in the reference app: clean, crunch, lead, bass.
+    for (const auto& m : ampModels())
+        r.add({m.type, m.name, Category::Amp, m.group, m.description,
+               [&m](engine::Services) { return std::make_shared<AmpBlock>(m); }});
+    r.add({NamAmpBlock::typeName, "Capture Amp", Category::Capture, "Captures",
+           "Plays any Neural Amp Modeler (.nam) capture of an amp or pedal.",
+           [](engine::Services s) { return std::make_shared<NamAmpBlock>(s); }});
+    for (const auto& c : builtInCabs())
+        r.add({c.type, c.name, Category::Cab, c.group, c.description,
+               [&c](engine::Services s) { return std::make_shared<BuiltInCabBlock>(s, c.type, c.design); }});
+    r.add({IrCabBlock::typeName, "IR Loader", Category::Cab, "Custom IR",
+           "Loads your own cabinet impulse responses (.wav).",
+           [](engine::Services s) { return std::make_shared<IrCabBlock>(s); }});
+
+    // Studio rack effects (F19), in browser order.
+    using namespace racks;
+    r.add(rack<FetCompressor>("FET Compressor", "Dynamics", "Fast, punchy compressor with fixed threshold and an all-ratios mode."));
+    r.add(rack<OptoLeveler>("Opto Leveler", "Dynamics", "Smooth optical leveling with a program-dependent release."));
+    r.add(rack<TubeCompressor>("Vari-Mu Compressor", "Dynamics", "Tube bus compressor whose ratio rises as it works."));
+    r.add(rack<BusLimiter>("Bus Limiter", "Dynamics", "Look-ahead brickwall limiter for the master bus."));
+    r.add(rack<ParametricEq>("Parametric EQ", "EQ", "Four bands plus low and high cut filters."));
+    r.add(rack<GraphicEq10>("Graphic EQ 10", "EQ", "Ten-band octave graphic EQ."));
+    r.add(rack<ProgramEq>("Program EQ", "EQ", "Passive tube program EQ: boost and cut the same lows at once."));
+    r.add(rack<MultiFilter>("Multi Filter", "Filter", "Resonant multimode filter swept by an LFO or your playing."));
+    r.add(rack<Phaser>("Studio Phaser", "Modulation", "Four to twelve stage stereo phaser with feedback."));
+    r.add(rack<Flanger>("Studio Flanger", "Modulation", "Stereo through-zero style flanger with positive or negative feedback."));
+    r.add(rack<Ensemble>("Ensemble", "Modulation", "Multi-voice stereo chorus ensemble."));
+    r.add(rack<Rotary>("Rotary Speaker", "Modulation", "Spinning horn and drum with slow, fast and brake."));
+    r.add(rack<AutoPan>("Auto-Pan", "Modulation", "Auto-pan or tremolo, free or synced to tempo."));
+    r.add(rack<RingModulator>("Ring Modulator", "Modulation", "Ring modulation with a swept carrier."));
+    r.add(rack<StereoDelay>("Stereo Delay", "Delay", "Independent left and right delays with cross-feedback."));
+    r.add(rack<TapeEcho>("Tape Echo", "Delay", "Three-head tape echo with wow, flutter and saturation."));
+    r.add(rack<PlateReverb>("Plate Reverb", "Reverb", "Dense, bright studio plate."));
+    r.add(rack<HallReverb>("Hall Reverb", "Reverb", "Large concert hall with bass multiplier and width."));
+    r.add(rack<RoomReverb>("Room Reverb", "Reverb", "Small to medium room with early reflections."));
+    r.add(rack<ShimmerReverb>("Shimmer Reverb", "Reverb", "Long reverb whose tail climbs in pitch."));
+    r.add(rack<ReverseReverb>("Reverse Reverb", "Reverb", "A swell of reflections that stops dead."));
+    r.add(rack<PitchShift>("Pitch Shifter", "Pitch", "Shift up or down two octaves, with feedback."));
+    r.add(rack<TapeSaturator>("Tape Machine", "Colour", "Tape saturation, head bump and roll-off by tape speed."));
+    r.add(rack<StereoEnhancer>("Stereo Enhancer", "Colour", "Width, mono lows and Haas widening."));
+}
+
+} // namespace openrig::gear

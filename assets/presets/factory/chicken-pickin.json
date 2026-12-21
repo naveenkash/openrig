@@ -1,0 +1,75 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Chicken Pickin'",
+  "author": "OpenRig",
+  "description": "Squashed, snappy clean with a slapback echo.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Country"
+    ],
+    "character": [
+      "Clean",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 6,
+            "attack": 4,
+            "level": 2,
+            "blend": 70
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 4,
+            "bass": 4.5,
+            "middle": 5.5,
+            "treble": 7,
+            "presence": 6,
+            "depth": 3,
+            "master": 6,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "delay",
+          "bypass": false,
+          "params": {
+            "time": 110,
+            "feedback": 10,
+            "mix": 22,
+            "tone": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -7.5
+          }
+        }
+      ]
+    }
+  }
+}

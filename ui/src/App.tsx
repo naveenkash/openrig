@@ -1,0 +1,54 @@
+// Main window, laid out like the reference app: Top Bar, Gear View, Chain View
+// and Bottom Bar on the left, the Gear Selector down the right side. The
+// Preset Browser opens over the middle of the window.
+import { useCallback, useState } from 'react';
+import { KnobDefs } from './components/KnobArt';
+import { Tooltips } from './components/Tooltips';
+import { useMode } from './state/mode';
+import { LooperView } from './views/LooperView';
+import { ModelPresetsDialog } from './components/ModelMenu';
+import { LiveView } from './views/LiveView';
+import { RecorderView } from './views/RecorderView';
+import { MidiLearnBanner } from './components/MidiLearn';
+import { BottomBar } from './views/BottomBar';
+import { ChainView } from './views/ChainView';
+import { GearSelector } from './views/GearSelector';
+import { GearView } from './views/GearView';
+import { PresetBrowser } from './views/PresetBrowser';
+import { TopBar } from './views/TopBar';
+import { useRig } from './state/rig';
+import { usePresetList } from './state/usePresetList';
+
+export function App() {
+  const rig = useRig();
+  const presets = usePresetList(rig.presetsVersion);
+  const [browserOpen, setBrowserOpen] = useState(false);
+  const mode = useMode();
+  const closeBrowser = useCallback(() => setBrowserOpen(false), []);
+  return (
+    <div className="app">
+      <KnobDefs />
+      <Tooltips />
+      <TopBar list={presets} browserOpen={browserOpen} onToggleBrowser={() => setBrowserOpen((o) => !o)} />
+      {rig.rig ? (
+        <>
+          {mode === 'live' ? (
+            <LiveView />
+          ) : (
+            <>
+              <GearView />
+              {mode === 'looper' ? <LooperView /> : mode === 'recorder' ? <RecorderView /> : <ChainView />}
+              <GearSelector />
+            </>
+          )}
+          {browserOpen && <PresetBrowser list={presets} onClose={closeBrowser} />}
+        </>
+      ) : (
+        <div className="loading">Connecting to the audio engine…</div>
+      )}
+      <BottomBar />
+      <MidiLearnBanner />
+      <ModelPresetsDialog />
+    </div>
+  );
+}

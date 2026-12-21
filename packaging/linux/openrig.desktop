@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OpenRig
+GenericName=Guitar Amp and Effects
+Comment=Guitar and bass amp and effects rig
+Exec=OpenRig
+Icon=openrig
+Terminal=false
+Categories=AudioVideo;Audio;Music;
+Keywords=guitar;bass;amp;amplifier;effects;tuner;

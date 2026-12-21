@@ -1,0 +1,84 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Arena Lead",
+  "author": "OpenRig",
+  "description": "Boosted lead with long sustain, a wide echo and a big hall.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock"
+    ],
+    "character": [
+      "Lead",
+      "High Gain"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 1.5,
+            "tone": 6,
+            "level": 6
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.redline",
+          "bypass": false,
+          "params": {
+            "gain": 7,
+            "bass": 5,
+            "middle": 6.5,
+            "treble": 6,
+            "presence": 6,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "delay",
+          "bypass": false,
+          "params": {
+            "time": 420,
+            "feedback": 30,
+            "mix": 25,
+            "tone": 5
+          }
+        },
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 7,
+            "decay": 3,
+            "damping": 5,
+            "preDelay": 25,
+            "mix": 20
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2,
+            "mic1.distance": 1,
+            "volume": -7.5
+          }
+        }
+      ]
+    }
+  }
+}

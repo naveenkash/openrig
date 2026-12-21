@@ -1,0 +1,74 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Smoky Blues",
+  "author": "OpenRig",
+  "description": "A low-gain drive pushing a warm amp, with a touch of spring-like reverb.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Blues"
+    ],
+    "character": [
+      "Crunch",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 3,
+            "tone": 4.5,
+            "level": 2
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 4,
+            "bass": 5,
+            "middle": 6,
+            "treble": 5,
+            "presence": 5,
+            "depth": 3,
+            "master": 6
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "reverb",
+          "bypass": false,
+          "params": {
+            "size": 4,
+            "decay": 1.8,
+            "damping": 6,
+            "preDelay": 10,
+            "mix": 22
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 2,
+            "mic1.x": 4,
+            "mic1.distance": 2,
+            "volume": -4.0
+          }
+        }
+      ]
+    }
+  }
+}

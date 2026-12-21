@@ -1,0 +1,63 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Deep Pocket",
+  "author": "OpenRig",
+  "description": "Smooth, compressed bass with a solid low end.",
+  "tags": {
+    "instrument": "Bass",
+    "style": [
+      "Funk",
+      "Rock",
+      "Pop"
+    ],
+    "character": [
+      "Clean"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 5,
+            "attack": 15,
+            "level": 1,
+            "blend": 70
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.deepwell",
+          "bypass": false,
+          "params": {
+            "gain": 3,
+            "bass": 6,
+            "middle": 5,
+            "treble": 4.5,
+            "presence": 5,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.bass410",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 1,
+            "volume": -0.5
+          }
+        }
+      ]
+    }
+  }
+}

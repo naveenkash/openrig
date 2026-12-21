@@ -1,0 +1,118 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Wide Chorus Crunch",
+  "author": "OpenRig",
+  "description": "Two boosted amps, left and right, with a slow chorus between them for a wide, moving rhythm sound.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock",
+      "Pop"
+    ],
+    "character": [
+      "Crunch",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "split2",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 0.5,
+            "tone": 7.5,
+            "level": 8.0
+          }
+        },
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -58,
+            "release": 160,
+            "range": -70
+          }
+        }
+      ],
+      "split": [
+        {
+          "type": "chorus",
+          "bypass": false,
+          "params": {
+            "rate": 0.5,
+            "depth": 4,
+            "mix": 40
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 6,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -7.5
+          }
+        }
+      ],
+      "b1.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 6,
+            "bass": 4,
+            "middle": 7,
+            "treble": 5.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b1.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 2,
+            "mic1.x": 4,
+            "mic1.distance": 1,
+            "volume": -7.5
+          }
+        }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": {
+        "a.pan": -100,
+        "b.pan": 100
+      }
+    }
+  }
+}

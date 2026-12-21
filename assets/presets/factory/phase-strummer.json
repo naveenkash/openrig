@@ -1,0 +1,85 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Phase Strummer",
+  "author": "OpenRig",
+  "description": "Bright, barely-breaking-up chords through a slow phaser, with a little dry guitar mixed in for clarity.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Pop",
+      "Rock"
+    ],
+    "character": [
+      "Clean",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 4,
+            "attack": 10,
+            "level": 0,
+            "blend": 100
+          }
+        },
+        {
+          "type": "rack.phaser",
+          "bypass": false,
+          "params": {
+            "stages": 0,
+            "rate": 0.35,
+            "depth": 60,
+            "centre": 800,
+            "feedback": 25,
+            "stereo": 90,
+            "mix": 45
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 3.5,
+            "bass": 4,
+            "middle": 6.5,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 3,
+            "master": 6,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -5.2
+          }
+        }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": {
+        "di.mute": 0,
+        "di.level": -16,
+        "di.tap": 0
+      }
+    }
+  }
+}

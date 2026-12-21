@@ -1,0 +1,575 @@
+// Large gear views shown in the Gear View (the reference app's split-screen top
+// half), drawn as physical objects: tolex, piping, machined panels, screws,
+// grille cloth. Every faceplate is built from the block's parameter list,
+// so new gear appears without UI changes; looks.ts sets colours and
+// materials.
+import { useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import type { NodeInfo, ParamInfo } from '../bridge/types';
+import { ChoiceSelector, Footswitch, Led, ParamControl, ToggleSwitch } from '../components/Controls';
+import { Fader } from '../components/Fader';
+import { Knob } from '../components/Knob';
+import { formatValue } from '../components/paramMath';
+import { useRig } from '../state/rig';
+import { CloseIcon, FolderIcon } from '../views/icons';
+import { CabRoom } from './CabRoom';
+import { conesFor, lookFor, type Look } from './looks';
+
+export function styleFor(look: Look): CSSProperties {
+  return {
+    '--body': look.body,
+    '--ink': look.ink,
+    '--accent': look.accent,
+    '--piping': look.piping ?? '#cfcfcf',
+    '--grille': look.grille ?? '#3a3a3a',
+  } as CSSProperties;
+}
+
+function useNodeActions(node: NodeInfo) {
+  const rig = useRig();
+  return {
+    set: (p: ParamInfo) => (v: number) => rig.setParam(node.id, p.id, v),
+    toggleBypass: () => rig.setBypass(node.id, !node.bypass),
+  };
+}
+
+function statusText(node: NodeInfo): string {
+  const s = node.status;
+  if (s.status === 'loading') return 'Loading…';
+  if (s.status === 'failed') return (s.error as string) || 'Could not load the file';
+  return '';
+}
+
+const powerParam = (on: boolean, name = 'Power'): ParamInfo => ({
+  id: 'power',
+  name,
+  min: 0,
+  max: 1,
+  default: 1,
+  value: on ? 1 : 0,
+  unit: '',
+  kind: 'toggle',
+  skew: 0,
+});
+
+// ------------------------------------------------------------ small hardware
+
+function Screws() {
+  return (
+    <>
+      <span className="screw screw--tl" />
+      <span className="screw screw--tr" />
+      <span className="screw screw--bl" />
+      <span className="screw screw--br" />
+    </>
+  );
+}
+
+function Corners() {
+  return (
+    <>
+      <span className="corner corner--tl" />
+      <span className="corner corner--tr" />
+      <span className="corner corner--bl" />
+      <span className="corner corner--br" />
+    </>
+  );
+}
+
+function Jewel({ on }: { on: boolean }) {
+  return (
+    <span className={`jewel${on ? ' is-on' : ''}`} aria-hidden="true">
+      <span className="jewel__facets" />
+    </span>
+  );
+}
+
+function InputJacks() {
+  return (
+    <div className="amp-panel__jacks" aria-hidden="true">
+      <span className="jack" />
+      <span className="jack" />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- amp heads
+
+function AmpBox({ look, node, children }: { look: Look; node: NodeInfo; children: ReactNode }) {
+  return (
+    <div className={`amp-head${node.bypass ? ' is-bypassed' : ''}`} style={styleFor(look)}>
+      <div className="amp-head__handle" aria-hidden="true">
+        <span />
+      </div>
+      <div className="amp-head__box">
+        <Corners />
+        <div className="amp-head__front">
+          <div className="amp-head__grille">
+            <span className={`logo logo--${look.logo ?? 'block'}`}>{node.name}</span>
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PowerSection({ node }: { node: NodeInfo }) {
+  const { toggleBypass } = useNodeActions(node);
+  return (
+    <div className="amp-panel__power">
+      <Jewel on={!node.bypass} />
+      <ToggleSwitch param={powerParam(!node.bypass, 'Standby')} onChange={toggleBypass} />
+    </div>
+  );
+}
+
+export function AmpHead({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
+  const look = lookFor(node.type, node.category);
+  const { set } = useNodeActions(node);
+  const knobs = node.params.filter((p) => p.kind === 'continuous');
+  const others = node.params.filter((p) => p.kind !== 'continuous');
+  return (
+    <div className="amp-stack">
+      <AmpBox look={look} node={node}>
+        <div className={`amp-panel amp-panel--${look.panel ?? 'black'}`}>
+          <Screws />
+          <InputJacks />
+          <div className="amp-panel__knobs">
+            {knobs.map((p) => (
+              <Knob key={p.id} param={p} onChange={set(p)} look={look.knob} size={46} scale />
+            ))}
+          </div>
+          {others.length > 0 && (
+            <div className="amp-panel__switches">
+              {others.map((p) => (
+                <ParamControl key={p.id} param={p} onChange={set(p)} />
+              ))}
+            </div>
+          )}
+          <PowerSection node={node} />
+        </div>
+      </AmpBox>
+      {cab && <CabBox node={cab} compact />}
+    </div>
+  );
+}
+
+// A capture amp: the same head, with a glass display instead of a panel print.
+export function CaptureAmp({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
+  const rig = useRig();
+  const look = lookFor(node.type, node.category);
+  const { set } = useNodeActions(node);
+  const model = node.status.model as { name?: string; architecture?: string; sampleRate?: number; modeledBy?: string; gearType?: string } | undefined;
+  const main = ['inputGain', 'outputLevel', 'mix'];
+  const knobs = node.params.filter((p) => main.includes(p.id));
+  const toggles = node.params.filter((p) => p.id === 'normalise');
+  return (
+    <div className="amp-stack">
+      <AmpBox look={look} node={node}>
+        <div className="amp-panel amp-panel--black amp-panel--capture">
+          <Screws />
+          <InputJacks />
+          <div className="capture-display" aria-live="polite">
+            <div className="capture-display__label">CAPTURE</div>
+            <div className="capture-display__name">{model?.name ?? (node.status.status === 'loading' ? 'Loading…' : 'No capture loaded')}</div>
+            <div className="capture-display__meta">
+              {model
+                ? [
+                    model.gearType,
+                    model.architecture,
+                    model.sampleRate ? `${(model.sampleRate / 1000).toFixed(1)} kHz` : '',
+                    model.modeledBy ? `by ${model.modeledBy}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+                : 'Load a .nam capture of any amp or pedal'}
+            </div>
+            {statusText(node) && <div className="capture-display__error">{statusText(node)}</div>}
+            <div className="capture-display__buttons">
+              <button
+                type="button"
+                className="btn btn--accent btn--small btn--icon"
+                title="Choose a .nam capture file from disk"
+                onClick={() => rig.browseFile(node.id)}
+              >
+                <FolderIcon />
+                Load capture…
+              </button>
+              {model && (
+                <button type="button" className="btn btn--small btn--icon" title="Unload the capture" onClick={() => rig.clearFile(node.id)}>
+                  <CloseIcon />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="amp-panel__knobs">
+            {knobs.map((p) => (
+              <Knob key={p.id} param={p} onChange={set(p)} look={look.knob} size={46} />
+            ))}
+          </div>
+          {toggles.length > 0 && (
+            <div className="amp-panel__switches">
+              {toggles.map((p) => (
+                <ToggleSwitch key={p.id} param={p} onChange={set(p)} />
+              ))}
+            </div>
+          )}
+          <PowerSection node={node} />
+        </div>
+        <CaptureStrip node={node} look={look} />
+      </AmpBox>
+      {cab && <CabBox node={cab} compact />}
+    </div>
+  );
+}
+
+// The processing around a capture: gate, compressor, tone EQ and reverb,
+// one section at a time. A tab's lamp is lit while its section does
+// something.
+const CAPTURE_SECTIONS = [
+  { id: 'gate', label: 'Gate', switches: ['gate'], knobs: ['gateThreshold', 'gateRelease', 'gateDepth'] },
+  { id: 'comp', label: 'Comp', switches: ['comp', 'compPost'], knobs: ['compThreshold', 'compGain', 'compAttack'] },
+  { id: 'eq', label: 'Tone EQ', switches: ['eqPost'], knobs: ['bass', 'bassFreq', 'mid', 'midFreq', 'midQ', 'treble', 'trebleFreq', 'presence', 'depth'] },
+  { id: 'reverb', label: 'Reverb', switches: ['reverbType'], knobs: ['reverbTime', 'reverbPreDelay', 'reverbColour', 'reverbMix'] },
+] as const;
+const CAPTURE_LABELS: Record<string, string> = {
+  gate: 'On',
+  comp: 'On',
+  compPost: 'Post',
+  eqPost: 'Post',
+  reverbType: 'Type',
+  bassFreq: 'Freq',
+  midFreq: 'Freq',
+  midQ: 'Q',
+  trebleFreq: 'Freq',
+  reverbMix: 'Mix',
+};
+
+function CaptureStrip({ node, look }: { node: NodeInfo; look: Look }) {
+  const { set } = useNodeActions(node);
+  const [open, setOpen] = useState<(typeof CAPTURE_SECTIONS)[number]['id']>('gate');
+  const param = (id: string) => node.params.find((p) => p.id === id);
+  const value = (id: string) => param(id)?.value ?? 0;
+  if (!param('gate')) return null;
+  const lit: Record<string, boolean> = {
+    gate: value('gate') >= 0.5,
+    comp: value('comp') >= 0.5,
+    eq: ['bass', 'mid', 'treble', 'presence', 'depth'].some((id) => Math.abs(value(id)) > 0.05),
+    reverb: Math.round(value('reverbType')) > 0,
+  };
+  const section = CAPTURE_SECTIONS.find((s) => s.id === open)!;
+  return (
+    <div className="amp-panel amp-panel--black capture-strip">
+      <div className="capture-strip__tabs" role="tablist" aria-label="Capture processing">
+        {CAPTURE_SECTIONS.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            role="tab"
+            aria-selected={s.id === open}
+            className={`capture-strip__tab${s.id === open ? ' is-on' : ''}`}
+            onClick={() => setOpen(s.id)}
+          >
+            <Led on={lit[s.id]!} color="green" size={7} />
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="capture-strip__body" role="tabpanel" aria-label={section.label}>
+        <div className="capture-strip__switches">
+          {section.switches.map((id) => {
+            const p = param(id);
+            if (!p) return null;
+            return p.kind === 'choice' ? (
+              <ChoiceSelector key={id} param={p} onChange={set(p)} label={CAPTURE_LABELS[id]} />
+            ) : (
+              <ToggleSwitch key={id} param={p} onChange={set(p)} label={CAPTURE_LABELS[id]} />
+            );
+          })}
+        </div>
+        <div className="capture-strip__knobs">
+          {section.knobs.map((id) => {
+            const p = param(id);
+            return p ? <Knob key={id} param={p} onChange={set(p)} look={look.knob} size={34} label={CAPTURE_LABELS[id]} /> : null;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ cabinet
+
+export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: boolean; children?: ReactNode }) {
+  const look = lookFor(node.type, node.category);
+  const cones = conesFor(node.status);
+  const on = node.params.find((p) => p.id === 'on');
+  const off = node.bypass || (on ? on.value < 0.5 : false);
+  return (
+    <div className={`cab-box cab-box--${cones}${compact ? ' cab-box--compact' : ''}${off ? ' is-bypassed' : ''}`} style={styleFor(look)}>
+      <Corners />
+      <div className="cab-box__front">
+        <div className="cab-box__grille">
+          {Array.from({ length: cones }, (_, i) => (
+            <span key={i} className="cab-box__cone" />
+          ))}
+        </div>
+        <span className={`cab-box__logo logo logo--${look.logo ?? 'block'}`}>OpenRig</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// A cab that plays an IR file (F7): the file display and the cab's tone.
+// Built-in cabs get the cab room instead (CabRoom.tsx).
+export function Cabinet({ node }: { node: NodeInfo }) {
+  const rig = useRig();
+  const { set } = useNodeActions(node);
+  if (node.status.builtIn === true) return <CabRoom node={node} />;
+  const on = node.params.find((p) => p.id === 'on');
+  const tone = node.params.filter((p) => p.kind === 'continuous');
+  const toggles = node.params.filter((p) => p.kind === 'toggle' && p.id !== 'on');
+  const irName = (node.status.irName as string) || '';
+  return (
+    <div className="cab-scene">
+      <div className="cab-scene__cab">
+        <CabBox node={node} />
+      </div>
+      <div className="cab-panel">
+        <Screws />
+        <div className="cab-panel__head">
+          <span className="cab-panel__title">Impulse response</span>
+          {on && <ToggleSwitch param={on} onChange={set(on)} label="Cab" />}
+        </div>
+        <div className="cab-panel__section">
+          <div className="lcd">
+            <div className="lcd__title">{irName || (node.status.status === 'loading' ? 'Loading…' : 'No IR loaded')}</div>
+            <div className="lcd__meta">
+              {irName
+                ? `${node.status.stereo ? 'Stereo' : 'Mono'} · ${(((node.status.irLength as number) / (node.status.irSampleRate as number)) * 1000).toFixed(0)} ms · ${((node.status.irSampleRate as number) / 1000).toFixed(1)} kHz`
+                : 'Load a .wav impulse response (mono or stereo, up to 500 ms)'}
+            </div>
+            {statusText(node) && <div className="capture-display__error">{statusText(node)}</div>}
+          </div>
+          <div className="cab-panel__buttons">
+            <button
+              type="button"
+              className="btn btn--accent btn--small btn--icon"
+              title="Choose a .wav impulse response from disk"
+              onClick={() => rig.browseFile(node.id)}
+            >
+              <FolderIcon />
+              Load IR…
+            </button>
+            {irName && (
+              <button type="button" className="btn btn--small btn--icon" title="Unload the impulse response" onClick={() => rig.clearFile(node.id)}>
+                <CloseIcon />
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="cab-panel__rule" />
+        <span className="cab-panel__title">Cabinet</span>
+        <div className="cab-panel__grid">
+          {tone.map((p) => (
+            <Knob key={p.id} param={p} onChange={set(p)} look="rack" size={38} />
+          ))}
+          {toggles.map((p) => (
+            <ToggleSwitch key={p.id} param={p} onChange={set(p)} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// -------------------------------------------------------------------- pedal
+
+interface UnitProps {
+  node: NodeInfo;
+  selected?: boolean;
+  onSelect?: () => void;
+  // Opens the unit's menu (swap model, bypass, remove) from its name.
+  onMenu?: (e: MouseEvent) => void;
+}
+
+function UnitName({ node, onMenu, className }: { node: NodeInfo; onMenu?: (e: MouseEvent) => void; className: string }) {
+  if (!onMenu) return <div className={className}>{node.name}</div>;
+  return (
+    <button type="button" className={`${className} unit-name`} aria-haspopup="menu" title="Change model, bypass or remove" onClick={onMenu}>
+      {node.name}
+      <span className="unit-name__caret" aria-hidden="true" />
+    </button>
+  );
+}
+
+export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
+  const look = lookFor(node.type, node.category);
+  const { set, toggleBypass } = useNodeActions(node);
+  // Many-position choices are rotary switches, so they sit with the knobs.
+  const isDial = (p: ParamInfo) => p.kind === 'continuous' || (p.kind === 'choice' && (p.choices?.length ?? 0) > 4);
+  const knobs = node.params.filter(isDial);
+  const others = node.params.filter((p) => !isDial(p));
+  const wide = knobs.length > 4;
+  return (
+    <div
+      className={`pedal finish-${look.finish ?? 'gloss'}${wide ? ' pedal--wide' : ''}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
+      style={styleFor(look)}
+      onPointerDown={onSelect}
+    >
+      <span className="pedal__jack pedal__jack--in" aria-hidden="true" />
+      <span className="pedal__jack pedal__jack--out" aria-hidden="true" />
+      <div className="pedal__face">
+        <Screws />
+        <div className="pedal__knobs">
+          {knobs.map((p) => (
+            <Knob key={p.id} param={p} onChange={set(p)} look={look.knob} size={knobs.length > 3 ? 36 : 44} />
+          ))}
+        </div>
+        {others.length > 0 && (
+          <div className="pedal__switches">
+            {others.map((p) =>
+              p.kind === 'choice' ? <ChoiceSelector key={p.id} param={p} onChange={set(p)} /> : <ToggleSwitch key={p.id} param={p} onChange={set(p)} />,
+            )}
+          </div>
+        )}
+        <div className="pedal__label">
+          <UnitName node={node} onMenu={onMenu} className="pedal__name" />
+          <div className="pedal__brand">OpenRig</div>
+        </div>
+        <div className="pedal__foot">
+          <Led on={!node.bypass} color="red" size={11} />
+          <Footswitch on={!node.bypass} onToggle={toggleBypass} label={`${node.name} on/off`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- rack unit
+
+// One control of a rack unit in a fixed-width cell, so long names wrap
+// instead of running into each other. Glass (digital) faces add a readout.
+function RackControl({
+  param,
+  onChange,
+  look,
+  size,
+  readout,
+}: {
+  param: ParamInfo;
+  onChange: (v: number) => void;
+  look: Look;
+  size: number;
+  readout: boolean;
+}) {
+  return (
+    <div className="rack-control">
+      <ParamControl param={param} onChange={onChange} look={look.knob} size={size} />
+      {readout && param.kind !== 'toggle' && <span className="rack-control__lcd">{formatValue(param, param.value)}</span>}
+    </div>
+  );
+}
+
+function RackControls({ node, look }: { node: NodeInfo; look: Look }) {
+  const { set } = useNodeActions(node);
+  const readout = look.face === 'glass';
+  if (look.sliders) {
+    // A graphic EQ: a bank of sliders, the level knob at the end.
+    const bands = node.params.filter((p) => p.id.startsWith('band'));
+    const rest = node.params.filter((p) => !p.id.startsWith('band'));
+    return (
+      <div className="rack-unit__controls rack-unit__controls--sliders">
+        <div className="rack-sliders">
+          {bands.map((p) => (
+            <div key={p.id} className="rack-slider">
+              <Fader param={p} onChange={set(p)} label={`${p.name} Hz`} height={112} marks={[]} bare />
+              <span className="rack-slider__label">{p.name}</span>
+            </div>
+          ))}
+        </div>
+        {rest.map((p) => (
+          <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={40} readout={readout} />
+        ))}
+      </div>
+    );
+  }
+  const byId = new Map(node.params.map((p) => [p.id, p]));
+  const placed = new Set((look.columns ?? []).flat());
+  const loose = node.params.filter((p) => !placed.has(p.id));
+  const stacked = !!look.columns;
+  return (
+    <div className={`rack-unit__controls${stacked ? ' rack-unit__controls--columns' : ''}`}>
+      {(look.columns ?? []).map((col, i) => (
+        <div key={i} className="rack-column">
+          {col
+            .map((id) => byId.get(id))
+            .filter((p): p is ParamInfo => !!p)
+            .map((p) => (
+              <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={32} readout={readout} />
+            ))}
+        </div>
+      ))}
+      {loose.map((p) => (
+        <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={stacked ? 32 : 40} readout={readout} />
+      ))}
+    </div>
+  );
+}
+
+export function RackUnit({ node, selected, onSelect, onMenu }: UnitProps) {
+  const look = lookFor(node.type, node.category);
+  const { toggleBypass } = useNodeActions(node);
+  return (
+    <div
+      className={`rack-unit rack-unit--${look.face ?? 'black'}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
+      style={styleFor(look)}
+      onPointerDown={onSelect}
+    >
+      <div className="rack-unit__ear">
+        <span className="rack-unit__hole" />
+        <span className="rack-unit__hole" />
+      </div>
+      <div className="rack-unit__panel">
+        <div className="rack-unit__power">
+          <button
+            type="button"
+            className={`rack-unit__button${node.bypass ? '' : ' is-on'}`}
+            aria-pressed={!node.bypass}
+            aria-label={`${node.name} on/off`}
+            onClick={toggleBypass}
+          />
+          <span className="rack-unit__led" aria-hidden="true" />
+        </div>
+        <div className="rack-unit__name">
+          <UnitName node={node} onMenu={onMenu} className="rack-unit__title" />
+          <span>OpenRig · {node.group}</span>
+        </div>
+        <RackControls node={node} look={look} />
+      </div>
+      <div className="rack-unit__ear">
+        <span className="rack-unit__hole" />
+        <span className="rack-unit__hole" />
+      </div>
+    </div>
+  );
+}
+
+// A large view of any block, chosen by its shape.
+export function GearFace({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
+  if (node.type === 'nam') return <CaptureAmp node={node} cab={cab} />;
+  const look = lookFor(node.type, node.category);
+  switch (look.shape) {
+    case 'amp':
+      return <AmpHead node={node} cab={cab} />;
+    case 'cab':
+      return <Cabinet node={node} />;
+    case 'rack':
+      return <RackUnit node={node} />;
+    case 'pedal':
+      return <Pedal node={node} />;
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Iron Rhythm",
+  "author": "OpenRig",
+  "description": "Tight, gated modern rhythm with a clean boost and a mid scoop.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Metal"
+    ],
+    "character": [
+      "High Gain",
+      "Rhythm",
+      "Modern"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -55,
+            "release": 80,
+            "range": -80
+          }
+        },
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 0.5,
+            "tone": 6.5,
+            "level": 6
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.ironclad",
+          "bypass": false,
+          "params": {
+            "gain": 6.5,
+            "bass": 6,
+            "middle": 4,
+            "treble": 6.5,
+            "presence": 6,
+            "depth": 5,
+            "master": 6
+          }
+        }
+      ],
+      "b0.loop": [
+        {
+          "type": "eq5",
+          "bypass": false,
+          "params": {
+            "band1": -2,
+            "band2": 0,
+            "band3": -1.5,
+            "band4": 1.5,
+            "band5": 0,
+            "level": 0
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.modern412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.5,
+            "mic1.distance": 1,
+            "volume": -4.0
+          }
+        }
+      ]
+    }
+  }
+}
