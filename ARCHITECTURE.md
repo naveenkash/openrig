@@ -58,7 +58,7 @@ NeuralAmpModelerCore is compiled into the static library `nam_core` (`cmake/NamC
     - a floor reflection and a short ambience tail
   - The direct sound's onset delay is fractional (a phase ramp in the frequency domain). Small moves make small changes, and two mics at different distances comb-filter as real ones do.
   - Rooms come from an image-source model of a shoebox room for the early reflections, plus a three-band late tail. The tail's level follows the room's critical distance. The room IR is convolved with the cab heard from about half a metre (`dsp::convolve`) and cached, since it changes rarely.
-  - Builds run on the loader thread (`IrCabBlock::loadGenerated`), at most 25 a second while a control moves. Each new IR crossfades in through JUCE's convolution.
+  - Builds run on the loader thread (`IrCabBlock::loadGenerated`), at most 25 a second while a control moves. Each new IR crossfades in through JUCE's convolution. The convolver takes a response on a thread of its own and reports only the length it is running, so each response handed over ends in a few samples of silence whose count changes every time (`IrCabBlock::Stamp`): `isSettled()` is true once the convolvers report the latest stamp, no build is queued, and (built-in cabs) no mic or room change still waits for the 25-a-second limit. `BuiltInCabBlock::metersSettled()` says the same of the metered channels.
   - A cab is silent while its first IR is being built, then fades in over 10 ms. Passing the amp's sound through dry would blare.
   - Parameters that one gesture moves together (a mic's cone, offset and height) share a `ParamSpec::editGroup`, so a mic drag is one undo step.
   - v0.5 presets' `mic`, `position` and `distance` are renamed on load (`Block::migrateParams`).

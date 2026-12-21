@@ -222,6 +222,9 @@ struct BuiltInCabBlock::Taps
 
     std::mutex mutex;
     CabRoomParts parts;
+    // What each convolver was last given; unused ones have no stamp.
+    std::array<IrCabBlock::Stamp, 4> stamps;
+    std::array<bool, 4> loaded{};
 
     // Loader thread, with the mutex held. The channels get the stretch
     // (Size) the cab's own IR gets, by the same gain, so they still sum to it.
@@ -232,11 +235,15 @@ struct BuiltInCabBlock::Taps
         // Only worked out when it is used: this runs on every step of a mic drag.
         const bool stretched = channels > 1 && std::abs(factor - 1.0) >= 1.0e-3;
         const auto gain = stretched ? static_cast<float>(IrCabBlock::stretchGain(parts.mix(), factor, synthRate)) : 1.0f;
-        const auto load = [&](juce::dsp::Convolution& c, const juce::AudioBuffer<float>& ir, int channel) {
+        loaded.fill(false);
+        const auto load = [&](std::size_t tap, const juce::AudioBuffer<float>& ir, int channel) {
+            auto& c = convolvers[tap];
             juce::AudioBuffer<float> one(1, ir.getNumSamples());
             one.copyFrom(0, 0, ir, channel, 0, ir.getNumSamples());
             auto shaped = IrCabBlock::stretchShape(one, factor);
             shaped.applyGain(gain);
+            shaped = stamps[tap].apply(shaped, synthRate);
+            loaded[tap] = true;
             c.loadImpulseResponse(std::move(shaped), synthRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no,
                                   juce::dsp::Convolution::Normalise::no);
         };
@@ -245,7 +252,7 @@ struct BuiltInCabBlock::Taps
         {
             const auto& mic = parts.mics[m];
             if (mic.on && channels > 1)
-                load(convolvers[m], mic.ir, 0);
+                load(m, mic.ir, 0);
             micLeft[m] = mic.left;
             micRight[m] = mic.right;
             on[m] = mic.on;
@@ -255,8 +262,8 @@ struct BuiltInCabBlock::Taps
         const bool roomOn = parts.room.getNumSamples() > 0;
         if (roomOn && channels > 1)
         {
-            load(convolvers[2], parts.room, 0);
-            load(convolvers[3], parts.room, 1);
+            load(2, parts.room, 0);
+            load(3, parts.room, 1);
         }
         on[2] = roomOn;
         if (roomOn)
@@ -315,6 +322,7 @@ void BuiltInCabBlock::prepare(const engine::PrepareSpec& spec)
     tapInput.assign(static_cast<std::size_t>(spec.maxBlockSize), 0.0f);
     tapWork.assign(static_cast<std::size_t>(spec.maxBlockSize), 0.0f);
     tapWarmUpSamples = static_cast<int>(0.1 * spec.sampleRate);
+    meterRate = spec.sampleRate;
     tapsRunning = false;
     if (taps)
     {
@@ -430,6 +438,31 @@ std::array<float, 3> BuiltInCabBlock::takeChannelPeaks() noexcept
     for (std::size_t i = 0; i < 3; ++i)
         peaks[i] = channelPeak[i].exchange(0.0f, std::memory_order_relaxed);
     return peaks;
+}
+
+bool BuiltInCabBlock::isSettled() const noexcept
+{
+    // Not while a change to a mic or the room still waits to be built (a
+    // drag is rebuilt at most 25 times a second).
+    if (canLoad() && !built.empty())
+    {
+        const auto& p = params();
+        for (int i = firstParam; i < p.size(); ++i)
+            if (p.get(i) != built[static_cast<std::size_t>(i - firstParam)])
+                return false;
+    }
+    return IrCabBlock::isSettled();
+}
+
+bool BuiltInCabBlock::metersSettled() const noexcept
+{
+    if (!isSettled() || !taps)
+        return false;
+    std::lock_guard lock(taps->mutex);
+    for (std::size_t i = 0; i < taps->convolvers.size(); ++i)
+        if (taps->loaded[i] && !taps->stamps[i].runs(taps->convolvers[i], meterRate))
+            return false;
+    return true;
 }
 
 void BuiltInCabBlock::serviceMessageThread()

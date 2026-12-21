@@ -56,9 +56,12 @@ Read `ARCHITECTURE.md` for how the code fits together. This file is the short li
 11. **Reported more than was tested.** Browser-preview checks use a mock engine; a device test with a made-up interface is not a guitar through a real one.
     *Rule:* in every report say which of these a claim rests on: unit test, mock UI, real device on this Mac, or not tested. Benchmark differences under about 0.5% of a core between runs are noise on this machine: compare against a stashed build before blaming or crediting a change.
 
+12. **Only one build type and one compiler were ever tested.** The first push to GitHub failed four ways: GCC's stricter `-Wshadow`, a newer Clang warning, the WebView2 SDK missing on Windows, and tests that only failed in Release (a threshold tuned in Debug) or on a slow machine ("settled" judged by an impulse response's length, which doesn't change when a mic moves; a fixed sleep before reading the tuner).
+    *Rule:* run `ctest` in `build-release` as well as `build`. A readiness check must tell the new thing from the old one of the same size (`IrCabBlock::Stamp`), and must be false while work is still queued. After pushing, look at the Actions run before calling it done.
+
 ## Before saying a change is done
 
-1. `tsc`, vitest, Vite build, C++ build, `ctest` twice.
+1. `tsc`, vitest, Vite build, C++ build, `ctest` twice, and `ctest --test-dir build-release` too.
 2. Sanitizer suite for anything touching audio or threads.
 3. Benchmark for anything in `process()`.
 4. Screenshot at zoom for anything visual.

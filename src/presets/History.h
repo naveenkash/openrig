@@ -14,7 +14,7 @@ namespace openrig::presets {
 class History
 {
 public:
-    explicit History(std::size_t limit = 100) : limit(limit) {}
+    explicit History(std::size_t maxSteps = 100) : limit(maxSteps) {}
 
     // Call before a change, with the rig as it is now. Edits with the same
     // non-empty key less than mergeMs apart become one step, so dragging a

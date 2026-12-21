@@ -28,9 +28,9 @@ OpenRigEditor::OpenRigEditor(OpenRigProcessor& p)
                                       .getChildFile(juce::File::createLegalFileName(juce::String(saveAs)))
                                 : juce::File();
         chooser = std::make_unique<juce::FileChooser>(juce::String(title), start, juce::String(patterns));
-        const int flags = save ? juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting
+        const int mode = save ? juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting
                                : juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
-        chooser->launchAsync(flags, [done = std::move(done)](const juce::FileChooser& fc) {
+        chooser->launchAsync(mode, [done = std::move(done)](const juce::FileChooser& fc) {
             done(fc.getResult().getFullPathName().toStdString());
         });
     });

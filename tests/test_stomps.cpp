@@ -21,9 +21,9 @@ float dbOf(float g) { return g > 0.0f ? 20.0f * std::log10(g) : -200.0f; }
 // larger than the prepared block size, denormals flushed.
 struct Runner
 {
-    explicit Runner(engine::Block& b, double sr = 48000.0, int block = 256) : block(b), sampleRate(sr), maxBlock(block)
+    explicit Runner(engine::Block& b, double sr = 48000.0, int blockSize = 256) : block(b), sampleRate(sr), maxBlock(blockSize)
     {
-        b.prepare({sr, block});
+        b.prepare({sr, blockSize});
     }
 
     // Returns the number of heap allocations made by process().

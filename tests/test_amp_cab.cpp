@@ -13,6 +13,7 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <chrono>
 #include <thread>
 
 using namespace openrig;
@@ -533,13 +534,24 @@ TEST_CASE("A cab room reports a level for each mic and the room", "[cab][ui]")
     ui.handle("getState", nlohmann::json::object());
     auto cab = proc.rig().zone("b0.cab").front();
     const auto key = std::to_string(cab->nodeId);
+    const auto room = std::dynamic_pointer_cast<gear::BuiltInCabBlock>(cab);
+    REQUIRE(room != nullptr);
     const auto levels = [&] {
-        for (int i = 0; i < 40; ++i) // let a rebuilt IR arrive
+        // Until the cab plays what was just asked for and the meters measure
+        // it. A count of blocks isn't that: on a slow machine the convolvers
+        // were still on the response before, and the old levels were read.
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        bool ready = false;
+        while (!ready && std::chrono::steady_clock::now() < deadline)
         {
+            proc.serviceMessageThread();
             proc.waitForLoads();
             host.runNoise(256, 8);
-            proc.serviceMessageThread();
+            ui.poll(); // keeps the meters measuring
+            ready = room->metersSettled();
         }
+        REQUIRE(ready);
+        host.runNoise(256, 60); // the new response's fade-in, and the meters' own
         ui.poll(); // clear what was held
         host.runNoise(256, 20);
         const auto events = ui.poll();

@@ -12,6 +12,8 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <chrono>
+#include <thread>
 #include <numbers>
 #include <random>
 #include <set>
@@ -27,9 +29,9 @@ float dbOf(double g) { return g > 0.0 ? 20.0f * static_cast<float>(std::log10(g)
 // the prepared block size, denormals flushed.
 struct Runner
 {
-    explicit Runner(engine::Block& b, double sr = 48000.0, int block = 256) : block(b), maxBlock(block)
+    explicit Runner(engine::Block& b, double sr = 48000.0, int blockSize = 256) : block(b), maxBlock(blockSize)
     {
-        b.prepare({sr, block});
+        b.prepare({sr, blockSize});
     }
 
     // Returns the number of heap allocations made by process().
@@ -582,10 +584,38 @@ TEST_CASE("A dual-mic + room + DI mix with racks saves in a preset and comes bac
         test::TestHost host(proc);
         host.prepare(48000.0, 256);
         proc.waitForLoads();
-        for (int i = 0; i < 400 && !proc.isRigSettled(); ++i)
+        // Until every block plays what it was asked to load (the convolvers
+        // take a response on a thread of their own), however long that is.
+        const auto settled = [&] {
+            if (!proc.isRigSettled())
+                return false;
+            for (const auto& b : proc.rig().allBlocks())
+                if (!b->isSettled())
+                    return false;
+            return true;
+        };
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        bool ready = false;
+        int blocks = 0;
+        while (!ready && std::chrono::steady_clock::now() < deadline)
         {
             proc.serviceMessageThread();
             proc.waitForLoads();
+            host.buffer.clear();
+            proc.processBlock(host.buffer, host.midi);
+            ++blocks;
+            ready = settled();
+            if (!ready)
+                std::this_thread::sleep_for(std::chrono::milliseconds(1)); // the convolvers' thread gets a turn
+        }
+        REQUIRE(ready);
+        // The reverbs and the leveler carry on from block to block (their
+        // modulation, their gain), so both renders must reach the phrase
+        // after the same number of blocks, however long settling took.
+        constexpr int settleBlocks = 3000;
+        REQUIRE(blocks <= settleBlocks);
+        for (; blocks < settleBlocks; ++blocks)
+        {
             host.buffer.clear();
             proc.processBlock(host.buffer, host.midi);
         }

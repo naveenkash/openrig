@@ -431,7 +431,12 @@ TEST_CASE("The strobe stands still in tune and drifts right when sharp", "[tuner
         const auto a = settle(proc, reads("A"));
         REQUIRE(a.pitched);
         sine.play(proc, host, 0.1, false);
-        std::this_thread::sleep_for(std::chrono::milliseconds(120));
+        // Until the analysis thread has read that last tenth of a second:
+        // a fixed sleep measured the old strobe on a slow machine.
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (!proc.tuner().caughtUp() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        REQUIRE(proc.tuner().caughtUp());
         const auto b = proc.tuner().reading();
         REQUIRE(b.pitched);
         CHECK(b.note.targetHz == Catch::Approx(110.0).margin(1e-6));

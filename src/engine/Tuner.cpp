@@ -87,6 +87,12 @@ Tuner::Reading Tuner::reading() const
     return latest;
 }
 
+bool Tuner::caughtUp() const
+{
+    std::lock_guard lock(mutex);
+    return analysedAt == written.load(std::memory_order_acquire);
+}
+
 void Tuner::run()
 {
     auto last = juce::Time::getMillisecondCounterHiRes();

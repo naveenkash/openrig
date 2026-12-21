@@ -49,6 +49,17 @@ jobs:
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Install the WebView2 SDK (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          # JUCE looks for the NuGet package here; a .nupkg is a zip file.
+          dest="$USERPROFILE/AppData/Local/PackageManagement/NuGet/Packages/Microsoft.Web.WebView2.1.0.3485.44"
+          mkdir -p "$dest"
+          curl -sSL -o webview2.zip https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.3485.44
+          unzip -q webview2.zip -d "$dest"
+          rm webview2.zip
+          test -f "$dest/build/native/include/WebView2.h"
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
@@ -65,7 +76,7 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --parallel
+        run: cmake --build build --parallel -- -k 0 # every error in one run
 
       - name: Unit tests
         run: ctest --test-dir build --output-on-failure --parallel 4
@@ -123,7 +134,7 @@ jobs:
           -DOPENRIG_RTSAN=ON
 
       - name: Build tests
-        run: cmake --build build-rtsan --target openrig_tests --parallel
+        run: cmake --build build-rtsan --target openrig_tests --parallel -- -k 0
 
       - name: Run realtime tests under RealtimeSanitizer
         run: ./build-rtsan/tests/openrig_tests "[realtime]"

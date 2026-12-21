@@ -106,6 +106,12 @@ public:
     // only while something keeps asking (an open editor): a plugin with
     // its window shut doesn't pay for meters nobody sees.
     std::array<float, 3> takeChannelPeaks() noexcept;
+    // Message thread. Settled: every change to the mics and room has been
+    // built and is what the cab now plays. metersSettled: the channels
+    // being measured are those too (only while something keeps asking for
+    // the peaks; otherwise they rest, and stay as they were).
+    bool isSettled() const noexcept override;
+    bool metersSettled() const noexcept;
     const dsp::CabDesign& design() const noexcept { return cab; }
 
     // A built-in cab with a room has a longer IR.
@@ -126,6 +132,7 @@ private:
     std::array<Tone, 4> tapTone; // mic 1, mic 2, room left, room right
     bool tapsRunning = false;
     int tapWarmUp = 0, tapWarmUpSamples = 4800;
+    double meterRate = 48000.0;
     std::atomic<int> watchSamples{0}; // how much longer to keep measuring
     int firstParam = 0; // index of mic1.model
     std::shared_ptr<RoomCache> roomCache;

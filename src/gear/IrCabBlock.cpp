@@ -38,6 +38,38 @@ std::vector<engine::ParamSpec> cabParams()
 constexpr float tiltPivotHz = 800.0f;
 } // namespace
 
+namespace {
+// As JUCE's convolver sizes a response it resamples.
+int lengthAtRate(int samples, double sourceRate, double processRate) noexcept
+{
+    if (juce::approximatelyEqual(sourceRate, processRate))
+        return samples;
+    return juce::roundToInt(std::max(1.0, samples / (sourceRate / processRate)));
+}
+} // namespace
+
+juce::AudioBuffer<float> IrCabBlock::Stamp::apply(const juce::AudioBuffer<float>& mono, double sourceRate)
+{
+    count = (count + 1) % 8;
+    rate = sourceRate;
+    padded = mono.getNumSamples() + padding();
+    juce::AudioBuffer<float> out(1, padded);
+    out.clear();
+    out.copyFrom(0, 0, mono, 0, 0, mono.getNumSamples());
+    return out;
+}
+
+// Steps of at least four samples at any processing rate from 44.1 kHz up,
+// so two stamps never look alike after resampling.
+int IrCabBlock::Stamp::padding() const noexcept { return count * static_cast<int>(std::ceil(4.0 * rate / 44100.0)); }
+
+int IrCabBlock::Stamp::lengthAt(double processRate) const noexcept { return lengthAtRate(padded, rate, processRate); }
+
+bool IrCabBlock::Stamp::runs(const juce::dsp::Convolution& c, double processRate) const noexcept
+{
+    return padded > 0 && std::abs(c.getCurrentIRSize() - lengthAt(processRate)) <= 1;
+}
+
 struct IrCabBlock::Shared
 {
     explicit Shared(juce::dsp::ConvolutionMessageQueue& queue)
@@ -63,6 +95,8 @@ struct IrCabBlock::Shared
     juce::AudioBuffer<float> source; // normalised IR before stretching
     double sourceRate = 48000.0;
     int length = 0;
+    Stamp stamp; // of the response the convolvers were last given
+    std::atomic<int> pending{0}; // jobs posted to the loader that haven't run yet
 
     // Loader thread or message thread, with the mutex held. Only one thread
     // ever calls this at a time, as Convolution requires.
@@ -73,11 +107,14 @@ struct IrCabBlock::Shared
         const bool stereo = ir.getNumChannels() > 1;
         juce::AudioBuffer<float> l(1, ir.getNumSamples());
         l.copyFrom(0, 0, ir, 0, 0, ir.getNumSamples());
+        l = stamp.apply(l, sourceRate);
+        const int total = l.getNumSamples();
         left.loadImpulseResponse(std::move(l), sourceRate, juce::dsp::Convolution::Stereo::no,
                                  juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
         if (stereo)
         {
-            juce::AudioBuffer<float> r(1, ir.getNumSamples());
+            juce::AudioBuffer<float> r(1, total); // the same padding as the left
+            r.clear();
             r.copyFrom(0, 0, ir, 1, 0, ir.getNumSamples());
             right.loadImpulseResponse(std::move(r), sourceRate, juce::dsp::Convolution::Stereo::no,
                                       juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
@@ -221,7 +258,16 @@ juce::AudioBuffer<float> IrCabBlock::stretchShape(const juce::AudioBuffer<float>
     return out;
 }
 
-void IrCabBlock::postToLoader(std::function<void()> job) { services.loader->post(std::move(job)); }
+void IrCabBlock::postToLoader(std::function<void()> job)
+{
+    // Counted, so "settled" can't be true while a build is still waiting
+    // its turn: until it runs, the convolvers hold the response before.
+    shared->pending.fetch_add(1, std::memory_order_acq_rel);
+    services.loader->post([s = shared, work = std::move(job)] {
+        work();
+        s->pending.fetch_sub(1, std::memory_order_acq_rel);
+    });
+}
 
 float IrCabBlock::sizePercent() const noexcept { return params().get(Size); }
 
@@ -286,7 +332,7 @@ void IrCabBlock::postLoad(float size)
         id = shared->requestId;
     }
     loadedSize = size;
-    services.loader->post([s = shared, id, size] {
+    postToLoader([s = shared, id, size] {
         std::lock_guard lock(s->mutex);
         if (id != s->requestId || s->source.getNumSamples() == 0)
             return;
@@ -309,7 +355,7 @@ void IrCabBlock::loadIr(const juce::File& file, const std::string& expectedSha25
     }
     const float size = params().get(Size);
     loadedSize = size;
-    services.loader->post([s = shared, file, id, size] {
+    postToLoader([s = shared, file, id, size] {
         double rate = 48000.0;
         juce::AudioBuffer<float> ir;
         std::string error;
@@ -356,7 +402,7 @@ void IrCabBlock::loadIr(juce::AudioBuffer<float> ir, double irSampleRate, juce::
     }
     const float size = params().get(Size);
     loadedSize = size;
-    services.loader->post([s = shared, ir = std::move(ir), irSampleRate, id, size]() mutable {
+    postToLoader([s = shared, ir = std::move(ir), irSampleRate, id, size]() mutable {
         std::lock_guard lock(s->mutex);
         if (id != s->requestId)
             return;
@@ -396,7 +442,7 @@ void IrCabBlock::loadGenerated(std::function<juce::AudioBuffer<float>()> make, d
     }
     const float size = params().get(Size);
     loadedSize = size;
-    services.loader->post([s = shared, make = std::move(make), irSampleRate, id, size] {
+    postToLoader([s = shared, make = std::move(make), irSampleRate, id, size] {
         {
             std::lock_guard lock(s->mutex);
             if (id != s->requestId) // a newer request is queued: skip the work
@@ -495,19 +541,28 @@ juce::String IrCabBlock::irName() const
     return shared->name;
 }
 
-int IrCabBlock::activeIrLength() const { return shared->hasIr ? shared->left.getCurrentIRSize() : 0; }
+int IrCabBlock::activeIrLength() const
+{
+    std::lock_guard lock(shared->mutex);
+    if (!shared->hasIr)
+        return 0;
+    // Without the stamp's padding (see Stamp).
+    const int padding = shared->stamp.lengthAt(sampleRate) - lengthAtRate(shared->length, shared->sourceRate, sampleRate);
+    return std::max(0, shared->left.getCurrentIRSize() - padding);
+}
 
 bool IrCabBlock::isSettled() const noexcept
 {
+    if (shared->pending.load(std::memory_order_acquire) > 0)
+        return false;
     std::lock_guard lock(shared->mutex);
     if (shared->status == LoadStatus::Loading || shared->firstLoadPending.load())
         return false;
     if (!shared->hasIr.load())
         return true;
-    // The convolver takes a new response on its own thread, resampled to
-    // the rate it runs at.
-    const double expected = shared->length * sampleRate / shared->sourceRate;
-    return std::abs(shared->left.getCurrentIRSize() - expected) <= std::max(4.0, expected * 0.01);
+    // The convolver takes a new response on its own thread; its stamp
+    // tells this one from the one before.
+    return shared->stamp.runs(shared->left, sampleRate) && (!shared->stereo.load() || shared->stamp.runs(shared->right, sampleRate));
 }
 
 int IrCabBlock::loadedIrLength() const

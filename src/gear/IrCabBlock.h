@@ -70,6 +70,25 @@ public:
     static juce::AudioBuffer<float> stretchShape(const juce::AudioBuffer<float>& ir, double factor);
     static double stretchGain(const juce::AudioBuffer<float>& ir, double factor, double sampleRate);
 
+    // The convolver takes a new response on a thread of its own and gives
+    // no sign when it has; all it reports is the length it is running. So
+    // every response handed to one ends in a little silence whose length is
+    // different each time (a "stamp"): when the convolver reports that
+    // length, it is playing that response, even if the one before was just
+    // as long (a mic moved). Stamp advances the count and returns the
+    // response with its padding; runs() says whether a convolver has it.
+    struct Stamp
+    {
+        int count = 0;
+        int padded = 0; // the last response's length with its padding, at its own rate
+        double rate = 48000.0;
+        juce::AudioBuffer<float> apply(const juce::AudioBuffer<float>& mono, double sourceRate);
+        int padding() const noexcept; // in samples at the response's own rate
+        // The length a convolver running at processRate reports for it.
+        int lengthAt(double processRate) const noexcept;
+        bool runs(const juce::dsp::Convolution& c, double processRate) const noexcept;
+    };
+
 protected:
     // For subclasses (built-in cabinets) that add parameters of their own.
     IrCabBlock(engine::Services services, std::string type, std::vector<engine::ParamSpec> extraParams);

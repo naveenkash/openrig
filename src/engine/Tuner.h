@@ -64,6 +64,10 @@ public:
     bool isWatched() const noexcept { return watchers.load(std::memory_order_relaxed); }
 
     Reading reading() const;
+    // Whether the reading covers everything pushed so far. The analysis
+    // runs on its own thread, so anything that compares readings against
+    // the audio it sent waits on this, not on a delay.
+    bool caughtUp() const;
     int windowSize() const noexcept { return windowLength; }
 
 private:
