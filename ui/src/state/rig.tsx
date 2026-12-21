@@ -1,6 +1,6 @@
 // Rig state shared by the whole UI: the latest snapshot from C++, merged
 // with the value diffs it streams, plus the actions that send commands.
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import type {
   ChainType,
@@ -104,9 +104,16 @@ export function RigProvider({ children }: { children: ReactNode }) {
 
   // Start on the amp, like the reference app. When the selected block goes away (a
   // preset loaded, an undo), go back to the amp.
+  // A block just added is selected as soon as the engine answers, which is
+  // before the engine's next picture of the rig arrives with the block in
+  // it. Until then it is awaited, not gone.
+  const awaited = useRef<number | null>(null);
   useEffect(() => {
     if (!state.rig) return;
-    const gone = selection.kind === 'node' && !state.rig.nodes[String(selection.id)];
+    const missing = selection.kind === 'node' && !state.rig.nodes[String(selection.id)];
+    if (missing && selection.kind === 'node' && selection.id === awaited.current) return;
+    awaited.current = null; // it has arrived, or the selection has moved on
+    const gone = missing;
     if (!gone && (selection.kind !== 'zone' || selection.zone !== 'b0.amp')) return;
     const amp = state.rig.zones.find((z) => z.id === 'b0.amp')?.nodes[0];
     if (amp !== undefined) select({ kind: 'node', id: amp });
@@ -168,12 +175,18 @@ export function RigProvider({ children }: { children: ReactNode }) {
       clearFile: (node) => void run('clearFile', { node }),
       async addGear(zone, type, index) {
         const r = await run('addGear', { zone, type, index: index ?? -1 });
-        if (r.ok && typeof r.node === 'number') select({ kind: 'node', id: r.node });
+        if (r.ok && typeof r.node === 'number') {
+          awaited.current = r.node;
+          select({ kind: 'node', id: r.node });
+        }
         return r;
       },
       async replaceGear(node, type) {
         const r = await run('replaceGear', { node, type });
-        if (r.ok && typeof r.node === 'number') select({ kind: 'node', id: r.node });
+        if (r.ok && typeof r.node === 'number') {
+          awaited.current = r.node;
+          select({ kind: 'node', id: r.node });
+        }
         return r;
       },
       async removeGear(node) {

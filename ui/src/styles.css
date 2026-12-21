@@ -1186,15 +1186,19 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .module--blank:disabled { cursor: default; }
 .module__vent {
-  flex: 1; align-self: stretch; border-radius: 4px; background: var(--tex-perforated) 3px 3px / 20px 20px;
+  flex: 1; align-self: stretch; border-radius: 4px; padding: 6px; background: var(--tex-perforated) 0 0 / 20px 20px round content-box, #2b2b2d;
+  /* 'round' fits a whole number of holes each way, so none is cut by the edge. */
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .module__badge { height: 44px; flex: none; display: grid; place-items: center; }
+/* The plus is two drawn bars, so it sits dead centre in its ring whatever the font. */
 .module__emblem {
-  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-family: var(--display); font-size: 20px; font-weight: 600; line-height: 1;
-  color: rgba(255, 255, 255, 0.2); background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1));
+  position: relative; width: 26px; height: 26px; border-radius: 50%; font-size: 0; color: rgba(255, 255, 255, 0.24);
+  background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.1));
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.12); transition: color 0.15s, box-shadow 0.15s;
 }
+.module__emblem::before, .module__emblem::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; border-radius: 1px; background: currentColor; }
+.module__emblem::after { transform: rotate(90deg); }
 .module--blank:not(:disabled):hover .module__emblem, .module--blank.is-armed .module__emblem { color: var(--select); box-shadow: inset 0 0 0 1px var(--select), 0 0 12px rgba(242, 193, 78, 0.45); }
 
 /* Under each module: power, name, and the model before and after it. */
@@ -1340,7 +1344,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .wire { --c: #f6b436; --hi: #fff0c2; }
 .wire--branch { --c: #ff6a2b; --hi: #ffd9c2; }
 .wire--di { --c: #3894ff; --hi: #d3e8ff; }
-.wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* Square ends: a line stops exactly on the line it joins, with no cap standing proud of it. */
+.wire path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
 .wire__glow { stroke: var(--c); stroke-width: 11; opacity: 0.2; }
 .wire__core { stroke: var(--c); stroke-width: 3; filter: drop-shadow(0 0 3px var(--c)); }
 .wire__shine { stroke: var(--hi); stroke-width: 1; opacity: 0.75; }
