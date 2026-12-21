@@ -5,7 +5,7 @@ import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icon
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
-import { GearFace, Pedal, RackUnit } from '../gear/Faceplates';
+import { CaptureAmp, GearFace, Pedal, RackUnit } from '../gear/Faceplates';
 import { lookFor } from '../gear/looks';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
@@ -398,7 +398,16 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
               dropOnUnit(n, i);
             }}
           >
-            <MidiNode id={n.id}>{lookFor(n.type, n.category).shape === 'rack' ? <RackUnit {...props} /> : <Pedal {...props} />}</MidiNode>
+            <MidiNode id={n.id}>
+              {/* A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal. */}
+              {n.type === 'nam' ? (
+                <CaptureAmp node={n} unit={props} />
+              ) : lookFor(n.type, n.category).shape === 'rack' ? (
+                <RackUnit {...props} />
+              ) : (
+                <Pedal {...props} />
+              )}
+            </MidiNode>
           </div>
         );
       })}

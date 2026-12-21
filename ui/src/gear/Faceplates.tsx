@@ -148,15 +148,26 @@ function AmpHandle() {
   );
 }
 
-function AmpBox({ look, node, children }: { look: Look; node: NodeInfo; children: ReactNode }) {
+// `unit` is given when the head stands among other units on a board (a
+// capture in a stomp or rack slot): it can then be selected, and its name
+// opens the unit's menu, as a pedal's does.
+function AmpBox({ look, node, children, unit }: { look: Look; node: NodeInfo; children: ReactNode; unit?: Omit<UnitProps, 'node'> }) {
   return (
-    <div className={`amp-head${node.bypass ? ' is-bypassed' : ''}`} style={styleFor(look)}>
+    <div
+      className={`amp-head${node.bypass ? ' is-bypassed' : ''}${unit?.selected ? ' is-selected' : ''}`}
+      style={styleFor(look)}
+      onPointerDown={unit?.onSelect}
+    >
       <AmpHandle />
       <div className="amp-head__box">
         <Corners />
         <div className="amp-head__front">
           <div className="amp-head__grille">
-            <span className={`logo logo--${look.logo ?? 'block'}`}>{node.name}</span>
+            {unit?.onMenu ? (
+              <UnitName node={node} onMenu={unit.onMenu} className={`logo logo--${look.logo ?? 'block'}`} />
+            ) : (
+              <span className={`logo logo--${look.logo ?? 'block'}`}>{node.name}</span>
+            )}
           </div>
           {children}
         </div>
@@ -207,7 +218,7 @@ export function AmpHead({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
 }
 
 // A capture amp: the same head, with a glass display instead of a panel print.
-export function CaptureAmp({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
+export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo; unit?: Omit<UnitProps, 'node'> }) {
   const rig = useRig();
   const look = lookFor(node.type, node.category);
   const { set } = useNodeActions(node);
@@ -217,7 +228,7 @@ export function CaptureAmp({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
   const toggles = node.params.filter((p) => p.id === 'normalise');
   return (
     <div className="amp-stack">
-      <AmpBox look={look} node={node}>
+      <AmpBox look={look} node={node} unit={unit}>
         <div className="amp-panel amp-panel--black amp-panel--capture">
           <Screws />
           <InputJacks />
