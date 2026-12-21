@@ -16,6 +16,7 @@ import { useMidi } from '../state/midi';
 import { useRig } from '../state/rig';
 import { Meter } from './BottomBar';
 import { MixerView } from './MixerView';
+import { SlotMenu } from './SlotMenu';
 import { TunerView } from './TunerView';
 
 export function GearView() {
@@ -479,6 +480,7 @@ function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo;
     if (options.length < 2 || index < 0) return;
     void rig.replaceGear(node.id, options[(index + d + options.length) % options.length]!.type);
   };
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   return (
     <div className={`module-strip${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}>
       <button
@@ -491,9 +493,20 @@ function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo;
       >
         <PowerIcon />
       </button>
-      <button type="button" className="module-strip__name" title={node.name} onClick={() => rig.select({ kind: 'node', id: node.id })}>
+      <button
+        type="button"
+        className="module-strip__name"
+        aria-haspopup="menu"
+        title={`${node.name}. Click to choose another model for this slot`}
+        onClick={(e) => {
+          rig.select({ kind: 'node', id: node.id });
+          const r = e.currentTarget.getBoundingClientRect();
+          setMenu({ x: r.left, y: r.bottom + 4 });
+        }}
+      >
         {node.name}
       </button>
+      {menu && <SlotMenu {...menu} zone={zone} node={node} onClose={() => setMenu(null)} />}
       <span className="module-strip__arrows">
         <button type="button" aria-label="Previous model" title="Previous model in this slot" disabled={options.length < 2} onClick={() => step(-1)}>
           <ChevronIcon dir="up" />

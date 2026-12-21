@@ -20,7 +20,7 @@ const tabs: { id: string; label: string; categories: Category[] }[] = [
 ];
 
 // OpenRig's collections, in place of the reference app's product collections.
-function collectionOf(g: GearInfo): string {
+export function collectionOf(g: GearInfo): string {
   if (g.type === 'nam' || g.type === 'ircab') return 'Captures & IRs';
   return 'OpenRig Core';
 }
