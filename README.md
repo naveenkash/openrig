@@ -22,9 +22,10 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 
 - **Its own gear.** Amps, cabinets, pedals and studio effects, all original designs. Nothing to download.
 - **Other people's gear too.** It plays community [Neural Amp Modeler](https://www.neuralampmodeler.com) captures of real amps and standard cabinet impulse responses.
+- **For practising and playing live.** A looper, an 8-track recorder that can slow a song down, a strobe tuner, and a Live Mode you play from a MIDI pedalboard.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
 
-> **Status: v1.0.** What comes next is content: more gear and more presets. Full documentation of the features is on its way.
+> **Status: v1.0, not yet released as an installer.** For now, [build it from source](#build-from-source). What comes next is content: more gear and more presets.
 
 | Preset Browser | Tuner |
 | --- | --- |
@@ -46,7 +47,7 @@ The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.
 
 ## Install
 
-Download the installer for your system from the [Releases page](https://github.com/naveenkash/openrig/releases).
+There is no installer to download yet: until the first one is on the [Releases page](https://github.com/naveenkash/openrig/releases), [build OpenRig from source](#build-from-source). The steps below are for the installers.
 
 <details open>
 <summary><b>macOS</b> (12 or later, Apple Silicon and Intel)</summary>
@@ -103,7 +104,7 @@ sudo ./install.sh --system # for everyone: /usr/local/lib/vst3, /usr/local/lib/c
    - In the standalone app, click the **Preferences** button at the top right, open **Audio & MIDI**, and choose your interface and its input.
    - In a DAW, put OpenRig on a mono or stereo track with input monitoring on.
 2. **Set your input level.** Play hard and turn the **Input** knob at the bottom left until the meter peaks around −6 dB without reaching the red.
-3. **Tune.** Click the tuner icon at the start of the chain and play a string. Switch the **Tuner** on to mute the output while you tune.
+3. **Tune.** Click the tuner icon at the start of the chain and play a string. Press **Power**, with **Mute** lit, to silence the output while you tune.
 4. **Pick a preset.** Use the arrows next to the preset name, or open the Preset Browser (the folder icon) to filter by style and character. Double-click a preset to load it.
 5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.
 6. **Compare and keep it.**
@@ -135,7 +136,7 @@ You need:
 
 - [CMake](https://cmake.org) 3.25 or later and [Ninja](https://ninja-build.org)
 - a C++20 compiler: Xcode 15+, Visual Studio 2022+, or clang/gcc on Linux
-- [Node.js](https://nodejs.org) 20 or later (for the UI)
+- [Node.js](https://nodejs.org) 22.12 or later (for the UI)
 - on Linux, the JUCE dependencies: `libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libcurl4-openssl-dev libfreetype-dev libfontconfig1-dev`
 
 ```sh
@@ -148,8 +149,22 @@ ctest --test-dir build
 
 - Plugins are written to `build/src/OpenRig_artefacts/<Config>/`. To copy them into your user plugin folders after each build, configure with `-DOPENRIG_COPY_PLUGINS=ON`.
 - To work on the UI in a browser against a mock engine, run `npm ci && npm run dev:ui`.
-- The landing page is in `src/site`: `npm run dev:site`.
 - To load the UI from that dev server inside the real plugin, set `OPENRIG_UI_DEV_URL=http://localhost:5173`.
+- To work on the landing page, run `npm ci && npm run dev:site`.
+
+### Where things are
+
+```text
+src/        the app: the C++ in layers (dsp, engine, gear, presets, recorder, app, plugin) and its interface in ui/
+site/       the landing page, separate from the app
+assets/     factory presets, built into the app
+tests/      C++ tests
+bench/      CPU benchmark
+tools/      openrig_render, for playing a recording through a preset
+scripts/    checks, validation and demo clips
+packaging/  installers
+external/   libraries, as git submodules
+```
 
 <details>
 <summary><b>Validation, benchmark and installers</b></summary>
@@ -196,6 +211,7 @@ OpenRig stands on these open-source projects:
 | [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) | Practice speed and pitch in the recorder | MIT |
 | [nlohmann/json](https://github.com/nlohmann/json) | Presets and settings | MIT |
 | [React](https://github.com/facebook/react) and [Vite](https://github.com/vitejs/vite) | The user interface and its build | MIT |
+| [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) | Styling the interface | MIT |
 | [Inter](https://github.com/rsms/inter) | The interface typeface | OFL-1.1 |
 | [Catch2](https://github.com/catchorg/Catch2) | Tests | BSL-1.0 |
 | [pluginval](https://github.com/Tracktion/pluginval) and [clap-validator](https://github.com/free-audio/clap-validator) | Checking the plugins against the formats | GPL-3.0, MIT |
@@ -208,7 +224,7 @@ Bug reports, presets and new gear are welcome.
 
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) first: it explains how the engine, the gear and the interface fit together.
 - New gear is a C++ block, one catalogue entry and one line describing how it is drawn. `src/gear/stomps/DriveEq.cpp` is a short, complete example.
-- Run the tests before sending a change: `ctest --test-dir build`. Audio code needs a test showing it doesn't allocate on the audio thread.
+- Before sending a change, run `scripts/check.sh` (formatting, structure, lint, types and the interface's tests, in seconds; it needs `npm ci` once and clang-format 21), then `ctest --test-dir build` if you changed C++. Audio code needs a test showing it doesn't allocate on the audio thread.
 - No real gear brand names, and no code, models or artwork from commercial products.
 
 ## Licence
