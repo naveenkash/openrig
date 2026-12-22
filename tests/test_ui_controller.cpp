@@ -180,7 +180,7 @@ TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
     // The amp slot holds one amp.
     CHECK(ui.handle("addGear", {{"zone", "b0.amp"}, {"type", "nam"}})["ok"] == false);
 
-    auto added = ui.handle("addGear", {{"zone", "pre"}, {"type", "nam"}, {"index", 0}});
+    auto added = ui.handle("addGear", {{"zone", "pre"}, {"type", "overdrive"}, {"index", 0}});
     REQUIRE(added["ok"] == true);
     const int id = added["node"].get<int>();
     const auto events = ui.poll();
@@ -335,6 +335,26 @@ TEST_CASE("The window's input and output meters read the sound going in and comi
     std::tie(in, out) = read();
     CHECK(in[0] == 0.0f);
     CHECK(in[1] == 0.0f);
+}
+
+TEST_CASE("A capture, which may be a whole amp, goes in no stomp board", "[ui][di]")
+{
+    OpenRigProcessor proc;
+    test::TestHost host(proc);
+    host.prepare(48000.0, 256);
+    UiController ui(proc);
+    ui.handle("getState", json::object());
+
+    CHECK(ui.handle("addGear", {{"zone", "pre"}, {"type", "nam"}})["ok"] == false);
+    // Nor by swapping a pedal for one, or by moving one in from a rack.
+    const auto pedal = ui.handle("addGear", {{"zone", "pre"}, {"type", "overdrive"}});
+    REQUIRE(pedal["ok"] == true);
+    CHECK(ui.handle("replaceGear", {{"node", pedal["node"]}, {"type", "nam"}})["ok"] == false);
+    const auto inLoop = ui.handle("addGear", {{"zone", "b0.loop"}, {"type", "nam"}});
+    REQUIRE(inLoop["ok"] == true);
+    CHECK(ui.handle("moveGear", {{"node", inLoop["node"]}, {"zone", "pre"}})["ok"] == false);
+    CHECK(proc.rig().zone("pre").size() == 1);
+    CHECK(proc.rig().locate(inLoop["node"].get<int>()).first == "b0.loop");
 }
 
 TEST_CASE("The DI path takes effects but no capture, which may be a whole amp", "[ui][di]")

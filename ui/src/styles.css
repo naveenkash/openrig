@@ -1147,6 +1147,12 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
 }
 .lunchbox.is-target .module-slot__bay { box-shadow: inset 0 0 0 2px rgba(242, 193, 78, 0.6); }
+/* In the Gear View a rack is the whole stage: no room behind it, no shadow to cast, and its spare bays cut off at the stage's edge. */
+.stage[data-rack]::before { background: #060607; }
+.stage[data-rack] .stage__floor { display: none; }
+.lunchbox--fill { overflow: hidden; filter: none; }
+.lunchbox--fill::before { display: none; }
+.module-slot--spare .module--blank { cursor: default; }
 .lunchbox--empty { margin: -150px 0 26px; transform: scale(0.62); transform-origin: 50% 100%; }
 
 .lunchbox__end {

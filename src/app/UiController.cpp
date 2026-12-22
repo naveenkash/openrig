@@ -75,12 +75,14 @@ std::string stringArg(const json& args, const char* key)
 // amp slot, cabinets in the cab slot, effects everywhere else. A rack in a
 // stomp zone becomes a "stomp-in-rack" and the other way round [M 2.4].
 //
-// The DI path is the guitar's own signal beside the amp's, so nothing that
-// may be an amp goes on it: a capture is as often a whole amp as a pedal.
+// A capture is as often a whole amp as a pedal, so it goes where an amp
+// could: the amp slot, or a rack after it (FX loop, rack, master). It stays
+// off the stomp boards, and off the DI path, which is the guitar's own
+// signal beside the amp's.
 bool accepts(engine::ZoneRole role, engine::ZoneStage stage, gear::Category category)
 {
-    if (stage == engine::ZoneStage::Di && category == gear::Category::Capture)
-        return false;
+    const bool effect = category == gear::Category::Stomp || category == gear::Category::Rack ||
+                        category == gear::Category::Utility;
     switch (role)
     {
     case engine::ZoneRole::Amp:
@@ -88,9 +90,9 @@ bool accepts(engine::ZoneRole role, engine::ZoneStage stage, gear::Category cate
     case engine::ZoneRole::Cab:
         return category == gear::Category::Cab;
     case engine::ZoneRole::Stomps:
+        return effect;
     case engine::ZoneRole::Inserts:
-        return category == gear::Category::Stomp || category == gear::Category::Rack ||
-               category == gear::Category::Capture || category == gear::Category::Utility;
+        return effect || (category == gear::Category::Capture && stage != engine::ZoneStage::Di);
     }
     return false;
 }

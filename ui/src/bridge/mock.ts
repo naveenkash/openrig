@@ -1,11 +1,11 @@
 // A stand-in for the C++ backend so the UI runs in a plain browser
 // (`npm run dev`). It mirrors src/app/UiController.cpp closely enough to
 // design and test the UI; it makes no sound.
+import { zoneAccepts } from '../state/dnd';
 import catalog from './catalog.json';
 import type { Backend } from './backend';
 import { MIXER_ID, branchesOf, convertChainType, mixerParams, zonesFor, type RigDoc } from './routing';
 import type {
-  Category,
   ChainType,
   CommandResult,
   GearInfo,
@@ -25,7 +25,6 @@ import type {
   RigSnapshot,
   Session,
   TunerSettings,
-  ZoneRole,
 } from './types';
 
 // The preset file format (src/presets/Preset.h).
@@ -61,13 +60,6 @@ const infoOf = (doc: Partial<PresetInfo>): PresetInfo => ({
 
 type CatalogEntry = GearInfo & { params: Omit<ParamInfo, 'value'>[] };
 const gear = catalog as unknown as CatalogEntry[];
-
-function accepts(role: ZoneRole, stage: string, category: Category): boolean {
-  if (role === 'amp') return category === 'amp' || category === 'capture';
-  if (role === 'cab') return category === 'cab';
-  if (stage === 'di' && category === 'capture') return false;
-  return category !== 'amp' && category !== 'cab';
-}
 
 export function createMockBackend(): Backend {
   const listeners = new Map<string, Set<(payload: unknown) => void>>();
@@ -146,7 +138,7 @@ export function createMockBackend(): Backend {
   const zoneOk = (zone: string, type: string) => {
     const spec = zoneSpecs.find((z) => z.id === zone);
     const g = gear.find((x) => x.type === type);
-    return !!spec && !!g && accepts(spec.role, spec.stage, g.category);
+    return !!spec && !!g && zoneAccepts(spec, g.category);
   };
 
   // A default rig like the plugin's: a crunch amp into a 4x12, plus a few stomps.

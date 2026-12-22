@@ -2,7 +2,7 @@
 // large. Stomps show the whole pedalboard of their zone; racks show the
 // rack they sit in; amps and cabs fill the stage.
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
 import { CaptureAmp, GearFace, Pedal } from '../gear/Faceplates';
@@ -200,36 +200,72 @@ function groupBy(items: GearInfo[]): [string, GearInfo[]][] {
   return [...map.entries()];
 }
 
-// Scales its content to fit, so faceplates keep their proportions in any
-// window size.
+// How the stage's content is placed: its scale, and how far its base is
+// from the bottom of the stage.
+interface Placement {
+  scale: number;
+  bottom: string;
+  rack: boolean;
+}
 const FLOOR = 0.11;
+
+// Gear stands on the floor: its base sits FLOOR of the way up from the
+// bottom, and it scales to fit the space above that.
+function standOnFloor(stage: HTMLElement, content: HTMLElement): Placement | null {
+  const w = content.scrollWidth;
+  const h = content.scrollHeight;
+  if (!w || !h) return null;
+  const scale = Math.min((stage.clientWidth - 40) / w, (stage.clientHeight * (1 - FLOOR) - 28) / h, 1.6);
+  return { scale: Math.max(0.4, scale), bottom: `${FLOOR * 100}%`, rack: false };
+}
+
+// A module rack takes the whole stage, edge to edge, with no room behind
+// it. It is scaled to the stage's height, then widened by as many of its
+// spare blank panels as it takes to reach both sides.
+function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
+  const spare = rack.querySelector<HTMLElement>('.module-slot--spare');
+  const height = rack.offsetHeight;
+  if (!spare || !height) return null;
+  const fitted = spare.offsetLeft; // the rack's own end plate and slots
+  const byHeight = stage.clientHeight / height;
+  const spares = Math.max(0, Math.ceil((stage.clientWidth / byHeight - fitted) / spare.offsetWidth));
+  const width = fitted + spares * spare.offsetWidth;
+  rack.style.width = `${width}px`;
+  const scale = stage.clientWidth / width;
+  return { scale, bottom: `${(stage.clientHeight - height * scale) / 2}px`, rack: true };
+}
+
+// Scales its content to fit, so faceplates keep their proportions in any
+// window size. The placement is written straight to the elements: it is
+// measured from them, and a rack's width has to change in the same step
+// as its scale.
 function Stage({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
-  useLayoutEffect(() => {
-    const o = outer.current;
-    const i = inner.current;
-    if (!o || !i) return;
-    const fit = () => {
-      const w = i.scrollWidth;
-      const h = i.scrollHeight;
-      if (!w || !h) return;
-      // Gear stands on the floor: its base sits FLOOR of the way up from
-      // the bottom, and it scales to fit the space above that.
-      const s = Math.min((o.clientWidth - 40) / w, (o.clientHeight * (1 - FLOOR) - 28) / h, 1.6);
-      setScale(Math.max(0.4, s));
-    };
-    const ro = new ResizeObserver(fit);
-    ro.observe(o);
-    ro.observe(i);
-    fit();
-    return () => ro.disconnect();
+  const fit = useCallback(() => {
+    const stage = outer.current;
+    const content = inner.current;
+    if (!stage || !content) return;
+    const rack = content.querySelector<HTMLElement>('.lunchbox--fill');
+    const placed = rack ? fillWithRack(stage, rack) : standOnFloor(stage, content);
+    if (!placed) return;
+    stage.toggleAttribute('data-rack', placed.rack);
+    content.style.bottom = placed.bottom;
+    content.style.transform = `translateX(-50%) scale(${placed.scale})`;
   }, []);
+  // After every render as well as on a resize: a rack is held at a set
+  // width, so gear going in or out of it does not change the content's size.
+  useLayoutEffect(fit);
+  useLayoutEffect(() => {
+    const resized = new ResizeObserver(fit);
+    if (outer.current) resized.observe(outer.current);
+    if (inner.current) resized.observe(inner.current);
+    return () => resized.disconnect();
+  }, [fit]);
   return (
     <div className="stage" ref={outer}>
       <div className="stage__floor" />
-      <div className="stage__content" ref={inner} style={{ bottom: `${FLOOR * 100}%`, transform: `translateX(-50%) scale(${scale})` }}>
+      <div className="stage__content" ref={inner}>
         {children}
       </div>
     </div>
@@ -288,6 +324,20 @@ const isControl = (t: EventTarget | null) =>
 // The Stomp View and rack: every unit of a zone side by side. Drag units to
 // reorder, drop gear on a unit to replace it or on the board to add it, and
 // open a unit's menu from its name.
+// A rack bay with nothing fitted. One of the zone's own slots takes gear;
+// a spare is only there to carry the frame to the edge of the stage.
+const SPARE_BAYS = 12;
+function EmptySlot({ armed, onPick, spare }: { armed?: boolean; onPick?: () => void; spare?: boolean }) {
+  return (
+    <div className={`module-slot${spare ? ' module-slot--spare' : ''}`} aria-hidden={spare}>
+      <div className="module-slot__bay">
+        <BlankPanel armed={armed} onPick={onPick} />
+      </div>
+      <div className="module-strip module-strip--empty" />
+    </div>
+  );
+}
+
 function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: ZoneInfo; units: NodeInfo[]; asRack: boolean }) {
   const rig = useRig();
   const drag = useDrag();
@@ -426,7 +476,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
 
   if (asRack)
     return (
-      <div className={`lunchbox${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
+      <div className={`lunchbox lunchbox--fill${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
         <RackEnd zone={zone} units={units} />
         {units.map((n, i) =>
           slot(
@@ -444,12 +494,11 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
           ),
         )}
         {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
-          <div key={`blank-${i}`} className="module-slot">
-            <div className="module-slot__bay">
-              <BlankPanel armed={accepts && !full} onPick={() => rig.select({ kind: 'zone', zone: zone.id })} />
-            </div>
-            <div className="module-strip module-strip--empty" />
-          </div>
+          <EmptySlot key={`blank-${i}`} armed={accepts && !full} onPick={() => rig.select({ kind: 'zone', zone: zone.id })} />
+        ))}
+        {/* Closed bays past the rack's own slots; the stage shows as many as reach its edge. */}
+        {Array.from({ length: SPARE_BAYS }, (_, i) => (
+          <EmptySlot key={`spare-${i}`} spare />
         ))}
         {contextMenu}
       </div>

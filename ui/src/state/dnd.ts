@@ -4,9 +4,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Category } from '../bridge/types';
 
-export type DragItem =
-  | { kind: 'gear'; type: string; category: Category }
-  | { kind: 'node'; id: number; category: Category; fromZone: string };
+export type DragItem = { kind: 'gear'; type: string; category: Category } | { kind: 'node'; id: number; category: Category; fromZone: string };
 
 let current: DragItem | null = null;
 let dropped = false;
@@ -48,10 +46,11 @@ export function useDrag(): DragItem | null {
 }
 
 // Which gear a zone takes; mirrors accepts() in src/app/UiController.cpp.
-// The DI path is the guitar's own signal, so no amp goes on it, captured or not.
+// A capture may be a whole amp, so it goes in the amp slot or a rack after it:
+// not on a stomp board, and not on the DI path, which is the guitar's own signal.
 export function zoneAccepts(zone: { role: string; stage: string }, category: Category): boolean {
   if (zone.role === 'amp') return category === 'amp' || category === 'capture';
   if (zone.role === 'cab') return category === 'cab';
-  if (zone.stage === 'di' && category === 'capture') return false;
+  if (category === 'capture') return zone.role === 'inserts' && zone.stage !== 'di';
   return category !== 'amp' && category !== 'cab';
 }
