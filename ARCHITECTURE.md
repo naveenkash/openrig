@@ -214,7 +214,7 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 
 ## Tools and packaging
 
-- **openrig_render** (`tools/render/`): plays a WAV/AIFF/FLAC/OGG DI, or a synthesised performance (`DemoDi.cpp`: Karplus-Strong strings with pick and pickup position, palm mutes, bends and vibrato), through a preset, offline. It runs the real processor at 256-sample blocks and writes WAV, FLAC or OGG. `scripts/make-demos.sh` renders `media/audio/`, and ctest's `render_demo` checks that a factory preset comes out audible and finite.
+- **openrig_render** (`tools/render/`): plays a WAV/AIFF/FLAC/OGG DI, or a synthesised performance (`DemoDi.cpp`: Karplus-Strong strings with pick and pickup position, palm mutes, bends and vibrato), through a preset, offline. It runs the real processor at 256-sample blocks and writes WAV, FLAC or OGG. `scripts/make-demos.sh` makes the landing page's clips (`site/public/audio/`), which the README links to as well, from the dry recordings in `media/audio/`, and ctest's `render_demo` checks that a factory preset comes out audible and finite.
 - **Installers**:
   - macOS: `packaging/macos/make-pkg.sh` builds one productbuild package with a choice per format. It ad-hoc signs the bundles unless `OPENRIG_CODESIGN_IDENTITY` and `OPENRIG_SIGN_IDENTITY` are set.
   - Windows: `packaging/windows/OpenRig.iss` (Inno Setup) installs VST3 and CLAP into Common Files and checks for the WebView2 runtime.

@@ -1,5 +1,5 @@
 # openrig_render: offline rendering of a DI through a preset (and the
-# demo clips in media/audio, via scripts/make-demos.sh).
+# demo clips in site/public/audio, via scripts/make-demos.sh).
 set(OPENRIG_RENDER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/Main.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/DemoDi.cpp")

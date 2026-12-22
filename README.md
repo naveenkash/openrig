@@ -33,15 +33,20 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 
 ## Listen
 
-A real electric guitar, played by a professional guitarist and recorded dry, run through five factory presets with `openrig_render` (see [Demo clips](#demo-clips)). Nothing else was done to the sound.
+A real electric guitar, played by a professional guitarist and recorded dry, then run through OpenRig with `openrig_render` (see [Demo clips](#demo-clips)). These are the clips on the landing page. The only other change is that every clip is set to the same loudness, so you compare the sound and not the volume.
 
-| Preset | Through OpenRig | The dry guitar |
-| --- | --- | --- |
-| Glass Clean | [glass-clean.ogg](media/audio/glass-clean.ogg) | [di-clean.flac](media/audio/di-clean.flac) |
-| Amber Crunch | [amber-crunch.ogg](media/audio/amber-crunch.ogg) | [di-crunch.flac](media/audio/di-crunch.flac) |
-| Iron Rhythm | [iron-rhythm.ogg](media/audio/iron-rhythm.ogg) | [di-riff.flac](media/audio/di-riff.flac) |
-| Molten Solo | [molten-solo.ogg](media/audio/molten-solo.ogg) | [di-lead.flac](media/audio/di-lead.flac) |
-| Night Swells | [night-swells.ogg](media/audio/night-swells.ogg) | [di-ambient.flac](media/audio/di-ambient.flac) |
+| Preset | Through OpenRig | The dry guitar | Try it |
+| --- | --- | --- | --- |
+| Amber Crunch: straight into a 4x12 | [listen](site/public/audio/amber-crunch-rig.mp3) | [listen](site/public/audio/amber-crunch-dry.mp3) | factory preset |
+| Tape Slap: twang, one quick repeat | [listen](site/public/audio/tape-slap-rig.mp3) | [listen](site/public/audio/tape-slap-dry.mp3) | [preset](site/public/presets/tape-slap.openrig) |
+| Velvet Tremolo: clean, slow pulse | [listen](site/public/audio/velvet-tremolo-rig.mp3) | [listen](site/public/audio/velvet-tremolo-dry.mp3) | [preset](site/public/presets/velvet-tremolo.openrig) |
+| Sunday Rotary: a spinning speaker | [listen](site/public/audio/sunday-rotary-rig.mp3) | [listen](site/public/audio/sunday-rotary-dry.mp3) | [preset](site/public/presets/sunday-rotary.openrig) |
+| Jet Stream: crunch through a phaser | [listen](site/public/audio/jet-stream-rig.mp3) | [listen](site/public/audio/jet-stream-dry.mp3) | [preset](site/public/presets/jet-stream.openrig) |
+| Black Iron: two high-gain amps, wide | [listen](site/public/audio/black-iron-rig.mp3) | [listen](site/public/audio/black-iron-dry.mp3) | [preset](site/public/presets/black-iron.openrig) |
+| Last Encore: lead, stereo delay | [listen](site/public/audio/last-encore-rig.mp3) | [listen](site/public/audio/last-encore-dry.mp3) | [preset](site/public/presets/last-encore.openrig) |
+| Northern Lights: clean into shimmer | [listen](site/public/audio/northern-lights-rig.mp3) | [listen](site/public/audio/northern-lights-dry.mp3) | [preset](site/public/presets/northern-lights.openrig) |
+
+To try a preset, download its file and choose **Import** in the Preset Browser.
 
 The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.org/records/14963133) (Pedroza, Abreu, Corey and Roman, ICASSP 2025), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut to length, faded, set to a common level and made mono; the playing is theirs.
 
@@ -196,7 +201,7 @@ build/tools/render/openrig_render --preset my-tone.openrig --demo auto --output 
 
 - `--input` takes WAV, AIFF, FLAC or OGG. `--demo` uses a synthesised performance instead (`rock`, `clean`, `lead`, `bass`, or `auto` to match the preset's tags).
 - The output format follows the extension: `.wav`, `.flac` or `.ogg`.
-- `scripts/make-demos.sh` renders the clips in `media/audio/` again from the dry recordings there.
+- `scripts/make-demos.sh` makes the clips above again, in `site/public/audio/`, from the dry recordings in `media/audio/`. It needs ffmpeg.
 
 ## Built with
 
