@@ -7,7 +7,7 @@ import { ChoiceSelector, ParamControl, ToggleSwitch } from '../components/Contro
 import { Fader } from '../components/Fader';
 import { formatValue } from '../components/paramMath';
 import { useRig } from '../state/rig';
-import { styleFor, UnitName } from './Faceplates';
+import { styleFor, UnitName } from './faceParts';
 import { lookFor } from './looks';
 import { moduleLayout } from './moduleLayout';
 

@@ -3,7 +3,7 @@
 import { btnClass, iconBtnClass, modalMessageClass } from '../ui/classes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { CloseIcon } from '../views/icons';
+import { CloseIcon } from './icons';
 
 export function Modal({
   title,

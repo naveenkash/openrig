@@ -3,11 +3,13 @@
 // rack they sit in; amps and cabs fill the stage. A unit that shows only its
 // picture there opens over it for editing.
 import { btnClass, iconBtnClass } from '../ui/classes';
-import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
+import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from '../components/icons';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
-import { CaptureAmp, GearFace, Pedal } from '../gear/Faceplates';
+import { CaptureAmp } from '../gear/AmpHead';
+import { GearFace } from '../gear/Cabinet';
+import { Pedal } from '../gear/Pedal';
 import { BlankPanel, CarrierModule, OpenBay, RackEnd } from '../gear/ModuleRack';
 import { isRackUnit, RackModule } from '../gear/RackModule';
 import { RackPedal } from '../gear/RackPedal';

@@ -373,7 +373,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-head { position: relative; width: 880px; color: var(--ink); padding-top: 26px; }
 .amp-head.is-selected .amp-head__box { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35); }
 .amp-head__grille .unit-name { gap: 10px; }
-/* One SVG (Faceplates.tsx): its bottom edge is the amp's top edge. */
+/* One SVG (AmpHead.tsx): its bottom edge is the amp's top edge. */
 .amp-head__handle {
   position: absolute; left: 50%; top: 0; width: 236px; height: 26px; transform: translateX(-50%); overflow: visible; display: block;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));

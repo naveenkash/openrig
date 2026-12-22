@@ -38,7 +38,7 @@ import {
 } from '../state/midi';
 import { useRig } from '../state/rig';
 import { usePresetList } from '../state/usePresetList';
-import { ChevronIcon, LearnIcon, PlusIcon, TrashIcon } from './icons';
+import { ChevronIcon, LearnIcon, PlusIcon, TrashIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
 
 type Tab = MidiScope | 'programs' | 'automation';

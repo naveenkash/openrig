@@ -34,7 +34,7 @@ import { useMeters } from '../state/meters';
 import { midi, useMidi } from '../state/midi';
 import { setMode as setAppMode } from '../state/mode';
 import { TunerDisplay } from './TunerView';
-import { ControllerIcon, LearnIcon, PlusIcon } from './icons';
+import { ControllerIcon, LearnIcon, PlusIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
 
 const LIVE_TIPS: Record<string, string> = {

@@ -102,7 +102,7 @@ export function createMockBackend(): Backend {
       group: g.group,
       bypass: false,
       params: g.params.map((p) => ({ ...p, value: p.default })),
-      status: { ...(g.traits ?? {}) },
+      status: { ...g.traits },
     };
     nodes.set(node.id, node);
     return node;
@@ -876,7 +876,7 @@ export function createMockBackend(): Backend {
     for (const key of ['metronome', 'metronomeMute'] as const) if (typeof a[key] === 'boolean') looper[key] = a[key] as boolean;
     if (a.stopMode === 'sudden' || a.stopMode === 'atEnd') looper.stopMode = a.stopMode;
     const all = JSON.parse(localStorage.getItem('openrig.settings') ?? '{}');
-    all.looper = { ...(all.looper ?? {}), ...a };
+    all.looper = { ...all.looper, ...a };
     localStorage.setItem('openrig.settings', JSON.stringify(all));
     return { ok: true, looper: structuredClone(looper) };
   };

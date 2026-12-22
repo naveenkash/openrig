@@ -8,7 +8,7 @@ import { backend } from '../bridge/backend';
 import type { NodeInfo } from '../bridge/types';
 import type { MenuItem } from './ContextMenu';
 import { Modal } from './Modal';
-import { SaveIcon, TrashIcon } from '../views/icons';
+import { SaveIcon, TrashIcon } from './icons';
 
 interface Store {
   clipboardType: string; // the model whose settings were copied

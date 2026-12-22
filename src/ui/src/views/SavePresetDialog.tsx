@@ -8,7 +8,7 @@ import type { PresetInfo, TagVocabulary } from '../bridge/types';
 import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
-import { SaveIcon } from './icons';
+import { SaveIcon } from '../components/icons';
 
 export function SavePresetDialog({ title, vocabulary, onClose }: { title: string; vocabulary: TagVocabulary; onClose: () => void }) {
   const rig = useRig();

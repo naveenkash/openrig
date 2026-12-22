@@ -4,7 +4,7 @@
 import { btnClass, prefsSwitchClass } from '../ui/classes';
 import { useEffect, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
-import { SlidersIcon, VolumeIcon } from './icons';
+import { SlidersIcon, VolumeIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
 
 export interface AudioState {

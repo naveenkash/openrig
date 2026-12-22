@@ -7,7 +7,7 @@ import type { NodeInfo, ZoneInfo } from '../bridge/types';
 import { Led, Rocker } from '../components/Controls';
 import { useRig } from '../state/rig';
 import { BayBoard } from './BayBoard';
-import { UnitName } from './Faceplates';
+import { UnitName } from './faceParts';
 import { GearPicture } from './GearPicture';
 import { ModuleScrews, type ModuleProps } from './RackModule';
 

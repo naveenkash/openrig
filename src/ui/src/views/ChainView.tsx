@@ -31,6 +31,7 @@ export function ChainView() {
   const rig = useRig();
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const midiState = useMidi();
+  const clipboardType = useModelClipboard();
   if (!rig.rig) return <div className={`chain ${chainClass}`} />;
   const snapshot = rig.rig;
   const type = snapshot.chainType;
@@ -46,7 +47,6 @@ export function ChainView() {
   const diAfter = (mixer?.params.find((p) => p.id === 'di.tap')?.value ?? 0) >= 0.5;
   const diOn = (mixer?.params.find((p) => p.id === 'di.mute')?.value ?? 1) < 0.5;
 
-  const clipboardType = useModelClipboard();
   const openMenu: OpenMenu = (e, items) => {
     e.preventDefault();
     setMenu({ x: e.clientX, y: e.clientY, items });

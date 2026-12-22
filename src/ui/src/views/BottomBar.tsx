@@ -1,7 +1,7 @@
 // Bottom bar (the reference app's Bottom Bar): input trim and meter, MIDI light,
 // quick tuner, tempo, output level and meter.
 import { btnClass, tempoValueClass } from '../ui/classes';
-import { TempoIcon, TuningForkIcon } from './icons';
+import { TempoIcon, TuningForkIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { backend } from '../bridge/backend';
 import { Knob } from '../components/Knob';

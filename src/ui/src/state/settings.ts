@@ -32,7 +32,7 @@ export function useSetting<T>(key: string, fallback: T): [T, (value: T) => void]
   }, [key]);
   const update = useCallback(
     (next: T) => {
-      cache = { ...(cache ?? {}), [key]: next };
+      cache = { ...cache, [key]: next };
       for (const l of listeners) l(cache);
       void backend.invoke('setSetting', { key, value: next });
     },

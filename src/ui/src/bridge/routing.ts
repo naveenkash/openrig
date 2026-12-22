@@ -131,7 +131,7 @@ export function convertChainType(from: RigDoc, to: ChainType): RigDoc {
   put('di', list('di'));
   put('master', [...list('master'), ...rackSpill]);
 
-  const params = { ...(from.mixer?.params ?? {}) };
+  const params = { ...from.mixer?.params };
   if (to === 'parallel' && source !== 'parallel') Object.assign(params, { 'a.pan': -100, 'b.pan': 100 });
   else if (to !== 'parallel' && source === 'parallel') Object.assign(params, { 'a.pan': 0, 'b.pan': 0 });
   return { chainType: to, zones, mixer: { params } };

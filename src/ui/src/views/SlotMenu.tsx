@@ -32,7 +32,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
     main.sort((a, b) => a.label.localeCompare(b.label));
     const stomps = fits.filter((g) => g.category === 'stomp').sort((a, b) => a.name.localeCompare(b.name));
     return { main, stomps: stomps.length ? [{ label: 'Stomps', items: stomps }] : [] };
-  }, [rig.gear, zone.role, sortBy]);
+  }, [rig.gear, zone, sortBy]);
 
   useEffect(() => {
     const close = (e: Event) => {

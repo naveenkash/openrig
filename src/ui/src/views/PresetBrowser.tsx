@@ -33,7 +33,7 @@ import {
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import type { PresetList } from '../state/usePresetList';
-import { CloseIcon, ExportIcon, FolderIcon, ImportIcon, StarIcon } from './icons';
+import { CloseIcon, ExportIcon, FolderIcon, ImportIcon, StarIcon } from '../components/icons';
 
 const columns: { key: SortKey; label: string }[] = [
   { key: 'name', label: 'Name' },

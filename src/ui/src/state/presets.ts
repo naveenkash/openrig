@@ -48,18 +48,7 @@ export const noTags = (): Record<TagCategory, string[]> => ({ instrument: [], st
 function matchesQuery(p: PresetSummary, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
-  const text = [
-    p.name,
-    p.description,
-    p.author,
-    p.tags.instrument,
-    ...p.tags.style,
-    ...p.tags.character,
-    ...p.tags.other,
-    ...p.gear,
-  ]
-    .join(' ')
-    .toLowerCase();
+  const text = [p.name, p.description, p.author, p.tags.instrument, ...p.tags.style, ...p.tags.character, ...p.tags.other, ...p.gear].join(' ').toLowerCase();
   return words.every((w) => text.includes(w));
 }
 

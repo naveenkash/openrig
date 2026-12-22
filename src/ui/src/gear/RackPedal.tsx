@@ -3,7 +3,8 @@
 // off, the other opens the real panel.
 import { Footswitch, Led } from '../components/Controls';
 import { useRig } from '../state/rig';
-import { PedalLeads, UnitName } from './Faceplates';
+import { UnitName } from './faceParts';
+import { PedalLeads } from './Pedal';
 import { GearPicture } from './GearPicture';
 import type { ModuleProps } from './RackModule';
 

@@ -19,7 +19,7 @@ import { endDrag, startDrag, zoneAccepts } from '../state/dnd';
 import { StillRig, useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { CabParts, type CabPart } from './CabParts';
-import { AmpIcon, PedalIcon, RackIcon, SpeakerIcon } from './icons';
+import { AmpIcon, PedalIcon, RackIcon, SpeakerIcon } from '../components/icons';
 
 const tabs: { id: string; label: string; categories: Category[] }[] = [
   { id: 'stomps', label: 'Stomps', categories: ['stomp'] },

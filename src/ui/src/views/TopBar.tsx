@@ -27,7 +27,7 @@ import {
   SaveIcon,
   TrashIcon,
   UndoIcon,
-} from './icons';
+} from '../components/icons';
 import { Preferences } from './Preferences';
 import { SavePresetDialog } from './SavePresetDialog';
 

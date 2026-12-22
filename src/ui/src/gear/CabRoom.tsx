@@ -8,7 +8,7 @@ import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ToggleSwitch } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { useRig } from '../state/rig';
-import { CabBox } from './Faceplates';
+import { CabBox } from './CabBox';
 import { coneGains, geometryOf } from './cabGeometry';
 import { SPEAKER_MIME, speakerDrag } from './cabParts';
 import { RoomArt, SpeakerArt } from './CabArt';
