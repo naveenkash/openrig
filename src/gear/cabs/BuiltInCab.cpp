@@ -228,13 +228,12 @@ struct BuiltInCabBlock::Taps
     }
 };
 
-BuiltInCabBlock::BuiltInCabBlock(engine::Services services, std::string gearType, dsp::CabDesign design)
-    : IrCabBlock(services, std::move(gearType), cabRoomParams(design)), cab(design),
-      roomCache(std::make_shared<RoomCache>())
+BuiltInCabBlock::BuiltInCabBlock(engine::Services s, std::string gearType, dsp::CabDesign design)
+    : IrCabBlock(s, std::move(gearType), cabRoomParams(design)), cab(design), roomCache(std::make_shared<RoomCache>())
 {
     firstParam = params().indexOf("mic1.model");
-    if (services.convolutionQueue != nullptr)
-        taps = std::make_shared<Taps>(*services.convolutionQueue);
+    if (s.convolutionQueue != nullptr)
+        taps = std::make_shared<Taps>(*s.convolutionQueue);
 }
 
 BuiltInCabBlock::~BuiltInCabBlock() = default;

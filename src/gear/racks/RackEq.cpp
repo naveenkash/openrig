@@ -76,9 +76,9 @@ void ParametricEq::process(float* const* io, int numChannels, int numSamples) no
     if (now != last)
     {
         last = now;
-        const auto set = [&](int stage, Type type, float hz, float q, float gain = 0.0f) {
+        const auto set = [&](int stage, Type shape, float hz, float q, float gain = 0.0f) {
             for (auto& b : filters[static_cast<std::size_t>(stage)])
-                b.set(type, sampleRate, std::min<double>(hz, sampleRate * 0.45), q, gain);
+                b.set(shape, sampleRate, std::min<double>(hz, sampleRate * 0.45), q, gain);
         };
         active[0] = now[LowCut] > 20.5f;
         set(0, Type::HighPass, now[LowCut], 0.707f);
@@ -196,10 +196,10 @@ void ProgramEq::process(float* const* io, int numChannels, int numSamples) noexc
         const float fa =
             std::min<float>(attenHz[static_cast<std::size_t>(std::clamp(params().getInt(AttenFreq), 0, 2))],
                             static_cast<float>(sampleRate * 0.45));
-        const auto set = [&](int stage, Type type, float hz, float q, float gain) {
+        const auto set = [&](int stage, Type shape, float hz, float q, float gain) {
             active[static_cast<std::size_t>(stage)] = std::abs(gain) > 0.01f;
             for (auto& b : filters[static_cast<std::size_t>(stage)])
-                b.set(type, sampleRate, std::min<double>(hz, sampleRate * 0.45), q, gain);
+                b.set(shape, sampleRate, std::min<double>(hz, sampleRate * 0.45), q, gain);
         };
         // The boost is a broad shelf; the cut a wide dip a little above it,
         // so using both lifts the deep lows and scoops the low-mids.
@@ -252,7 +252,7 @@ void MultiFilter::reset() noexcept
 
 void MultiFilter::process(float* const* io, int numChannels, int numSamples) noexcept
 {
-    const int type = params().getInt(Type);
+    const int shape = params().getInt(Type);
     const int mod = params().getInt(Modulation);
     const double cutoff = params().get(Cutoff);
     const double q = 0.6 * std::exp2(params().get(Resonance) * 0.45);
@@ -286,7 +286,7 @@ void MultiFilter::process(float* const* io, int numChannels, int numSamples) noe
             {
                 const float x = io[ch][i];
                 const auto o = filters[static_cast<std::size_t>(ch)].process(x);
-                const float y = type == 0 ? o.low : type == 1 ? o.band : type == 2 ? o.high : o.low + o.high;
+                const float y = shape == 0 ? o.low : shape == 1 ? o.band : shape == 2 ? o.high : o.low + o.high;
                 io[ch][i] = x + m * (y - x);
             }
         }

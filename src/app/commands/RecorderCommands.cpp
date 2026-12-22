@@ -334,9 +334,9 @@ json RecorderCommands::bounce(const json& args)
                     [this, mix = std::move(mix), rate, bits](const std::string& path) {
                         if (path.empty())
                             return;
-                        std::string error;
-                        if (!writeAudioFile(juce::File(juce::String(path)), mix, rate, bits, error))
-                            ctx.pendingError = error;
+                        std::string problem;
+                        if (!writeAudioFile(juce::File(juce::String(path)), mix, rate, bits, problem))
+                            ctx.pendingError = problem;
                     });
     return ok();
 }

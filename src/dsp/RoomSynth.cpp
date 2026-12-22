@@ -88,12 +88,12 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
         const auto& mic = mics[static_cast<std::size_t>(ch)];
         float* out = ir.getWritePointer(ch);
         const auto images = [&](double size, double s) {
-            std::vector<std::pair<double, int>> list; // offset from the mic axis value, reflections
+            std::vector<std::pair<double, int>> found; // offset from the mic axis value, reflections
             const int k = static_cast<int>(std::ceil(reach / (2.0 * size))) + 1;
             for (int m = -k; m <= k; ++m)
                 for (int q = 0; q <= 1; ++q)
-                    list.emplace_back((1 - 2 * q) * s + 2.0 * m * size, std::abs(m - q) + std::abs(m));
-            return list;
+                    found.emplace_back((1 - 2 * q) * s + 2.0 * m * size, std::abs(m - q) + std::abs(m));
+            return found;
         };
         const auto xs = images(room.width, source.x), ys = images(room.length, source.y),
                    zs = images(room.height, source.z);

@@ -652,7 +652,7 @@ class Tape
 public:
     void prepare(int samples);
     void clear() noexcept;
-    int capacity() const noexcept { return mask - 1; }
+    int capacity() const noexcept { return static_cast<int>(mask - 1); }
     // How much has been recorded since it was cleared, up to what it holds.
     int recorded() const noexcept { return static_cast<int>(std::min<std::int64_t>(written, capacity())); }
     void push(float left, float right) noexcept

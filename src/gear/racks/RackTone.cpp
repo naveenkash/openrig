@@ -167,7 +167,7 @@ void Saturator::process(float* const* io, int numChannels, int numSamples) noexc
 {
     if (oversampling == nullptr)
         return;
-    const int chans = std::min(numChannels, 2), type = params().getInt(Type);
+    const int chans = std::min(numChannels, 2), curve = params().getInt(Type);
     drive.setTarget(dsp::dbToGain(params().get(Drive)));
     output.setTarget(dsp::dbToGain(params().get(Output)));
     mix.setTarget(params().get(Mix) * 0.01f);
@@ -185,7 +185,7 @@ void Saturator::process(float* const* io, int numChannels, int numSamples) noexc
         for (std::size_t i = 0; i < up.getNumSamples(); ++i)
         {
             const float g = drive.next();
-            d[i] = saturate(type, g * d[i]) / std::pow(g, 0.6f); // more drive, not much louder
+            d[i] = saturate(curve, g * d[i]) / std::pow(g, 0.6f); // more drive, not much louder
         }
     }
     oversampling->processSamplesDown(block);

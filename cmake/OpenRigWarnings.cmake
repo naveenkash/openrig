@@ -11,7 +11,8 @@ function(openrig_strict_sources)
     if(MSVC)
         # C4324: padding after alignas is what the lock-free queues ask for.
         # C4996: std::getenv is fine here.
-        set(flags /W4 /wd4324 /wd4996)
+        # C4100: unused parameters are allowed on the other compilers too.
+        set(flags /W4 /wd4100 /wd4324 /wd4996)
         if(OPENRIG_WERROR)
             list(APPEND flags /WX)
         endif()
@@ -21,6 +22,8 @@ function(openrig_strict_sources)
             # GCC's -Wshadow also covers members; this
             # makes Clang as strict, so a Mac build catches what Linux would.
             list(APPEND flags -Wshadow-field-in-constructor -Wshadow-field)
+            # As MSVC's C4244.
+            list(APPEND flags -Wshorten-64-to-32)
         endif()
         # Naming some fields of a struct and leaving the rest at their
         # defaults is the point of designated initialisers.
