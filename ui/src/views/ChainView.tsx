@@ -506,9 +506,9 @@ function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onM
   );
 }
 
-// The room a block's picture has on the chain strip. An amp head or a rack unit is long and low, so it gets more width.
+// The room a block's picture has on the chain strip. An amp head is long and low, so it gets more width.
 const THUMB = { width: 92, height: 58 };
-const LONG_THUMB = { width: 128, height: 58 };
+const AMP_THUMB = { width: 128, height: 58 };
 
 function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (e: React.MouseEvent, n: NodeInfo) => void }) {
   const rig = useRig();
@@ -535,7 +535,7 @@ function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (
       }}
     >
       <span className="thumb__body">
-        <GearPicture node={node} {...(look.shape === 'amp' || look.shape === 'rack' ? LONG_THUMB : THUMB)} />
+        <GearPicture node={node} {...(look.shape === 'amp' ? AMP_THUMB : THUMB)} />
         {node.bypass && <span className="thumb__off">OFF</span>}
       </span>
       <span className="thumb__name">{node.name}</span>

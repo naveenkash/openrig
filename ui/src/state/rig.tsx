@@ -182,7 +182,10 @@ export function RigProvider({ children }: { children: ReactNode }) {
         return r;
       },
       async replaceGear(node, type) {
+        // The picture of the rig without the old block may come before the answer that names the new one.
+        awaited.current = node;
         const r = await run('replaceGear', { node, type });
+        if (!r.ok) awaited.current = null;
         if (r.ok && typeof r.node === 'number') {
           awaited.current = r.node;
           select({ kind: 'node', id: r.node });

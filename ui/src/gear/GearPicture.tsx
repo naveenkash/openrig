@@ -4,8 +4,9 @@
 import { memo } from 'react';
 import type { GearInfo, NodeInfo } from '../bridge/types';
 import { FitInside } from '../components/FitInside';
-import { AmpHead, CabBox, CaptureAmp, Pedal, RackUnit } from './Faceplates';
+import { AmpHead, CabBox, CaptureAmp, Pedal } from './Faceplates';
 import { lookFor } from './looks';
+import { RackModule } from './RackModule';
 
 function Faceplate({ node }: { node: NodeInfo }) {
   if (node.type === 'nam') return <CaptureAmp node={node} />;
@@ -15,7 +16,7 @@ function Faceplate({ node }: { node: NodeInfo }) {
     case 'cab':
       return <CabBox node={node} />;
     case 'rack':
-      return <RackUnit node={node} />;
+      return <RackModule node={node} />;
     case 'pedal':
       return <Pedal node={node} />;
   }

@@ -1,13 +1,15 @@
 // The Gear View (top half of the reference app's split screen): the selected item,
 // large. Stomps show the whole pedalboard of their zone; racks show the
-// rack they sit in; amps and cabs fill the stage.
+// rack they sit in; amps and cabs fill the stage. A unit that shows only its
+// picture there opens over it for editing.
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
-import { CaptureAmp, GearFace, Pedal, RackUnit } from '../gear/Faceplates';
-import { lookFor } from '../gear/looks';
-import { BlankPanel, CarrierModule, RackEnd } from '../gear/ModuleRack';
+import { CaptureAmp, GearFace, Pedal } from '../gear/Faceplates';
+import { BlankPanel, CarrierModule, OpenBay, RackEnd } from '../gear/ModuleRack';
+import { isRackUnit, RackModule } from '../gear/RackModule';
+import { RackPedal } from '../gear/RackPedal';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
@@ -16,13 +18,33 @@ import { MidiNode, midiMenuItems } from '../components/MidiLearn';
 import { useMidi } from '../state/midi';
 import { useRig } from '../state/rig';
 import { Meter } from './BottomBar';
+import { EditOverlay } from './EditOverlay';
 import { MixerView } from './MixerView';
 import { SlotMenu } from './SlotMenu';
 import { TunerView } from './TunerView';
 import { Dropdown } from '../components/Dropdown';
 
+// The slot whose unit is open for editing. A slot and not a unit, so that
+// stepping to the next model leaves it open on that one.
+interface Slot {
+  zone: string;
+  index: number;
+}
+
 export function GearView() {
   const rig = useRig();
+  const [editing, setEditing] = useState<Slot | null>(null);
+  // It closes when anything else is selected.
+  useEffect(() => {
+    if (!editing || !rig.rig) return;
+    const sel = rig.selection;
+    if (sel.kind === 'node') {
+      const zone = rig.rig.zones.find((z) => z.nodes.includes(sel.id));
+      if (!zone) return; // just added: the engine's next picture of the rig will have it
+      if (zone.id === editing.zone && zone.nodes[editing.index] === sel.id) return;
+    }
+    setEditing(null);
+  }, [editing, rig.rig, rig.selection]);
   if (!rig.rig) return <div className="gear-view" />;
   const sel = rig.selection;
 
@@ -33,13 +55,15 @@ export function GearView() {
     const zone = rig.rig.zones.find((z) => z.nodes.includes(sel.id));
     if (node && zone) {
       title = node.name;
-      content = <NodeStage node={node} zone={zone} />;
+      content = <NodeStage node={node} zone={zone} editing={editing} onEditing={setEditing} />;
     }
   } else if (sel.kind === 'zone') {
     const zone = rig.rig.zones.find((z) => z.id === sel.zone);
     if (zone) {
       title = zone.label;
-      content = <EmptyZone zone={zone} />;
+      // An empty rack is still a rack, its bays open; anywhere else shows what can go in.
+      content =
+        zone.role === 'inserts' ? <Board zone={zone} units={unitsOf(rig, zone)} asRack editing={null} onEditing={setEditing} /> : <EmptyZone zone={zone} />;
     }
   } else if (sel.kind === 'tuner') {
     title = 'Tuner';
@@ -206,7 +230,7 @@ function groupBy(items: GearInfo[]): [string, GearInfo[]][] {
 interface Placement {
   scale: number;
   bottom: string;
-  rack: boolean;
+  scene: 'room' | 'rack' | 'board';
 }
 const FLOOR = 0.11;
 
@@ -217,7 +241,7 @@ function standOnFloor(stage: HTMLElement, content: HTMLElement): Placement | nul
   const h = content.scrollHeight;
   if (!w || !h) return null;
   const scale = Math.min((stage.clientWidth - 40) / w, (stage.clientHeight * (1 - FLOOR) - 28) / h, 1.6);
-  return { scale: Math.max(0.4, scale), bottom: `${FLOOR * 100}%`, rack: false };
+  return { scale: Math.max(0.4, scale), bottom: `${FLOOR * 100}%`, scene: 'room' };
 }
 
 // A module rack takes the whole stage, edge to edge, with no room behind
@@ -233,8 +257,23 @@ function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
   const width = fitted + spares * spare.offsetWidth;
   rack.style.width = `${width}px`;
   const scale = stage.clientWidth / width;
-  return { scale, bottom: `${(stage.clientHeight - height * scale) / 2}px`, rack: true };
+  return { scale, bottom: `${(stage.clientHeight - height * scale) / 2}px`, scene: 'rack' };
 }
+
+// Pedals stand on the floor, seen from above, and the floor is the whole
+// stage: the board is scaled to fit its row of pedals and stretched to the
+// stage's edges, so gear can be dropped anywhere on it.
+function fillWithBoard(stage: HTMLElement, board: HTMLElement): Placement | null {
+  const row = board.querySelector<HTMLElement>('.pedalboard__row');
+  if (!row?.offsetWidth || !row.offsetHeight) return null;
+  const scale = Math.min(stage.clientWidth / row.offsetWidth, stage.clientHeight / row.offsetHeight, 1.6);
+  board.style.width = `${stage.clientWidth / scale}px`;
+  board.style.height = `${stage.clientHeight / scale}px`;
+  return { scale, bottom: '0px', scene: 'board' };
+}
+
+// The stage's own element, for what is drawn over the whole of it.
+const StageContext = createContext<HTMLElement | null>(null);
 
 // Scales its content to fit, so faceplates keep their proportions in any
 // window size. The placement is written straight to the elements: it is
@@ -242,15 +281,18 @@ function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
 // as its scale.
 function Stage({ children }: { children: ReactNode }) {
   const outer = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => setElement(outer.current), []);
   const inner = useRef<HTMLDivElement>(null);
   const fit = useCallback(() => {
     const stage = outer.current;
     const content = inner.current;
     if (!stage || !content) return;
     const rack = content.querySelector<HTMLElement>('.lunchbox--fill');
-    const placed = rack ? fillWithRack(stage, rack) : standOnFloor(stage, content);
+    const board = content.querySelector<HTMLElement>('.pedalboard');
+    const placed = rack ? fillWithRack(stage, rack) : board ? fillWithBoard(stage, board) : standOnFloor(stage, content);
     if (!placed) return;
-    stage.toggleAttribute('data-rack', placed.rack);
+    stage.dataset.scene = placed.scene;
     content.style.bottom = placed.bottom;
     content.style.transform = `translateX(-50%) scale(${placed.scale})`;
   }, []);
@@ -267,17 +309,24 @@ function Stage({ children }: { children: ReactNode }) {
     <div className="stage" ref={outer}>
       <div className="stage__floor" />
       <div className="stage__content" ref={inner}>
-        {children}
+        <StageContext.Provider value={element}>{children}</StageContext.Provider>
       </div>
     </div>
   );
 }
 
-function NodeStage({ node, zone }: { node: NodeInfo; zone: ZoneInfo }) {
+const unitsOf = (rig: ReturnType<typeof useRig>, zone: ZoneInfo) => zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
+
+interface EditingProps {
+  editing: Slot | null;
+  onEditing: (slot: Slot | null) => void;
+}
+
+function NodeStage({ node, zone, ...editing }: { node: NodeInfo; zone: ZoneInfo } & EditingProps) {
   const rig = useRig();
-  const siblings = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
   // Stomps stand on a pedalboard. The FX loop, rack, DI and master slots are a module rack.
-  if (zone.role === 'stomps' || zone.role === 'inserts') return <Board selected={node} zone={zone} units={siblings} asRack={zone.role === 'inserts'} />;
+  if (zone.role === 'stomps' || zone.role === 'inserts')
+    return <Board selected={node} zone={zone} units={unitsOf(rig, zone)} asRack={zone.role === 'inserts'} {...editing} />;
   return (
     <SwapTarget node={node} zone={zone}>
       <MidiNode id={node.id}>
@@ -325,39 +374,34 @@ const isControl = (t: EventTarget | null) =>
 // The Stomp View and rack: every unit of a zone side by side. Drag units to
 // reorder, drop gear on a unit to replace it or on the board to add it, and
 // open a unit's menu from its name.
-// A rack bay with nothing fitted. One of the zone's own slots takes gear;
-// a spare is only there to carry the frame to the edge of the stage.
+// Enough blank panels to carry a rack to the edge of the widest stage.
 const SPARE_BAYS = 12;
-function EmptySlot({ armed, onPick, spare }: { armed?: boolean; onPick?: () => void; spare?: boolean }) {
-  return (
-    <div className={`module-slot${spare ? ' module-slot--spare' : ''}`} aria-hidden={spare}>
-      <div className="module-slot__bay">
-        <BlankPanel armed={armed} onPick={onPick} />
-      </div>
-      <div className="module-strip module-strip--empty" />
-    </div>
-  );
-}
 
-function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: ZoneInfo; units: NodeInfo[]; asRack: boolean }) {
+function Board({
+  selected,
+  zone,
+  units,
+  asRack,
+  editing,
+  onEditing,
+}: { selected?: NodeInfo; zone: ZoneInfo; units: NodeInfo[]; asRack: boolean } & EditingProps) {
   const rig = useRig();
   const drag = useDrag();
   const [target, setTarget] = useState<number | 'board' | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const [picking, setPicking] = useState<{ x: number; y: number } | null>(null);
+  const stage = useContext(StageContext);
   const fromControl = useRef(false);
   const midiState = useMidi();
   const full = zone.nodes.length >= zone.capacity;
   const accepts = !!drag && zoneAccepts(zone, drag.category);
-  // Whatever is in a rack slot rides in a carrier; Edit opens it on its own.
-  const [editing, setEditing] = useState<number | null>(null);
-  useEffect(() => {
-    setEditing((open) => (open !== null && open !== selected.id ? null : open));
-  }, [selected.id]);
-  const opened = asRack ? units.find((n) => n.id === editing) : undefined;
-  const openCarrier = (n: NodeInfo) => {
-    // It stays open while it is the selected unit, so select it first.
+  const inSlot = editing?.zone === zone.id ? units[editing.index] : undefined;
+  const opened = inSlot && inSlot.id === selected?.id ? inSlot : undefined;
+  const close = useCallback(() => onEditing(null), [onEditing]);
+  const open = (n: NodeInfo) => {
+    // It stays open while it is the selected unit, so select it as well.
     rig.select({ kind: 'node', id: n.id });
-    setEditing(n.id);
+    onEditing({ zone: zone.id, index: zone.nodes.indexOf(n.id) });
   };
 
   const dropOnUnit = (unit: NodeInfo, index: number) => {
@@ -411,7 +455,9 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
 
   const boardDrop = {
     onDragOver: (e: React.DragEvent) => {
-      if (!accepts) return;
+      // Nothing goes past a rack's own slots, or in a full board.
+      const canLand = accepts && (!full || (drag?.kind === 'node' && drag.fromZone === zone.id));
+      if (!canLand || (e.target as Element).closest('.module-slot--spare')) return setTarget(null);
       e.preventDefault();
       setTarget('board');
     },
@@ -457,70 +503,93 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   );
   const unitProps = (n: NodeInfo) => ({
     node: n,
-    selected: n.id === selected.id,
+    selected: n.id === selected?.id,
     onSelect: () => rig.select({ kind: 'node', id: n.id }),
     onMenu: openMenu(n),
   });
-  // A unit at full size, with its own controls: on the pedalboard, or opened from a rack.
-  const fullSize = (n: NodeInfo) => {
+  // A unit with its own controls: standing on the pedalboard, or opened for editing.
+  const faceplate = (n: NodeInfo) => {
     // A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal.
     if (n.type === 'nam') return <CaptureAmp node={n} unit={unitProps(n)} />;
-    if (asRack && lookFor(n.type, n.category).shape === 'rack') return <RackUnit {...unitProps(n)} />;
-    return <Pedal {...unitProps(n)} />;
+    return isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <Pedal {...unitProps(n)} />;
   };
-  const contextMenu = menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />;
+  const strip = (n: NodeInfo) => <ModuleStrip node={n} zone={zone} selected={n.id === selected?.id} />;
+  const over = (
+    <>
+      {opened && stage && (
+        <EditOverlay stage={stage} label={`Edit ${opened.name}`} onClose={close}>
+          <MidiNode id={opened.id}>{faceplate(opened)}</MidiNode>
+        </EditOverlay>
+      )}
+      {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />}
+      {picking && <SlotMenu {...picking} zone={zone} onClose={() => setPicking(null)} />}
+    </>
+  );
 
-  if (opened)
-    return (
-      <div className="carrier-open">
-        <button type="button" className="btn btn--small btn--icon carrier-open__back" onClick={() => setEditing(null)}>
-          <ChevronIcon dir="left" />
-          Back to {zone.label}
-        </button>
-        <MidiNode id={opened.id}>{fullSize(opened)}</MidiNode>
-        {contextMenu}
-      </div>
-    );
-
+  // The keys keep the two apart: the stage sets sizes on these elements, which must not pass from one to the other.
   if (asRack)
     return (
-      <div className={`lunchbox lunchbox--fill${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
-        <RackEnd zone={zone} units={units} />
-        {units.map((n, i) =>
-          slot(
-            n,
-            i,
-            'module-slot',
-            <>
+      <>
+        <div key="rack" className="lunchbox lunchbox--fill" inert={!!opened} {...boardDrop}>
+          <RackEnd zone={zone} units={units} />
+          {units.map((n, i) =>
+            slot(
+              n,
+              i,
+              'module-slot',
+              <>
+                <div className="module-slot__bay">
+                  <MidiNode id={n.id}>{isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => open(n)} />}</MidiNode>
+                </div>
+                {strip(n)}
+              </>,
+            ),
+          )}
+          {/* The rack's empty slots, then closed bays past its last one: as many as reach the stage's edge. */}
+          {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
+            <div key={`open-${i}`} className="module-slot module-slot--open">
               <div className="module-slot__bay">
-                <MidiNode id={n.id}>
-                  <CarrierModule {...unitProps(n)} onEdit={() => openCarrier(n)} />
-                </MidiNode>
+                <OpenBay slot={units.length + i + 1} armed={accepts && !full} onPick={setPicking} />
               </div>
-              <ModuleStrip node={n} zone={zone} selected={n.id === selected.id} />
-            </>,
-          ),
-        )}
-        {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
-          <EmptySlot key={`blank-${i}`} armed={accepts && !full} onPick={() => rig.select({ kind: 'zone', zone: zone.id })} />
-        ))}
-        {/* Closed bays past the rack's own slots; the stage shows as many as reach its edge. */}
-        {Array.from({ length: SPARE_BAYS }, (_, i) => (
-          <EmptySlot key={`spare-${i}`} spare />
-        ))}
-        {contextMenu}
-      </div>
+            </div>
+          ))}
+          {Array.from({ length: SPARE_BAYS }, (_, i) => (
+            <div key={`spare-${i}`} className="module-slot module-slot--spare" aria-hidden="true">
+              <div className="module-slot__bay">
+                <BlankPanel />
+              </div>
+            </div>
+          ))}
+        </div>
+        {over}
+      </>
     );
 
   return (
-    <div className={`pedalboard${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
-      {units.map((n, i) => slot(n, i, '', <MidiNode id={n.id}>{fullSize(n)}</MidiNode>))}
-      {contextMenu}
-    </div>
+    <>
+      <div key="board" className={`pedalboard${target === 'board' ? ' is-target' : ''}`} inert={!!opened} {...boardDrop}>
+        <div className="pedalboard__row">
+          {units.map((n, i) =>
+            slot(
+              n,
+              i,
+              'pedal-slot',
+              <>
+                <MidiNode id={n.id}>
+                  {isRackUnit(n) ? <RackPedal {...unitProps(n)} onEdit={() => open(n)} editing={n.id === opened?.id} /> : faceplate(n)}
+                </MidiNode>
+                {strip(n)}
+              </>,
+            ),
+          )}
+        </div>
+      </div>
+      {over}
+    </>
   );
 }
 
-// Under each module: its power, its name, and arrows to the model before and after it in the list.
+// Under each unit in a rack or on the pedalboard: its power, its name, and arrows to the model before and after it in the list.
 function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
   const rig = useRig();
   const options = rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node));
@@ -589,18 +658,6 @@ function EmptyZone({ zone }: { zone: ZoneInfo }) {
         }
       }}
     >
-      {zone.role === 'inserts' && (
-        <div className="lunchbox lunchbox--empty">
-          <RackEnd zone={zone} units={[]} />
-          {Array.from({ length: zone.capacity }, (_, i) => (
-            <div key={i} className="module-slot">
-              <div className="module-slot__bay">
-                <BlankPanel armed={canTake} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
       <div className="empty-zone__title">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
       <div className="empty-zone__hint">Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}</div>
       {!full && (

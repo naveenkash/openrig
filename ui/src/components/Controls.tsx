@@ -77,14 +77,14 @@ export function ChoiceSelector({ param, onChange, label }: { param: ParamInfo; o
   );
 }
 
-export function Footswitch({ on, onToggle, label }: { on: boolean; onToggle: () => void; label: string }) {
+export function Footswitch({ on, onToggle, label, title }: { on: boolean; onToggle: () => void; label: string; title?: string }) {
   return (
     <button
       type="button"
       className="footswitch"
       aria-pressed={on}
       aria-label={label}
-      title={on ? 'On. Click to bypass' : 'Bypassed. Click to switch on'}
+      title={title ?? (on ? 'On. Click to bypass' : 'Bypassed. Click to switch on')}
       onClick={onToggle}
     >
       <FootswitchArt />

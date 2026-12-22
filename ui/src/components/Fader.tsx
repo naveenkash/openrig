@@ -14,21 +14,25 @@ interface FaderProps {
   height?: number;
   // Scale marks, in the parameter's units.
   marks?: number[];
-  // No scale at all (a graphic EQ's sliders).
-  bare?: boolean;
+  // Lying on its side, low on the left, with no scale (a graphic EQ's sliders). `height` is then its length.
+  horizontal?: boolean;
 }
 
 export const FADER_CAP = 34; // the cap's height; it travels the track minus this
 const CAP = FADER_CAP;
 
-export function Fader({ param, onChange, onGesture, label, height = 196, marks = [12, 6, 0, -6, -12, -24, -40], bare }: FaderProps) {
-  const cap = bare ? 18 : CAP;
+export function Fader({ param, onChange, onGesture, label, height = 196, marks = [12, 6, 0, -6, -12, -24, -40], horizontal }: FaderProps) {
+  const cap = horizontal ? 14 : CAP;
   const track = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y: number; n: number } | null>(null);
+  const drag = useRef<{ at: number; n: number } | null>(null);
   const [active, setActive] = useState(false);
   const learn = useMidiLearn(useParamTarget(param.id));
   const norm = toNormalised(param, param.value);
   const travel = height - cap;
+  // Everything below works along the fader: how far the pointer is up it (or along it), and what one of its pixels
+  // measures on the screen (the stage may be scaled).
+  const along = (e: PointerEvent<HTMLDivElement>) => (horizontal ? e.clientX : -e.clientY);
+  const scaleOf = (rect: DOMRect) => (horizontal ? rect.width : rect.height) / height;
 
   const setNorm = (n: number) => {
     const v = fromNormalised(param, Math.min(1, Math.max(0, n)));
@@ -40,15 +44,14 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus();
     const rect = track.current!.getBoundingClientRect();
-    const scale = rect.height / height; // the stage may be scaled
     const onCap = (e.target as HTMLElement).closest('.fader__cap');
     let n = norm;
     if (!onCap) {
       // A click on the track brings the cap's centre there.
-      n = 1 - ((e.clientY - rect.top) / scale - cap / 2) / travel;
+      n = ((along(e) - (horizontal ? rect.left : -rect.bottom)) / scaleOf(rect) - cap / 2) / travel;
       setNorm(n);
     }
-    drag.current = { y: e.clientY, n: Math.min(1, Math.max(0, n)) };
+    drag.current = { at: along(e), n: Math.min(1, Math.max(0, n)) };
     setActive(true);
     onGesture?.(true);
   };
@@ -56,10 +59,9 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
     const d = drag.current;
     if (!d) return;
     const rect = track.current!.getBoundingClientRect();
-    const scale = rect.height / height;
     const fine = e.shiftKey || e.metaKey || e.ctrlKey ? 0.2 : 1;
-    const n = Math.min(1, Math.max(0, d.n + ((d.y - e.clientY) / scale / travel) * fine));
-    drag.current = { y: e.clientY, n };
+    const n = Math.min(1, Math.max(0, d.n + ((along(e) - d.at) / scaleOf(rect) / travel) * fine));
+    drag.current = { at: along(e), n };
     setNorm(n);
   };
   const end = () => {
@@ -81,12 +83,16 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
     e.preventDefault();
   };
 
-  const capTop = (1 - norm) * travel;
-  const text = param.value <= param.min ? '−∞ dB' : formatValue(param, param.value);
+  // The bottom of a mixer fader is silence; the end of an EQ slider is just its largest cut.
+  const text = !horizontal && param.value <= param.min ? '−∞ dB' : formatValue(param, param.value);
   return (
-    <div className={`fader${bare ? ' fader--bare' : ''}${learn.learning ? ' is-learning' : ''}`} style={{ height }} onContextMenu={learn.onContextMenu}>
+    <div
+      className={`fader${horizontal ? ' fader--horizontal' : ''}${learn.learning ? ' is-learning' : ''}`}
+      style={horizontal ? { width: height } : { height }}
+      onContextMenu={learn.onContextMenu}
+    >
       {learn.menu}
-      {!bare && (
+      {!horizontal && (
         <div className="fader__scale" aria-hidden="true">
           {marks.map((m) => (
             <span key={m} className={`fader__mark${m === 0 ? ' is-unity' : ''}`} style={{ top: cap / 2 + (1 - toNormalised(param, m)) * travel }}>
@@ -103,6 +109,7 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
         className={`fader__track${active ? ' is-active' : ''}`}
         role="slider"
         tabIndex={0}
+        aria-orientation={horizontal ? 'horizontal' : 'vertical'}
         aria-label={label}
         aria-valuemin={param.min}
         aria-valuemax={param.max}
@@ -119,7 +126,7 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
         title={`${label}: ${text}`}
       >
         <div className="fader__slot" />
-        <div className="fader__cap" style={{ top: capTop, height: cap }}>
+        <div className="fader__cap" style={horizontal ? { left: norm * travel, width: cap } : { top: (1 - norm) * travel, height: cap }}>
           <span className="fader__line" />
         </div>
       </div>

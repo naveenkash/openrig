@@ -22,9 +22,7 @@ export interface Look {
   logo?: 'script' | 'block' | 'stencil';
   trim?: 'pinstripe' | 'band'; // pedal paintwork: a line round the face, or the name on a painted band
   face?: RackFace;
-  // Rack units: parameter ids by column, stacked; the rest follow in a row.
-  columns?: string[][];
-  sliders?: boolean; // a graphic EQ: vertical sliders instead of knobs
+  sliders?: boolean; // a graphic EQ: sliders on their sides instead of knobs
 }
 
 const byType: Record<string, Partial<Look>> = {
@@ -83,15 +81,6 @@ const byType: Record<string, Partial<Look>> = {
     ink: '#17191c',
     accent: '#2f8cff',
     knob: 'rack',
-    columns: [
-      ['lowCut'],
-      ['lowFreq', 'lowGain'],
-      ['mid1Freq', 'mid1Gain', 'mid1Q'],
-      ['mid2Freq', 'mid2Gain', 'mid2Q'],
-      ['highFreq', 'highGain'],
-      ['highCut'],
-      ['output'],
-    ],
   },
   'rack.graphic10': { face: 'black', body: '#141516', ink: '#e7e7e7', accent: '#43d17a', knob: 'rack', sliders: true },
   'rack.programeq': {
@@ -100,12 +89,6 @@ const byType: Record<string, Partial<Look>> = {
     ink: '#f1ead8',
     accent: '#ffb347',
     knob: 'amp',
-    columns: [
-      ['lowFreq', 'lowBoost', 'lowAtten'],
-      ['highFreq', 'highBoost', 'bandwidth'],
-      ['attenFreq', 'highAtten'],
-      ['drive', 'output'],
-    ],
   },
   'rack.filter': { face: 'anodised', body: '#4b2d57', ink: '#f3e9f7', accent: '#d17bff', knob: 'chrome' },
   'rack.phaser': { face: 'anodised', body: '#a9502a', ink: '#fff1e6', accent: '#ffd25e', knob: 'cream' },

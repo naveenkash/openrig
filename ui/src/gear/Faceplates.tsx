@@ -6,12 +6,12 @@
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ChoiceSelector, Footswitch, Led, ParamControl, ToggleSwitch } from '../components/Controls';
-import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { useMidiLearn, useParamTarget } from '../components/MidiLearn';
 import { formatValue, fromNormalised, toNormalised } from '../components/paramMath';
 import { useRig } from '../state/rig';
 import { CloseIcon, FolderIcon } from '../views/icons';
+import { SpeakerArt } from './CabArt';
 import { CabRoom } from './CabRoom';
 import { conesFor, lookFor, type Look } from './looks';
 import { PedalMotif } from './PedalArt';
@@ -372,13 +372,17 @@ export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: 
   const cones = conesFor(node.status);
   const on = node.params.find((p) => p.id === 'on');
   const off = node.bypass || (on ? on.value < 0.5 : false);
+  // The speaker fitted in each cone. An IR file's is part of the file, so its cones stay plain.
+  const speakers = Array.from({ length: cones }, (_, i) => node.params.find((p) => p.id === `speaker${i + 1}`));
   return (
     <div className={`cab-box cab-box--${cones}${compact ? ' cab-box--compact' : ''}${off ? ' is-bypassed' : ''}`} style={styleFor(look)}>
       <Corners />
       <div className="cab-box__front">
         <div className="cab-box__grille">
-          {Array.from({ length: cones }, (_, i) => (
-            <span key={i} className="cab-box__cone" />
+          {speakers.map((speaker, i) => (
+            <span key={i} className={`cab-box__cone${speaker ? ' cab-box__cone--fitted' : ''}`}>
+              {speaker && <SpeakerArt index={Math.round(speaker.value)} />}
+            </span>
           ))}
         </div>
         <span className={`cab-box__logo logo logo--${look.logo ?? 'block'}`}>OpenRig</span>
@@ -621,6 +625,18 @@ function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
   );
 }
 
+// A patch lead in each of the top sockets: in on the right, out on the left.
+export function PedalLeads() {
+  return (['in', 'out'] as const).map((side) => (
+    <span key={side} className={`pedal__lead pedal__lead--${side}`} aria-hidden="true">
+      <span className="pedal__cable" />
+      <span className="pedal__boot" />
+      <span className="pedal__plug" />
+      <span className="pedal__nut" />
+    </span>
+  ));
+}
+
 export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
   if (node.type === 'wah' || node.type === 'volume') return <TreadlePedal node={node} selected={selected} onSelect={onSelect} onMenu={onMenu} />;
   const look = lookFor(node.type, node.category);
@@ -636,15 +652,7 @@ export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
       style={styleFor(look)}
       onPointerDown={onSelect}
     >
-      {/* A patch lead in each of the top sockets: in on the right, out on the left. */}
-      {(['in', 'out'] as const).map((side) => (
-        <span key={side} className={`pedal__lead pedal__lead--${side}`} aria-hidden="true">
-          <span className="pedal__cable" />
-          <span className="pedal__boot" />
-          <span className="pedal__plug" />
-          <span className="pedal__nut" />
-        </span>
-      ))}
+      <PedalLeads />
       <div className="pedal__face">
         <Screws />
         <span className="pedal__trim" aria-hidden="true" />
@@ -676,127 +684,8 @@ export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
   );
 }
 
-// ---------------------------------------------------------------- rack unit
-
-// One control of a rack unit in a fixed-width cell, so long names wrap
-// instead of running into each other. Glass (digital) faces add a readout.
-function RackControl({
-  param,
-  onChange,
-  look,
-  size,
-  readout,
-}: {
-  param: ParamInfo;
-  onChange: (v: number) => void;
-  look: Look;
-  size: number;
-  readout: boolean;
-}) {
-  return (
-    <div className="rack-control">
-      <ParamControl param={param} onChange={onChange} look={look.knob} size={size} />
-      {readout && param.kind !== 'toggle' && <span className="rack-control__lcd">{formatValue(param, param.value)}</span>}
-    </div>
-  );
-}
-
-function RackControls({ node, look }: { node: NodeInfo; look: Look }) {
-  const { set } = useNodeActions(node);
-  const readout = look.face === 'glass';
-  if (look.sliders) {
-    // A graphic EQ: a bank of sliders, the level knob at the end.
-    const bands = node.params.filter((p) => p.id.startsWith('band'));
-    const rest = node.params.filter((p) => !p.id.startsWith('band'));
-    return (
-      <div className="rack-unit__controls rack-unit__controls--sliders">
-        <div className="rack-sliders">
-          {bands.map((p) => (
-            <div key={p.id} className="rack-slider">
-              <Fader param={p} onChange={set(p)} label={`${p.name} Hz`} height={112} marks={[]} bare />
-              <span className="rack-slider__label">{p.name}</span>
-            </div>
-          ))}
-        </div>
-        {rest.map((p) => (
-          <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={40} readout={readout} />
-        ))}
-      </div>
-    );
-  }
-  const byId = new Map(node.params.map((p) => [p.id, p]));
-  const placed = new Set((look.columns ?? []).flat());
-  const loose = node.params.filter((p) => !placed.has(p.id));
-  const stacked = !!look.columns;
-  return (
-    <div className={`rack-unit__controls${stacked ? ' rack-unit__controls--columns' : ''}`}>
-      {(look.columns ?? []).map((col, i) => (
-        <div key={i} className="rack-column">
-          {col
-            .map((id) => byId.get(id))
-            .filter((p): p is ParamInfo => !!p)
-            .map((p) => (
-              <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={32} readout={readout} />
-            ))}
-        </div>
-      ))}
-      {loose.map((p) => (
-        <RackControl key={p.id} param={p} onChange={set(p)} look={look} size={stacked ? 32 : 40} readout={readout} />
-      ))}
-    </div>
-  );
-}
-
-export function RackUnit({ node, selected, onSelect, onMenu }: UnitProps) {
-  const look = lookFor(node.type, node.category);
-  const { toggleBypass } = useNodeActions(node);
-  return (
-    <div
-      className={`rack-unit rack-unit--${look.face ?? 'black'}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
-      style={styleFor(look)}
-      onPointerDown={onSelect}
-    >
-      <div className="rack-unit__ear">
-        <span className="rack-unit__hole" />
-        <span className="rack-unit__hole" />
-      </div>
-      <div className="rack-unit__panel">
-        <div className="rack-unit__power">
-          <button
-            type="button"
-            className={`rack-unit__button${node.bypass ? '' : ' is-on'}`}
-            aria-pressed={!node.bypass}
-            aria-label={`${node.name} on/off`}
-            onClick={toggleBypass}
-          />
-          <span className="rack-unit__led" aria-hidden="true" />
-        </div>
-        <div className="rack-unit__name">
-          <UnitName node={node} onMenu={onMenu} className="rack-unit__title" />
-          <span>OpenRig · {node.group}</span>
-        </div>
-        <RackControls node={node} look={look} />
-      </div>
-      <div className="rack-unit__ear">
-        <span className="rack-unit__hole" />
-        <span className="rack-unit__hole" />
-      </div>
-    </div>
-  );
-}
-
-// A large view of any block, chosen by its shape.
-export function GearFace({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
-  if (node.type === 'nam') return <CaptureAmp node={node} cab={cab} />;
-  const look = lookFor(node.type, node.category);
-  switch (look.shape) {
-    case 'amp':
-      return <AmpHead node={node} cab={cab} />;
-    case 'cab':
-      return <Cabinet node={node} />;
-    case 'rack':
-      return <RackUnit node={node} />;
-    case 'pedal':
-      return <Pedal node={node} />;
-  }
+// An amp slot's or a cab slot's unit, filling the stage.
+export function GearFace({ node }: { node: NodeInfo }) {
+  if (node.type === 'nam') return <CaptureAmp node={node} />;
+  return node.category === 'cab' ? <Cabinet node={node} /> : <AmpHead node={node} />;
 }

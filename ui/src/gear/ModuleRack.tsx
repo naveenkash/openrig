@@ -1,33 +1,17 @@
 // The module rack: what an FX loop, rack, DI or master slot looks like in
-// the Gear View. A powered frame of equal bays: whatever is fitted, pedal,
-// rack unit or capture, rides in the same carrier, which shows a picture of
-// it and opens it for editing. An empty bay is a vented blank panel.
-import type { MouseEvent } from 'react';
+// the Gear View. A powered frame of equal bays. A rack effect fills one with
+// its own panel (RackModule); a pedal or a capture, which was not made for a
+// rack, rides in a carrier that shows a picture of it and opens it. A bay
+// with nothing in it is open; the frame past the last bay is blanked off.
 import type { NodeInfo, ZoneInfo } from '../bridge/types';
 import { Led, Rocker } from '../components/Controls';
 import { useRig } from '../state/rig';
+import { BayBoard } from './BayBoard';
 import { UnitName } from './Faceplates';
 import { GearPicture } from './GearPicture';
+import { ModuleScrews, type ModuleProps } from './RackModule';
 
-interface ModuleProps {
-  node: NodeInfo;
-  selected?: boolean;
-  onSelect?: () => void;
-  onMenu?: (e: MouseEvent) => void;
-}
-
-function ModuleScrews() {
-  return (
-    <>
-      <span className="module__screw module__screw--tl" />
-      <span className="module__screw module__screw--tr" />
-      <span className="module__screw module__screw--bl" />
-      <span className="module__screw module__screw--br" />
-    </>
-  );
-}
-
-// One unit in a rack bay. The window shows the unit itself, with its
+// A pedal or a capture in a rack bay. The window shows the unit itself, with its
 // controls where they are set; Edit opens it at full size; Power is its
 // on/off switch.
 export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: ModuleProps & { onEdit: () => void }) {
@@ -70,24 +54,36 @@ export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: Modu
   );
 }
 
-// An empty slot. Gear dragged from the browser lands in it; a click opens
-// the list of what fits.
-export function BlankPanel({ onPick, armed }: { onPick?: () => void; armed?: boolean }) {
+// An empty bay: the dark inside of the frame, with the connector a unit
+// plugs into. Gear dragged from the browser or the chain lands in it; a
+// click opens the list of what fits.
+export function OpenBay({ slot, onPick, armed }: { slot: number; onPick: (e: { x: number; y: number }) => void; armed: boolean }) {
   return (
     <button
       type="button"
-      className={`module module--blank${armed ? ' is-armed' : ''}`}
-      disabled={!onPick}
-      title="Empty slot: drag gear here, or click to pick"
-      onClick={onPick}
+      className={`open-bay${armed ? ' is-armed' : ''}`}
+      aria-label={`Slot ${slot}, empty. Choose what goes in it`}
+      title="Empty slot: drag gear here, or click to choose"
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        // From the keyboard there is no pointer position: open it in the middle.
+        onPick(e.detail ? { x: e.clientX, y: e.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 3 });
+      }}
     >
+      <BayBoard />
+    </button>
+  );
+}
+
+// The frame past its last bay, closed off with perforated steel. Nothing goes here.
+export function BlankPanel() {
+  return (
+    <div className="module module--blank">
       <ModuleScrews />
       <span className="module__vent" />
-      <span className="module__badge" aria-hidden="true">
-        <span className="module__emblem">+</span>
-      </span>
+      <span className="module__band" />
       <span className="module__vent" />
-    </button>
+    </div>
   );
 }
 
