@@ -1,7 +1,7 @@
 name: Site
 
-# The landing page on its own needs no app build. ci.yml checks it too, whenever
-# anything outside site/ changes.
+# Checks the landing page and, on main, publishes it to GitHub Pages. It needs
+# no app build. ci.yml checks it too, whenever anything outside site/ changes.
 on:
   push:
     branches: [main]
@@ -39,3 +39,23 @@ jobs:
 
       - name: Tests
         run: npm test -w site
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: site/dist
+
+  deploy:
+    name: Publish
+    needs: site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -73,33 +73,57 @@ export const Details = () => (
 );
 
 const SYSTEMS = [
-  ['macOS', '12 or later, Apple Silicon and Intel. VST3, AU, CLAP and the app. First time: System Settings, Privacy & Security, Open Anyway.'],
-  ['Windows', '10 or 11, 64-bit. VST3, CLAP and the app, with ASIO. If SmartScreen appears: More info, Run anyway.'],
-  ['Linux', 'x86-64. VST3, CLAP and the app, with an install script for just you or everyone.'],
+  {
+    name: 'macOS',
+    text: '12 or later, Apple Silicon and Intel. VST3, AU, CLAP and the app. First time: System Settings, Privacy & Security, Open Anyway.',
+    href: RELEASE,
+  },
+  { name: 'Windows', text: 'Coming soon. VST3, CLAP and the app.' },
+  { name: 'Linux', text: 'Coming soon. VST3, CLAP and the app.' },
 ];
+const ROW =
+  'relative isolate -mx-pad grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)_60px] items-center gap-24 border-t-3 border-t-fg px-pad py-24 max-md:grid-cols-[1fr_44px] ride:py-[1.7svh] [li:last-child>&]:border-b-3 [li:last-child>&]:border-b-fg';
+const ROW_LINK =
+  "group/system no-underline [transition:color_0.25s] before:absolute before:inset-0 before:-z-1 before:origin-[50%_100%] before:transform-[scaleY(0)] before:bg-ink before:content-[''] before:[transition:transform_0.4s_var(--out)] hover:text-yellow hover:before:transform-none focus-visible:text-yellow focus-visible:outline-offset-[-6px] focus-visible:before:transform-none";
+
+/** One system. Without a download yet, it is a plain line and not a link. */
+function System({ name, text, href }: { name: string; text: string; href?: string }) {
+  const row = (
+    <>
+      <b
+        className={`font-display text-[clamp(56px,9vw,148px)]/[0.84] font-extrabold tracking-[-0.02em] [transition:transform_0.5s_var(--out)] group-hover/system:transform-[translateX(14px)] ride:text-[min(9vw,11svh)] ${href ? '' : 'opacity-45'}`}
+      >
+        {name}
+      </b>
+      <span className="[text-shadow:0_0_2px_var(--halo),0_0_3px_var(--halo),0_0_4px_var(--halo)] [--halo:var(--bg)] group-hover/system:[--halo:var(--ink)] group-focus-visible/system:[--halo:var(--ink)] max-md:col-span-full max-md:row-start-2">
+        {text}
+      </span>
+      {href && <DownArrow className="size-56 [transition:transform_0.45s_var(--out)] group-hover/system:transform-[translateY(8px)] max-md:w-42" />}
+    </>
+  );
+  return (
+    <li>
+      {href ? (
+        <a href={href} className={`${ROW} ${ROW_LINK}`}>
+          {row}
+        </a>
+      ) : (
+        <div className={ROW}>{row}</div>
+      )}
+    </li>
+  );
+}
+
 export const Download = () => (
   <section className="panel wall yellow overflow-clip ride:justify-between ride:pb-[3svh]" id="download" data-wall="yellow" data-path=".02,.965 @.plug__lead">
     <Heading>Plug *in.*</Heading>
     <ul className="mt-26 ride:mt-[2.5svh]">
-      {SYSTEMS.map(([name, text]) => (
-        <li key={name}>
-          <a
-            href={RELEASE}
-            className="group/system relative isolate -mx-pad grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)_60px] items-center gap-24 border-t-3 border-t-fg px-pad py-24 no-underline [transition:color_0.25s] max-md:grid-cols-[1fr_44px] before:absolute before:inset-0 before:-z-1 before:origin-[50%_100%] before:transform-[scaleY(0)] before:bg-ink before:content-[''] before:[transition:transform_0.4s_var(--out)] hover:text-yellow hover:before:transform-none focus-visible:text-yellow focus-visible:outline-offset-[-6px] focus-visible:before:transform-none ride:py-[1.7svh] [li:last-child>&]:border-b-3 [li:last-child>&]:border-b-fg"
-          >
-            <b className="font-display text-[clamp(56px,9vw,148px)]/[0.84] font-extrabold tracking-[-0.02em] [transition:transform_0.5s_var(--out)] group-hover/system:transform-[translateX(14px)] ride:text-[min(9vw,11svh)]">
-              {name}
-            </b>
-            <span className="[text-shadow:0_0_2px_var(--halo),0_0_3px_var(--halo),0_0_4px_var(--halo)] [--halo:var(--bg)] group-hover/system:[--halo:var(--ink)] group-focus-visible/system:[--halo:var(--ink)] max-md:col-span-full max-md:row-start-2">
-              {text}
-            </span>
-            <DownArrow className="size-56 [transition:transform_0.45s_var(--out)] group-hover/system:transform-[translateY(8px)] max-md:w-42" />
-          </a>
-        </li>
+      {SYSTEMS.map((system) => (
+        <System key={system.name} {...system} />
       ))}
     </ul>
     <div className="mt-56 flex flex-wrap items-center justify-between gap-24 ride:mt-[3svh]">
-      <p className="say">Version 1.0. The installers aren’t signed yet, which is why your computer asks.</p>
+      <p className="say">Version 1.0. The installer isn’t signed by Apple yet, which is why your Mac asks.</p>
       <a className={BUTTON} href={GITHUB}>
         <Roll>Source on GitHub</Roll>
       </a>
