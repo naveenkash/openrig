@@ -1,4 +1,4 @@
-// Shapes of the data the C++ UiController sends (src/app/UiController.cpp).
+// Shapes of the data the C++ UiController sends (src/app/RigView.cpp and src/app/commands/).
 
 export type ParamKind = 'continuous' | 'toggle' | 'choice';
 

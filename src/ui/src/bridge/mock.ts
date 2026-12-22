@@ -1,5 +1,5 @@
 // A stand-in for the C++ backend so the UI runs in a plain browser
-// (`npm run dev`). It mirrors src/app/UiController.cpp closely enough to
+// (`npm run dev`). It mirrors src/app/commands/ closely enough to
 // design and test the UI; it makes no sound.
 import { zoneAccepts } from '../state/dnd';
 import catalog from './catalog.json';

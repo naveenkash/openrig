@@ -2,6 +2,7 @@
 // the test in the layout the importer reads: none of that program's own
 // presets are in the repository.
 #include "app/UiController.h"
+#include "gear/Registry.h"
 #include "plugin/PluginProcessor.h"
 #include "presets/At5pImport.h"
 #include "presets/PresetLibrary.h"
