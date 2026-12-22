@@ -119,11 +119,25 @@ export const TuningForkIcon = () => (
   </Icon>
 );
 
-// A metronome: tap the tempo.
-export const TempoIcon = () => (
+export const MetronomeIcon = () => (
   <Icon>
     <path d="M5.6 2.500h4.800l2.3 11H3.300z" />
     <path d="M8 10.5 11.8 4M4 10.500h8" />
+  </Icon>
+);
+
+// A finger's tap: rings around a point.
+export const TempoIcon = () => (
+  <Icon>
+    <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+    <path d="M4.900 11.100a4.4 4.4 0 0 1 0-6.200M11.100 4.900a4.4 4.4 0 0 1 0 6.200" />
+  </Icon>
+);
+
+// Clips on three tracks.
+export const TracksIcon = () => (
+  <Icon>
+    <path d="M2.500 4h7M5.500 8h8M3.500 12h6.500" strokeWidth="2.600" />
   </Icon>
 );
 

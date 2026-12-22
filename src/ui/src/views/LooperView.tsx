@@ -29,7 +29,7 @@ import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
 import { useMeters } from '../state/meters';
-import { TempoControl } from './BottomBar';
+import { TempoControl } from './TempoControl';
 import { Dropdown } from '../components/Dropdown';
 
 const send = (op: string, track = 0) => void backend.invoke('looper', { op, track });

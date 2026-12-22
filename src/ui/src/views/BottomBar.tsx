@@ -1,15 +1,17 @@
 // Bottom bar (the reference app's Bottom Bar): input trim and meter, MIDI light,
-// quick tuner, tempo, output level and meter.
-import { btnClass, tempoValueClass } from '../ui/classes';
-import { TempoIcon, TuningForkIcon } from '../components/icons';
+// quick tuner, metronome, tempo, output level and meter; in Recorder mode also
+// the tracks and the transport.
+import { btnClass } from '../ui/classes';
+import { TuningForkIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
-import { backend } from '../bridge/backend';
 import { Knob } from '../components/Knob';
 import { useMidi } from '../state/midi';
+import { useMode } from '../state/mode';
 import { MidiPanel } from './MidiPanel';
 import { useMeters } from '../state/meters';
 import { useRig } from '../state/rig';
-import { useSetting } from '../state/settings';
+import { RecorderBar, RecorderMaster } from './RecorderBar';
+import { Metronome, TempoControl } from './TempoControl';
 import { IN_TUNE_CENTS } from './TunerDisplay';
 
 function toDb(x: number) {
@@ -21,7 +23,7 @@ export function Meter({ which, vertical }: { which: 'in' | 'out'; vertical?: boo
   const levels = meters[which];
   return (
     <div
-      className={`group/meter flex flex-col gap-2 w-120 [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
+      className={`group/meter flex flex-col gap-2 w-120 group-[.is-recorder]/bottomBar:w-48 [@media_(max-width:_1000px)]:w-70 [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
       aria-hidden="true"
     >
       {levels.map((v, i) => {
@@ -76,12 +78,13 @@ function QuickTuner() {
       <button
         type="button"
         className={`${btnClass} is-small is-icon ${on ? 'is-on' : ''}`}
+        aria-label="Tuner"
         aria-pressed={on}
         title={on ? 'Switch the tuner off' : 'Switch the tuner on: shows the note you play here'}
         onClick={() => rig.setGlobal('global.tuner', on ? 0 : 1)}
       >
         <TuningForkIcon />
-        Tuner
+        <span className="group-[.is-recorder]/bottomBar:hidden">Tuner</span>
       </button>
       {on && (
         <button
@@ -145,89 +148,18 @@ function MidiLight({ onClick }: { onClick: () => void }) {
         className="size-7 rounded-[50%] [background:radial-gradient(circle_at_40%_35%,#3a2420,#1a0e0c)] [box-shadow:inset_0_1px_1px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.06)] group-[.is-lit]/midiLight:[background:radial-gradient(circle_at_40%_35%,#fff2ec,#ff5a40_50%,#a3200e)] group-[.is-lit]/midiLight:[box-shadow:0_0_6px_1px_rgba(255,90,64,0.8)] group-[.is-learning]/midiLight:[animation:learn-led_0.9s_ease-in-out_infinite] motion-reduce:group-[.is-learning]/midiLight:[animation:none]"
         aria-hidden="true"
       />
-      MIDI
+      <span className="group-[.is-recorder]/bottomBar:hidden">MIDI</span>
     </button>
-  );
-}
-
-// The reference app's BPM box and TAP button. Drag the number up or down (Shift
-// for tenths), scroll it, or double-click to type; four taps or more set the
-// tempo. In a plugin the host's tempo wins, so it's shown but not used.
-export function TempoControl() {
-  const rig = useRig();
-  const tempo = rig.rig?.tempo ?? 120;
-  const [editing, setEditing] = useState<string | null>(null);
-  const drag = useRef<{ y: number; bpm: number } | null>(null);
-  const fromPreset = useSetting('tempoSource', 'global')[0] === 'preset';
-  const set = (bpm: number) => void backend.invoke('setTempo', { bpm: Math.round(Math.min(300, Math.max(40, bpm)) * 10) / 10 });
-  const commit = () => {
-    if (editing !== null && Number.isFinite(Number(editing))) set(Number(editing));
-    setEditing(null);
-  };
-  return (
-    <div className="flex items-center gap-6" title={rig.rig?.isStandalone ? 'Tempo' : 'Tempo (the host’s tempo is used when it sends one)'}>
-      <span className="font-display text-[11px] font-bold tracking-[0.12em] text-faint">BPM</span>
-      {editing !== null ? (
-        <input
-          className={`${tempoValueClass} w-58 text-center cursor-text [outline:none]`}
-          aria-label="Tempo in BPM"
-          autoFocus
-          value={editing}
-          onChange={(e) => setEditing(e.target.value.replace(/[^0-9.]/g, ''))}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') commit();
-            if (e.key === 'Escape') setEditing(null);
-          }}
-        />
-      ) : (
-        <span
-          className={`${tempoValueClass} ${fromPreset ? 'is-preset' : ''}`}
-          title={fromPreset ? 'Tempo comes from the preset (Preferences)' : undefined}
-          role="spinbutton"
-          tabIndex={0}
-          aria-label="Tempo"
-          aria-valuenow={tempo}
-          aria-valuemin={40}
-          aria-valuemax={300}
-          onDoubleClick={() => setEditing(tempo.toFixed(1))}
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            drag.current = { y: e.clientY, bpm: tempo };
-          }}
-          onPointerMove={(e) => {
-            if (!drag.current) return;
-            const per = e.shiftKey ? 0.1 : 0.5;
-            set(drag.current.bpm + Math.round((drag.current.y - e.clientY) * per * 10) / 10);
-          }}
-          onPointerUp={() => (drag.current = null)}
-          onWheel={(e) => set(tempo + (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 0.1 : 1))}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowUp') set(tempo + (e.shiftKey ? 0.1 : 1));
-            if (e.key === 'ArrowDown') set(tempo - (e.shiftKey ? 0.1 : 1));
-            if (e.key === 'Enter') setEditing(tempo.toFixed(1));
-          }}
-        >
-          {tempo.toFixed(1)}
-        </span>
-      )}
-      <button
-        type="button"
-        className={`${btnClass} is-small is-icon [&&&]:py-3 [&&&]:px-9`}
-        title="Tap tempo: click in time with the song to set the BPM"
-        onClick={() => void backend.invoke('tapTempo')}
-      >
-        <TempoIcon />
-        Tap
-      </button>
-    </div>
   );
 }
 
 export function BottomBar() {
   const rig = useRig();
+  const recorder = useMode() === 'recorder';
   return (
-    <footer className="bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-18 py-0 px-14 [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3">
+    <footer
+      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex flex-wrap items-center gap-x-18 gap-y-6 min-h-48 py-5 px-14 [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-x-8 [&.is-recorder]:px-10 ${recorder ? 'is-recorder' : ''}`}
+    >
       <div className="flex items-center gap-10">
         <GlobalKnob id="global.inputTrim" label="Input" />
         <Meter which="in" />
@@ -235,18 +167,21 @@ export function BottomBar() {
       <div className="flex items-center gap-10">
         <MidiButton />
         <QuickTuner />
+      </div>
+      {recorder && <RecorderBar />}
+      <div className="flex items-center gap-10">
+        {rig.rig?.isStandalone && <Metronome />}
         <TempoControl />
       </div>
-      <div className="flex-1" />
-      <div className="flex items-center gap-10">
-        <span className="text-muted text-[11px] tabular-nums">
-          {rig.rig ? `${(rig.rig.sampleRate / 1000).toFixed(1)} kHz` : ''}
-          {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp latency` : ''}
-        </span>
-      </div>
-      <div className="flex items-center gap-10">
+      <div className="flex items-center gap-10 ml-auto">
+        {!recorder && (
+          <span className="text-muted text-[11px] tabular-nums">
+            {rig.rig ? `${(rig.rig.sampleRate / 1000).toFixed(1)} kHz` : ''}
+            {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp latency` : ''}
+          </span>
+        )}
         <Meter which="out" />
-        <GlobalKnob id="global.outputLevel" label="Output" />
+        {recorder ? <RecorderMaster /> : <GlobalKnob id="global.outputLevel" label="Output" />}
       </div>
     </footer>
   );

@@ -1,18 +1,16 @@
 // The 8-track recorder (F22; the reference app manual §4.1.1), shown in place of
 // the chain in Recorder mode, under the selected track's rig.
 //
-// Top: the project menu, undo, the transport, loop and punch, the counter
-// and the metronome. Left: each track's head (arm, mute, solo, rig on/off,
-// input). Middle: the timeline, with the loop (green) and punch (red)
-// regions on the ruler, and the clips. Right: the selected track's EQ, pan
-// and volume, and the practice speed and pitch.
+// Top: the project menu, undo, punch and the count-in. Left: each track's head
+// (arm, mute, solo, rig on/off, input). Middle: the timeline, with the loop
+// (green) and punch (red) regions on the ruler, and the clips. Right: the
+// selected track's EQ, pan and volume. The transport, counter, speed, pitch and
+// metronome are in the Bottom Bar (RecorderBar.tsx, TempoControl.tsx).
 //
 // Clips: drag to move (to another track too), drag the bottom corners to
 // crop, the top corners for fades, the line for gain. Right-click for more.
-// Keys: Space play/stop, R record, Return rewind, S split, L loop,
-// ⌘Z/⇧⌘Z, ⌘C/⌘X/⌘V/⌘D, Delete.
-import { fieldClass, loopMeterClass, metronomeBeatClass, metronomeBeatsClass, metronomeSwitchClass, recGroupClass, recorderClass } from '../ui/classes';
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { fieldClass, loopMeterClass, metronomeBeatClass, metronomeBeatsClass, recGroupClass, recorderClass } from '../ui/classes';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import type { ParamInfo, RecProject, RecorderStatus } from '../bridge/types';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
@@ -21,10 +19,11 @@ import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
 import { useMeters } from '../state/meters';
-import { clipAt, enableRecorder, formatPosition, onRecorderError, rec, recorderStore, report, update, useRecorder } from '../state/recorder';
+import { rec, report, useRecorder } from '../state/recorder';
 import { Timeline } from './RecTimeline';
 import { TRACK_COLORS } from './recView';
 import { Dropdown } from '../components/Dropdown';
+import { onRecorderKeys } from './recorderKeys';
 
 const param = (id: string, name: string, min: number, max: number, value: number, unit: string, def = 0, skew = 0): ParamInfo => ({
   id,
@@ -39,25 +38,13 @@ const param = (id: string, name: string, min: number, max: number, value: number
 });
 
 export function RecorderView() {
-  const { project } = useRecorder();
+  const { project, startError } = useRecorder();
   const status = useMeters().recorder;
-  const [startError, setStartError] = useState('');
-  const [toast, setToast] = useState('');
-  const toastTimer = useRef(0);
-  onRecorderError((message) => {
-    setToast(message);
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(''), 5000);
-  });
-  useEffect(() => {
-    void enableRecorder().then(setStartError);
-    return () => void backend.invoke('recorderView', { open: false });
-  }, []);
   if (!project) return <section className={`recorder ${recorderClass} is-loading`}>{startError || 'Starting the recorder…'}</section>;
 
   return (
-    <section className={`recorder ${recorderClass}`} tabIndex={-1} aria-label="Recorder" onKeyDown={(e) => onKeys(e, project, status)}>
-      <Transport project={project} status={status} />
+    <section className={`recorder ${recorderClass}`} tabIndex={-1} aria-label="Recorder" onKeyDown={(e) => onRecorderKeys(e, project, status)}>
+      <RecorderTop project={project} status={status} />
       {!project.rateOk && (
         <div
           className="py-6 px-14 text-[11.5px] text-[#ffd98a] [border-bottom:1px_solid_#000] [background:linear-gradient(rgba(255,196,77,0.16),rgba(255,196,77,0.08))]"
@@ -71,65 +58,17 @@ export function RecorderView() {
         <Timeline project={project} status={status} />
         <TrackStrip project={project} status={status} />
       </div>
-      {toast && (
-        <div
-          className="absolute left-[50%] bottom-14 [transform:translateX(-50%)] z-20 max-w-[70%] py-8 px-14 rounded-[8px] text-[12px] text-ink cursor-pointer [background:linear-gradient(#3a2222,#2a1717)] [border:1px_solid_#000] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.08),0_8px_22px_rgba(0,0,0,0.6)] [animation:rec-toast_0.18s_var(--ease-out)] motion-reduce:[animation:none]"
-          role="status"
-          onClick={() => setToast('')}
-        >
-          {toast}
-        </div>
-      )}
     </section>
   );
 }
 
-function isTyping(t: EventTarget | null) {
-  return t instanceof HTMLElement && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-}
+// ------------------------------------------------------------- top row
 
-function onKeys(e: ReactKeyboardEvent, project: RecProject, status: RecorderStatus | undefined) {
-  if (isTyping(e.target)) return;
-  const { selection } = recorderStore();
-  const position = status?.position ?? 0;
-  const key = e.key.toLowerCase();
-  const mod = e.metaKey || e.ctrlKey;
-  const done = () => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  if (mod) {
-    if (key === 'z') void (e.shiftKey ? rec.redo() : rec.undo()).then(report);
-    else if (key === 'c') void rec.edit('copy', { clips: selection }).then(report);
-    else if (key === 'x') void rec.edit('cut', { clips: selection }).then(report);
-    else if (key === 'v') void rec.edit('paste', { track: project.selected, at: position }).then(report);
-    else if (key === 'd') selection.forEach((clip) => void rec.edit('duplicate', { clip }).then(report));
-    else if (key === 's') void backend.invoke('recorderSave', { as: e.shiftKey }).then(report);
-    else return;
-    return done();
-  }
-  if (key === ' ') void rec.transport('playStop').then(report);
-  else if (key === 'r') void rec.transport('record').then(report);
-  else if (key === 'enter' || key === 'home') void rec.transport('rewind').then(report);
-  else if (key === 'l') void rec.set({ loop: { ...project.loop, on: !project.loop.on } }).then(report);
-  else if (key === 'delete' || key === 'backspace') void rec.edit('delete', { clips: selection }).then(report);
-  else if (key === 's') {
-    // Split the selected clips at the playhead, or the clip under it.
-    const clips = selection.length ? selection : [clipAt(project, project.selected, position)?.id].filter((x): x is number => x !== undefined);
-    clips.forEach((clip) => void rec.edit('split', { clip, at: position }));
-  } else return;
-  done();
-}
-
-// ------------------------------------------------------------- transport
-
-function Transport({ project, status }: { project: RecProject; status: RecorderStatus | undefined }) {
-  const { timeDisplay } = useRecorder();
+function RecorderTop({ project, status }: { project: RecProject; status: RecorderStatus | undefined }) {
   const playing = status?.transport === 'playing';
   const counting = status?.transport === 'countIn';
-  const recording = status?.recording ?? false;
   return (
-    <div className="flex-none flex items-center gap-9 h-54 py-0 px-10 [border-bottom:1px_solid_#000] overflow-hidden bg-[#24262b] [background-image:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0)_30%,rgba(0,0,0,0.28))] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.12),0_2px_6px_rgba(0,0,0,0.5)] relative z-4">
+    <div className="flex-none flex items-center gap-9 h-44 py-0 px-10 [border-bottom:1px_solid_#000] overflow-hidden bg-[#24262b] [background-image:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0)_30%,rgba(0,0,0,0.28))] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.12),0_2px_6px_rgba(0,0,0,0.5)] relative z-4">
       <ProjectMenu project={project} position={status?.position ?? 0} />
       <div className={recGroupClass}>
         <IconButton label={project.canUndo ? `Undo ${project.undoLabel}` : 'Undo'} disabled={!project.canUndo} onClick={() => void rec.undo().then(report)}>
@@ -139,39 +78,7 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
           <path d="M10 3l3.5 3.5L10 10M13 6.5H6.5a3.5 3.5 0 0 0 0 7H9" />
         </IconButton>
       </div>
-      <div
-        className="flex-none flex gap-3 p-3 rounded-[9px] bg-[#08090a] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)]"
-        role="group"
-        aria-label="Transport"
-      >
-        <DeckButton label="Rewind" onClick={() => void rec.transport('rewind').then(report)}>
-          <path d="M3 3v10M13 3 6 8l7 5z" fill="currentColor" />
-        </DeckButton>
-        <DeckButton label="Stop" onClick={() => void rec.transport('stop').then(report)}>
-          <rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor" />
-        </DeckButton>
-        <DeckButton label="Play" on={playing && !recording} kind="play" onClick={() => void rec.transport(playing ? 'stop' : 'play').then(report)}>
-          <path d="M4.5 2.5v11l9-5.5z" fill="currentColor" />
-        </DeckButton>
-        <DeckButton
-          label={status?.practice ? 'Record (off while the speed or pitch is changed)' : 'Record'}
-          on={recording || counting}
-          kind="rec"
-          disabled={status?.practice}
-          onClick={() => void rec.transport('record').then(report)}
-        >
-          <circle cx="8" cy="8" r="5" fill="currentColor" />
-        </DeckButton>
-      </div>
       <div className={recGroupClass}>
-        <Toggle
-          on={project.loop.on}
-          disabled={project.loop.end <= project.loop.start}
-          title="Loop (drag on the ruler's top strip to set it)"
-          onClick={() => void rec.set({ loop: { ...project.loop, on: !project.loop.on } })}
-        >
-          Loop
-        </Toggle>
         <Toggle
           on={project.punch.on}
           disabled={project.punch.end <= project.punch.start}
@@ -182,32 +89,9 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
           Punch
         </Toggle>
       </div>
-      <button
-        type="button"
-        className={`group/recCounter flex-none flex flex-col items-end justify-center gap-0 w-132 h-40 py-0 px-12 cursor-pointer [border:1px_solid_#000] rounded-[7px] [background:linear-gradient(#0b0a06,#14110a)] [box-shadow:inset_0_2px_5px_rgba(0,0,0,0.9),inset_0_0_18px_rgba(255,180,60,0.05),0_1px_0_rgba(255,255,255,0.08)] ${recording ? 'is-recording' : ''}`}
-        title="Click to switch between bars and time"
-        onClick={() => update({ timeDisplay: timeDisplay === 'bars' ? 'time' : 'bars' })}
-      >
-        <span className="font-display text-[22px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#ffc44d] [text-shadow:0_0_10px_rgba(255,196,77,0.45)] group-[.is-recording]/recCounter:text-[#ff6b5a] group-[.is-recording]/recCounter:[text-shadow:0_0_10px_rgba(255,90,72,0.5)]">
-          {counting ? `Count ${status?.countIn ?? ''}` : formatPosition(project, status?.position ?? 0, timeDisplay)}
-        </span>
-        <span className="text-[9px] font-semibold tracking-[0.14em] uppercase text-[rgba(255,196,77,0.45)]">
-          {counting ? 'in' : timeDisplay === 'bars' ? 'bar.beat' : 'min:sec'}
-        </span>
-      </button>
       <div
-        className={`${recGroupClass} recMetro py-5 px-9 rounded-[8px] bg-[rgba(0,0,0,0.25)] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]`}
+        className={`${recGroupClass} recMetro ml-auto py-5 px-9 rounded-[8px] bg-[rgba(0,0,0,0.25)] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]`}
       >
-        <button
-          type="button"
-          className={metronomeSwitchClass}
-          aria-pressed={project.settings.metronome}
-          title="Metronome click on or off"
-          onClick={() => void rec.set({ metronome: !project.settings.metronome })}
-        >
-          <Led on={project.settings.metronome} color="green" size={9} />
-          Click
-        </button>
         <div className={metronomeBeatsClass} aria-hidden="true">
           {Array.from({ length: Math.min(project.beatsPerBar, 7) }, (_, i) => (
             <span
@@ -227,32 +111,13 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
           <option value={1}>Count 1</option>
           <option value={2}>Count 2</option>
         </Dropdown>
-        <Dropdown
-          className={fieldClass}
-          aria-label="Time signature"
-          value={project.beatsPerBar}
-          onChange={(e) => void rec.set({ beatsPerBar: Number(e.target.value) })}
-        >
-          {[2, 3, 4, 5, 6, 7].map((n) => (
-            <option key={n} value={n}>
-              {n}/4
-            </option>
-          ))}
-        </Dropdown>
+        <span className="font-display text-[11px] font-bold tracking-[0.12em] uppercase text-muted">Click</span>
         <Knob
           param={param('rec.click', 'Click', 0, 100, project.settings.metronomeVolume * 100, '%', 50)}
           onChange={(v) => void rec.set({ metronomeVolume: v / 100 })}
           look="flat"
           size={24}
           hideLabel
-        />
-      </div>
-      <div className={`${recGroupClass} recMaster ml-auto`}>
-        <Knob
-          param={param('rec.master', 'Master', -60, 6, project.settings.masterDb, 'dB', 0, -12)}
-          onChange={(v) => void rec.set({ masterDb: v })}
-          look="chrome"
-          size={26}
         />
       </div>
     </div>
@@ -342,39 +207,6 @@ function IconButton({ label, disabled, onClick, children }: { label: string; dis
   );
 }
 
-function DeckButton({
-  label,
-  on,
-  kind,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  on?: boolean;
-  kind?: 'play' | 'rec';
-  disabled?: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      data-kind={kind}
-      className={`w-40 h-36 grid place-items-center p-0 cursor-pointer border-0 text-[#c9ccd2] [background:linear-gradient(#4a4d55,#2f3238_55%,#26282d)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.35),0_1px_0_#000] [transition:color_0.08s,filter_0.08s] first:[border-radius:6px_2px_2px_6px] last:[border-radius:2px_6px_6px_2px] [&&]:hover:not-disabled:[filter:brightness(1.12)] active:not-disabled:[transform:translateY(1px)] active:not-disabled:[box-shadow:inset_0_2px_3px_rgba(0,0,0,0.55)] disabled:opacity-35 disabled:cursor-default focus-visible:[outline:2px_solid_rgba(242,193,78,0.7)] focus-visible:[outline-offset:1px] focus-visible:relative focus-visible:z-1 [&.is-play.is-on]:text-[#4dff8e] [&.is-play.is-on]:[filter:drop-shadow(0_0_4px_rgba(77,255,142,0.55))] [&.is-play.is-on]:[background:linear-gradient(#2f4a39,#1f3328_55%,#1a2a21)] [&.is-rec]:text-[#c4423a] [&.is-rec.is-on]:text-[#ff5a48] [&.is-rec.is-on]:[background:linear-gradient(#5a2a26,#3c1c1a_55%,#321715)] [&.is-rec.is-on]:[animation:rec-pulse_1s_ease-in-out_infinite] motion-reduce:[&.is-rec.is-on]:[animation:none] ${kind ? `is-${kind}` : ''} ${on ? 'is-on' : ''}`}
-      aria-label={label}
-      aria-pressed={kind ? !!on : undefined}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-        {children}
-      </svg>
-    </button>
-  );
-}
-
 function Toggle({
   on,
   disabled,
@@ -413,8 +245,6 @@ function TrackStrip({ project, status }: { project: RecProject; status: Recorder
   if (!t) return null;
   const set = (change: Record<string, unknown>) => void rec.track(k, change).then(report);
   const frozen = status?.frozen[k] ?? 1;
-  const speed = project.settings.speed;
-  const pitch = project.settings.pitch;
   return (
     <aside
       className="flex-none w-176 flex flex-col gap-7 px-10 pt-8 pb-10 [border-left:1px_solid_#000] overflow-y-auto bg-[#222429] [background-image:linear-gradient(90deg,rgba(0,0,0,0.25),rgba(255,255,255,0.03)_12%,rgba(0,0,0,0.1))] [box-shadow:inset_1px_0_0_rgba(255,255,255,0.07),-4px_0_10px_rgba(0,0,0,0.45)]"
@@ -452,29 +282,6 @@ function TrackStrip({ project, status }: { project: RecProject; status: Recorder
       <div className="recStripMix flex items-center justify-between gap-8 flex-1 min-h-126">
         <div className="flex flex-col items-center gap-8">
           <Knob param={param('rec.pan', 'Pan', -1, 1, t.pan, '')} onChange={(v) => set({ pan: Math.abs(v) < 0.02 ? 0 : v })} look="chrome" size={28} />
-          <div
-            className="recStripPractice flex flex-col items-center gap-4 px-6 pt-5 pb-6 rounded-[8px] bg-[rgba(0,0,0,0.22)] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.05)]"
-            title="Practice: slow down or transpose the whole song. Recording is off until both are back at normal."
-          >
-            <button
-              type="button"
-              className={`p-0 border-0 [background:none] cursor-default font-display text-[10px] font-bold tracking-[0.16em] uppercase text-faint [&.is-on]:text-[#ffc44d] [&.is-on]:cursor-pointer ${speed !== 1 || pitch !== 0 ? 'is-on' : ''}`}
-              disabled={speed === 1 && pitch === 0}
-              title="Back to normal speed and pitch"
-              onClick={() => void rec.set({ speed: 1, pitch: 0 })}
-            >
-              Practice{speed !== 1 || pitch !== 0 ? ' ↺' : ''}
-            </button>
-            <div className="flex gap-6">
-              <Knob
-                param={param('rec.speed', 'Speed', 0.5, 2, speed, '×', 1, 1)}
-                onChange={(v) => void rec.set({ speed: Math.abs(v - 1) < 0.02 ? 1 : Math.round(v * 100) / 100 })}
-                look="flat"
-                size={24}
-              />
-              <Knob param={param('rec.pitch', 'Pitch', -12, 12, pitch, 'st')} onChange={(v) => void rec.set({ pitch: Math.round(v) })} look="flat" size={24} />
-            </div>
-          </div>
         </div>
         <Fader
           param={param('rec.volume', 'Volume', -60, 6, t.volumeDb, 'dB', 0, -12)}

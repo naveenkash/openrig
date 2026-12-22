@@ -11,14 +11,16 @@ export type RecTool = 'pointer' | 'split';
 
 interface Store {
   project: RecProject | null;
+  startError: string; // why it couldn't be switched on
   selection: number[]; // clip ids
   pxPerSecond: number;
   tool: RecTool;
   timeDisplay: 'bars' | 'time';
+  tracksOpen: boolean; // the tracks, or the selected track's chain
   peaksVersion: number; // bumps when an overview arrives
 }
 
-let store: Store = { project: null, selection: [], pxPerSecond: 40, tool: 'pointer', timeDisplay: 'bars', peaksVersion: 0 };
+let store: Store = { project: null, startError: '', selection: [], pxPerSecond: 40, tool: 'pointer', timeDisplay: 'bars', tracksOpen: true, peaksVersion: 0 };
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
 
@@ -35,11 +37,10 @@ function accept(project: RecProject) {
 
 backend.on('recorder', (payload) => accept(payload as RecProject));
 
-export async function enableRecorder(): Promise<string> {
+export async function enableRecorder() {
   const r = await backend.invoke('recorderEnable');
-  if (!r.ok) return r.error ?? 'The recorder could not start';
-  accept(r.project as RecProject);
-  return '';
+  update({ startError: r.ok ? '' : (r.error ?? 'The recorder could not start') });
+  if (r.ok) accept(r.project as RecProject);
 }
 
 function subscribe(fn: () => void) {
