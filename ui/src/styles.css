@@ -1252,8 +1252,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module-slot:last-child .module-slot__bay { border-radius: 0 0 5px 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 #000, inset -4px 0 0 #1f2023, inset -5px 0 0 rgba(255, 255, 255, 0.1); }
 
 .module {
-  --span: 1;
-  position: relative; width: calc(190px * var(--span)); height: 500px; display: flex; flex-direction: column; align-items: stretch; color: var(--ink);
+  position: relative; width: 190px; height: 500px; display: flex; flex-direction: column; align-items: stretch; color: var(--ink);
   padding: 22px 9px 20px; border: 0; border-radius: 2.5px;
   background-color: var(--body);
   background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25)), var(--tex-brushed);
@@ -1272,7 +1271,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module-slot:nth-child(3n + 1) .module::after { background-position: 310px 90px, 40px 20px; }
 .module > * { position: relative; z-index: 2; }
 .module.is-selected { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.4); z-index: 3; }
-.module.is-bypassed .module__body { filter: brightness(0.6) saturate(0.75); }
 /* Socket-head screws in the four corners. */
 .module__screw {
   position: absolute !important; width: 12px; height: 12px; border-radius: 50%; z-index: 3 !important;
@@ -1289,58 +1287,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 .module__title { font: inherit; letter-spacing: inherit; text-transform: inherit; text-wrap: balance; text-shadow: inherit; }
-/* The controls sit in a field milled a little into the plate. */
-.module__body {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 12px 0 8px; border-radius: 5px;
-  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.16));
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
-.module__dials { display: grid; grid-template-columns: repeat(calc(var(--span) * 2), 1fr); justify-items: center; align-items: start; gap: 12px 0; width: 100%; }
-.module__dials--column { grid-template-columns: 1fr; gap: 20px; }
-.module__lead { grid-column: 1 / -1; }
-.module__switches { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px 10px; width: 100%; }
-.module .rack-control { width: 84px; gap: 5px; }
-.module .knob__label, .module .choice .knob__label { color: var(--ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.3); }
-.module .rack-control .knob__label { min-height: 0; font-size: 11.5px; letter-spacing: 0.09em; }
-/* A knob stands off the plate: its shadow falls down and to the right. */
-.module .knob__dial { filter: drop-shadow(2.5px 5px 3.5px rgba(0, 0, 0, 0.5)); }
 .knob__ticks circle { fill: var(--ink); opacity: 0.78; }
-/* A selector takes a row of the module to itself, its options on one line: two side by side would run into each other. */
-.module__switches .choice { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
-.module .choice__buttons { flex-wrap: wrap; justify-content: center; max-width: 100%; }
-.module .choice__button { flex: 1 0 auto; }
-.module .choice__button { font-size: 9.5px; padding: 4px 5px; white-space: nowrap; letter-spacing: 0.02em; }
-.module__switches { row-gap: 10px; }
-/* On a wide panel there is room for selectors side by side. */
-.module[style*='--span: 2'] .module__switches .choice { flex: 0 0 auto; }
-.module[style*='--span: 2'] .module__switches { column-gap: 18px; }
-.module .rack-sliders { padding: 10px 8px 6px; }
-.module[style*='--span: 3'] .module__body { flex-direction: row; justify-content: center; gap: 14px; }
-.module[style*='--span: 3'] .module__dials { width: auto; grid-template-columns: 1fr; }
-.module__foot {
-  display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 9px;
-  font-family: var(--display); font-size: 9.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap;
-}
-.module__foot > span:last-child { opacity: 0.72; }
-/* The lamp, in a chromed bezel. */
-.module__led {
-  width: 8px; height: 8px; border-radius: 50%; flex: none; background: radial-gradient(circle at 40% 35%, #4a2a1c, #1a0d08);
-  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.9), 0 0 0 1.5px #0b0b0c, 0 0 0 2.5px rgba(255, 255, 255, 0.35), 0 1px 0 3px rgba(0, 0, 0, 0.4);
-}
-.module:not(.is-bypassed) .module__led {
-  background: radial-gradient(circle at 38% 32%, #fff, var(--accent) 50%, color-mix(in srgb, var(--accent) 55%, #000));
-  box-shadow: 0 0 9px 2px var(--accent), 0 0 0 1.5px #0b0b0c, 0 0 0 2.5px rgba(255, 255, 255, 0.4), 0 0 22px 6px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.module.rack-unit--glass .module__title { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
-.module.rack-unit--glass .module__body { background: linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 30%), rgba(0, 0, 0, 0.35); }
 
-/* Light faces are lighter standing up than lying in a 19-inch rack: their dark print needs it. */
-.module.rack-unit--steel { background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.12) 55%, rgba(0, 0, 0, 0.12)), var(--tex-brushed); background-blend-mode: normal, soft-light; }
-.module.rack-unit--steel .knob__label, .module.rack-unit--cream .knob__label { font-weight: 800; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
-.module.rack-unit--steel .module__head, .module.rack-unit--cream .module__head { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
-.module.rack-unit--steel .module__body, .module.rack-unit--cream .module__body { background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03)); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.6); }
-
-/* A pedal or capture riding in a rack slot. */
+/* The carrier every unit in a rack rides in. */
 .module--carrier {
   --body: #1d1e21; --ink: #cfcbc1; --accent: #ff4b3e; align-items: center; gap: 14px;
   background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.35)), var(--tex-powder); background-size: auto, 96px 96px; background-blend-mode: normal, overlay;

@@ -5,8 +5,9 @@ import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icon
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
-import { CaptureAmp, GearFace, Pedal } from '../gear/Faceplates';
-import { BlankPanel, CarrierModule, moduleShape, RackEnd, RackModule } from '../gear/ModuleRack';
+import { CaptureAmp, GearFace, Pedal, RackUnit } from '../gear/Faceplates';
+import { lookFor } from '../gear/looks';
+import { BlankPanel, CarrierModule, RackEnd } from '../gear/ModuleRack';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
@@ -347,7 +348,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
   const midiState = useMidi();
   const full = zone.nodes.length >= zone.capacity;
   const accepts = !!drag && zoneAccepts(zone, drag.category);
-  // A pedal or capture in a rack slot rides in a carrier; Edit opens it on its own.
+  // Whatever is in a rack slot rides in a carrier; Edit opens it on its own.
   const [editing, setEditing] = useState<number | null>(null);
   useEffect(() => {
     setEditing((open) => (open !== null && open !== selected.id ? null : open));
@@ -460,6 +461,13 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
     onSelect: () => rig.select({ kind: 'node', id: n.id }),
     onMenu: openMenu(n),
   });
+  // A unit at full size, with its own controls: on the pedalboard, or opened from a rack.
+  const fullSize = (n: NodeInfo) => {
+    // A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal.
+    if (n.type === 'nam') return <CaptureAmp node={n} unit={unitProps(n)} />;
+    if (asRack && lookFor(n.type, n.category).shape === 'rack') return <RackUnit {...unitProps(n)} />;
+    return <Pedal {...unitProps(n)} />;
+  };
   const contextMenu = menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} onClose={() => setMenu(null)} />;
 
   if (opened)
@@ -469,7 +477,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
           <ChevronIcon dir="left" />
           Back to {zone.label}
         </button>
-        <MidiNode id={opened.id}>{opened.type === 'nam' ? <CaptureAmp node={opened} unit={unitProps(opened)} /> : <Pedal {...unitProps(opened)} />}</MidiNode>
+        <MidiNode id={opened.id}>{fullSize(opened)}</MidiNode>
         {contextMenu}
       </div>
     );
@@ -486,7 +494,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
             <>
               <div className="module-slot__bay">
                 <MidiNode id={n.id}>
-                  {moduleShape(n) === 'module' ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => openCarrier(n)} />}
+                  <CarrierModule {...unitProps(n)} onEdit={() => openCarrier(n)} />
                 </MidiNode>
               </div>
               <ModuleStrip node={n} zone={zone} selected={n.id === selected.id} />
@@ -506,17 +514,7 @@ function Board({ selected, zone, units, asRack }: { selected: NodeInfo; zone: Zo
 
   return (
     <div className={`pedalboard${target === 'board' ? ' is-target' : ''}`} {...boardDrop}>
-      {units.map((n, i) =>
-        slot(
-          n,
-          i,
-          '',
-          <MidiNode id={n.id}>
-            {/* A capture is the same amp head wherever it sits: its 23 controls don't fit a pedal. */}
-            {n.type === 'nam' ? <CaptureAmp node={n} unit={unitProps(n)} /> : <Pedal {...unitProps(n)} />}
-          </MidiNode>,
-        ),
-      )}
+      {units.map((n, i) => slot(n, i, '', <MidiNode id={n.id}>{fullSize(n)}</MidiNode>))}
       {contextMenu}
     </div>
   );
