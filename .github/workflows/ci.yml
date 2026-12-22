@@ -65,20 +65,16 @@ jobs:
         with:
           node-version: 24
 
-      - name: UI typecheck and unit tests
-        working-directory: src/ui
-        run: |
-          npm ci --no-audit --no-fund
-          npm run typecheck
-          npm test
+      - name: Install the npm workspace
+        run: npm ci --no-audit --no-fund
 
-      - name: Landing page tests and build
+      # Formatting, structure, lint, types, and the UI's and landing page's tests.
+      - name: Quick checks
         if: runner.os == 'Linux'
-        working-directory: src/site
         run: |
-          npm ci --no-audit --no-fund
-          npm test
-          npm run build
+          pipx install clang-format==21.1.8
+          CLANG_FORMAT="$(pipx environment --value PIPX_BIN_DIR)/clang-format" scripts/check.sh
+          npm run build -w src/site
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

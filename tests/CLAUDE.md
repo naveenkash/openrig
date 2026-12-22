@@ -1,0 +1,17 @@
+# Tests
+
+- A bug fix starts with a test that fails without it.
+- Tests that depend on the wall clock carry the `[clock]` tag and run alone.
+
+## Mistakes made here, and the rule each one left
+
+- **A measurement ran before the thing it measured was ready.** DI auto-align looped a fixed number of blocks and sometimes measured before the cab's impulse response was playing, returning 0. The test passed most runs.
+  *Rule:* wait on a condition (`Block::isSettled()`), not on a count or a sleep. Bound the wait by time, and return a distinct error when it runs out. Run a new timing-dependent test at least five times before trusting it, and at 44.1 and 96 kHz as well as 48.
+- **A test checked something easier than the claim.** A sine's peak was read from the last 32-sample block, which is less than a cycle; "shares the level evenly" tested the estimate's arithmetic, not the signal.
+  *Rule:* write the test from what the user would notice (this channel alone equals its meter; the guitar comes out at its own level), with windows long enough to hold what is being measured.
+- **Only one build type and one compiler were ever tested.** The first push to GitHub failed four ways: GCC's stricter `-Wshadow`, a newer Clang warning, the WebView2 SDK missing on Windows, and tests that only failed in Release (a threshold tuned in Debug) or on a slow machine ("settled" judged by an impulse response's length, which doesn't change when a mic moves; a fixed sleep before reading the tuner).
+  *Rule:* run `ctest` in `build-release` as well as `build`. A readiness check must tell the new thing from the old one of the same size (`IrCabBlock::Stamp`), and must be false while work is still queued. After pushing, look at the Actions run before calling it done.
+- **A test passed on silence.** With Bass at 0 the amp's tone filter was unstable and the amp put out nothing; "bass at 10 is louder than bass at 0" was true of nothing at all. It was found by rendering an imported preset, not by the suite.
+  *Rule:* a "lower than" or "quieter than" check needs a floor as well (finite, and above a level a player would hear). Test every knob at both end stops, not only in the middle. Render any new preset source (import, factory, converter) to audio and look at its level before trusting it.
+- **A test asked for sound before the files had loaded.** The gear-swap test ran for 0.78 s and the cab took 0.8 s to load in the sanitizer build, so it failed about half the time there and never in Debug.
+  *Rule:* the wait in the rule above also applies to stress tests. Run a new threaded test ten times in the sanitizer build.

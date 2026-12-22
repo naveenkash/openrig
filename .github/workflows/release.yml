@@ -71,7 +71,6 @@ jobs:
           node-version: 24
 
       - name: Install UI dependencies
-        working-directory: src/ui
         run: npm ci --no-audit --no-fund
 
       - name: Configure

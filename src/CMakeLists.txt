@@ -61,14 +61,16 @@ list(APPEND OPENRIG_UI_SOURCES
     "${OPENRIG_UI_DIR}/index.html"
     "${OPENRIG_UI_DIR}/vite.config.ts"
     "${OPENRIG_UI_DIR}/tsconfig.json"
+    "${CMAKE_SOURCE_DIR}/tsconfig.base.json"
     "${OPENRIG_UI_DIR}/package.json")
 
 if(OPENRIG_NPM)
-    set(OPENRIG_UI_STAMP "${OPENRIG_UI_DIR}/node_modules/.package-lock.json")
+    # One npm workspace for the whole repo, installed at its root.
+    set(OPENRIG_UI_STAMP "${CMAKE_SOURCE_DIR}/node_modules/.package-lock.json")
     add_custom_command(OUTPUT "${OPENRIG_UI_STAMP}"
         COMMAND "${OPENRIG_NPM}" ci --no-audit --no-fund
-        WORKING_DIRECTORY "${OPENRIG_UI_DIR}"
-        DEPENDS "${OPENRIG_UI_DIR}/package-lock.json"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        DEPENDS "${CMAKE_SOURCE_DIR}/package-lock.json"
         COMMENT "Installing UI dependencies"
         VERBATIM)
     add_custom_command(OUTPUT "${OPENRIG_UI_HTML}"

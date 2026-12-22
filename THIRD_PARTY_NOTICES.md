@@ -19,16 +19,16 @@ OpenRig is licensed under AGPL-3.0 (see [LICENSE](LICENSE)). It includes the com
 
 | Component | License | Source |
 | --- | --- | --- |
-| React, React DOM | MIT | `src/ui/node_modules/react`, `src/ui/node_modules/react-dom` |
-| Inter (font), © The Inter Project Authors | SIL Open Font License 1.1 | `src/ui/node_modules/@fontsource/inter/LICENSE` |
-| Barlow Condensed (font), © The Barlow Project Authors | SIL Open Font License 1.1 | `src/ui/node_modules/@fontsource/barlow-condensed/LICENSE` |
-| Yellowtail (font) | Apache-2.0 | `src/ui/node_modules/@fontsource/yellowtail/LICENSE` |
+| React, React DOM | MIT | `node_modules/react`, `node_modules/react-dom` |
+| Inter (font), © The Inter Project Authors | SIL Open Font License 1.1 | `node_modules/@fontsource/inter/LICENSE` |
+| Barlow Condensed (font), © The Barlow Project Authors | SIL Open Font License 1.1 | `node_modules/@fontsource/barlow-condensed/LICENSE` |
+| Yellowtail (font) | Apache-2.0 | `node_modules/@fontsource/yellowtail/LICENSE` |
 
 ## On the landing page (`src/site`)
 
 | Component | License | Source |
 | --- | --- | --- |
-| React, React DOM | MIT | `src/site/node_modules/react`, `src/site/node_modules/react-dom` |
+| React, React DOM | MIT | `node_modules/react`, `node_modules/react-dom` |
 | Barlow, Barlow Condensed (fonts), © The Barlow Project Authors | SIL Open Font License 1.1 | `src/site/public/fonts` |
 | Instrument Sans (font), © The Instrument Sans Project Authors | SIL Open Font License 1.1 | `src/site/public/fonts` |
 | Yellowtail (font) | Apache-2.0 | `src/site/public/fonts` |

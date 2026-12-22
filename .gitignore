@@ -9,12 +9,11 @@
 /tools/bin/
 
 # UI
-/src/ui/node_modules/
+node_modules/
 /src/ui/dist/
 /src/ui/.vite/
 
 # Landing page
-/src/site/node_modules/
 /src/site/dist/
 
 # Editors and OS

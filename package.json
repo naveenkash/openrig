@@ -1,0 +1,26 @@
+{
+  "name": "openrig",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "src/ui",
+    "src/site"
+  ],
+  "scripts": {
+    "check": "scripts/check.sh",
+    "format": "scripts/format.sh",
+    "lint": "oxlint",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "dev:ui": "npm run dev -w src/ui",
+    "dev:site": "npm run dev -w src/site"
+  },
+  "devDependencies": {
+    "oxlint": "^1.99.0",
+    "prettier": "^3.10.3"
+  }
+}

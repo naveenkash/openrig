@@ -1,0 +1,12 @@
+external
+build*
+dist
+media
+assets
+node_modules
+package-lock.json
+*.json
+*.css
+*.md
+*.html
+*.yml

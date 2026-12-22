@@ -128,6 +128,8 @@ export function Listen() {
       resized.disconnect();
       onMode.delete(draw);
     };
+    // The player lives as long as the page does, so this runs once.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pick = (s: (typeof SONGS)[number]) => {
