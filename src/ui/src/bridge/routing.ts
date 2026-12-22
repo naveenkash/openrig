@@ -1,84 +1,19 @@
-// Chain types for the browser mock: a port of Rig::zonesFor (src/engine/Rig.cpp)
-// and convertChainType (src/presets/RigState.cpp). Keep them in step.
+// Chain types for the browser mock: the zones and the mixer's controls as the
+// engine wrote them, and a port of convertChainType (src/presets/RigState.cpp),
+// which routing.test.ts holds to the engine's own results.
+import rules from './generated/rig.json';
 import type { ChainType, ParamInfo, ZoneInfo } from './types';
 
 export type ZoneSpec = Omit<ZoneInfo, 'nodes'>;
 
-export const branchesOf = (t: ChainType) => (t === 'single' ? 1 : t === 'split3' ? 3 : 2);
+type Rules = { branches: number; zones: ZoneSpec[] };
+const chainTypes = rules.chainTypes as Record<ChainType, Rules>;
 
-export function zonesFor(t: ChainType): ZoneSpec[] {
-  const z: ZoneSpec[] = [];
-  const parallel = t === 'parallel';
-  const pre = (id: string, label: string, capacity: number, lane = 0): ZoneSpec => ({
-    id,
-    label,
-    role: 'stomps',
-    capacity,
-    branch: -1,
-    stage: 'pre',
-    lane,
-  });
-  if (t === 'single') z.push(pre('pre', 'Stomps', 12));
-  else if (parallel) z.push(pre('inL', 'Stomps L', 6, 0), pre('inR', 'Stomps R', 6, 1));
-  else z.push(pre('pre', 'Stomps', 6));
-  if (t === 'single' || t === 'split2') z.push({ id: 'di', label: 'DI', role: 'inserts', capacity: 2, branch: -1, stage: 'di', lane: 0 });
-  if (t !== 'single') z.push({ id: 'split', label: t === 'split3' ? 'WDW FX' : 'Stereo FX', role: 'stomps', capacity: 3, branch: -1, stage: 'split', lane: 0 });
-  for (let b = 0; b < branchesOf(t); b++) {
-    const key = `b${b}`;
-    const name = t === 'single' ? '' : parallel ? (b === 0 ? ' L' : ' R') : ` ${'ABC'[b]}`;
-    const zone = (part: string, label: string, role: ZoneSpec['role'], capacity: number): ZoneSpec => ({
-      id: `${key}.${part}`,
-      label: label + name,
-      role,
-      capacity,
-      branch: b,
-      stage: 'branch',
-      lane: b,
-    });
-    if (t !== 'single') z.push(zone('pre', 'Stomps', 'stomps', 6));
-    z.push(zone('amp', 'Amp', 'amp', 1), zone('loop', 'FX Loop', 'inserts', 4), zone('cab', 'Cab', 'cab', t === 'single' ? 2 : 1));
-    z.push(zone('post', 'Rack', 'inserts', t === 'single' ? 4 : 2));
-  }
-  z.push({ id: 'master', label: 'Master', role: 'inserts', capacity: 6, branch: -1, stage: 'master', lane: 0 });
-  return z;
-}
+export const branchesOf = (t: ChainType) => chainTypes[t].branches;
+export const zonesFor = (t: ChainType): ZoneSpec[] => chainTypes[t].zones;
 
-// The mixer's controls (src/engine/Mixer.cpp).
-export const MIXER_ID = 1000000;
-export function mixerParams(): ParamInfo[] {
-  const out: ParamInfo[] = [];
-  for (const [key, name] of [
-    ['a', 'Amp A'],
-    ['b', 'Amp B'],
-    ['c', 'Amp C'],
-    ['di', 'DI'],
-  ] as const) {
-    const di = key === 'di';
-    out.push(
-      { id: `${key}.level`, name: `${name} Level`, min: -60, max: 12, default: 0, value: 0, unit: 'dB', kind: 'continuous', skew: -12 },
-      { id: `${key}.pan`, name: `${name} Pan`, min: -100, max: 100, default: 0, value: 0, unit: '%', kind: 'continuous', skew: 0 },
-      { id: `${key}.mute`, name: `${name} Mute`, min: 0, max: 1, default: di ? 1 : 0, value: di ? 1 : 0, unit: '', kind: 'toggle', skew: 0 },
-      { id: `${key}.solo`, name: `${name} Solo`, min: 0, max: 1, default: 0, value: 0, unit: '', kind: 'toggle', skew: 0 },
-      { id: `${key}.invert`, name: `${name} Invert`, min: 0, max: 1, default: 0, value: 0, unit: '', kind: 'toggle', skew: 0 },
-    );
-  }
-  out.push(
-    { id: 'di.delay', name: 'DI Delay', min: 0, max: 20, default: 0, value: 0, unit: 'ms', kind: 'continuous', skew: 0 },
-    {
-      id: 'di.tap',
-      name: 'DI Tap',
-      min: 0,
-      max: 1,
-      default: 0,
-      value: 0,
-      unit: '',
-      kind: 'choice',
-      skew: 0,
-      choices: ['Before effects', 'After effects'],
-    },
-  );
-  return out;
-}
+export const MIXER_ID = rules.mixer.id;
+export const mixerParams = () => (rules.mixer.params as Omit<ParamInfo, 'value'>[]).map((p): ParamInfo => ({ ...p, value: p.default }));
 
 export interface BlockDoc {
   type: string;

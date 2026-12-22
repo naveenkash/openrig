@@ -9,7 +9,8 @@ import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } fro
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { lookFor } from '../gear/looks';
 import { GearPicture } from '../gear/GearPicture';
-import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
+import { zoneAccepts } from '../bridge/slots';
+import { currentDrag, endDrag, markDropped, startDrag, useDrag } from '../state/dnd';
 import { useRig } from '../state/rig';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { useSetting } from '../state/settings';

@@ -1,8 +1,8 @@
 // A stand-in for the C++ backend so the UI runs in a plain browser
 // (`npm run dev`). It mirrors src/app/commands/ closely enough to
 // design and test the UI; it makes no sound.
-import { zoneAccepts } from '../state/dnd';
-import catalog from './catalog.json';
+import { zoneAccepts } from './slots';
+import catalog from './generated/catalog.json';
 import type { Backend } from './backend';
 import { MIXER_ID, branchesOf, convertChainType, mixerParams, zonesFor, type RigDoc } from './routing';
 import type {

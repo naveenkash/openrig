@@ -5,7 +5,7 @@ import { menuClass, menuItemClass, slotMenuRuleClass } from '../ui/classes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
-import { zoneAccepts } from '../state/dnd';
+import { zoneAccepts } from '../bridge/slots';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { collectionOf } from './GearSelector';

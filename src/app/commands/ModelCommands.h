@@ -26,7 +26,6 @@ private:
     juce::File presetDir(const std::string& type) const;
     nlohmann::json presetNames(const std::string& type) const;
 
-    CommandContext& ctx;
     AppCore& core;
     nlohmann::json clipboard;
 };

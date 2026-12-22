@@ -44,13 +44,3 @@ export function useDrag(): DragItem | null {
     () => current,
   );
 }
-
-// Which gear a zone takes; mirrors accepts() in src/gear/Slots.cpp.
-// A capture may be a whole amp, so it goes in the amp slot or a rack after it:
-// not on a stomp board, and not on the DI path, which is the guitar's own signal.
-export function zoneAccepts(zone: { role: string; stage: string }, category: Category): boolean {
-  if (zone.role === 'amp') return category === 'amp' || category === 'capture';
-  if (zone.role === 'cab') return category === 'cab';
-  if (category === 'capture') return zone.role === 'inserts' && zone.stage !== 'di';
-  return category !== 'amp' && category !== 'cab';
-}

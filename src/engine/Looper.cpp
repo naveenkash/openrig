@@ -108,7 +108,6 @@ juce::AudioBuffer<float> Looper::render(int track) const
 
 juce::AudioBuffer<float> Looper::renderMix() const
 {
-    const auto s = status();
     std::int64_t length = 0, longest = 0;
     std::array<juce::AudioBuffer<float>, numTracks> loops;
     for (int k = 0; k < numTracks; ++k)

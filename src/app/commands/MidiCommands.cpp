@@ -6,7 +6,7 @@ namespace openrig {
 
 using nlohmann::json;
 
-MidiCommands::MidiCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
+MidiCommands::MidiCommands(CommandContext& context, CommandTable& table) : core(context.core)
 {
     table.add("getMidi", this, &MidiCommands::get);
     table.add("setMidi", this, &MidiCommands::set);

@@ -205,17 +205,6 @@ TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
     CHECK(ui.handle("bogus", json::object())["ok"] == false);
 }
 
-TEST_CASE("The UI's mock gear catalog matches the engine", "[ui]")
-{
-    // src/ui/src/bridge/catalog.json lets the UI run in a plain browser. Set
-    // OPENRIG_UPDATE_CATALOG=1 to regenerate it after changing gear.
-    const auto file = juce::File(OPENRIG_SOURCE_DIR).getChildFile("src/ui/src/bridge/catalog.json");
-    const auto expected = RigView::gearCatalog().dump(2) + "\n";
-    if (std::getenv("OPENRIG_UPDATE_CATALOG") != nullptr)
-        file.replaceWithText(expected, false, false, "\n");
-    CHECK(file.loadFileAsString().toStdString() == expected);
-}
-
 namespace {
 // Points the settings store at a fresh folder for one test.
 struct ScopedSettingsDir

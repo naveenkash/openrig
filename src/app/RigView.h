@@ -18,6 +18,9 @@ public:
 
     // Every gear model with its parameter specs (computed once).
     static nlohmann::json gearCatalog();
+    // What each slot takes, the slots of each chain type and the mixer's
+    // controls: written to a file the UI reads (tests/test_generated.cpp).
+    static nlohmann::json rigRules();
 
     nlohmann::json snapshot() const;
     // The snapshot, if the structure changed since it was last taken here.

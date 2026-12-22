@@ -93,14 +93,14 @@ struct IrCabBlock::Shared
     {
         auto ir = IrCabBlock::stretch(source, sizePercent / 100.0, sourceRate);
         length = ir.getNumSamples();
-        const bool stereo = ir.getNumChannels() > 1;
+        const bool twoSided = ir.getNumChannels() > 1;
         juce::AudioBuffer<float> l(1, ir.getNumSamples());
         l.copyFrom(0, 0, ir, 0, 0, ir.getNumSamples());
         l = stamp.apply(l, sourceRate);
         const int total = l.getNumSamples();
         left.loadImpulseResponse(std::move(l), sourceRate, juce::dsp::Convolution::Stereo::no,
                                  juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
-        if (stereo)
+        if (twoSided)
         {
             juce::AudioBuffer<float> r(1, total); // the same padding as the left
             r.clear();
@@ -108,7 +108,7 @@ struct IrCabBlock::Shared
             right.loadImpulseResponse(std::move(r), sourceRate, juce::dsp::Convolution::Stereo::no,
                                       juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
         }
-        this->stereo = stereo;
+        this->stereo = twoSided;
         hasIr = true;
         firstLoadPending = false;
     }
@@ -127,8 +127,8 @@ std::vector<engine::ParamSpec> withExtra(std::vector<engine::ParamSpec> extra)
 }
 } // namespace
 
-IrCabBlock::IrCabBlock(engine::Services s, std::string type, std::vector<engine::ParamSpec> extraParams)
-    : Block(std::move(type), withExtra(std::move(extraParams))), services(s),
+IrCabBlock::IrCabBlock(engine::Services s, std::string gearType, std::vector<engine::ParamSpec> extraParams)
+    : Block(std::move(gearType), withExtra(std::move(extraParams))), services(s),
       shared(std::make_shared<Shared>(*s.convolutionQueue))
 {}
 
@@ -704,12 +704,12 @@ void IrCabBlock::process(float* const* io, int numChannels, int numSamples) noex
     if (arrival < 1.0f && convolve) // the first IR fading in from silence
     {
         const float step = 1.0f / static_cast<float>(std::max(1.0, 0.01 * sampleRate));
-        const int chans = r != nullptr ? 2 : 1;
+        const int outputs = r != nullptr ? 2 : 1;
         float g = arrival;
         for (int i = 0; i < numSamples; ++i)
         {
             g = std::min(1.0f, g + step);
-            for (int ch = 0; ch < chans; ++ch)
+            for (int ch = 0; ch < outputs; ++ch)
                 io[ch][i] *= g;
         }
         arrival = g;

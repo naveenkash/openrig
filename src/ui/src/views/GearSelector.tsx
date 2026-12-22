@@ -15,7 +15,8 @@ import {
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
 import { freshNode, GearPicture } from '../gear/GearPicture';
-import { endDrag, startDrag, zoneAccepts } from '../state/dnd';
+import { zoneAccepts } from '../bridge/slots';
+import { endDrag, startDrag } from '../state/dnd';
 import { StillRig, useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { CabParts, type CabPart } from './CabParts';

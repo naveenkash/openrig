@@ -1,0 +1,829 @@
+{
+  "chainTypes": {
+    "parallel": {
+      "branches": 2,
+      "zones": [
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "inL",
+          "label": "Stomps L",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "pre"
+        },
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "inR",
+          "label": "Stomps R",
+          "lane": 1,
+          "role": "stomps",
+          "stage": "pre"
+        },
+        {
+          "branch": -1,
+          "capacity": 3,
+          "id": "split",
+          "label": "Stereo FX",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "split"
+        },
+        {
+          "branch": 0,
+          "capacity": 6,
+          "id": "b0.pre",
+          "label": "Stomps L",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.amp",
+          "label": "Amp L",
+          "lane": 0,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 4,
+          "id": "b0.loop",
+          "label": "FX Loop L",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.cab",
+          "label": "Cab L",
+          "lane": 0,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 2,
+          "id": "b0.post",
+          "label": "Rack L",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 6,
+          "id": "b1.pre",
+          "label": "Stomps R",
+          "lane": 1,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.amp",
+          "label": "Amp R",
+          "lane": 1,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 4,
+          "id": "b1.loop",
+          "label": "FX Loop R",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.cab",
+          "label": "Cab R",
+          "lane": 1,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 2,
+          "id": "b1.post",
+          "label": "Rack R",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "master",
+          "label": "Master",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "master"
+        }
+      ]
+    },
+    "single": {
+      "branches": 1,
+      "zones": [
+        {
+          "branch": -1,
+          "capacity": 12,
+          "id": "pre",
+          "label": "Stomps",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "pre"
+        },
+        {
+          "branch": -1,
+          "capacity": 2,
+          "id": "di",
+          "label": "DI",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "di"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.amp",
+          "label": "Amp",
+          "lane": 0,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 4,
+          "id": "b0.loop",
+          "label": "FX Loop",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 2,
+          "id": "b0.cab",
+          "label": "Cab",
+          "lane": 0,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 4,
+          "id": "b0.post",
+          "label": "Rack",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "master",
+          "label": "Master",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "master"
+        }
+      ]
+    },
+    "split2": {
+      "branches": 2,
+      "zones": [
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "pre",
+          "label": "Stomps",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "pre"
+        },
+        {
+          "branch": -1,
+          "capacity": 2,
+          "id": "di",
+          "label": "DI",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "di"
+        },
+        {
+          "branch": -1,
+          "capacity": 3,
+          "id": "split",
+          "label": "Stereo FX",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "split"
+        },
+        {
+          "branch": 0,
+          "capacity": 6,
+          "id": "b0.pre",
+          "label": "Stomps A",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.amp",
+          "label": "Amp A",
+          "lane": 0,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 4,
+          "id": "b0.loop",
+          "label": "FX Loop A",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.cab",
+          "label": "Cab A",
+          "lane": 0,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 2,
+          "id": "b0.post",
+          "label": "Rack A",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 6,
+          "id": "b1.pre",
+          "label": "Stomps B",
+          "lane": 1,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.amp",
+          "label": "Amp B",
+          "lane": 1,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 4,
+          "id": "b1.loop",
+          "label": "FX Loop B",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.cab",
+          "label": "Cab B",
+          "lane": 1,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 2,
+          "id": "b1.post",
+          "label": "Rack B",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "master",
+          "label": "Master",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "master"
+        }
+      ]
+    },
+    "split3": {
+      "branches": 3,
+      "zones": [
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "pre",
+          "label": "Stomps",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "pre"
+        },
+        {
+          "branch": -1,
+          "capacity": 3,
+          "id": "split",
+          "label": "WDW FX",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "split"
+        },
+        {
+          "branch": 0,
+          "capacity": 6,
+          "id": "b0.pre",
+          "label": "Stomps A",
+          "lane": 0,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.amp",
+          "label": "Amp A",
+          "lane": 0,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 4,
+          "id": "b0.loop",
+          "label": "FX Loop A",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 1,
+          "id": "b0.cab",
+          "label": "Cab A",
+          "lane": 0,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 0,
+          "capacity": 2,
+          "id": "b0.post",
+          "label": "Rack A",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 6,
+          "id": "b1.pre",
+          "label": "Stomps B",
+          "lane": 1,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.amp",
+          "label": "Amp B",
+          "lane": 1,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 4,
+          "id": "b1.loop",
+          "label": "FX Loop B",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 1,
+          "id": "b1.cab",
+          "label": "Cab B",
+          "lane": 1,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 1,
+          "capacity": 2,
+          "id": "b1.post",
+          "label": "Rack B",
+          "lane": 1,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 2,
+          "capacity": 6,
+          "id": "b2.pre",
+          "label": "Stomps C",
+          "lane": 2,
+          "role": "stomps",
+          "stage": "branch"
+        },
+        {
+          "branch": 2,
+          "capacity": 1,
+          "id": "b2.amp",
+          "label": "Amp C",
+          "lane": 2,
+          "role": "amp",
+          "stage": "branch"
+        },
+        {
+          "branch": 2,
+          "capacity": 4,
+          "id": "b2.loop",
+          "label": "FX Loop C",
+          "lane": 2,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": 2,
+          "capacity": 1,
+          "id": "b2.cab",
+          "label": "Cab C",
+          "lane": 2,
+          "role": "cab",
+          "stage": "branch"
+        },
+        {
+          "branch": 2,
+          "capacity": 2,
+          "id": "b2.post",
+          "label": "Rack C",
+          "lane": 2,
+          "role": "inserts",
+          "stage": "branch"
+        },
+        {
+          "branch": -1,
+          "capacity": 6,
+          "id": "master",
+          "label": "Master",
+          "lane": 0,
+          "role": "inserts",
+          "stage": "master"
+        }
+      ]
+    }
+  },
+  "mixer": {
+    "id": 1000000,
+    "params": [
+      {
+        "default": 0.0,
+        "id": "a.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Amp A Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "a.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Amp A Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "a.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp A Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "a.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp A Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "a.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp A Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "b.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Amp B Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "b.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Amp B Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "b.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp B Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "b.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp B Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "b.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp B Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "c.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Amp C Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "c.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Amp C Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "c.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp C Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "c.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp C Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "c.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Amp C Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "di.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "DI Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "di.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "DI Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "di.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "DI Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "di.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "DI Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "di.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "DI Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "di.delay",
+        "kind": "continuous",
+        "max": 20.0,
+        "min": 0.0,
+        "name": "DI Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Before effects",
+          "After effects"
+        ],
+        "default": 0.0,
+        "id": "di.tap",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "DI Tap",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ]
+  },
+  "slots": {
+    "amp": {
+      "branch": [
+        "amp",
+        "capture"
+      ],
+      "di": [
+        "amp",
+        "capture"
+      ],
+      "master": [
+        "amp",
+        "capture"
+      ],
+      "pre": [
+        "amp",
+        "capture"
+      ],
+      "split": [
+        "amp",
+        "capture"
+      ]
+    },
+    "cab": {
+      "branch": [
+        "cab"
+      ],
+      "di": [
+        "cab"
+      ],
+      "master": [
+        "cab"
+      ],
+      "pre": [
+        "cab"
+      ],
+      "split": [
+        "cab"
+      ]
+    },
+    "inserts": {
+      "branch": [
+        "stomp",
+        "rack",
+        "capture",
+        "utility"
+      ],
+      "di": [
+        "stomp",
+        "rack",
+        "utility"
+      ],
+      "master": [
+        "stomp",
+        "rack",
+        "capture",
+        "utility"
+      ],
+      "pre": [
+        "stomp",
+        "rack",
+        "capture",
+        "utility"
+      ],
+      "split": [
+        "stomp",
+        "rack",
+        "capture",
+        "utility"
+      ]
+    },
+    "stomps": {
+      "branch": [
+        "stomp",
+        "rack",
+        "utility"
+      ],
+      "di": [
+        "stomp",
+        "rack",
+        "utility"
+      ],
+      "master": [
+        "stomp",
+        "rack",
+        "utility"
+      ],
+      "pre": [
+        "stomp",
+        "rack",
+        "utility"
+      ],
+      "split": [
+        "stomp",
+        "rack",
+        "utility"
+      ]
+    }
+  }
+}

@@ -265,8 +265,8 @@ struct BuiltInCabBlock::Taps
     }
 };
 
-BuiltInCabBlock::BuiltInCabBlock(engine::Services services, std::string type, dsp::CabDesign design)
-    : IrCabBlock(services, std::move(type), cabRoomParams(design)), cab(design),
+BuiltInCabBlock::BuiltInCabBlock(engine::Services services, std::string gearType, dsp::CabDesign design)
+    : IrCabBlock(services, std::move(gearType), cabRoomParams(design)), cab(design),
       roomCache(std::make_shared<RoomCache>())
 {
     firstParam = params().indexOf("mic1.model");

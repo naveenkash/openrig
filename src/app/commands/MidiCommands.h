@@ -24,7 +24,6 @@ private:
     nlohmann::json cancelLearn(const nlohmann::json& args);
     nlohmann::json state() const;
 
-    CommandContext& ctx;
     AppCore& core;
     int sentRevision = -1;
 };

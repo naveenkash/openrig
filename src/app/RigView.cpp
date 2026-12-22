@@ -2,6 +2,7 @@
 
 #include "app/AppCore.h"
 #include "gear/Registry.h"
+#include "gear/Slots.h"
 #include "presets/Preset.h"
 
 namespace openrig {
@@ -40,40 +41,58 @@ const char* kindName(engine::ParamKind k)
     return "continuous";
 }
 
+json describeParam(const engine::ParamSpec& s)
+{
+    json p{{"id", s.id},
+           {"name", s.name},
+           {"min", s.min},
+           {"max", s.max},
+           {"default", s.defaultValue},
+           {"unit", s.unit},
+           {"kind", kindName(s.kind)},
+           {"skew", s.skewCentre}};
+    if (!s.choices.empty())
+        p["choices"] = s.choices;
+    return p;
+}
+
+json describeParams(const engine::Block& block)
+{
+    auto params = json::array();
+    for (const auto& s : block.params().allSpecs())
+        params.push_back(describeParam(s));
+    return params;
+}
+
+json describeZone(const engine::ZoneSpec& spec)
+{
+    return {{"id", spec.id},
+            {"label", spec.label},
+            {"role", roleName(spec.role)},
+            {"capacity", spec.capacity},
+            {"branch", spec.branch},
+            {"stage", engine::zoneStageName(spec.stage)},
+            {"lane", spec.lane}};
+}
+
 json describeGear(const gear::GearInfo& g, engine::Services services)
 {
+    json params = json::array();
+    // Fixed facts about the model (a cab's cone count...), from a fresh
+    // block's status, so the browser can draw it before it's added.
+    json traits = json::object();
+    if (auto block = g.make(services))
     {
-        json params = json::array();
-        // Fixed facts about the model (a cab's cone count...), from a fresh
-        // block's status, so the browser can draw it before it's added.
-        json traits = json::object();
-        auto block = g.make(services);
-        if (block)
-        {
-            block->describe(traits);
-            for (const auto& s : block->params().allSpecs())
-            {
-                json p{{"id", s.id},
-                       {"name", s.name},
-                       {"min", s.min},
-                       {"max", s.max},
-                       {"default", s.defaultValue},
-                       {"unit", s.unit},
-                       {"kind", kindName(s.kind)},
-                       {"skew", s.skewCentre}};
-                if (!s.choices.empty())
-                    p["choices"] = s.choices;
-                params.push_back(std::move(p));
-            }
-        }
-        return {{"type", g.type},
-                {"name", g.name},
-                {"category", gear::categoryName(g.category)},
-                {"group", g.group},
-                {"description", g.description},
-                {"params", std::move(params)},
-                {"traits", std::move(traits)}};
+        block->describe(traits);
+        params = describeParams(*block);
     }
+    return {{"type", g.type},
+            {"name", g.name},
+            {"category", gear::categoryName(g.category)},
+            {"group", g.group},
+            {"description", g.description},
+            {"params", std::move(params)},
+            {"traits", std::move(traits)}};
 }
 
 // Fills `out` with what `after` has that `before` doesn't.
@@ -114,6 +133,30 @@ json RigView::gearCatalog()
     return cached;
 }
 
+json RigView::rigRules()
+{
+    using engine::ChainType, engine::ZoneRole, engine::ZoneStage, gear::Category;
+    json rules;
+    for (const auto role : {ZoneRole::Stomps, ZoneRole::Amp, ZoneRole::Cab, ZoneRole::Inserts})
+        for (const auto stage : {ZoneStage::Pre, ZoneStage::Split, ZoneStage::Branch, ZoneStage::Di, ZoneStage::Master})
+        {
+            auto& takes = rules["slots"][roleName(role)][engine::zoneStageName(stage)] = json::array();
+            for (const auto category :
+                 {Category::Stomp, Category::Amp, Category::Cab, Category::Rack, Category::Capture, Category::Utility})
+                if (gear::accepts(role, stage, category))
+                    takes.push_back(gear::categoryName(category));
+        }
+    for (const auto type : {ChainType::Single, ChainType::Split2, ChainType::Split3, ChainType::Parallel})
+    {
+        auto& chain = rules["chainTypes"][engine::chainTypeName(type)];
+        chain["branches"] = engine::Rig::branchesOf(type);
+        for (const auto& spec : engine::Rig::zonesFor(type))
+            chain["zones"].push_back(describeZone(spec));
+    }
+    rules["mixer"] = {{"id", engine::MixerBlock::fixedNodeId}, {"params", describeParams(engine::MixerBlock())}};
+    return rules;
+}
+
 json RigView::node(int nodeId) const
 {
     auto block = core.session().rig().find(nodeId);
@@ -132,18 +175,8 @@ json RigView::node(int nodeId) const
     const auto& set = block->params();
     for (int i = 0; i < set.size(); ++i)
     {
-        const auto& s = set.spec(i);
-        json p{{"id", s.id},
-               {"name", s.name},
-               {"min", s.min},
-               {"max", s.max},
-               {"default", s.defaultValue},
-               {"value", set.get(i)},
-               {"unit", s.unit},
-               {"kind", kindName(s.kind)},
-               {"skew", s.skewCentre}};
-        if (!s.choices.empty())
-            p["choices"] = s.choices;
+        auto p = describeParam(set.spec(i));
+        p["value"] = set.get(i);
         params.push_back(std::move(p));
     }
     json status = json::object();
@@ -168,15 +201,9 @@ json RigView::snapshot() const
             ids.push_back(b->nodeId);
             nodes[std::to_string(b->nodeId)] = node(b->nodeId);
         }
-        zones.push_back(
-            {{"id", spec.id},
-             {"label", spec.label},
-             {"role", roleName(spec.role)},
-             {"capacity", spec.capacity},
-             {"branch", spec.branch},
-             {"stage", engine::zoneStageName(spec.stage)},
-             {"lane", spec.lane},
-             {"nodes", ids}});
+        auto zone = describeZone(spec);
+        zone["nodes"] = std::move(ids);
+        zones.push_back(std::move(zone));
     }
     const int mixerId = rig.mixer()->nodeId;
     nodes[std::to_string(mixerId)] = node(mixerId);

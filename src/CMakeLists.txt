@@ -38,7 +38,7 @@ openrig_strict_sources(${OPENRIG_PLUGIN_ONLY_SOURCES})
 target_link_libraries(OpenRig
     PRIVATE
         openrig_core
-    PUBLIC
+    PUBLIC # the format wrappers compile with these too
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags)
 
@@ -46,9 +46,6 @@ target_compile_definitions(OpenRig PUBLIC
     JUCE_WEB_BROWSER=1
     JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1)
 
-if(WIN32)
-    target_compile_definitions(OpenRig PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-endif()
 
 # ---- React UI -------------------------------------------------------------
 # Vite builds src/ui/ into a single self-contained index.html, which is compiled

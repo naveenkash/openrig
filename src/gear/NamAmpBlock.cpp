@@ -110,8 +110,8 @@ struct NamAmpBlock::Shared
     }
 };
 
-NamAmpBlock::NamAmpBlock(engine::Services s, std::string type)
-    : Block(std::move(type), namParams()), services(s), shared(std::make_shared<Shared>())
+NamAmpBlock::NamAmpBlock(engine::Services s, std::string gearType)
+    : Block(std::move(gearType), namParams()), services(s), shared(std::make_shared<Shared>())
 {}
 
 NamAmpBlock::~NamAmpBlock() { std::unique_ptr<Slot> a(current), b(incoming), c(retiring); }

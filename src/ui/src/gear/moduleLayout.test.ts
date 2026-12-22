@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import catalog from '../bridge/catalog.json';
+import catalog from '../bridge/generated/catalog.json';
 import type { ParamInfo } from '../bridge/types';
 import { lookFor } from './looks';
 import { FIELD_HEIGHT, moduleLayout } from './moduleLayout';

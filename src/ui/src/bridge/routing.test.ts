@@ -1,25 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { convertChainType, zonesFor, type RigDoc } from './routing';
+import examples from './generated/chainTypeExamples.json';
+import { convertChainType, type RigDoc } from './routing';
 
-const total = (t: Parameters<typeof zonesFor>[0]) => zonesFor(t).reduce((n, z) => n + z.capacity, 0);
-
-describe('zonesFor', () => {
-  it('matches the engine capacities per chain type', () => {
-    // Rig.cpp: Single 31, Split2 45, Split3 57, Parallel 49.
-    expect(total('single')).toBe(31);
-    expect(total('split2')).toBe(45);
-    expect(total('split3')).toBe(57);
-    expect(total('parallel')).toBe(49);
-  });
-  it('has a DI only in single and two-way split', () => {
-    expect(zonesFor('single').some((z) => z.id === 'di')).toBe(true);
-    expect(zonesFor('split2').some((z) => z.id === 'di')).toBe(true);
-    expect(zonesFor('split3').some((z) => z.id === 'di')).toBe(false);
-    expect(zonesFor('parallel').some((z) => z.id === 'di')).toBe(false);
-  });
-});
+type ChainType = Parameters<typeof convertChainType>[1];
+const cases = examples as unknown as { from: RigDoc; to: ChainType; result: RigDoc }[];
 
 describe('convertChainType', () => {
+  it.each(cases.map((c) => [c.from.chainType, c.to, c] as const))('%s to %s gives what the engine gives', (_from, _to, c) => {
+    expect(convertChainType(c.from, c.to)).toEqual(c.result);
+  });
+
   const rig: RigDoc = {
     chainType: 'single',
     zones: {

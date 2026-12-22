@@ -22,7 +22,7 @@ json settingsOf(const engine::Block& block)
 
 } // namespace
 
-ModelCommands::ModelCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
+ModelCommands::ModelCommands(CommandContext& context, CommandTable& table) : core(context.core)
 {
     table.add("modelPresets", this, &ModelCommands::list);
     table.add("modelPresetDelete", this, &ModelCommands::remove);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import catalog from '../bridge/catalog.json';
+import catalog from '../bridge/generated/catalog.json';
 import { coneGains, geometryOf } from './cabGeometry';
 
 const traits = (type: string) => (catalog as { type: string; traits?: Record<string, unknown> }[]).find((g) => g.type === type)?.traits;

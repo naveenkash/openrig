@@ -34,10 +34,10 @@ struct NamModel::Resampler
 {
     using Lanczos = ::dsp::LanczosResampler<double, 1, 12>;
 
-    Resampler(double hostRate, double modelRate)
-        : up(std::make_unique<Lanczos>(static_cast<float>(hostRate), static_cast<float>(modelRate))),
-          down(std::make_unique<Lanczos>(static_cast<float>(modelRate), static_cast<float>(hostRate))),
-          maxInner(static_cast<int>(std::ceil(resampleChunk * modelRate / hostRate)) + 16),
+    Resampler(double hostHz, double modelHz)
+        : up(std::make_unique<Lanczos>(static_cast<float>(hostHz), static_cast<float>(modelHz))),
+          down(std::make_unique<Lanczos>(static_cast<float>(modelHz), static_cast<float>(hostHz))),
+          maxInner(static_cast<int>(std::ceil(resampleChunk * modelHz / hostHz)) + 16),
           innerIn(static_cast<std::size_t>(maxInner)), innerOut(static_cast<std::size_t>(maxInner)), zeros(4096, 0.0)
     {}
 

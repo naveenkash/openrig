@@ -13,7 +13,8 @@ import { Knob } from '../components/Knob';
 import { Led } from '../components/Controls';
 import { MidiNode } from '../components/MidiLearn';
 import { formatValue, toNormalised } from '../components/paramMath';
-import { currentDrag, markDropped, useDrag, zoneAccepts } from '../state/dnd';
+import { zoneAccepts } from '../bridge/slots';
+import { currentDrag, markDropped, useDrag } from '../state/dnd';
 import { useMeters } from '../state/meters';
 import { useRig } from '../state/rig';
 
