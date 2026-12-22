@@ -726,7 +726,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedalboard { display: flex; align-items: center; justify-content: center; }
 .pedalboard__row { flex: none; display: flex; align-items: flex-end; gap: 30px; padding: 62px 36px 20px; }
 .pedal-slot { flex-direction: column; align-items: stretch; }
-.pedal-slot > .module-strip { margin: 26px -8px 0; min-width: calc(100% + 16px); }
 .pedal-slot.is-target::after { bottom: 58px; }
 
 .pedal {
@@ -1250,26 +1249,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* While gear that fits is being dragged, the bays it can land in light up. */
 .open-bay.is-armed { box-shadow: inset 0 0 0 2.5px #f4f4f4; }
 .open-bay.is-armed .bay-board { filter: brightness(1.5); }
-
-/* Under each unit in a rack or on the board: power, name, and the model before and after it. */
-.module-strip {
-  height: 40px; width: 0; min-width: calc(100% - 6px); margin: 7px 3px 0; display: flex; align-items: stretch; border-radius: 4px; overflow: hidden; color: var(--muted);
-  background: linear-gradient(#26272c, #17181b); box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 3px 6px rgba(0, 0, 0, 0.5);
-}
-.module-strip.is-selected { box-shadow: 0 0 0 1px var(--select), inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 3px 6px rgba(0, 0, 0, 0.5); }
-.module-strip button { background: none; border: 0; color: inherit; cursor: pointer; padding: 0; display: grid; place-items: center; }
-.module-strip button:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-.module-strip button:disabled { opacity: 0.3; cursor: default; }
-.module-strip__power { width: 38px; flex: none; color: var(--path) !important; }
-.module-strip.is-bypassed .module-strip__power { color: var(--faint) !important; }
-.module-strip__name {
-  flex: 1; min-width: 0; display: block !important; text-align: left; padding: 0 6px !important; font-size: 14px; font-style: italic; color: var(--text) !important;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.module-strip.is-bypassed .module-strip__name { color: var(--muted) !important; }
-.module-strip__arrows { width: 26px; flex: none; display: flex; flex-direction: column; border-left: 1px solid #000; }
-.module-strip__arrows button { flex: 1; }
-.module-strip__arrows button + button { border-top: 1px solid #000; }
 
 /* A unit opened for editing, over the rack or board it came from. */
 .edit-over { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; outline: none; background: rgba(0, 0, 0, 0.66); animation: edit-over 0.14s ease-out; }

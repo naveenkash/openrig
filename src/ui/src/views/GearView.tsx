@@ -2,11 +2,8 @@
 // large. Stomps show the whole pedalboard of their zone; racks show the
 // rack they sit in; amps and cabs fill the stage. A unit that shows only its
 // picture there opens over it for editing.
-import { btnClass } from '../ui/classes';
-import { ChevronIcon, PowerIcon } from '../components/icons';
 import { useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { NodeInfo, ZoneInfo } from '../bridge/types';
-import { Knob } from '../components/Knob';
 import { CaptureAmp } from '../gear/AmpHead';
 import { GearFace } from '../gear/Cabinet';
 import { Pedal } from '../gear/Pedal';
@@ -20,12 +17,13 @@ import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { MidiNode, midiMenuItems } from '../components/MidiLearn';
 import { useMidi } from '../state/midi';
 import { useRig } from '../state/rig';
-import { Meter } from './BottomBar';
 import { EditOverlay } from './EditOverlay';
 import { MixerView } from './MixerView';
 import { SlotMenu } from './SlotMenu';
 import { TunerView } from './TunerView';
-import { GearHeader, sameFamily } from './GearHeader';
+import { GearHeader } from './GearHeader';
+import { EmptyZone, IoPanel } from './GearPanels';
+import { ModuleStrip } from './ModuleStrip';
 import { Stage, StageContext } from './GearStage';
 
 // The slot whose unit is open for editing. A slot and not a unit, so that
@@ -359,114 +357,5 @@ function Board({
       </div>
       {over}
     </>
-  );
-}
-
-// Under each unit in a rack or on the pedalboard: its power, its name, and arrows to the model before and after it in the list.
-function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
-  const rig = useRig();
-  const options = rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node));
-  const index = options.findIndex((g) => g.type === node.type);
-  const step = (d: number) => {
-    if (options.length < 2 || index < 0) return;
-    void rig.replaceGear(node.id, options[(index + d + options.length) % options.length]!.type);
-  };
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  return (
-    <div className={`module-strip${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}>
-      <button
-        type="button"
-        className="module-strip__power"
-        aria-pressed={!node.bypass}
-        aria-label={`${node.name} on/off`}
-        title={node.bypass ? 'Bypassed. Click to switch it on' : 'On. Click to bypass'}
-        onClick={() => rig.setBypass(node.id, !node.bypass)}
-      >
-        <PowerIcon />
-      </button>
-      <button
-        type="button"
-        className="module-strip__name"
-        aria-haspopup="menu"
-        title={`${node.name}. Click to choose another model for this slot`}
-        onClick={(e) => {
-          rig.select({ kind: 'node', id: node.id });
-          const r = e.currentTarget.getBoundingClientRect();
-          setMenu({ x: r.left, y: r.bottom + 4 });
-        }}
-      >
-        {node.name}
-      </button>
-      {menu && <SlotMenu {...menu} zone={zone} node={node} onClose={() => setMenu(null)} />}
-      <span className="module-strip__arrows">
-        <button type="button" aria-label="Previous model" title="Previous model in this slot" disabled={options.length < 2} onClick={() => step(-1)}>
-          <ChevronIcon dir="up" />
-        </button>
-        <button type="button" aria-label="Next model" title="Next model in this slot" disabled={options.length < 2} onClick={() => step(1)}>
-          <ChevronIcon dir="down" />
-        </button>
-      </span>
-    </div>
-  );
-}
-
-function EmptyZone({ zone }: { zone: ZoneInfo }) {
-  const rig = useRig();
-  const drag = useDrag();
-  const options = rig.gear.filter((g) => zoneAccepts(zone, g.category));
-  const full = zone.nodes.length >= zone.capacity;
-  const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone, drag.category) && !full;
-  return (
-    <div
-      className={`w-660 p-30 [border:1px_dashed_rgba(255,255,255,0.22)] rounded-[12px] text-center bg-[rgba(12,12,14,0.78)] [backdrop-filter:blur(6px)] [box-shadow:0_24px_40px_rgba(0,0,0,0.55)] [transition:border-color_0.15s,background-color_0.15s] [&.is-target]:border-path [&.is-target]:[background:rgba(40,32,12,0.8)] ${canTake ? 'is-target' : ''}`}
-      onDragOver={(e) => {
-        if (canTake) e.preventDefault();
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        const item = currentDrag();
-        if (item?.kind === 'gear' && canTake) {
-          markDropped();
-          void rig.addGear(zone.id, item.type);
-        }
-      }}
-    >
-      <div className="font-display text-[24px] font-bold tracking-[0.04em]">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
-      <div className="text-muted mx-0 mt-6 mb-18 text-pretty">
-        Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}
-      </div>
-      {!full && (
-        <div className="flex flex-wrap gap-6 justify-center">
-          {options.slice(0, 24).map((g) => (
-            <button key={g.type} type="button" className={btnClass} title={g.description || `Add ${g.name}`} onClick={() => void rig.addGear(zone.id, g.type)}>
-              {g.name}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function IoPanel({ which }: { which: 'input' | 'output' }) {
-  const rig = useRig();
-  const id = which === 'input' ? 'global.inputTrim' : 'global.outputLevel';
-  const g = rig.rig?.globals.find((x) => x.id === id);
-  if (!g) return null;
-  return (
-    <div className="flex gap-30 items-center py-30 px-40 rounded-[12px] relative bg-[#1c1d21] [background-image:linear-gradient(#2a2c31,#17181b),var(--tex-brushed)] [background-size:auto,512px_128px] [background-blend-mode:soft-light] [box-shadow:0_30px_45px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.14),0_0_0_1px_#000]">
-      <Knob
-        param={{ ...g, kind: 'continuous', skew: 0 }}
-        onChange={(v) => rig.setGlobal(g.id, v)}
-        onGesture={(b) => rig.gesture(g.id, b)}
-        look="flat"
-        size={110}
-      />
-      <Meter which={which === 'input' ? 'in' : 'out'} vertical />
-      <div className="text-muted max-w-220 leading-[1.5] text-pretty">
-        {which === 'input' ? 'Input trim sets the level going into the rig.' : 'Output level sets the master volume.'}
-        {which === 'output' && rig.rig && rig.rig.latency > 0 && <div>Latency: {rig.rig.latency} samples</div>}
-      </div>
-    </div>
   );
 }
