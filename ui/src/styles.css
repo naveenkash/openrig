@@ -874,8 +874,13 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   position: relative; width: 166px; min-height: 270px; border-radius: 13px; padding: 5px; color: var(--ink); cursor: default;
   background-color: var(--body);
   background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.25) 100%);
+  /* The box has height: its front wall shows under the face, darker, with a hard edge where it meets the board. */
+  --wall: color-mix(in srgb, var(--body) 50%, #000);
+  --ring: 0 0 0 0 transparent;
   box-shadow:
-    0 18px 24px rgba(0, 0, 0, 0.6), 0 4px 6px rgba(0, 0, 0, 0.5),
+    var(--ring),
+    0 6px 0 -1px var(--wall), 0 7px 0 -1px #000,
+    0 22px 24px rgba(0, 0, 0, 0.6), 0 9px 7px rgba(0, 0, 0, 0.5),
     /* A cast box: the rounded shoulder is bright toward the light and falls away into shade. */
     inset 1px 1.5px 1px rgba(255, 255, 255, 0.6), inset 3px 4px 5px rgba(255, 255, 255, 0.16), inset -1px -2px 2px rgba(0, 0, 0, 0.6), inset -4px -6px 7px rgba(0, 0, 0, 0.26);
   transition: box-shadow 0.2s, filter 0.2s;
@@ -906,7 +911,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedal.finish-metal { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.2)), var(--tex-brushed); background-size: auto, 512px 128px; background-blend-mode: normal, soft-light; }
 .pedal.finish-matte { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.3)), var(--tex-grain); background-size: auto, 128px; }
 .pedal.finish-sparkle { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25)), var(--tex-grain), var(--tex-grain); background-size: auto, 128px, 61px; background-blend-mode: normal, overlay, screen; }
-.pedal.is-selected { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35), 0 18px 24px rgba(0, 0, 0, 0.6), inset 1px 1px 1px rgba(255, 255, 255, 0.45), inset -1px -2px 2px rgba(0, 0, 0, 0.5); }
+.pedal.is-selected { --ring: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35); }
 .pedal.is-bypassed .pedal__knobs, .pedal.is-bypassed .pedal__switches { filter: brightness(0.8); }
 /* ------------------------------------------------ rocker pedals (wah, volume) */
 /* A cast rocker pedal from above: toe plate at the top, rubber treadle, heel plate with the name. */
@@ -1003,20 +1008,54 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 
 /* The input and output sockets on the sides: a threaded barrel and its nut, seen edge on. */
-.pedal__jack {
-  position: absolute; top: 44px; width: 11px; height: 24px; border-radius: 1.5px;
-  background: linear-gradient(#55585d, #f2f3f4 22%, #b9bcc1 45%, #6c7076 72%, #2c2e31);
-  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+/* A patch lead in each top socket: the socket's nut on the pedal's edge, a plug in it, the cable running up and away. */
+.pedal__lead { position: absolute; bottom: calc(100% - 3px); width: 22px; height: 150px; pointer-events: none; }
+.pedal__lead--in { right: 26px; }
+.pedal__lead--out { left: 26px; }
+.pedal--wide .pedal__lead--in { right: 44px; }
+.pedal--wide .pedal__lead--out { left: 44px; }
+.pedal__nut {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #3b3d41, #c9ccd0 18%, #f4f5f6 34%, #8a8d92 52%, #d7d9dc 70%, #4a4c50);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 2px rgba(0, 0, 0, 0.55), 0 2px 3px rgba(0, 0, 0, 0.6);
 }
-.pedal__jack::after {
-  content: ''; position: absolute; top: 5px; width: 6px; height: 14px; border-radius: 1px;
-  background: repeating-linear-gradient(90deg, #2d2f33 0 1px, #a4a8ad 1px 2px), linear-gradient(#44474b, #cfd2d5 30%, #54575c);
-  background-blend-mode: multiply;
+.pedal__plug {
+  position: absolute; left: 3px; right: 3px; bottom: 9px; height: 40px; border-radius: 3px 3px 1px 1px;
+  background:
+    linear-gradient(transparent 0 6px, rgba(0, 0, 0, 0.5) 6px 7px, transparent 7px calc(100% - 9px), rgba(0, 0, 0, 0.55) calc(100% - 9px) calc(100% - 8px), transparent calc(100% - 8px)),
+    linear-gradient(90deg, #2f3134, #a9acb1 24%, #f1f2f3 42%, #8c8f94 62%, #3a3c3f);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
 }
-.pedal__jack--in { right: -10px; }
-.pedal__jack--in::after { left: 100%; }
-.pedal__jack--out { left: -10px; }
-.pedal__jack--out::after { right: 100%; }
+.pedal__boot {
+  position: absolute; left: 5px; right: 5px; bottom: 49px; height: 30px; border-radius: 4px 4px 0 0;
+  background: repeating-linear-gradient(#050505 0 2px, #3a3b3e 2px 3px, #151516 3px 5px);
+  box-shadow: inset 2px 0 2px rgba(255, 255, 255, 0.16), inset -2px 0 2px rgba(0, 0, 0, 0.7);
+}
+.pedal__cable {
+  position: absolute; left: 7px; right: 7px; bottom: 78px; top: 0; border-radius: 4px 4px 0 0;
+  background: linear-gradient(90deg, #050505, #303133 38%, #3d3e41 50%, #121213 78%, #030303);
+  -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%);
+}
+
+/* Paintwork. A pinstripe runs round the face inside the screws. */
+.pedal__trim { position: absolute !important; inset: 15px 9px 9px; border-radius: 6px; pointer-events: none; }
+.trim-pinstripe .pedal__trim { border: 1.25px solid var(--ink); opacity: 0.38; }
+/* Or the name sits on a painted band, lettered in the body's colour. */
+.trim-band .pedal__label { align-self: stretch; margin: auto -12px 0; padding: 8px 0 7px; background: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 -1px 0 rgba(0, 0, 0, 0.3), inset 0 0 12px rgba(0, 0, 0, 0.18); }
+.trim-band .pedal__name, .trim-band .pedal__brand { color: var(--body); text-shadow: none; }
+.trim-band .pedal__brand { opacity: 0.85; }
+/* The effect's own emblem, printed large behind the footswitch. */
+.pedal__motif { position: absolute !important; left: 16px; right: 16px; bottom: 14px; height: 104px; width: auto; color: var(--ink); opacity: 0.3; pointer-events: none; }
+.pedal--wide .pedal__motif { left: 46px; right: 46px; }
+/* Lettering: a signwriter's script, or stencil capitals between two rules. */
+.logo-script .pedal__name { font-family: Yellowtail, var(--display); font-weight: 400; font-size: 30px; letter-spacing: 0; text-transform: none; transform: rotate(-5deg); transform-origin: 50% 60%; padding: 2px 0 4px; }
+.logo-stencil .pedal__name { font-weight: 700; font-size: 17px; letter-spacing: 0.22em; padding: 5px 0 4px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+/* The lamp sits in a chromed bezel. */
+.pedal__lamp {
+  display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #0b0b0c 0 5.5px, transparent 6px), conic-gradient(from 210deg, #f6f7f8, #6d7075, #e3e5e7, #4c4e52, #f6f7f8);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+}
 .pedal__knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; }
 /* A unit with many switches (a capture in a stomp slot has five) wraps them
    into rows inside the face instead of running off both sides. */

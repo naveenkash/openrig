@@ -14,6 +14,7 @@ import { useRig } from '../state/rig';
 import { CloseIcon, FolderIcon } from '../views/icons';
 import { CabRoom } from './CabRoom';
 import { conesFor, lookFor, type Look } from './looks';
+import { PedalMotif } from './PedalArt';
 
 export function styleFor(look: Look): CSSProperties {
   return {
@@ -631,14 +632,23 @@ export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
   const wide = knobs.length > 4;
   return (
     <div
-      className={`pedal finish-${look.finish ?? 'gloss'}${wide ? ' pedal--wide' : ''}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
+      className={`pedal finish-${look.finish ?? 'gloss'} logo-${look.logo ?? 'block'} trim-${look.trim ?? 'none'}${wide ? ' pedal--wide' : ''}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
       style={styleFor(look)}
       onPointerDown={onSelect}
     >
-      <span className="pedal__jack pedal__jack--in" aria-hidden="true" />
-      <span className="pedal__jack pedal__jack--out" aria-hidden="true" />
+      {/* A patch lead in each of the top sockets: in on the right, out on the left. */}
+      {(['in', 'out'] as const).map((side) => (
+        <span key={side} className={`pedal__lead pedal__lead--${side}`} aria-hidden="true">
+          <span className="pedal__cable" />
+          <span className="pedal__boot" />
+          <span className="pedal__plug" />
+          <span className="pedal__nut" />
+        </span>
+      ))}
       <div className="pedal__face">
         <Screws />
+        <span className="pedal__trim" aria-hidden="true" />
+        <PedalMotif type={node.type} />
         <div className="pedal__knobs">
           {knobs.map((p) => (
             <Knob ticks key={p.id} param={p} onChange={set(p)} look={look.knob} size={knobs.length > 3 ? 36 : 44} />
@@ -656,7 +666,9 @@ export function Pedal({ node, selected, onSelect, onMenu }: UnitProps) {
           <div className="pedal__brand">OpenRig</div>
         </div>
         <div className="pedal__foot">
-          <Led on={!node.bypass} color="red" size={11} />
+          <span className="pedal__lamp">
+            <Led on={!node.bypass} color="red" size={10} />
+          </span>
           <Footswitch on={!node.bypass} onToggle={toggleBypass} label={`${node.name} on/off`} />
         </div>
       </div>

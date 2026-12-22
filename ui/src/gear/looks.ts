@@ -20,6 +20,7 @@ export interface Look {
   piping?: string; // amp and cab piping
   grille?: string; // grille cloth tint
   logo?: 'script' | 'block' | 'stencil';
+  trim?: 'pinstripe' | 'band'; // pedal paintwork: a line round the face, or the name on a painted band
   face?: RackFace;
   // Rack units: parameter ids by column, stacked; the rest follow in a row.
   columns?: string[][];
@@ -62,14 +63,14 @@ const byType: Record<string, Partial<Look>> = {
   'cab.bass115': { body: '#1e2a37', grille: '#47505a', piping: '#dfe4ea', accent: '#4fc3f7', logo: 'block' },
   ircab: { shape: 'cab', body: '#24211e', grille: '#3b352c', piping: '#c9a227', accent: '#c9a227', logo: 'block' },
   // Core stomps (M3)
-  gate: { body: '#3b3f46', ink: '#e9edf2', accent: '#43d17a', knob: 'pedal', finish: 'metal' },
-  compressor: { body: '#1f63a8', ink: '#f2f6fb', accent: '#ff5b4f', knob: 'chrome', finish: 'gloss' },
-  overdrive: { body: '#d9a92f', ink: '#1f1a0e', accent: '#ff3b30', knob: 'pedal', finish: 'gloss' },
-  eq5: { body: '#d7dbe0', ink: '#1d2024', accent: '#ff3b30', knob: 'pedal', finish: 'metal' },
+  gate: { body: '#3b3f46', ink: '#e9edf2', accent: '#43d17a', knob: 'pedal', finish: 'metal', logo: 'stencil', trim: 'pinstripe' },
+  compressor: { body: '#1f63a8', ink: '#f2f6fb', accent: '#ff5b4f', knob: 'chrome', finish: 'gloss', logo: 'block', trim: 'band' },
+  overdrive: { body: '#d9a92f', ink: '#1f1a0e', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'pinstripe' },
+  eq5: { body: '#d7dbe0', ink: '#1d2024', accent: '#ff3b30', knob: 'pedal', finish: 'metal', logo: 'stencil', trim: 'band' },
   wah: { body: '#26272a', ink: '#e4e4e4', accent: '#ff3b30', knob: 'chrome', finish: 'matte' },
-  chorus: { body: '#57bfd1', ink: '#0d2a30', accent: '#ff3b30', knob: 'pedal', finish: 'sparkle' },
-  delay: { body: '#6c47c4', ink: '#f4efff', accent: '#ff3b30', knob: 'chrome', finish: 'sparkle' },
-  reverb: { body: '#1d3557', ink: '#e8f1ff', accent: '#8fd3ff', knob: 'chrome', finish: 'metal' },
+  chorus: { body: '#57bfd1', ink: '#0d2a30', accent: '#ff3b30', knob: 'pedal', finish: 'sparkle', logo: 'script', trim: 'pinstripe' },
+  delay: { body: '#6c47c4', ink: '#f4efff', accent: '#ff3b30', knob: 'chrome', finish: 'sparkle', logo: 'script', trim: 'band' },
+  reverb: { body: '#1d3557', ink: '#e8f1ff', accent: '#8fd3ff', knob: 'chrome', finish: 'metal', logo: 'script', trim: 'pinstripe' },
   volume: { body: '#45484e', ink: '#f0f0f0', accent: '#9ccc65', knob: 'pedal', finish: 'metal' },
   // Studio racks (M9)
   'rack.fet': { face: 'black', body: '#151617', ink: '#e9e6df', accent: '#ff5a3c', knob: 'chrome' },
@@ -135,7 +136,7 @@ const byType: Record<string, Partial<Look>> = {
 };
 
 const byCategory: Record<Category, Look> = {
-  stomp: { shape: 'pedal', body: '#3a7bd5', ink: '#ffffff', accent: '#ff3b30', knob: 'pedal', finish: 'gloss' },
+  stomp: { shape: 'pedal', body: '#3a7bd5', ink: '#ffffff', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'pinstripe' },
   amp: {
     shape: 'amp',
     body: '#1b1b1b',
