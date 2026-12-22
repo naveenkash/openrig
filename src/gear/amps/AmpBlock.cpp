@@ -100,8 +100,8 @@ void AmpBlock::reset() noexcept
 
 void AmpBlock::updateFilters() noexcept
 {
-    std::array<float, 8> knobs{};
-    for (int i = 0; i < 8; ++i)
+    std::array<float, Bright + 1> knobs{};
+    for (int i = 0; i < params().size(); ++i)
         knobs[static_cast<std::size_t>(i)] = params().get(i);
     if (knobs == lastKnobs)
         return;
