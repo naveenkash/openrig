@@ -21,6 +21,8 @@ public:
     virtual void waitForLoads() = 0;
     virtual bool isSettled() const = 0;
     virtual int latencySamples() const = 0;
+    // Forgets what was played before: echoes, reverb, a compressor's grip.
+    virtual void reset() = 0;
     virtual void process(juce::AudioBuffer<float>& io) = 0;
 };
 

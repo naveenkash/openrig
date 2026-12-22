@@ -99,10 +99,7 @@ private:
     // is measured until every block plays what it was asked to load.
     bool settled()
     {
-        if (!session.isRigSettled() || session.engine().alignmentStale())
-            return false;
-        const auto blocks = session.rig().allBlocks();
-        return std::all_of(blocks.begin(), blocks.end(), [](const auto& b) { return b->isSettled(); });
+        return session.isRigSettled() && !session.engine().alignmentStale() && session.areBlocksSettled();
     }
 
     const double rate;

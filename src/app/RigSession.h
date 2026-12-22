@@ -49,6 +49,9 @@ public:
     const engine::Engine& engine() const noexcept { return rigEngine; }
     // True once the audio thread runs the latest compiled rig.
     bool isRigSettled() const noexcept { return rigEngine.isScheduleSettled(); }
+    // True once every block that plays has what it was asked to load. One that
+    // is off isn't run, so it may never take a new response. Message thread.
+    bool areBlocksSettled() const;
     // Blocks until background loads have finished (tests, offline renders).
     void waitForLoads() { loader.waitUntilIdle(); }
     // Frees retired objects, finishes deferred block work and keeps the

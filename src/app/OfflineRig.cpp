@@ -14,6 +14,7 @@ void OfflineRig::timerCallback()
 {
     session.service();
     latency.store(session.engine().latencySamples());
+    blocksSettled.store(session.areBlocksSettled());
 }
 
 void OfflineRig::process(juce::AudioBuffer<float>& io)

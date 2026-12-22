@@ -18,8 +18,9 @@ public:
 
     bool restore(const nlohmann::json& rig) override { return session.restoreRig(rig); }
     void waitForLoads() override { session.waitForLoads(); }
-    bool isSettled() const override { return session.isRigSettled(); }
+    bool isSettled() const override { return session.isRigSettled() && blocksSettled.load(); }
     int latencySamples() const override { return latency.load(); }
+    void reset() override { session.engine().reset(); }
     void process(juce::AudioBuffer<float>& io) override;
 
 private:
@@ -28,6 +29,7 @@ private:
     RigSession session;
     const int numInputs;
     std::atomic<int> latency{0};
+    std::atomic<bool> blocksSettled{false}; // asked by the worker, answered on the message thread
 };
 
 } // namespace openrig

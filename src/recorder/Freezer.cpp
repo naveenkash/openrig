@@ -64,19 +64,26 @@ void Freezer::run()
         const int length = dry.getNumSamples();
         juce::AudioBuffer<float> io(2, blockSize);
 
-        // Let the rig settle: its schedule taken, captures loaded, knobs
-        // smoothed, then a moment of silence through it.
-        offline->waitForLoads();
-        for (int i = 0; i < 400 && !threadShouldExit(); ++i)
+        // Let the rig settle: its schedule taken, captures and cabs loaded,
+        // then a moment of silence for their crossfades and the knobs. A rig
+        // that hasn't loaded in ten seconds is played as it is.
+        const auto silence = [&](int blocks) {
+            for (int i = 0; i < blocks; ++i)
+            {
+                io.clear();
+                offline->process(io);
+            }
+        };
+        const auto started = juce::Time::getMillisecondCounter();
+        do
         {
-            io.clear();
-            offline->process(io);
-            if (offline->isSettled() && i > 20)
-                break;
-            if (i % 20 == 19)
-                juce::Thread::sleep(5); // let the message thread catch up
             offline->waitForLoads();
-        }
+            silence(20);
+            juce::Thread::sleep(5); // let the message thread catch up
+        } while (!offline->isSettled() && !threadShouldExit() && !cancelled.load() &&
+                 juce::Time::getMillisecondCounter() - started < 10000);
+        offline->reset(); // the rig may have just played another take
+        silence(static_cast<int>(0.3 * rate) / blockSize);
         const int latency = std::max(0, offline->latencySamples());
 
         auto wet = std::make_shared<juce::AudioBuffer<float>>(2, length);

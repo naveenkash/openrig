@@ -4,6 +4,8 @@
 #include "gear/Registry.h"
 #include "presets/RigState.h"
 
+#include <algorithm>
+
 namespace openrig {
 
 RigSession::RigSession() : rigEngine(services())
@@ -22,6 +24,12 @@ RigSession::~RigSession()
 void RigSession::prepare(double sampleRate, int maximumBlockSize)
 {
     rigEngine.prepare({sampleRate, std::max(16, maximumBlockSize)});
+}
+
+bool RigSession::areBlocksSettled() const
+{
+    const auto blocks = rigDoc.allBlocks();
+    return std::all_of(blocks.begin(), blocks.end(), [](const auto& b) { return b->isSilenced() || b->isSettled(); });
 }
 
 std::shared_ptr<engine::Block> RigSession::createBlock(const std::string& type)

@@ -547,7 +547,7 @@ bool IrCabBlock::isSettled() const noexcept
     std::lock_guard lock(shared->mutex);
     if (shared->status == LoadStatus::Loading || shared->firstLoadPending.load())
         return false;
-    if (!shared->hasIr.load())
+    if (!shared->hasIr.load() || !params().getBool(On)) // off, the convolver isn't run and takes nothing
         return true;
     // The convolver takes a new response on its own thread; its stamp
     // tells this one from the one before.

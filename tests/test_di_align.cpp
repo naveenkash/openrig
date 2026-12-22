@@ -101,3 +101,17 @@ TEST_CASE("A block whose latency changes later gets a bypass line to match", "[r
     block->late = 5;
     CHECK(session.engine().alignmentStale());
 }
+
+TEST_CASE("DI auto-align answers with the cab switched off", "[di][ui]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    auto& session = proc.core().session();
+    test::TestHost host(proc);
+    host.prepare(48000.0, 256);
+    // A block that's off isn't played, so its convolver never takes its response.
+    SECTION("on its own panel") { session.rig().zone("b0.cab").front()->params().set("on", 0.0f); }
+    SECTION("in the rig") { session.rig().zone("b0.cab").front()->setBypassed(true); }
+    SECTION("in every preset") { session.setCabsBypassed(true); }
+    CHECK(measureDiAlignment(session, proc.getSampleRate()) >= 0.0);
+}

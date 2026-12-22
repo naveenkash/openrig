@@ -22,3 +22,7 @@
   *Rule:* to process parts that must still sum to a whole, split linear steps from gain steps and apply the whole's gain to every part.
 - **Work was repeated on every step of a drag.** The meter setup mixed a three-second impulse response on each mic move even when the result wasn't used.
   *Rule:* anything on the path of a knob or drag (25 rebuilds a second) computes only what the current settings need. Check the early-outs before the expensive call, not after.
+- **A take was frozen before its rig was ready, and with the last take's echoes in it.** The freezer waited for the schedule but not for the cab's response, and reused the rig without clearing it.
+  *Rule:* offline work waits for `RigSession::areBlocksSettled()` (a block that's off never settles, so don't ask it) and calls `reset()` before each job.
+- **Six amps showed a Bright switch that did nothing.** Every amp got the same controls, whatever its model could do.
+  *Rule:* a control exists only where it changes the sound; test each one for an audible difference.
