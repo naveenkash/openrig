@@ -202,8 +202,8 @@ std::int64_t Looper::beatLength() const noexcept
     if (cycle > 0 && loopBeats > 0)
         return cycle / loopBeats;
     const double sr = active != nullptr ? active->sampleRate : 48000.0;
-    return std::max<std::int64_t>(1,
-                                  static_cast<std::int64_t>(std::llround(60.0 / std::clamp(bpmNow, 20.0, 400.0) * sr)));
+    return std::max<std::int64_t>(
+        1, static_cast<std::int64_t>(std::llround(60.0 / std::clamp(bpmNow, 20.0, 400.0) * sr)));
 }
 
 void Looper::apply(Command c) noexcept
@@ -721,9 +721,9 @@ void Looper::publish() noexcept
         p.state.store(static_cast<std::uint8_t>(t.state), std::memory_order_relaxed);
         p.length.store(t.state == State::Recording ? t.recorded : t.length, std::memory_order_relaxed);
         p.position.store(t.state == State::Recording ? t.recorded : index(t), std::memory_order_relaxed);
-        p.canUndo.store(t.state == State::Recording ||
-                            (!t.undone && t.last != Track::Last::None && t.state != State::Empty),
-                        std::memory_order_relaxed);
+        p.canUndo.store(
+            t.state == State::Recording || (!t.undone && t.last != Track::Last::None && t.state != State::Empty),
+            std::memory_order_relaxed);
         p.canRedo.store(t.undone, std::memory_order_relaxed);
         p.stopPending.store(t.stopPending, std::memory_order_relaxed);
         if (t.peak > p.peak.load(std::memory_order_relaxed))

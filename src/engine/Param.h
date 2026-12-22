@@ -132,8 +132,8 @@ public:
 
     void set(int index, float v) noexcept
     {
-        values[static_cast<std::size_t>(index)].store(specs[static_cast<std::size_t>(index)].clamp(v),
-                                                      std::memory_order_relaxed);
+        values[static_cast<std::size_t>(index)].store(
+            specs[static_cast<std::size_t>(index)].clamp(v), std::memory_order_relaxed);
     }
 
     bool set(std::string_view id, float v) noexcept

@@ -224,8 +224,8 @@ TEST_CASE("Graphic EQ and volume pedal at their defaults are bit-exact", "[stomp
 
 TEST_CASE("Time effects at 0% mix are bit-exact dry", "[stomps]")
 {
-    for (auto block : std::vector<std::shared_ptr<engine::Block>>{make<gear::ChorusBlock>(), make<gear::DelayBlock>(),
-                                                                  make<gear::ReverbBlock>()})
+    for (auto block : std::vector<std::shared_ptr<engine::Block>>{
+             make<gear::ChorusBlock>(), make<gear::DelayBlock>(), make<gear::ReverbBlock>()})
     {
         INFO(block->typeId());
         set(*block, "mix", 0.0f);

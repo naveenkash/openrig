@@ -494,31 +494,33 @@ json Project::toJson() const
     j["selected"] = selected;
     j["loop"] = regionJson(loop);
     j["punch"] = regionJson(punch);
-    j["settings"] = {{"metronome", settings.metronome},
-                     {"metronomeVolume", settings.metronomeVolume},
-                     {"countInBars", settings.countInBars},
-                     {"speed", settings.speed},
-                     {"pitch", settings.pitch},
-                     {"masterDb", settings.masterDb},
-                     {"returnToStart", settings.returnToStart},
-                     {"snap", settings.snap}};
+    j["settings"] = {
+        {"metronome", settings.metronome},
+        {"metronomeVolume", settings.metronomeVolume},
+        {"countInBars", settings.countInBars},
+        {"speed", settings.speed},
+        {"pitch", settings.pitch},
+        {"masterDb", settings.masterDb},
+        {"returnToStart", settings.returnToStart},
+        {"snap", settings.snap}};
     auto& ts = j["tracks"] = json::array();
     for (const auto& t : tracks)
     {
         auto clips = json::array();
         for (const auto& c : t.clips)
             clips.push_back(clipJson(c));
-        ts.push_back({{"name", t.name},
-                      {"volumeDb", t.volumeDb},
-                      {"pan", t.pan},
-                      {"mute", t.mute},
-                      {"solo", t.solo},
-                      {"arm", t.arm},
-                      {"input", inputName(t.input)},
-                      {"eq", t.eq},
-                      {"rigBypass", t.rigBypass},
-                      {"rig", t.rig},
-                      {"clips", std::move(clips)}});
+        ts.push_back(
+            {{"name", t.name},
+             {"volumeDb", t.volumeDb},
+             {"pan", t.pan},
+             {"mute", t.mute},
+             {"solo", t.solo},
+             {"arm", t.arm},
+             {"input", inputName(t.input)},
+             {"eq", t.eq},
+             {"rigBypass", t.rigBypass},
+             {"rig", t.rig},
+             {"clips", std::move(clips)}});
     }
     auto& ss = j["sources"] = json::array();
     for (const auto& id : usedSources())

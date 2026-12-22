@@ -28,9 +28,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add(std::make_unique<juce::AudioParameterBool>(ParameterID{tunerMute, tunerVersion}, "Tuner Mute", true));
 
     for (int slot = 0; slot < 16; ++slot)
-        layout.add(std::make_unique<AudioParameterFloat>(ParameterID{automationId(slot), automationVersion},
-                                                         "Param " + juce::String(slot + 1),
-                                                         NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+        layout.add(std::make_unique<AudioParameterFloat>(
+            ParameterID{automationId(slot), automationVersion}, "Param " + juce::String(slot + 1),
+            NormalisableRange<float>(0.0f, 1.0f), 0.0f));
 
     return layout;
 }

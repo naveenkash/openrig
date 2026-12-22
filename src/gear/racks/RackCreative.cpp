@@ -273,10 +273,11 @@ void NoiseFloor::process(float* const* io, int numChannels, int numSamples) noex
     for (int i = 0; i < numSamples; ++i)
     {
         const float h = hiss.next(), m = hum.next();
-        const float tone = m == 0.0f ? 0.0f
-                                     : m * humScale *
-                                           static_cast<float>(std::sin(humPhase) + 0.5 * std::sin(2.0 * humPhase) +
-                                                              0.25 * std::sin(3.0 * humPhase));
+        const float tone =
+            m == 0.0f ? 0.0f
+                      : m * humScale *
+                            static_cast<float>(
+                                std::sin(humPhase) + 0.5 * std::sin(2.0 * humPhase) + 0.25 * std::sin(3.0 * humPhase));
         humPhase += increment;
         if (humPhase >= twoPi)
             humPhase -= twoPi;

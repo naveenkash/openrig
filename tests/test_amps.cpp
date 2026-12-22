@@ -369,9 +369,9 @@ TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tone
                         for (int i = 0; i < 20000; ++i)
                             tail = stack.process(0.0f);
                         if (!(std::abs(tail) < 1.0e-3f))
-                            FAIL(model.name << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0
-                                            << ", treble " << ti / 10.0 << ": the impulse response doesn't decay ("
-                                            << tail << ")");
+                            FAIL(model.name
+                                 << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0 << ", treble "
+                                 << ti / 10.0 << ": the impulse response doesn't decay (" << tail << ")");
                     }
     SUCCEED();
 

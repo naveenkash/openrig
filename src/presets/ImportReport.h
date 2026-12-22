@@ -71,19 +71,22 @@ struct ImportReport
         nlohmann::json j{{"name", name}, {"lines", nlohmann::json::array()}};
         for (const auto& l : lines)
         {
-            const char* kind = l.kind == ImportLine::Kind::Carried       ? "carried"
-                               : l.kind == ImportLine::Kind::Substituted ? "substituted"
-                               : l.kind == ImportLine::Kind::Skipped     ? "skipped"
-                                                                         : "note";
-            j["lines"].push_back({{"kind", kind},
-                                  {"source", l.source},
-                                  {"text", l.text},
-                                  {"target", l.target},
-                                  {"where", l.where},
-                                  {"detail", l.detail},
-                                  {"carried", l.carried},
-                                  {"missed", l.missed},
-                                  {"off", l.off}});
+            const char* kind =
+                l.kind == ImportLine::Kind::Carried       ? "carried"
+                : l.kind == ImportLine::Kind::Substituted ? "substituted"
+                : l.kind == ImportLine::Kind::Skipped
+                    ? "skipped"
+                    : "note";
+            j["lines"].push_back(
+                {{"kind", kind},
+                 {"source", l.source},
+                 {"text", l.text},
+                 {"target", l.target},
+                 {"where", l.where},
+                 {"detail", l.detail},
+                 {"carried", l.carried},
+                 {"missed", l.missed},
+                 {"off", l.off}});
         }
         return j;
     }

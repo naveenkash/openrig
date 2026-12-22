@@ -14,6 +14,7 @@
 // frozen render).
 
 #include "recorder/Freezer.h"
+#include "recorder/Host.h"
 #include "recorder/Project.h"
 #include "recorder/Recorder.h"
 
@@ -26,16 +27,12 @@
 #include <string>
 #include <vector>
 
-namespace openrig {
-class OpenRigProcessor;
-}
-
 namespace openrig::recorder {
 
 class Session
 {
 public:
-    Session(OpenRigProcessor& processor, Recorder& engine);
+    Session(std::unique_ptr<Host> host, Recorder& engine);
     ~Session();
 
     Project& project() noexcept { return doc; }
@@ -110,7 +107,7 @@ private:
     void pruneWet();
     void resetAudioState();
 
-    OpenRigProcessor& processor;
+    std::unique_ptr<Host> host;
     Recorder& engine;
     Project doc;
     juce::File projectFolder;

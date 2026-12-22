@@ -1,8 +1,7 @@
 #include "recorder/Session.h"
 
-#include "app/AudioFiles.h"
 #include "dsp/Util.h"
-#include "plugin/PluginProcessor.h"
+#include "recorder/AudioFiles.h"
 
 #include <algorithm>
 #include <cmath>
@@ -47,7 +46,7 @@ std::unique_ptr<Playback> build(const Project& doc, const std::function<Audio(co
 }
 } // namespace
 
-Session::Session(OpenRigProcessor& p, Recorder& e) : processor(p), engine(e) { newProject(); }
+Session::Session(std::unique_ptr<Host> h, Recorder& e) : host(std::move(h)), engine(e) { newProject(); }
 
 Session::~Session() { freezer.reset(); }
 
@@ -67,7 +66,7 @@ std::size_t Session::rigHash(const Track& t)
 
 bool Session::rateMatches() const noexcept
 {
-    const double rate = processor.getSampleRate();
+    const double rate = host->sampleRate();
     return rate <= 0.0 || std::abs(rate - doc.sampleRate) < 0.5;
 }
 
@@ -160,9 +159,9 @@ void Session::service()
 {
     ++ticks;
     collectTakes();
-    if (processor.appTempo() != doc.tempo)
+    if (host->tempo() != doc.tempo)
     {
-        doc.tempo = processor.appTempo();
+        doc.tempo = host->tempo();
         push();
         ++rev;
         dirty = true;
@@ -174,11 +173,11 @@ void Session::service()
 
 void Session::followLiveRig()
 {
-    auto dump = processor.captureRig().dump();
+    auto dump = host->captureRig().dump();
     if (dump == liveRigDump)
         return;
     liveRigDump = std::move(dump);
-    doc.tracks[static_cast<std::size_t>(doc.selected)].rig = processor.captureTrackRig();
+    doc.tracks[static_cast<std::size_t>(doc.selected)].rig = host->captureTrackRig();
     liveRigChangedAt = juce::Time::getMillisecondCounterHiRes();
     dirty = true;
     ++rev;
@@ -192,9 +191,9 @@ void Session::selectTrack(int track)
     followLiveRig(); // keep the outgoing track's last tweaks
     doc.selected = track;
     auto& t = doc.tracks[static_cast<std::size_t>(track)];
-    if (!t.rig.is_object() || !processor.restoreTrackRig(t.rig))
-        t.rig = processor.captureTrackRig();
-    liveRigDump = processor.captureRig().dump();
+    if (!t.rig.is_object() || !host->restoreTrackRig(t.rig))
+        t.rig = host->captureTrackRig();
+    liveRigDump = host->captureRig().dump();
     push();
     ++rev;
 }
@@ -268,7 +267,7 @@ void Session::finishTake(std::int64_t frames)
     };
 
     // The rig's output, moved earlier by the rig's latency so it lines up.
-    const int latency = std::max(0, processor.getLatencySamples());
+    const int latency = std::max(0, host->latencySamples());
     auto wetAudio = std::make_shared<juce::AudioBuffer<float>>(2, length);
     wetAudio->clear();
     for (int ch = 0; ch < 2; ++ch)
@@ -374,7 +373,7 @@ void Session::runFreezer()
             if (freezer == nullptr || freezer->sampleRate() != doc.sampleRate)
             {
                 freezer.reset();
-                freezer = std::make_unique<Freezer>(doc.sampleRate, std::max(1, processor.getTotalNumInputChannels()));
+                freezer = std::make_unique<Freezer>(*host, doc.sampleRate, std::max(1, host->inputChannels()));
             }
             freezer->start(t.rig, {c.source, h, s->audio, s->input});
             return;
@@ -416,13 +415,13 @@ void Session::resetAudioState()
 void Session::newProject()
 {
     doc = Project{};
-    const double rate = processor.getSampleRate();
+    const double rate = host->sampleRate();
     doc.sampleRate = rate > 0.0 ? rate : 48000.0;
-    doc.tempo = processor.appTempo();
-    const auto live = processor.captureTrackRig();
+    doc.tempo = host->tempo();
+    const auto live = host->captureTrackRig();
     for (auto& t : doc.tracks)
         t.rig = live;
-    liveRigDump = processor.captureRig().dump();
+    liveRigDump = host->captureRig().dump();
     projectFolder = juce::File();
     takeCount = 0;
     resetAudioState();
@@ -493,15 +492,15 @@ bool Session::open(const juce::File& projectFile, std::string& error)
     takeCount = static_cast<int>(doc.sources().size());
     resetAudioState();
     auto& sel = doc.tracks[static_cast<std::size_t>(doc.selected)];
-    if (!sel.rig.is_object() || !processor.restoreTrackRig(sel.rig))
-        sel.rig = processor.captureTrackRig();
-    const auto live = processor.captureTrackRig();
+    if (!sel.rig.is_object() || !host->restoreTrackRig(sel.rig))
+        sel.rig = host->captureTrackRig();
+    const auto live = host->captureTrackRig();
     for (auto& t : doc.tracks)
         if (!t.rig.is_object())
             t.rig = live;
-    liveRigDump = processor.captureRig().dump();
-    processor.setAppTempo(doc.tempo);
-    doc.tempo = processor.appTempo();
+    liveRigDump = host->captureRig().dump();
+    host->setTempo(doc.tempo);
+    doc.tempo = host->tempo();
     changed(false);
     dirty = false;
     return true;

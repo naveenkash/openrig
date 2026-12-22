@@ -3,11 +3,11 @@
 // Renders recorded audio through a track's rig, offline, on a worker thread
 // (decision D5: tracks play frozen, so eight rigs don't run at once).
 //
-// It runs its own processor. The message thread loads the rig into it, then
+// It runs a rig of its own. The message thread loads the rig into it, then
 // the worker plays the source through it as fast as it can, as an audio
-// thread would; the processor's own timer keeps servicing it on the message
-// thread meanwhile, as in a host.
+// thread would.
 
+#include "recorder/Host.h"
 #include "recorder/Project.h"
 
 #include <juce_core/juce_core.h>
@@ -18,10 +18,6 @@
 #include <mutex>
 #include <optional>
 #include <string>
-
-namespace openrig {
-class OpenRigProcessor;
-}
 
 namespace openrig::recorder {
 
@@ -44,7 +40,7 @@ public:
 
     // inputs: how many input channels the live rig runs with, so the frozen
     // rig hears a take exactly as the live one did.
-    Freezer(double sampleRate, int inputs);
+    Freezer(const Host& host, double sampleRate, int inputs);
     ~Freezer() override;
 
     double sampleRate() const noexcept { return rate; }
@@ -64,7 +60,7 @@ private:
 
     double rate;
     int inputChannels;
-    std::unique_ptr<OpenRigProcessor> processor;
+    std::unique_ptr<OfflineRig> offline;
     std::size_t loadedRig = 0;
     Job job;
     std::atomic<bool> working{false}, cancelled{false};

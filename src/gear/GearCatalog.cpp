@@ -53,8 +53,8 @@ void registerAllGear(Registry& r)
 
     // Studio rack effects (F19), in browser order.
     using namespace racks;
-    r.add(rack<FetCompressor>("FET Compressor", "Dynamics",
-                              "Fast, punchy compressor with fixed threshold and an all-ratios mode."));
+    r.add(rack<FetCompressor>(
+        "FET Compressor", "Dynamics", "Fast, punchy compressor with fixed threshold and an all-ratios mode."));
     r.add(rack<OptoLeveler>("Opto Leveler", "Dynamics", "Smooth optical leveling with a program-dependent release."));
     r.add(rack<TubeCompressor>("Vari-Mu Compressor", "Dynamics", "Tube bus compressor whose ratio rises as it works."));
     r.add(rack<BusLimiter>("Bus Limiter", "Dynamics", "Look-ahead brickwall limiter for the master bus."));
@@ -79,15 +79,15 @@ void registerAllGear(Registry& r)
     r.add(rack<PitchShift>("Pitch Shifter", "Pitch", "Shift up or down two octaves, with feedback."));
     r.add(rack<TapeSaturator>("Tape Machine", "Colour", "Tape saturation, head bump and roll-off by tape speed."));
     r.add(rack<StereoEnhancer>("Stereo Enhancer", "Colour", "Width, mono lows and Haas widening."));
-    r.add(rack<BitCrusher>("Bit Crusher", "Colour",
-                           "Lowers the sample rate and the word length for a gritty, digital sound."));
+    r.add(rack<BitCrusher>(
+        "Bit Crusher", "Colour", "Lowers the sample rate and the word length for a gritty, digital sound."));
     r.add(rack<TransientShaper>("Transient Shaper", "Dynamics",
                                 "Louder or softer pick attack, longer or shorter tails, at any playing level."));
     r.add(rack<RhythmGate>("Rhythm Gate", "Modulation", "Chops the sound in time with the tempo."));
     r.add(rack<NoiseFloor>("Noise Floor", "Colour", "Adds hiss and mains hum at a level you set."));
     r.add(rack<Resonator>("Resonator", "Filter", "Six tuned resonators that ring at the notes of a chord."));
-    r.add(rack<GrainDelay>("Grain Delay", "Delay",
-                           "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen."));
+    r.add(rack<GrainDelay>(
+        "Grain Delay", "Delay", "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen."));
     r.add(rack<GrainScrub>("Grain Scrub", "Pitch",
                            "Hold the last moment and play it over, backwards or forwards, at any speed and pitch."));
     r.add(

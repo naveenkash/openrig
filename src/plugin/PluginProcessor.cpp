@@ -1,4 +1,5 @@
 #include "plugin/PluginProcessor.h"
+#include "plugin/RecorderHost.h"
 #include "recorder/Session.h"
 
 #include "app/Settings.h"
@@ -502,7 +503,7 @@ recorder::Session& OpenRigProcessor::enableRecorder()
     if (session == nullptr)
     {
         recorderAudio.enable();
-        session = std::make_unique<recorder::Session>(*this, recorderAudio);
+        session = std::make_unique<recorder::Session>(std::make_unique<RecorderHost>(*this), recorderAudio);
     }
     return *session;
 }
@@ -1041,8 +1042,8 @@ void OpenRigProcessor::handleMidiEvents()
                 if (liveLearnTarget == engine::liveSwitches)
                     setup.live.expressionCc = e.number;
                 else
-                    setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Cc,
-                                                                                      e.number};
+                    setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {
+                        engine::LiveProfile::Kind::Cc, e.number};
                 liveLearnTarget = -1;
                 ++liveRev;
                 setMidiSetup(std::move(setup));
@@ -1080,8 +1081,8 @@ void OpenRigProcessor::handleMidiEvents()
             if (liveLearnTarget >= 0 && liveLearnTarget < engine::liveSwitches)
             {
                 auto setup = midi;
-                setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Program,
-                                                                                  e.number};
+                setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {
+                    engine::LiveProfile::Kind::Program, e.number};
                 liveLearnTarget = -1;
                 midiRouter.armLearn(false);
                 ++liveRev;
@@ -1165,8 +1166,8 @@ void OpenRigProcessor::handleMidiEvents()
         case MidiEvent::Type::LiveExpression:
             liveExpressionValue = e.value;
             if (liveCalibration)
-                liveCalibration = std::pair{std::min<int>(liveCalibration->first, e.value),
-                                            std::max<int>(liveCalibration->second, e.value)};
+                liveCalibration = std::pair{
+                    std::min<int>(liveCalibration->first, e.value), std::max<int>(liveCalibration->second, e.value)};
             break;
         }
     }

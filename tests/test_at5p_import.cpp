@@ -76,10 +76,11 @@ std::string preset(const std::string& chain, const std::string& body, const std:
            "<Output Output=\"1\"/><MetaInfo SoundCharacter=\"None\"/></Preset>\n";
 }
 
-const std::string kLeadAmp = amp('A', "8fe96936-5178-4950-9b80-d89c32534bad",
-                                 "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" "
-                                 "Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
-                                 "Master_JCM800AT4=\"2.5\" Sensitivity_JCM800AT4=\"1\"");
+const std::string kLeadAmp =
+    amp('A', "8fe96936-5178-4950-9b80-d89c32534bad",
+        "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" "
+        "Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
+        "Master_JCM800AT4=\"2.5\" Sensitivity_JCM800AT4=\"1\"");
 
 struct Scratch
 {
@@ -328,10 +329,11 @@ TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each
     test::ScopedJuce juce;
     presets::ImportedPreset out;
     std::string error;
-    const std::string studio = "<Studio DI_Level=\"-201\" DI_Pan=\"0.5\" DI_Mute=\"0\" Cab1_Bus_Level=\"0.65\" "
-                               "Cab1_Bus_Pan=\"0.5\" Cab1_Bus_Mute=\"0\" "
-                               "Cab2_Bus_Level=\"-201\" Cab2_Bus_Pan=\"1\" Cab2_Bus_Mute=\"0\" Cab3_Bus_Level=\"-3\" "
-                               "Cab3_Bus_Pan=\"0\" Cab3_Bus_Mute=\"1\"/>";
+    const std::string studio =
+        "<Studio DI_Level=\"-201\" DI_Pan=\"0.5\" DI_Mute=\"0\" Cab1_Bus_Level=\"0.65\" "
+        "Cab1_Bus_Pan=\"0.5\" Cab1_Bus_Mute=\"0\" "
+        "Cab2_Bus_Level=\"-201\" Cab2_Bus_Pan=\"1\" Cab2_Bus_Mute=\"0\" Cab3_Bus_Level=\"-3\" "
+        "Cab3_Bus_Pan=\"0\" Cab3_Bus_Mute=\"1\"/>";
     const auto xml = preset(
         "Chain13",
         section("StompA1", {{kOverScream, "Drive=\"11\" Tone=\"5\""}}) +
@@ -437,10 +439,11 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(lineFor(parallel.report, "OverScream")->text.find("default settings") != std::string::npos);
 
     presets::ImportedPreset twoCabs;
-    REQUIRE(presets::at5pToRig(preset("Chain11Split", section("StompB1", {{kOverScream, ""}}) + kLeadAmp + cab('A') +
-                                                          cab('B') + section("RackA", {{kDigitalReverb, ""}}, 2) +
-                                                          section("RackB", {{kDigitalDelay, ""}}, 2)),
-                               twoCabs, error));
+    REQUIRE(presets::at5pToRig(
+        preset("Chain11Split",
+               section("StompB1", {{kOverScream, ""}}) + kLeadAmp + cab('A') + cab('B') +
+                   section("RackA", {{kDigitalReverb, ""}}, 2) + section("RackB", {{kDigitalDelay, ""}}, 2)),
+        twoCabs, error));
     CHECK(twoCabs.rig["chainType"] == "single");
     CHECK(types(twoCabs.rig, "pre") == std::vector<std::string>{"overdrive"});
     CHECK(types(twoCabs.rig, "b0.cab").size() == 1);
@@ -464,9 +467,10 @@ TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[preset
     Scratch scratch;
     test::setEnv("OPENRIG_PRESETS_DIR", scratch.dir.getChildFile("Presets").getFullPathName().toRawUTF8());
     {
-        const std::string studio = "<Studio DI_Mute=\"1\" Cab1_Bus_Level=\"0\" Cab1_Bus_Pan=\"0\" Cab1_Bus_Mute=\"0\" "
-                                   "Cab2_Bus_Level=\"0\" Cab2_Bus_Pan=\"1\" "
-                                   "Cab2_Bus_Mute=\"0\"/>";
+        const std::string studio =
+            "<Studio DI_Mute=\"1\" Cab1_Bus_Level=\"0\" Cab1_Bus_Pan=\"0\" Cab1_Bus_Mute=\"0\" "
+            "Cab2_Bus_Level=\"0\" Cab2_Bus_Pan=\"1\" "
+            "Cab2_Bus_Mute=\"0\"/>";
         const auto source = scratch.dir.getChildFile("My Tone.at5p");
         REQUIRE(source.replaceWithText(preset(
             "Chain12", section("StompA1", {{kOverScream, "Drive=\"2\" Tone=\"5\""}}) + kLeadAmp +

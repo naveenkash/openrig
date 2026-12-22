@@ -168,12 +168,13 @@ TEST_CASE("The Live controller profile round-trips and is kept in range", "[live
     CHECK(engine::LiveProfile::fromJson(nlohmann::json::parse(p.toJson().dump())) == p);
     CHECK_FALSE(p.gestures());
 
-    const auto odd = engine::LiveProfile::fromJson({{"holdMs", 5},
-                                                    {"channel", 40},
-                                                    {"expressionTarget", "amp"},
-                                                    {"expressionMin", 100},
-                                                    {"expressionMax", 20},
-                                                    {"switches", {{{"number", 300}}}}});
+    const auto odd = engine::LiveProfile::fromJson(
+        {{"holdMs", 5},
+         {"channel", 40},
+         {"expressionTarget", "amp"},
+         {"expressionMin", 100},
+         {"expressionMax", 20},
+         {"switches", {{{"number", 300}}}}});
     CHECK(odd.holdMs == 250);
     CHECK(odd.channel == 16);
     CHECK(odd.expressionTarget == "auto");

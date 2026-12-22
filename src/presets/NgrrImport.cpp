@@ -411,8 +411,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
                                      juce::String(b.db, 1).toStdString() + " dB at " + hzText(b.hz);
             if (slot == nullptr || std::abs(b.db) > 15.0)
             {
-                missed.push_back(what +
-                                 (slot == nullptr ? " (outside this EQ's two bands)" : " (more than this EQ's 15 dB)"));
+                missed.push_back(
+                    what + (slot == nullptr ? " (outside this EQ's two bands)" : " (more than this EQ's 15 dB)"));
                 continue;
             }
             slot->taken = true;
@@ -522,8 +522,9 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
                     from.push_back(lead ? "leadpregain" : "rhythmpregain");
             }
             else if (const auto bl = blended.find(c.id); bl != blended.end())
-                from = {param(c, bl->second.first, 0.0) >= param(c, bl->second.second, 0.0) ? bl->second.first
-                                                                                            : bl->second.second};
+                from = {param(c, bl->second.first, 0.0) >= param(c, bl->second.second, 0.0)
+                            ? bl->second.first
+                            : bl->second.second};
         }
         for (const auto* name : from)
         {
@@ -603,11 +604,12 @@ juce::File saveEmbeddedIr(const Component& c, const juce::File& folder, double& 
     juce::MemoryBlock wav;
     {
         std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::MemoryOutputStream>(wav, false);
-        const auto options = juce::AudioFormatWriterOptions{}
-                                 .withSampleRate(rate)
-                                 .withNumChannels(channels)
-                                 .withBitsPerSample(32)
-                                 .withSampleFormat(juce::AudioFormatWriterOptions::SampleFormat::floatingPoint);
+        const auto options =
+            juce::AudioFormatWriterOptions{}
+                .withSampleRate(rate)
+                .withNumChannels(channels)
+                .withBitsPerSample(32)
+                .withSampleFormat(juce::AudioFormatWriterOptions::SampleFormat::floatingPoint);
         auto writer = juce::WavAudioFormat().createWriterFor(stream, options);
         if (writer == nullptr || !writer->writeFromAudioSampleBuffer(ir, 0, samples))
         {
@@ -1110,8 +1112,9 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
     out.report = std::move(report);
     if (out.info.tempo > 0.0)
     {
-        const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(),
-                                            [](const ImportLine& l) { return l.kind == K::Note; });
+        const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const ImportLine& l) {
+            return l.kind == K::Note;
+        });
         ImportLine tempo(K::Carried, "Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM, as in the file");
         tempo.to("Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM");
         out.report.lines.insert(firstNote, std::move(tempo));

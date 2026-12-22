@@ -82,10 +82,10 @@ std::string convolution(const std::vector<float>& ir, double dry, double rate = 
     for (const float v : ir)
         raw.writeFloat(v);
     const auto b64 = juce::Base64::toBase64(raw.getData(), raw.getDataSize()).toStdString();
-    return component("Reflektor", {{"On/Off", 1}, {"Wet", 1}, {"Dry", dry}},
-                     "<convolutionreverb channel0=\"" + b64 +
-                         "\" irname=\"My / Cab: IR\" numchannels=\"1\" numsamples=\"" + std::to_string(ir.size()) +
-                         "\" samplerate=\"" + std::to_string(rate) + "\"/>");
+    return component(
+        "Reflektor", {{"On/Off", 1}, {"Wet", 1}, {"Dry", dry}},
+        "<convolutionreverb channel0=\"" + b64 + "\" irname=\"My / Cab: IR\" numchannels=\"1\" numsamples=\"" +
+            std::to_string(ir.size()) + "\" samplerate=\"" + std::to_string(rate) + "\"/>");
 }
 
 std::vector<float> decayingIr(int length)
@@ -232,23 +232,24 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
 {
     test::ScopedJuce juce;
     Scratch scratch;
-    const auto xml =
-        rack(component("Noise Reduction", {{"On/Off", 1}, {"Threshold", 0.25}}) +
-             component("Skreamer", {{"On/Off", 0}, {"Volume", 1.0}, {"Tone", 0.5}, {"Drive", 0.2}}) +
-             component("Hot Solo+", {{"On/Off", 1},
-                                     {"Normal", 0.1},
-                                     {"Overdrive", 0.7},
-                                     {"Channel", 1},
-                                     {"Bass", 0.5},
-                                     {"Middle", 1.0},
-                                     {"Treble", 0.0},
-                                     {"Master", 0.4},
-                                     {"Presence", 0.9},
-                                     {"Depth", 0.3}}) +
-             component("Custom EQ", {{"On/Off", 1}, {"Tone", 0.4}}) +
-             component("Control Room Pro", {{"On/Off", 1}, {"Cabinet 1", 24}}) +
-             component("Tape Echo", {{"On/Off", 1}, {"Feedback", 0.5}, {"Echo Volume", 0.2}, {"Head A", 4}}) +
-             component("Some Future Thing", {{"On/Off", 1}}) + component("Loop Machine", {{"On/Off", 0}}));
+    const auto xml = rack(
+        component("Noise Reduction", {{"On/Off", 1}, {"Threshold", 0.25}}) +
+        component("Skreamer", {{"On/Off", 0}, {"Volume", 1.0}, {"Tone", 0.5}, {"Drive", 0.2}}) +
+        component("Hot Solo+",
+                  {{"On/Off", 1},
+                   {"Normal", 0.1},
+                   {"Overdrive", 0.7},
+                   {"Channel", 1},
+                   {"Bass", 0.5},
+                   {"Middle", 1.0},
+                   {"Treble", 0.0},
+                   {"Master", 0.4},
+                   {"Presence", 0.9},
+                   {"Depth", 0.3}}) +
+        component("Custom EQ", {{"On/Off", 1}, {"Tone", 0.4}}) +
+        component("Control Room Pro", {{"On/Off", 1}, {"Cabinet 1", 24}}) +
+        component("Tape Echo", {{"On/Off", 1}, {"Feedback", 0.5}, {"Echo Volume", 0.2}, {"Head A", 4}}) +
+        component("Some Future Thing", {{"On/Off", 1}}) + component("Loop Machine", {{"On/Off", 0}}));
     presets::ImportedPreset out;
     std::string error;
     REQUIRE(presets::ngrrToRig(xml, scratch.dir, out, error));
@@ -286,8 +287,9 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     using K = presets::ImportLine::Kind;
     CHECK(count(out.report, K::Substituted) == 6);
     CHECK(count(out.report, K::Skipped) == 1); // the unknown one; the looper, off, isn't worth a line
-    const auto skipped = std::find_if(out.report.lines.begin(), out.report.lines.end(),
-                                      [](const auto& l) { return l.kind == K::Skipped; });
+    const auto skipped = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const auto& l) {
+        return l.kind == K::Skipped;
+    });
     CHECK(skipped->source == "Some Future Thing");
     CHECK(skipped->detail == "OpenRig doesn't know this component yet");
     const auto asJson = out.report.toJson();
@@ -308,15 +310,15 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
 
     // A container's components take its place, in order; a split by frequency becomes a plain split.
     presets::ImportedPreset boxed;
-    REQUIRE(presets::ngrrToRig(rack(component("Skreamer", {}) +
-                                    "<component id=\"90000\" "
-                                    "name=\"Container\"><component-audio><parameters/></"
-                                    "component-audio><component-container num-components=\"2\">"
-                                    "<component-data component-id=\"1\">" +
-                                    component("Cat", {}) + "</component-data><component-data component-id=\"2\">" +
-                                    component("Lead 800", {}) + "</component-data></component-container></component>" +
-                                    component("Raum", {})),
-                               scratch.dir, boxed, error));
+    REQUIRE(presets::ngrrToRig(
+        rack(component("Skreamer", {}) +
+             "<component id=\"90000\" "
+             "name=\"Container\"><component-audio><parameters/></"
+             "component-audio><component-container num-components=\"2\">"
+             "<component-data component-id=\"1\">" +
+             component("Cat", {}) + "</component-data><component-data component-id=\"2\">" + component("Lead 800", {}) +
+             "</component-data></component-container></component>" + component("Raum", {})),
+        scratch.dir, boxed, error));
     CHECK(types(boxed.rig, "pre") == std::vector<std::string>{"overdrive", "overdrive"});
     CHECK(types(boxed.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
     CHECK(types(boxed.rig, "b0.loop") == std::vector<std::string>{"rack.hall"});
@@ -408,10 +410,10 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     // The older cabinet component is one unit and a panel per cabinet: one cab here, and nothing reported as left out.
     {
         presets::ImportedPreset legacy;
-        REQUIRE(presets::ngrrToRig(rack(component("Twang Reverb", {}) + component("Cabinets &amp; Mics", {}) +
-                                        component("CabPanel", {}) + component("CabPanel", {}) + component("Freak", {}) +
-                                        component("Stereo Tune", {})),
-                                   scratch.dir, legacy, error));
+        REQUIRE(presets::ngrrToRig(
+            rack(component("Twang Reverb", {}) + component("Cabinets &amp; Mics", {}) + component("CabPanel", {}) +
+                 component("CabPanel", {}) + component("Freak", {}) + component("Stereo Tune", {})),
+            scratch.dir, legacy, error));
         CHECK(types(legacy.rig, "b0.cab").size() == 1);
         CHECK(types(legacy.rig, "b0.post") == std::vector<std::string>{"rack.ringmod", "rack.enhancer"});
         CHECK(count(legacy.report, presets::ImportLine::Kind::Skipped) == 0);
@@ -660,10 +662,10 @@ TEST_CASE("A split rack becomes two paths, and an impulse response in the file b
 
     // An amp above the split goes on both paths.
     presets::ImportedPreset above;
-    REQUIRE(presets::ngrrToRig(rack(amp + component("Split", {}) + component("Cabinets &amp; Mics", {}) +
-                                    component("Split B", {}) + component("Matched Cabinet", {}) +
-                                    component("Split Mix", {})),
-                               scratch.dir, above, error));
+    REQUIRE(presets::ngrrToRig(
+        rack(amp + component("Split", {}) + component("Cabinets &amp; Mics", {}) + component("Split B", {}) +
+             component("Matched Cabinet", {}) + component("Split Mix", {})),
+        scratch.dir, above, error));
     CHECK(types(above.rig, "b0.amp") == std::vector<std::string>{"amp.ironclad"});
     CHECK(types(above.rig, "b1.amp") == std::vector<std::string>{"amp.ironclad"});
     CHECK(types(above.rig, "b0.cab") == std::vector<std::string>{"cab.modern412"});
@@ -678,10 +680,10 @@ TEST_CASE("An imported rack is saved to the library, loads and plays", "[presets
     {
         const auto amp = component("Ultrasonic", {{"On/Off", 1}, {"Gain", 0.6}, {"Master", 0.4}});
         const auto source = scratch.dir.getChildFile("My Rack.ngrr");
-        const auto bytes = container(rack(component("Skreamer", {{"On/Off", 1}, {"Drive", 0.1}}) +
-                                          component("Split", {}) + amp + convolution(decayingIr(600), 0.0) +
-                                          component("Split B", {}) + amp + convolution(decayingIr(600), 0.0) +
-                                          component("Split Mix", {{"Pan A", 0.0}, {"Pan B", 1.0}})));
+        const auto bytes = container(
+            rack(component("Skreamer", {{"On/Off", 1}, {"Drive", 0.1}}) + component("Split", {}) + amp +
+                 convolution(decayingIr(600), 0.0) + component("Split B", {}) + amp +
+                 convolution(decayingIr(600), 0.0) + component("Split Mix", {{"Pan A", 0.0}, {"Pan B", 1.0}})));
         REQUIRE(source.replaceWithData(bytes.getData(), bytes.getSize()));
 
         OpenRigProcessor proc;

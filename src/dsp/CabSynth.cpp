@@ -98,8 +98,8 @@ double micDb(const MicSetup& m, double f) noexcept
 constexpr std::size_t fftSize = 16384;
 
 // The minimum-phase response with this magnitude, as an FFT of fftSize.
-std::vector<std::complex<double>> responseSpectrum(const CabDesign& cab, const MicSetup& mic, double sampleRate,
-                                                   double lowPassHz = 0.0)
+std::vector<std::complex<double>>
+responseSpectrum(const CabDesign& cab, const MicSetup& mic, double sampleRate, double lowPassHz = 0.0)
 {
     std::vector<double> magnitude(fftSize / 2 + 1);
     for (std::size_t k = 0; k <= fftSize / 2; ++k)
@@ -162,8 +162,8 @@ double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double f)
 
 const std::vector<std::string>& micNames()
 {
-    static const std::vector<std::string> names{"Dynamic",       "Condenser",       "Ribbon",
-                                                "Broad Dynamic", "Small Condenser", "Vintage Ribbon"};
+    static const std::vector<std::string> names{
+        "Dynamic", "Condenser", "Ribbon", "Broad Dynamic", "Small Condenser", "Vintage Ribbon"};
     return names;
 }
 
@@ -316,8 +316,8 @@ juce::AudioBuffer<float> synthesiseMic(const CabDesign& cab, const std::vector<i
         const double offAxis = std::cos(std::atan2(paths.lateral[j], paths.depth));
         MicSetup edge = setup;
         edge.position = 1.0;
-        const auto spectrum = responseSpectrum(withSpeaker(cab, speakerOf(j)), edge, sampleRate,
-                                               std::clamp(9000.0 * offAxis, 1500.0, 9000.0));
+        const auto spectrum = responseSpectrum(
+            withSpeaker(cab, speakerOf(j)), edge, sampleRate, std::clamp(9000.0 * offAxis, 1500.0, 9000.0));
         addDelayed(total, spectrum, gains[j], direct + (dj - d0) / speedOfSound * sampleRate);
     }
 

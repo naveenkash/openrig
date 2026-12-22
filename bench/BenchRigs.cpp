@@ -104,17 +104,17 @@ std::vector<Rig> rigs()
                     waitForRig});
     // The default kind of rig: stomps, a built-in high-gain amp (4x
     // oversampled, three stages) and a built-in cabinet.
-    list.push_back({"built-in amp + cab + stomps", 15.0,
-                    [] {
-                        auto p = std::make_unique<OpenRigProcessor>();
-                        std::vector<std::shared_ptr<engine::Block>> chain;
-                        for (const char* type :
-                             {"gate", "overdrive", "amp.ironclad", "cab.modern412", "delay", "reverb"})
-                            chain.push_back(p->createBlock(type));
-                        p->setChain(chain);
-                        return p;
-                    },
-                    [](juce::AudioProcessor&) {}, waitForRig});
+    list.push_back(
+        {"built-in amp + cab + stomps", 15.0,
+         [] {
+             auto p = std::make_unique<OpenRigProcessor>();
+             std::vector<std::shared_ptr<engine::Block>> chain;
+             for (const char* type : {"gate", "overdrive", "amp.ironclad", "cab.modern412", "delay", "reverb"})
+                 chain.push_back(p->createBlock(type));
+             p->setChain(chain);
+             return p;
+         },
+         [](juce::AudioProcessor&) {}, waitForRig});
     // A cab room at its heaviest (M8): two close mics and the concert hall,
     // the longest room IR.
     list.push_back({"cab room: 2 mics + hall", 15.0,
@@ -192,8 +192,8 @@ std::vector<Rig> rigs()
                         p->setChain({});
                         p->setChainType(engine::ChainType::Split3);
                         auto& rig = p->rig();
-                        const char* stomps[] = {"gate",  "compressor", "overdrive", "eq5", "chorus",
-                                                "delay", "reverb",     "volume",    "wah"};
+                        const char* stomps[] = {
+                            "gate", "compressor", "overdrive", "eq5", "chorus", "delay", "reverb", "volume", "wah"};
                         const char* amps[] = {"amp.amberline", "amp.redline", "amp.ironclad"};
                         const char* cabs[] = {"cab.vintage412", "cab.modern412", "cab.studio212"};
                         int next = 0;

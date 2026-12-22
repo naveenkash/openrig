@@ -1,9 +1,9 @@
 // The recorder (F22, M11): the clip model and its edits, recording through
 // the processor (punch, loop, count-in), playback with the track strips, the
 // frozen rigs, practice speed and pitch, files, import and bounce.
-#include "app/AudioFiles.h"
 #include "app/UiController.h"
 #include "plugin/PluginProcessor.h"
+#include "recorder/AudioFiles.h"
 #include "recorder/Project.h"
 #include "recorder/Session.h"
 #include "support/TestHost.h"

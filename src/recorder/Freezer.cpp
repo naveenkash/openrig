@@ -1,25 +1,15 @@
 #include "recorder/Freezer.h"
 
-#include "plugin/PluginProcessor.h"
-
 namespace openrig::recorder {
 
 namespace {
 constexpr int blockSize = 512;
 }
 
-Freezer::Freezer(double sampleRate, int inputs)
+Freezer::Freezer(const Host& host, double sampleRate, int inputs)
     : juce::Thread("OpenRig freezer"), rate(sampleRate), inputChannels(std::clamp(inputs, 1, 2)),
-      processor(std::make_unique<OpenRigProcessor>())
+      offline(host.makeOfflineRig(rate, inputChannels, blockSize))
 {
-    if (inputChannels == 1)
-    {
-        auto layout = processor->getBusesLayout();
-        layout.inputBuses.getReference(0) = juce::AudioChannelSet::mono();
-        processor->setBusesLayout(layout);
-    }
-    processor->setRateAndBufferSizeDetails(rate, blockSize);
-    processor->prepareToPlay(rate, blockSize);
     startThread(juce::Thread::Priority::low);
 }
 
@@ -37,7 +27,7 @@ bool Freezer::start(const nlohmann::json& rig, Job next)
         return false;
     if (next.rig != loadedRig)
     {
-        if (!processor->restoreRig(rig.value("rig", nlohmann::json())))
+        if (!offline->restore(rig.value("rig", nlohmann::json())))
             return false;
         loadedRig = next.rig;
     }
@@ -73,22 +63,21 @@ void Freezer::run()
         const auto& dry = *job.dry;
         const int length = dry.getNumSamples();
         juce::AudioBuffer<float> io(2, blockSize);
-        juce::MidiBuffer midi;
 
         // Let the rig settle: its schedule taken, captures loaded, knobs
         // smoothed, then a moment of silence through it.
-        processor->waitForLoads();
+        offline->waitForLoads();
         for (int i = 0; i < 400 && !threadShouldExit(); ++i)
         {
             io.clear();
-            processor->processBlock(io, midi);
-            if (processor->isRigSettled() && i > 20)
+            offline->process(io);
+            if (offline->isSettled() && i > 20)
                 break;
             if (i % 20 == 19)
                 juce::Thread::sleep(5); // let the message thread catch up
-            processor->waitForLoads();
+            offline->waitForLoads();
         }
-        const int latency = std::max(0, processor->getLatencySamples());
+        const int latency = std::max(0, offline->latencySamples());
 
         auto wet = std::make_shared<juce::AudioBuffer<float>>(2, length);
         wet->clear();
@@ -109,7 +98,7 @@ void Freezer::run()
                 if (stereo)
                     io.copyFrom(1, 0, dry, 1, at, fromDry);
             }
-            processor->processBlock(io, midi);
+            offline->process(io);
             // Output sample i is the input from latency samples before.
             for (int i = 0; i < n; ++i)
             {

@@ -12,45 +12,46 @@ namespace {
 constexpr std::array<const char*, 6> targetNames{"param", "bypass", "global", "command", "slot", "pedal"};
 constexpr std::array<const char*, static_cast<std::size_t>(MidiGlobal::Count)> globalIds{
     "global.inputTrim", "global.outputLevel", "global.tuner", "global.tunerMute"};
-constexpr std::array<const char*, static_cast<std::size_t>(MidiCommand::Count)> commandIds{"preset.next",
-                                                                                           "preset.prev",
-                                                                                           "ab.toggle",
-                                                                                           "tempo.tap",
-                                                                                           "metronome.toggle",
-                                                                                           "looper.track1",
-                                                                                           "looper.track2",
-                                                                                           "looper.stop1",
-                                                                                           "looper.stop2",
-                                                                                           "looper.undo1",
-                                                                                           "looper.undo2",
-                                                                                           "looper.playStop",
-                                                                                           "looper.clearAll",
-                                                                                           "recorder.playStop",
-                                                                                           "recorder.record",
-                                                                                           "recorder.stop",
-                                                                                           "recorder.rewind",
-                                                                                           "preset.browse",
-                                                                                           "preset.browse.offset",
-                                                                                           "preset.browse.sign"};
+constexpr std::array<const char*, static_cast<std::size_t>(MidiCommand::Count)> commandIds{
+    "preset.next",
+    "preset.prev",
+    "ab.toggle",
+    "tempo.tap",
+    "metronome.toggle",
+    "looper.track1",
+    "looper.track2",
+    "looper.stop1",
+    "looper.stop2",
+    "looper.undo1",
+    "looper.undo2",
+    "looper.playStop",
+    "looper.clearAll",
+    "recorder.playStop",
+    "recorder.record",
+    "recorder.stop",
+    "recorder.rewind",
+    "preset.browse",
+    "preset.browse.offset",
+    "preset.browse.sign"};
 
 // The recorder's part.
-bool recorderCommand(std::uint8_t code, recorder::Recorder::Command& out) noexcept
+bool recorderCommand(std::uint8_t code, TransportControl::Op& out) noexcept
 {
     using C = MidiCommand;
-    using Op = recorder::Recorder::Op;
+    using Op = TransportControl::Op;
     switch (static_cast<C>(code))
     {
     case C::RecorderPlayStop:
-        out = {Op::PlayStop, 0};
+        out = Op::PlayStop;
         return true;
     case C::RecorderRecord:
-        out = {Op::Record, 0};
+        out = Op::Record;
         return true;
     case C::RecorderStop:
-        out = {Op::Stop, 0};
+        out = Op::Stop;
         return true;
     case C::RecorderRewind:
-        out = {Op::Rewind, 0};
+        out = Op::Rewind;
         return true;
     default:
         return false;
@@ -283,10 +284,11 @@ std::unique_ptr<MidiRouter::Map> MidiRouter::compile(const Rig& rig, const std::
         }
         case MidiTarget::Bypass:
         case MidiTarget::Slot:
-            block = b.target == MidiTarget::Bypass ? rig.find(b.node)
-                                                   : (b.slot >= 1 && b.slot <= static_cast<int>(stomps.size())
-                                                          ? stomps[static_cast<std::size_t>(b.slot - 1)]
-                                                          : nullptr);
+            block = b.target == MidiTarget::Bypass
+                        ? rig.find(b.node)
+                        : (b.slot >= 1 && b.slot <= static_cast<int>(stomps.size())
+                               ? stomps[static_cast<std::size_t>(b.slot - 1)]
+                               : nullptr);
             if (block == nullptr || block->nodeId == MixerBlock::fixedNodeId)
                 return;
             t.kind = Target::Kind::Bypass;
@@ -309,7 +311,7 @@ std::unique_ptr<MidiRouter::Map> MidiRouter::compile(const Rig& rig, const std::
             if (!found)
                 return;
             Looper::Command unused;
-            recorder::Recorder::Command unusedToo;
+            TransportControl::Op unusedToo;
             if (!isGlobal && (looperCommand(t.code, unused) || recorderCommand(t.code, unusedToo) ||
                               t.code == static_cast<std::uint8_t>(MidiCommand::MetronomeToggle)))
                 t.kind = Target::Kind::Looper;
@@ -482,14 +484,14 @@ void MidiRouter::apply(Target& t, int value, int channel) noexcept
         if (value < 64)
             break; // buttons act on the press
         Looper::Command c;
-        recorder::Recorder::Command rc;
+        TransportControl::Op op{};
         if (looperCommand(t.code, c))
             looper.apply(c);
-        else if (recorderCommand(t.code, rc))
-            recorderEngine.apply(rc);
+        else if (recorderCommand(t.code, op))
+            recorderTransport.control(op);
         else // the metronome switch
-            looper.settings().metronome.store(!looper.settings().metronome.load(std::memory_order_relaxed),
-                                              std::memory_order_relaxed);
+            looper.settings().metronome.store(
+                !looper.settings().metronome.load(std::memory_order_relaxed), std::memory_order_relaxed);
         break;
     }
     }

@@ -1,6 +1,5 @@
 #include "app/UiController.h"
 
-#include "app/AudioFiles.h"
 #include "gear/IrCabBlock.h"
 #include "gear/NamAmpBlock.h"
 #include "gear/Registry.h"
@@ -9,6 +8,7 @@
 #include "plugin/PluginProcessor.h"
 #include "presets/Preset.h"
 #include "presets/RigState.h"
+#include "recorder/AudioFiles.h"
 #include "recorder/Session.h"
 
 #include <set>
@@ -221,14 +221,15 @@ json UiController::snapshot() const
             ids.push_back(b->nodeId);
             nodes[std::to_string(b->nodeId)] = nodeJson(b->nodeId);
         }
-        zones.push_back({{"id", spec.id},
-                         {"label", spec.label},
-                         {"role", roleName(spec.role)},
-                         {"capacity", spec.capacity},
-                         {"branch", spec.branch},
-                         {"stage", engine::zoneStageName(spec.stage)},
-                         {"lane", spec.lane},
-                         {"nodes", ids}});
+        zones.push_back(
+            {{"id", spec.id},
+             {"label", spec.label},
+             {"role", roleName(spec.role)},
+             {"capacity", spec.capacity},
+             {"branch", spec.branch},
+             {"stage", engine::zoneStageName(spec.stage)},
+             {"lane", spec.lane},
+             {"nodes", ids}});
     }
     const int mixerId = rig.mixer()->nodeId;
     nodes[std::to_string(mixerId)] = nodeJson(mixerId);
@@ -238,13 +239,14 @@ json UiController::snapshot() const
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*>(p))
         {
             const auto& range = ranged->getNormalisableRange();
-            globals.push_back({{"id", ranged->getParameterID().toStdString()},
-                               {"name", ranged->getName(64).toStdString()},
-                               {"min", range.start},
-                               {"max", range.end},
-                               {"default", range.convertFrom0to1(ranged->getDefaultValue())},
-                               {"value", ranged->convertFrom0to1(ranged->getValue())},
-                               {"unit", ranged->getLabel().toStdString()}});
+            globals.push_back(
+                {{"id", ranged->getParameterID().toStdString()},
+                 {"name", ranged->getName(64).toStdString()},
+                 {"min", range.start},
+                 {"max", range.end},
+                 {"default", range.convertFrom0to1(ranged->getDefaultValue())},
+                 {"value", ranged->convertFrom0to1(ranged->getValue())},
+                 {"unit", ranged->getLabel().toStdString()}});
         }
     j["latency"] = processor.getLatencySamples();
     j["tempo"] = processor.appTempo();
@@ -468,15 +470,16 @@ json UiController::looperJson()
     for (int k = 0; k < engine::Looper::numTracks; ++k)
     {
         const auto& t = s.tracks[static_cast<std::size_t>(k)];
-        tracks.push_back({{"state", engine::looperStateName(t.state)},
-                          {"mode", t.mode == engine::Looper::Mode::RecOdPlay ? "recOdPlay" : "recPlayOd"},
-                          {"length", t.length / s.sampleRate},
-                          {"position", t.position / s.sampleRate},
-                          {"canUndo", t.canUndo},
-                          {"canRedo", t.canRedo},
-                          {"stopPending", t.stopPending},
-                          {"peak", looper.takePeak(k)},
-                          {"volume", t.volume}});
+        tracks.push_back(
+            {{"state", engine::looperStateName(t.state)},
+             {"mode", t.mode == engine::Looper::Mode::RecOdPlay ? "recOdPlay" : "recPlayOd"},
+             {"length", t.length / s.sampleRate},
+             {"position", t.position / s.sampleRate},
+             {"canUndo", t.canUndo},
+             {"canRedo", t.canRedo},
+             {"stopPending", t.stopPending},
+             {"peak", looper.takePeak(k)},
+             {"volume", t.volume}});
     }
     return {{"ready", s.ready},
             {"tracks", std::move(tracks)},
@@ -513,8 +516,8 @@ void UiController::applyLooperSettings(const json& j)
     if (auto m = j.find("modes"); m != j.end() && m->is_array())
         for (std::size_t k = 0; k < std::min<std::size_t>(m->size(), engine::Looper::numTracks); ++k)
             if ((*m)[k].is_string())
-                cfg.mode[k] = static_cast<std::uint8_t>((*m)[k] == "recPlayOd" ? engine::Looper::Mode::RecPlayOd
-                                                                               : engine::Looper::Mode::RecOdPlay);
+                cfg.mode[k] = static_cast<std::uint8_t>(
+                    (*m)[k] == "recPlayOd" ? engine::Looper::Mode::RecPlayOd : engine::Looper::Mode::RecOdPlay);
     if (auto s = j.find("stopMode"); s != j.end() && s->is_string())
         cfg.stopMode = static_cast<std::uint8_t>(*s == "sudden" ? 1 : 0);
     if (auto v = num("master"))
@@ -796,17 +799,18 @@ json UiController::recorderJson()
             t.rig.is_object()
                 ? t.rig.value("preset", json::object()).value("info", json::object()).value("name", std::string())
                 : std::string();
-        tracks.push_back({{"name", t.name},
-                          {"volumeDb", t.volumeDb},
-                          {"pan", t.pan},
-                          {"mute", t.mute},
-                          {"solo", t.solo},
-                          {"arm", t.arm},
-                          {"input", recorder::Project::inputName(t.input)},
-                          {"eq", t.eq},
-                          {"rigBypass", t.rigBypass},
-                          {"rigName", rigName.empty() ? "Untitled Rig" : rigName},
-                          {"clips", std::move(clips)}});
+        tracks.push_back(
+            {{"name", t.name},
+             {"volumeDb", t.volumeDb},
+             {"pan", t.pan},
+             {"mute", t.mute},
+             {"solo", t.solo},
+             {"arm", t.arm},
+             {"input", recorder::Project::inputName(t.input)},
+             {"eq", t.eq},
+             {"rigBypass", t.rigBypass},
+             {"rigName", rigName.empty() ? "Untitled Rig" : rigName},
+             {"clips", std::move(clips)}});
     }
     auto sources = json::object();
     for (const auto& id : used)
@@ -815,35 +819,36 @@ json UiController::recorderJson()
                            {"length", s->length()},
                            {"channels", s->audio != nullptr ? s->audio->getNumChannels() : 1}};
     const auto& st = doc.settings;
-    return {{"name", doc.name},
-            {"modified", session.modified()},
-            {"saved", session.folder() != juce::File()},
-            {"folder", session.folder().getFullPathName().toStdString()},
-            {"sampleRate", doc.sampleRate},
-            {"rateOk", session.rateMatches()},
-            {"deviceRate", processor.getSampleRate()},
-            {"tempo", doc.tempo},
-            {"beatsPerBar", doc.beatsPerBar},
-            {"selected", doc.selected},
-            {"loop", region(doc.loop)},
-            {"punch", region(doc.punch)},
-            {"settings",
-             {{"metronome", st.metronome},
-              {"metronomeVolume", st.metronomeVolume},
-              {"countInBars", st.countInBars},
-              {"speed", st.speed},
-              {"pitch", st.pitch},
-              {"masterDb", st.masterDb},
-              {"returnToStart", st.returnToStart},
-              {"snap", st.snap}}},
-            {"tracks", std::move(tracks)},
-            {"sources", std::move(sources)},
-            {"length", doc.length()},
-            {"canUndo", doc.canUndo()},
-            {"canRedo", doc.canRedo()},
-            {"undoLabel", doc.undoLabel()},
-            {"redoLabel", doc.redoLabel()},
-            {"hasClipboard", doc.hasClipboard()}};
+    return {
+        {"name", doc.name},
+        {"modified", session.modified()},
+        {"saved", session.folder() != juce::File()},
+        {"folder", session.folder().getFullPathName().toStdString()},
+        {"sampleRate", doc.sampleRate},
+        {"rateOk", session.rateMatches()},
+        {"deviceRate", processor.getSampleRate()},
+        {"tempo", doc.tempo},
+        {"beatsPerBar", doc.beatsPerBar},
+        {"selected", doc.selected},
+        {"loop", region(doc.loop)},
+        {"punch", region(doc.punch)},
+        {"settings",
+         {{"metronome", st.metronome},
+          {"metronomeVolume", st.metronomeVolume},
+          {"countInBars", st.countInBars},
+          {"speed", st.speed},
+          {"pitch", st.pitch},
+          {"masterDb", st.masterDb},
+          {"returnToStart", st.returnToStart},
+          {"snap", st.snap}}},
+        {"tracks", std::move(tracks)},
+        {"sources", std::move(sources)},
+        {"length", doc.length()},
+        {"canUndo", doc.canUndo()},
+        {"canRedo", doc.canRedo()},
+        {"undoLabel", doc.undoLabel()},
+        {"redoLabel", doc.redoLabel()},
+        {"hasClipboard", doc.hasClipboard()}};
 }
 
 json UiController::recorderStatus()
@@ -1130,14 +1135,14 @@ json UiController::handleRecorder(const std::string& command, const json& args)
             return fail("No file dialog");
         const int track = trackArg("track");
         const auto at = pos("at");
-        fileChooser("Import audio", "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", {},
-                    [this, track, at](const std::string& path) {
-                        auto* s = processor.recorderSession();
-                        std::string error;
-                        if (!path.empty() && s != nullptr &&
-                            !s->import(juce::File(juce::String(path)), track, at, error))
-                            pendingError = error;
-                    });
+        fileChooser(
+            "Import audio", "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", {},
+            [this, track, at](const std::string& path) {
+                auto* s = processor.recorderSession();
+                std::string error;
+                if (!path.empty() && s != nullptr && !s->import(juce::File(juce::String(path)), track, at, error))
+                    pendingError = error;
+            });
         return ok();
     }
     // A file dropped on the timeline, sent in base64 pieces.
@@ -1276,9 +1281,9 @@ json UiController::handle(const std::string& command, const json& args)
         if (v == args.end() || !v->is_number() || index < 0)
             return fail("No such parameter");
         const auto& spec = block->params().spec(index);
-        processor.beginEdit("param:" + std::to_string(block->nodeId) + ":" +
-                                (spec.editGroup.empty() ? param : spec.editGroup),
-                            spec.editGroup.empty() ? spec.name : spec.editGroupName);
+        processor.beginEdit(
+            "param:" + std::to_string(block->nodeId) + ":" + (spec.editGroup.empty() ? param : spec.editGroup),
+            spec.editGroup.empty() ? spec.name : spec.editGroupName);
         block->params().set(param, v->get<float>());
         // The window already shows this value. Sending it back on the next poll would pull a control that is still
         // being dragged back to where it was a moment ago. A value the block changed (clamped, stepped) still goes.

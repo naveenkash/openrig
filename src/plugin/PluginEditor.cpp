@@ -647,21 +647,22 @@ OpenRigEditor::~OpenRigEditor() { stopTimer(); }
 juce::WebBrowserComponent::Options OpenRigEditor::browserOptions()
 {
     using Options = juce::WebBrowserComponent::Options;
-    auto options = Options{}
-                       .withBackend(Options::Backend::webview2)
-                       .withWinWebView2Options(Options::WinWebView2{}.withUserDataFolder(
-                           juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("OpenRig")))
-                       .withNativeIntegrationEnabled()
-                       .withKeepPageLoadedWhenBrowserIsHidden()
-                       .withNativeFunction("invoke", [this](const juce::Array<juce::var>& args,
-                                                            juce::WebBrowserComponent::NativeFunctionCompletion done) {
-                           const auto command = args.isEmpty() ? std::string() : args[0].toString().toStdString();
-                           const auto payload = args.size() > 1 ? args[1].toString().toStdString() : std::string("{}");
-                           auto json = nlohmann::json::parse(payload, nullptr, false);
-                           if (!json.is_object())
-                               json = nlohmann::json::object();
-                           done(juce::var(juce::String(controller.handle(command, json).dump())));
-                       });
+    auto options =
+        Options{}
+            .withBackend(Options::Backend::webview2)
+            .withWinWebView2Options(Options::WinWebView2{}.withUserDataFolder(
+                juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("OpenRig")))
+            .withNativeIntegrationEnabled()
+            .withKeepPageLoadedWhenBrowserIsHidden()
+            .withNativeFunction("invoke", [this](const juce::Array<juce::var>& args,
+                                                 juce::WebBrowserComponent::NativeFunctionCompletion done) {
+                const auto command = args.isEmpty() ? std::string() : args[0].toString().toStdString();
+                const auto payload = args.size() > 1 ? args[1].toString().toStdString() : std::string("{}");
+                auto json = nlohmann::json::parse(payload, nullptr, false);
+                if (!json.is_object())
+                    json = nlohmann::json::object();
+                done(juce::var(juce::String(controller.handle(command, json).dump())));
+            });
     const auto dev = devServerUrl();
     return dev.isNotEmpty() ? options.withResourceProvider(resource, juce::URL(dev).getOrigin())
                             : options.withResourceProvider(resource);
@@ -671,8 +672,8 @@ std::optional<juce::WebBrowserComponent::Resource> OpenRigEditor::resource(const
 {
     const auto path = url.upToFirstOccurrenceOf("?", false, false);
     if (path == "/" || path == "/index.html")
-        return juce::WebBrowserComponent::Resource{toBytes(OpenRigUiData::index_html, OpenRigUiData::index_htmlSize),
-                                                   "text/html"};
+        return juce::WebBrowserComponent::Resource{
+            toBytes(OpenRigUiData::index_html, OpenRigUiData::index_htmlSize), "text/html"};
     return std::nullopt;
 }
 
@@ -682,8 +683,8 @@ void OpenRigEditor::timerCallback()
     if (!controller.isConnected())
         return;
     for (auto& event : controller.poll())
-        browser.emitEventIfBrowserIsVisible(juce::Identifier(juce::String(event.name)),
-                                            juce::var(juce::String(event.payload.dump())));
+        browser.emitEventIfBrowserIsVisible(
+            juce::Identifier(juce::String(event.name)), juce::var(juce::String(event.payload.dump())));
 }
 
 void OpenRigEditor::paint(juce::Graphics& g) { g.fillAll(juce::Colour(0xff0f1012)); }

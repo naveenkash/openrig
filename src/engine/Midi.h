@@ -9,7 +9,6 @@
 #include "engine/LockFree.h"
 #include "engine/Looper.h"
 #include "engine/RetireBin.h"
-#include "recorder/Recorder.h"
 
 #include <nlohmann/json.hpp>
 
@@ -138,6 +137,18 @@ enum class MidiCommand : std::uint8_t {
 int midiEncoderDirection(MidiCommand command, int value) noexcept;
 const char* midiCommandId(MidiCommand c) noexcept;
 
+// The transport the recorder commands drive; the recorder implements it.
+class TransportControl
+{
+public:
+    enum class Op : std::uint8_t { PlayStop, Record, Stop, Rewind };
+    // Audio thread.
+    virtual void control(Op op) noexcept = 0;
+
+protected:
+    ~TransportControl() = default;
+};
+
 // Applies CC to bindings on the audio thread, so an expression pedal moves
 // its parameter with no extra latency. The message thread compiles the
 // bindings against the rig and publishes them; the audio thread swaps them
@@ -162,8 +173,8 @@ public:
         std::vector<std::shared_ptr<Block>> keep; // the targets stay alive while the map is in use
     };
 
-    MidiRouter(RetireBin& bin, Looper& looperToDrive, recorder::Recorder& recorderToDrive)
-        : retireBin(bin), looper(looperToDrive), recorderEngine(recorderToDrive)
+    MidiRouter(RetireBin& bin, Looper& looperToDrive, TransportControl& recorderToDrive)
+        : retireBin(bin), looper(looperToDrive), recorderTransport(recorderToDrive)
     {}
     ~MidiRouter();
 
@@ -194,7 +205,7 @@ private:
 
     RetireBin& retireBin;
     Looper& looper;
-    recorder::Recorder& recorderEngine;
+    TransportControl& recorderTransport;
     Mailbox<Map> pending;
     Map* active = nullptr;
     Map* retiring = nullptr; // couldn't be retired yet (bin full)

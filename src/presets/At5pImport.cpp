@@ -1026,8 +1026,9 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                                 "The file also mixes in the guitar's direct signal. Switch on the DI channel in "
                                 "OpenRig's mixer for that."});
 
-    const bool anything = std::any_of(report.lines.begin(), report.lines.end(),
-                                      [](const ImportLine& l) { return l.kind == K::Substituted; });
+    const bool anything = std::any_of(report.lines.begin(), report.lines.end(), [](const ImportLine& l) {
+        return l.kind == K::Substituted;
+    });
     if (!anything)
     {
         error = "Nothing in this preset could be translated to OpenRig's gear.";

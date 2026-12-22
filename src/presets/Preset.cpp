@@ -22,15 +22,15 @@ const std::vector<std::string>& instrumentTags()
 
 const std::vector<std::string>& styleTags()
 {
-    static const std::vector<std::string> tags{"Rock", "Blues", "Metal",   "Pop",  "Funk",  "Country",
-                                               "Jazz", "Indie", "Ambient", "Punk", "Fusion"};
+    static const std::vector<std::string> tags{
+        "Rock", "Blues", "Metal", "Pop", "Funk", "Country", "Jazz", "Indie", "Ambient", "Punk", "Fusion"};
     return tags;
 }
 
 const std::vector<std::string>& characterTags()
 {
-    static const std::vector<std::string> tags{"Clean",  "Crunch",  "Overdrive", "High Gain", "Lead",
-                                               "Rhythm", "Ambient", "Modulated", "Vintage",   "Modern"};
+    static const std::vector<std::string> tags{
+        "Clean", "Crunch", "Overdrive", "High Gain", "Lead", "Rhythm", "Ambient", "Modulated", "Vintage", "Modern"};
     return tags;
 }
 

@@ -98,8 +98,8 @@ struct FakeDevice final : juce::AudioIODevice
             for (int i = 0; i < buffer; ++i)
                 in.setSample(0, i, signal[static_cast<std::size_t>(i) % signal.size()]);
         if (callback != nullptr)
-            callback->audioDeviceIOCallbackWithContext(in.getArrayOfReadPointers(), numIn,
-                                                       out.getArrayOfWritePointers(), numOut, buffer, {});
+            callback->audioDeviceIOCallbackWithContext(
+                in.getArrayOfReadPointers(), numIn, out.getArrayOfWritePointers(), numOut, buffer, {});
         std::vector<float> peaks;
         for (int ch = 0; ch < numOut; ++ch)
             peaks.push_back(out.getMagnitude(ch, 0, buffer));

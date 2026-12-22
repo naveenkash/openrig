@@ -297,11 +297,12 @@ TEST_CASE("A curve that starts away from the saved rig is applied from its first
 TEST_CASE("Automation assignments are saved with the session, presets and undo", "[automation][processor]")
 {
     // JSON: bad slots and repeats are dropped.
-    const auto parsed = engine::hostBindingsFromJson(json::array({{{"slot", 3}, {"node", 9}, {"id", "gain"}},
-                                                                  {{"slot", 3}, {"node", 9}, {"id", "bass"}},
-                                                                  {{"slot", 16}, {"node", 9}, {"id", "gain"}},
-                                                                  {{"slot", 4}, {"node", 9}, {"bypass", true}},
-                                                                  {{"slot", 5}, {"node", 9}}}));
+    const auto parsed = engine::hostBindingsFromJson(json::array(
+        {{{"slot", 3}, {"node", 9}, {"id", "gain"}},
+         {{"slot", 3}, {"node", 9}, {"id", "bass"}},
+         {{"slot", 16}, {"node", 9}, {"id", "gain"}},
+         {{"slot", 4}, {"node", 9}, {"bypass", true}},
+         {{"slot", 5}, {"node", 9}}}));
     REQUIRE(parsed.size() == 2);
     CHECK(parsed[0] == control(3, 9, "gain"));
     CHECK(parsed[1] == onOff(4, 9));

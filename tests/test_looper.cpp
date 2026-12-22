@@ -2,10 +2,10 @@
 // the second track quantised to the first loop; loops snapped to the
 // metronome; count-in; stop modes; export; MIDI buttons; and no allocation
 // on the audio thread.
-#include "app/AudioFiles.h"
 #include "app/UiController.h"
 #include "engine/Looper.h"
 #include "plugin/PluginProcessor.h"
+#include "recorder/AudioFiles.h"
 #include "support/Env.h"
 #include "support/TestHost.h"
 

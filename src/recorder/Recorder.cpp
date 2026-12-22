@@ -84,8 +84,8 @@ void TrackStrip::prepare(double sampleRate) noexcept
 
 float TrackStrip::process(float* l, float* r, int n, const TrackMix& mix, bool audible) noexcept
 {
-    static constexpr std::array<dsp::Biquad::Type, 3> types{dsp::Biquad::Type::LowShelf, dsp::Biquad::Type::Peak,
-                                                            dsp::Biquad::Type::HighShelf};
+    static constexpr std::array<dsp::Biquad::Type, 3> types{
+        dsp::Biquad::Type::LowShelf, dsp::Biquad::Type::Peak, dsp::Biquad::Type::HighShelf};
     static constexpr std::array<double, 3> freqs{120.0, 1000.0, 6000.0};
     static constexpr std::array<double, 3> qs{0.707, 0.8, 0.707};
     for (std::size_t b = 0; b < 3; ++b)
@@ -264,6 +264,22 @@ bool Recorder::anySolo() const noexcept
         if (m.solo.load(std::memory_order_relaxed))
             return true;
     return false;
+}
+
+void Recorder::control(engine::TransportControl::Op op) noexcept
+{
+    using T = engine::TransportControl::Op;
+    switch (op)
+    {
+    case T::PlayStop:
+        return apply({Op::PlayStop, 0});
+    case T::Record:
+        return apply({Op::Record, 0});
+    case T::Stop:
+        return apply({Op::Stop, 0});
+    case T::Rewind:
+        return apply({Op::Rewind, 0});
+    }
 }
 
 void Recorder::apply(Command c) noexcept
@@ -626,8 +642,8 @@ void Recorder::renderPieces(float* l, float* r, int outOffset, bool inPractice, 
             const bool replaced = !inPractice && piece.capture && (armedMask & (1u << k)) != 0;
             const bool audible = !mix.mute.load(std::memory_order_relaxed) &&
                                  (!solo || mix.solo.load(std::memory_order_relaxed)) && !replaced;
-            const float peak = strips[static_cast<std::size_t>(k)].process(scratchL.data(), scratchR.data(),
-                                                                           piece.length, mix, audible);
+            const float peak = strips[static_cast<std::size_t>(k)].process(
+                scratchL.data(), scratchR.data(), piece.length, mix, audible);
             peakOut[k] = std::max(peakOut[k], peak);
             float* dl = l + outOffset + piece.offset;
             float* dr = r + outOffset + piece.offset;

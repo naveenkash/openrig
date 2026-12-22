@@ -36,19 +36,20 @@ void applyGain(dsp::Ramp& ramp, float* const* io, int numChannels, int numSample
 // ------------------------------------------------------------ parametric
 
 ParametricEq::ParametricEq()
-    : Block(typeName, {continuous("lowCut", "Low Cut", 20.0f, 500.0f, 20.0f, "Hz", 80.0f),
-                       continuous("lowFreq", "Low Freq", 30.0f, 500.0f, 100.0f, "Hz", 120.0f),
-                       continuous("lowGain", "Low", -15.0f, 15.0f, 0.0f, "dB"),
-                       continuous("mid1Freq", "Lo-Mid Freq", 100.0f, 2000.0f, 400.0f, "Hz", 450.0f),
-                       continuous("mid1Gain", "Lo-Mid", -15.0f, 15.0f, 0.0f, "dB"),
-                       continuous("mid1Q", "Lo-Mid Q", 0.3f, 6.0f, 1.0f, "", 1.2f),
-                       continuous("mid2Freq", "Hi-Mid Freq", 500.0f, 8000.0f, 2500.0f, "Hz", 2000.0f),
-                       continuous("mid2Gain", "Hi-Mid", -15.0f, 15.0f, 0.0f, "dB"),
-                       continuous("mid2Q", "Hi-Mid Q", 0.3f, 6.0f, 1.0f, "", 1.2f),
-                       continuous("highFreq", "High Freq", 2000.0f, 16000.0f, 8000.0f, "Hz", 6000.0f),
-                       continuous("highGain", "High", -15.0f, 15.0f, 0.0f, "dB"),
-                       continuous("highCut", "High Cut", 2000.0f, 20000.0f, 20000.0f, "Hz", 8000.0f),
-                       continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
+    : Block(typeName,
+            {continuous("lowCut", "Low Cut", 20.0f, 500.0f, 20.0f, "Hz", 80.0f),
+             continuous("lowFreq", "Low Freq", 30.0f, 500.0f, 100.0f, "Hz", 120.0f),
+             continuous("lowGain", "Low", -15.0f, 15.0f, 0.0f, "dB"),
+             continuous("mid1Freq", "Lo-Mid Freq", 100.0f, 2000.0f, 400.0f, "Hz", 450.0f),
+             continuous("mid1Gain", "Lo-Mid", -15.0f, 15.0f, 0.0f, "dB"),
+             continuous("mid1Q", "Lo-Mid Q", 0.3f, 6.0f, 1.0f, "", 1.2f),
+             continuous("mid2Freq", "Hi-Mid Freq", 500.0f, 8000.0f, 2500.0f, "Hz", 2000.0f),
+             continuous("mid2Gain", "Hi-Mid", -15.0f, 15.0f, 0.0f, "dB"),
+             continuous("mid2Q", "Hi-Mid Q", 0.3f, 6.0f, 1.0f, "", 1.2f),
+             continuous("highFreq", "High Freq", 2000.0f, 16000.0f, 8000.0f, "Hz", 6000.0f),
+             continuous("highGain", "High", -15.0f, 15.0f, 0.0f, "dB"),
+             continuous("highCut", "High Cut", 2000.0f, 20000.0f, 20000.0f, "Hz", 8000.0f),
+             continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
 {}
 
 void ParametricEq::prepare(const PrepareSpec& spec)

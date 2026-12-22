@@ -28,3 +28,4 @@ PointerAlignment: Left
 NamespaceIndentation: None
 SortIncludes: CaseSensitive
 IncludeBlocks: Preserve
+PenaltyIndentedWhitespace: 1

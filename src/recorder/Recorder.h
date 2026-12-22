@@ -19,6 +19,7 @@
 
 #include "dsp/Biquad.h"
 #include "engine/LockFree.h"
+#include "engine/Midi.h"
 #include "engine/RetireBin.h"
 #include "recorder/Project.h"
 
@@ -91,7 +92,7 @@ private:
     float env = 0.0f, decay = 0.0f;
 };
 
-class Recorder
+class Recorder final : public engine::TransportControl
 {
 public:
     static constexpr int chunkFrames = 32768;
@@ -193,6 +194,7 @@ public:
 
     // ---- Audio thread.
     void apply(Command c) noexcept;
+    void control(engine::TransportControl::Op op) noexcept override; // from a MIDI pedal
     bool monitorDry() const noexcept
     {
         return isEnabled.load(std::memory_order_relaxed) && config.monitorDry.load(std::memory_order_relaxed);

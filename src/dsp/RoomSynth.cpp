@@ -75,8 +75,8 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
     const Vec3 source{room.width * 0.5, std::min(room.length * 0.3, 4.0), 0.5};
     const double ahead = std::min(2.2, room.length * 0.45);
     const double high = std::min(room.height - 0.3, 2.0);
-    const std::array<Vec3, 2> mics{Vec3{source.x - 0.35, source.y + ahead, high},
-                                   Vec3{source.x + 0.35, source.y + ahead, high}};
+    const std::array<Vec3, 2> mics{
+        Vec3{source.x - 0.35, source.y + ahead, high}, Vec3{source.x + 0.35, source.y + ahead, high}};
 
     // Early reflections (image sources) up to the mixing time.
     const double alpha = std::clamp(0.161 * volume / (surface * room.rt60Mid), 0.02, 0.95);
@@ -121,9 +121,9 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
         Biquad::Type type;
         double hz;
     };
-    const std::array<Band, 3> bands{Band{room.rt60Low, Biquad::Type::LowPass, 250.0},
-                                    Band{room.rt60Mid, Biquad::Type::BandPass, 900.0},
-                                    Band{room.rt60High, Biquad::Type::HighPass, 3000.0}};
+    const std::array<Band, 3> bands{
+        Band{room.rt60Low, Biquad::Type::LowPass, 250.0}, Band{room.rt60Mid, Biquad::Type::BandPass, 900.0},
+        Band{room.rt60High, Biquad::Type::HighPass, 3000.0}};
     const int fadeIn0 = static_cast<int>(early * 0.4 * sampleRate), fadeIn1 = static_cast<int>(early * sampleRate);
     std::vector<float> noise(static_cast<std::size_t>(length));
     for (int ch = 0; ch < 2; ++ch)
