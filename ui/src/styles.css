@@ -908,6 +908,100 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedal.finish-sparkle { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25)), var(--tex-grain), var(--tex-grain); background-size: auto, 128px, 61px; background-blend-mode: normal, overlay, screen; }
 .pedal.is-selected { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35), 0 18px 24px rgba(0, 0, 0, 0.6), inset 1px 1px 1px rgba(255, 255, 255, 0.45), inset -1px -2px 2px rgba(0, 0, 0, 0.5); }
 .pedal.is-bypassed .pedal__knobs, .pedal.is-bypassed .pedal__switches { filter: brightness(0.8); }
+/* ------------------------------------------------ rocker pedals (wah, volume) */
+/* A cast rocker pedal from above: toe plate at the top, rubber treadle, heel plate with the name. */
+.pedal-rocker { position: relative; box-sizing: content-box; flex: none; width: 184px; padding: 0 30px; cursor: default; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.6)); }
+.pedal-rocker__body {
+  position: relative; display: flex; flex-direction: column; border-radius: 26px 26px 16px 16px; padding: 7px 7px 9px; color: #e2e2e2;
+  background-color: #1e1f21;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.3)), var(--tex-powder);
+  background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
+  box-shadow: inset 1px 1.5px 1px rgba(255, 255, 255, 0.34), inset 3px 4px 6px rgba(255, 255, 255, 0.08), inset -1px -2px 2px rgba(0, 0, 0, 0.7), inset -4px -6px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px #000;
+  transition: box-shadow 0.2s;
+}
+.pedal-rocker.is-selected .pedal-rocker__body { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35), inset 1px 1.5px 1px rgba(255, 255, 255, 0.34), inset -1px -2px 2px rgba(0, 0, 0, 0.7); }
+.pedal-rocker__toe { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 12px; min-height: 96px; box-sizing: content-box; }
+.pedal-rocker__row { display: flex; align-items: flex-end; gap: 12px; padding-left: 6px; }
+.pedal-rocker__row .led { margin-bottom: 4px; }
+.pedal-rocker__trims { display: flex; align-items: flex-end; justify-content: space-around; gap: 4px; min-height: 30px; }
+.pedal-rocker__trims .knob__label { font-size: 8px; letter-spacing: 0.08em; }
+.pedal-rocker__trims .is-idle { opacity: 0.4; }
+.pedal-rocker.is-bypassed .pedal-rocker__trims { filter: brightness(0.75); }
+.pedal-rocker__heel { padding: 9px 6px 3px; text-align: center; }
+.pedal-rocker__name { font-family: var(--display); font-size: 16px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #ececec; text-shadow: 0 -1px 0 #000; }
+.pedal-rocker__brand { font-size: 8px; letter-spacing: 0.42em; text-transform: uppercase; color: rgba(255, 255, 255, 0.35); margin-top: 2px; }
+
+/* The slide switch on the toe plate. */
+.slide { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.slide__legends { display: grid; grid-template-columns: repeat(var(--stops), 1fr); }
+.slide__legend {
+  border: 0; background: none; padding: 0; cursor: pointer; font-family: Inter, sans-serif; font-size: 8.5px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.slide__legend:hover, .slide__legend.is-on { color: #f4f4f4; }
+.slide__slot {
+  position: relative; height: 13px; border: 0; padding: 0; border-radius: 2.5px; cursor: pointer; background: #050505;
+  box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.slide__thumb {
+  position: absolute; top: 1.5px; bottom: 1.5px; width: calc(100% / var(--stops) - 4px); left: calc(100% / var(--stops) * var(--at) + 2px); border-radius: 1.5px;
+  background: repeating-linear-gradient(90deg, #17181a 0 1.5px, #5d6066 1.5px 3px), #3a3c40; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 2px #000;
+  transition: left 0.12s var(--ease-out);
+}
+
+/* The treadle: a ribbed rubber mat on a plate that tips about its middle. --tip is 0 heel down, 1 toe down. */
+.treadle { position: relative; height: 262px; margin: 0 2px; cursor: ns-resize; touch-action: none; perspective: 520px; outline: none; border-radius: 9px; background: #050505; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255, 255, 255, 0.1); }
+.treadle:focus-visible { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
+.treadle.is-learning { box-shadow: 0 0 0 2px #4cc7e8, 0 0 14px rgba(76, 199, 232, 0.6); }
+.treadle__pad {
+  position: absolute; inset: 3px; border-radius: 7px; overflow: hidden;
+  transform: rotateX(calc((var(--tip) - 0.5) * 22deg)); transition: transform 0.08s linear;
+  background:
+    /* The light slides up the mat as the toe goes down. */
+    linear-gradient(rgba(255, 255, 255, calc(0.16 - var(--tip) * 0.14)), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, calc(0.1 + var(--tip) * 0.3))),
+    linear-gradient(90deg, #232426 0 24px, #050505 24px 26px, transparent 26px calc(100% - 26px), #050505 calc(100% - 26px) calc(100% - 24px), #232426 calc(100% - 24px)),
+    repeating-linear-gradient(90deg, #050506 0 2.2px, #4a4c51 2.2px 3.4px, #2d2e31 3.4px 9px, #232426 9px 12px),
+    #232426;
+  box-shadow: inset 0 0 0 1px #000, inset 0 1px 0 1px rgba(255, 255, 255, 0.1), inset 0 -8px 12px rgba(0, 0, 0, 0.5);
+}
+.treadle__pad::before { content: ''; position: absolute; inset: 0; background: var(--tex-grain); opacity: 0.5; }
+.treadle__word {
+  position: absolute; top: 50%; width: 24px; writing-mode: vertical-rl; text-align: center; transform: translateY(-50%); font-family: var(--display);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: #060606; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.treadle__word--left { left: 0; transform: translateY(-50%) rotate(180deg); }
+.treadle__word--right { right: 0; }
+.treadle__value {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #fff;
+  background: rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 0.12s; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.treadle:hover .treadle__value, .treadle.is-active .treadle__value, .treadle:focus-visible .treadle__value { opacity: 1; }
+
+/* The leads: a right-angle plug in each side socket, its cable running up and away behind the pedal. */
+.pedal-rocker__lead { position: absolute; bottom: 92px; width: 30px; height: 300px; pointer-events: none; }
+.pedal-rocker__lead--in { right: 0; }
+.pedal-rocker__lead--out { left: 0; transform: scaleX(-1); }
+.pedal-rocker__elbow {
+  position: absolute; left: 2px; bottom: 0; width: 22px; height: 26px; border-radius: 3px 5px 5px 3px;
+  background: linear-gradient(90deg, #2d2e31, #8d9096 30%, #d9dbde 48%, #6a6d73 70%, #1b1c1e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+.pedal-rocker__elbow::before { content: ''; position: absolute; left: -5px; top: 4px; width: 6px; height: 18px; border-radius: 2px 0 0 2px; background: linear-gradient(#55585d, #e6e7e9 30%, #6c7076 70%, #2c2e31); }
+.pedal-rocker__barrel {
+  position: absolute; left: 5px; bottom: 26px; width: 17px; height: 46px; border-radius: 2px;
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 2.4px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 2.4px), linear-gradient(90deg, #1d1b18, #6b655a 32%, #a59d8d 48%, #4b463e 72%, #141311);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.45);
+}
+.pedal-rocker__spring {
+  position: absolute; left: 7.5px; bottom: 72px; width: 12px; height: 46px; border-radius: 2px;
+  background: repeating-linear-gradient(#070707 0 1.6px, #46484c 1.6px 2.6px, #15161 2.6px 3.6px), #111; background: repeating-linear-gradient(#070707 0 1.6px, #4b4d52 1.6px 2.8px, #151617 2.8px 3.8px);
+  box-shadow: inset 2px 0 2px rgba(255, 255, 255, 0.14), inset -2px 0 2px rgba(0, 0, 0, 0.6);
+}
+.pedal-rocker__cable {
+  position: absolute; left: 9px; bottom: 116px; width: 9px; top: 0; border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, #050505, #2c2d2f 38%, #3a3b3e 50%, #121213 78%, #030303);
+  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%);
+}
+
 /* The input and output sockets on the sides: a threaded barrel and its nut, seen edge on. */
 .pedal__jack {
   position: absolute; top: 44px; width: 11px; height: 24px; border-radius: 1.5px;
@@ -1213,7 +1307,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 4px #121315, 0 0 0 5px rgba(255, 255, 255, 0.1), 0 2px 0 5px rgba(0, 0, 0, 0.5);
 }
 .module__window:hover { box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 0 0 4px #121315, 0 0 0 5px var(--select); }
-.module__window .mini { transform: scale(var(--mini, 1)); filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.8)); }
+.module__window { position: relative; overflow: hidden; }
+.module__gear { position: absolute; left: 50%; top: 50%; width: max-content; transform-origin: center; pointer-events: none; }
+.module__gear .is-selected { box-shadow: none; }
 .module__keys { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; align-self: stretch; }
 .module__key-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8); }
 .module__key {
@@ -1692,6 +1788,18 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   background-color: var(--body);
   background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 40%, rgba(0, 0, 0, 0.3));
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.65), inset 1px 1px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(0, 0, 0, 0.4);
+}
+/* A rocker pedal (wah, volume) in small: the cast body, its lamp, the ribbed treadle. */
+.mini--rocker {
+  width: 26px; height: 58px; border-radius: 7px 7px 4px 4px; background-color: #222326;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 1px rgba(0, 0, 0, 0.6), 0 0 0 1px #000, 0 3px 5px rgba(0, 0, 0, 0.6);
+}
+.mini--rocker .mini__led { position: absolute; left: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: #ff3526; box-shadow: 0 0 4px 1px rgba(255, 53, 38, 0.8); }
+.mini--rocker .mini__tread {
+  position: absolute; left: 3px; right: 3px; top: 13px; bottom: 7px; border-radius: 2.5px;
+  background: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #050506 0 1px, #55585d 1px 1.8px, #2a2b2e 1.8px 4px);
+  box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .mini--pedal.finish-metal { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.25)), var(--tex-brushed); background-blend-mode: normal, soft-light; }
 .mini--pedal.finish-sparkle { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25)), var(--tex-grain); background-size: auto, 40px; background-blend-mode: normal, screen; }

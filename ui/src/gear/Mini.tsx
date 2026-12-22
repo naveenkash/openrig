@@ -21,6 +21,14 @@ export function MiniGear({ type, category, knobs = 3, cones, scale = 1 }: MiniPr
   const dots = Math.max(1, Math.min(knobs, 6));
   switch (look.shape) {
     case 'pedal':
+      // A wah or a volume pedal is a rocker: toe plate, ribbed treadle, heel.
+      if (type === 'wah' || type === 'volume')
+        return (
+          <span className="mini mini--rocker" style={style}>
+            <span className="mini__led" />
+            <span className="mini__tread" />
+          </span>
+        );
       return (
         <span className={`mini mini--pedal finish-${look.finish ?? 'gloss'}`} style={style}>
           <span className="mini__knobs">
