@@ -1,3 +1,4 @@
+import { menuClass, menuItemClass } from '../ui/classes';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -29,14 +30,14 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
   // Portalled to the body: a scaled ancestor (the Gear View stage) would
   // otherwise become the containing block for position: fixed.
   return createPortal(
-    <div className="menu" ref={ref} role="menu" style={{ left, top }}>
+    <div className={`menu ${menuClass}`} ref={ref} role="menu" style={{ left, top }}>
       {items.map((item) => (
         <button
           key={item.label}
           type="button"
           role="menuitem"
           disabled={item.disabled}
-          className={`menu__item${item.danger ? ' is-danger' : ''}`}
+          className={`${menuItemClass} ${item.danger ? 'is-danger' : ''}`}
           onClick={() => {
             item.action();
             onClose();

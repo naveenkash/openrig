@@ -3,6 +3,7 @@
 // strip per amp branch with its rack inserts, the DI with its inserts, and
 // the master with its inserts and output meter. Every strip has solo, mute
 // and polarity; insert slots take gear dropped from the browser.
+import { mixerCheekClass, mixerGroupClass, stripBtnClass } from '../ui/classes';
 import { useRef, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import type { GearInfo, NodeInfo, ParamInfo, ZoneInfo } from '../bridge/types';
@@ -50,22 +51,26 @@ export function MixerView() {
 
   return (
     <MidiNode id={mixer.id}>
-      <div className="mixer" role="group" aria-label="Mixer">
-        <div className="mixer__cheek mixer__cheek--left" />
-        <div className="mixer__deck">
-          <div className="mixer__head">
-            <div className="mixer__brand">
-              <span className="mixer__logo">OpenRig</span> Studio Mixer
+      <div className="mixer flex items-stretch [filter:drop-shadow(0_26px_30px_rgba(0,0,0,0.75))]" role="group" aria-label="Mixer">
+        <div className={`${mixerCheekClass} is-left`} />
+        <div className="px-6 pt-12 pb-16 bg-[#23252a] [background-image:linear-gradient(rgba(255,255,255,0.07),rgba(0,0,0,0.28)),var(--tex-brushed)] [background-size:auto,512px_128px] [background-blend-mode:normal,soft-light] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.6)]">
+          <div className="mixerHead flex items-center justify-between gap-24 px-12 pt-0 pb-10">
+            <div className="font-display text-[12px] font-bold tracking-[0.24em] uppercase text-[#9aa0aa] px-12 pt-0 pb-10 [text-shadow:0_1px_0_rgba(0,0,0,0.8)] in-[.mixerHead]:p-0">
+              <span className="font-script text-[19px] tracking-[0] normal-case text-[#e8e2d4] mr-6">OpenRig</span> Studio Mixer
             </div>
             {tabs > 1 && (
-              <div className="mixer__tabs" role="tablist" aria-label="Cab">
+              <div
+                className="flex rounded-[5px] overflow-hidden [box-shadow:0_0_0_1px_#000,0_2px_4px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.06)]"
+                role="tablist"
+                aria-label="Cab"
+              >
                 {Array.from({ length: tabs }, (_, b) => (
                   <button
                     key={b}
                     type="button"
                     role="tab"
                     aria-selected={current === b}
-                    className={`mixer__tab mixer__tab--${b === 0 || type === 'parallel' ? 'main' : 'branch'}${current === b ? ' is-on' : ''}`}
+                    className={`mixerTab [--tone:var(--path)] relative border-0 px-16 pt-6 pb-7 cursor-pointer font-display text-[12px] font-extrabold tracking-[0.16em] uppercase text-[#8a909b] [background:linear-gradient(#2c2f35,#1b1d21)] [&.is-branch]:[--tone:var(--branch)] [.mixerTab+&]:[border-left:1px_solid_#000] after:content-[''] after:absolute after:left-10 after:right-10 after:bottom-2 after:h-2 after:rounded-[2px] after:[background:var(--tone)] after:opacity-25 [&.is-on]:text-[#f4efe2] [&.is-on]:[background:linear-gradient(#3a3e45,#25282d)] [&.is-on]:[text-shadow:0_0_8px_rgba(255,255,255,0.25)] [&.is-on]:after:opacity-100 [&.is-on]:after:[box-shadow:0_0_8px_var(--tone)] is-${b === 0 || type === 'parallel' ? 'main' : 'branch'} ${current === b ? 'is-on' : ''}`}
                     onClick={() => setTab(b)}
                   >
                     Cab {type === 'single' ? b + 1 : type === 'parallel' ? (b === 0 ? 'L' : 'R') : LETTERS[b]}
@@ -74,10 +79,10 @@ export function MixerView() {
               </div>
             )}
           </div>
-          <div className="mixer__strips">
-            <section className="mixer__group mixer__group--cab" aria-label="Cab room">
+          <div className="flex items-stretch gap-0">
+            <section className={`${mixerGroupClass} is-cab`} aria-label="Cab room">
               <GroupLabel>{cab ? cab.name : 'No cab'}</GroupLabel>
-              <div className="mixer__row">
+              <div className="flex flex-1 items-stretch">
                 {cab && cab.params.some((p) => p.id === 'mic1.level') ? (
                   <>
                     <MicStrip cab={cab} mic={1} />
@@ -85,15 +90,15 @@ export function MixerView() {
                     <RoomStrip cab={cab} />
                   </>
                 ) : (
-                  <div className="mixer__empty">
+                  <div className="w-300 m-8 p-24 grid place-items-center text-center rounded-[6px] text-[12px] leading-[1.5] text-[#7c828c] bg-[rgba(0,0,0,0.22)] [box-shadow:var(--recess)]">
                     {cab ? 'This cab is an impulse response: its mics are part of the file.' : 'Add a cab to this branch to mix its mics and room.'}
                   </div>
                 )}
               </div>
             </section>
-            <section className="mixer__group" aria-label="Buses">
+            <section className={mixerGroupClass} aria-label="Buses">
               <GroupLabel>Buses</GroupLabel>
-              <div className="mixer__row">
+              <div className="flex flex-1 items-stretch">
                 {Array.from({ length: branches }, (_, b) => {
                   const k = KEYS[b];
                   return (
@@ -133,9 +138,9 @@ export function MixerView() {
               </div>
             </section>
             {output && (
-              <section className="mixer__group mixer__group--master" aria-label="Master">
+              <section className={`${mixerGroupClass} is-master`} aria-label="Master">
                 <GroupLabel>Master</GroupLabel>
-                <div className="mixer__row">
+                <div className="flex flex-1 items-stretch">
                   <Strip
                     tone="master"
                     title="Master"
@@ -152,7 +157,7 @@ export function MixerView() {
             )}
           </div>
         </div>
-        <div className="mixer__cheek mixer__cheek--right" />
+        <div className={`${mixerCheekClass} is-right`} />
       </div>
     </MidiNode>
   );
@@ -160,7 +165,7 @@ export function MixerView() {
 
 function GroupLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="mixer__group-label">
+    <div className="flex items-center gap-8 px-10 pt-0 pb-6 before:content-[''] before:flex-1 before:h-1 before:[background:linear-gradient(90deg,transparent,rgba(255,255,255,0.14))] before:[box-shadow:0_1px_0_rgba(0,0,0,0.7)] after:content-[''] after:flex-1 after:h-1 after:[background:linear-gradient(90deg,transparent,rgba(255,255,255,0.14))] after:[box-shadow:0_1px_0_rgba(0,0,0,0.7)] [&&]:after:[background:linear-gradient(90deg,rgba(255,255,255,0.14),transparent)] [&_span]:truncate [&_span]:font-display [&_span]:text-[10px] [&_span]:font-bold [&_span]:tracking-[0.26em] [&_span]:uppercase [&_span]:text-[#8d939d] [&_span]:[text-shadow:0_1px_0_rgba(0,0,0,0.9)] [&_span]:max-w-260">
       <span>{children}</span>
     </div>
   );
@@ -189,7 +194,7 @@ function MicStrip({ cab, mic }: { cab: NodeInfo; mic: 1 | 2 }) {
         set={setCab}
         meter={{ cab: cab.id, channel: mic === 1 ? 0 : 1 }}
       >
-        <div className="strip__placement">
+        <div className="flex flex-col items-center gap-6 pt-4">
           {distance && <Knob param={distance} onChange={setCab(distance.id)} look="chrome" size={30} label="Distance" />}
           {offset && <Knob param={offset} onChange={setCab(offset.id)} look="chrome" size={30} label="Offset" />}
         </div>
@@ -219,7 +224,7 @@ function RoomStrip({ cab }: { cab: NodeInfo }) {
         set={(id) => (v) => rig.setParam(cab.id, id, v)}
         meter={{ cab: cab.id, channel: 2 }}
       >
-        <div className="strip__placement">
+        <div className="flex flex-col items-center gap-6 pt-4">
           {predelay && <Knob param={predelay} onChange={(v) => rig.setParam(cab.id, predelay.id, v)} look="chrome" size={30} label="Pre-delay" />}
         </div>
       </Strip>
@@ -251,30 +256,41 @@ function Strip({ tone, title, subtitle, onTitle, inserts, pan, panLabel, solo, m
   const muted = (mute?.value ?? 0) >= 0.5;
   const soloed = (solo?.value ?? 0) >= 0.5;
   return (
-    <div className={`strip strip--${tone}${muted ? ' is-muted' : ''}${soloed ? ' is-soloed' : ''}`}>
-      <button type="button" className="strip__label" onClick={onTitle} disabled={!onTitle} title={onTitle ? `Open ${title} in the cab room` : undefined}>
-        <span className="strip__title">{title}</span>
-        <span className="strip__subtitle" title={subtitle}>
+    <div
+      data-strip
+      className={`strip group/strip [--tone:var(--path)] w-104 flex flex-col items-center gap-11 px-8 pt-12 pb-10 relative [border-left:1px_solid_rgba(0,0,0,0.75)] [box-shadow:inset_1px_0_0_rgba(255,255,255,0.06)] [&&&]:first:[border-left:0] first:[box-shadow:none] before:content-[''] before:absolute before:left-12 before:right-12 before:top-0 before:h-3 before:[border-radius:0_0_3px_3px] before:[background:var(--tone)] before:[box-shadow:0_0_8px_var(--tone)] [&.is-branch]:[--tone:var(--branch)] [&.is-di]:[--tone:var(--di)] [&.is-master]:[--tone:#d9dde3] [&.is-master]:ml-6 [&.is-master]:[border-left:2px_solid_rgba(0,0,0,0.8)] w-106 [&&]:gap-10 [&.is-mic]:[--tone:#e6a94a] [&.is-room]:[--tone:#6fc7a1] [&&]:[&.is-master]:[--tone:#d9dde3] [&&]:[&.is-master]:ml-0 [&&]:[&.is-master]:[border-left:0] is-${tone} ${muted ? 'is-muted' : ''} ${soloed ? 'is-soloed' : ''}`}
+    >
+      <button
+        type="button"
+        className="w-full [box-sizing:border-box] px-6 pt-4 pb-5 rounded-[3px] text-center flex flex-col gap-1 [background:linear-gradient(#f1ead8,#ddd3bb)] text-[#2a2418] [box-shadow:0_1px_2px_rgba(0,0,0,0.7),inset_0_-1px_0_rgba(0,0,0,0.15)] border-0 [font:inherit] cursor-default enabled:cursor-pointer enabled:hover:[background:linear-gradient(#fbf5e6,#e6dcc4)] group-[.is-soloed]/strip:[box-shadow:0_1px_2px_rgba(0,0,0,0.7),0_0_0_1.5px_#f2c14e,0_0_12px_rgba(242,193,78,0.45)] group-[.is-muted]/strip:[filter:saturate(0.4)_brightness(0.8)]"
+        onClick={onTitle}
+        disabled={!onTitle}
+        title={onTitle ? `Open ${title} in the cab room` : undefined}
+      >
+        <span className="font-display text-[15px] font-extrabold tracking-[0.05em] uppercase leading-[1.05]">{title}</span>
+        <span className="truncate text-[10px] font-semibold text-[#6a604c]" title={subtitle}>
           {subtitle}
         </span>
       </button>
-      <div className="strip__top">
+      <div className="flex flex-col items-center gap-10 w-full">
         {inserts && <InsertSlots zone={inserts} />}
         {children}
       </div>
       {/* Everything from the pan down lines up across the console. */}
-      <div className="strip__bottom">
-        {pan ? <Knob param={pan} onChange={set(pan.id)} look="chrome" size={38} label={panLabel ?? 'Pan'} /> : <div className="strip__knob-space" />}
-        <div className="strip__buttons">
+      <div className="mt-auto flex flex-col items-center gap-10">
+        {pan ? <Knob param={pan} onChange={set(pan.id)} look="chrome" size={38} label={panLabel ?? 'Pan'} /> : <div className="h-58" />}
+        <div className="flex gap-4">
           <StripButton kind="solo" label="S" title={`Solo ${title}`} param={solo} set={set} />
           <StripButton kind="mute" label="M" title={`Mute ${title}`} param={mute} set={set} />
           <StripButton kind="invert" label="Ø" title={`Invert ${title}'s polarity`} param={invert} set={set} />
         </div>
-        <div className="strip__fader">
+        <div className="flex items-start gap-5">
           <Fader label={`${title} level`} param={level} onChange={onLevel ?? set(level.id)} onGesture={onGesture} height={FADER_HEIGHT} />
           <StripMeter which={meter} scale={level} />
         </div>
-        <div className="strip__readout">{level.value <= level.min ? '−∞ dB' : formatValue(level, level.value)}</div>
+        <div className="min-w-64 py-3 px-6 rounded-[3px] text-center font-display text-[13px] font-bold tabular-nums text-[#ffcf6b] bg-[#0b0b0c] [box-shadow:var(--recess)] [text-shadow:0_0_6px_rgba(255,190,70,0.45)]">
+          {level.value <= level.min ? '−∞ dB' : formatValue(level, level.value)}
+        </div>
       </div>
     </div>
   );
@@ -293,12 +309,12 @@ function StripButton({
   param?: ParamInfo;
   set: (id: string) => (v: number) => void;
 }) {
-  if (!param) return <span className="strip-btn strip-btn--blank" aria-hidden="true" />;
+  if (!param) return <span className={`${stripBtnClass} is-blank`} aria-hidden="true" />;
   const on = param.value >= 0.5;
   return (
     <button
       type="button"
-      className={`strip-btn strip-btn--${kind}${on ? ' is-on' : ''}`}
+      className={`${stripBtnClass} is-${kind} ${on ? 'is-on' : ''}`}
       aria-pressed={on}
       aria-label={title}
       title={title}
@@ -340,14 +356,21 @@ function StripMeter({ which, scale }: { which?: MeterSource; scale: ParamInfo })
   };
   return (
     <div
-      className={`strip-meter${which === undefined ? ' is-dark' : ''}`}
+      className={`flex gap-2 [box-sizing:border-box] [&.is-dark]:opacity-45 ${which === undefined ? 'is-dark' : ''}`}
       style={{ height: FADER_HEIGHT, paddingTop: FADER_CAP / 2, paddingBottom: FADER_CAP / 2 }}
       aria-hidden="true"
     >
       {levels.map((v, i) => (
-        <div key={i} className="strip-meter__bar" style={{ height: travel }}>
-          <div className="strip-meter__fill" style={{ clipPath: `inset(${(1 - fill(v)) * 100}% 0 0 0)` }} />
-          {v >= 1 && <div className="strip-meter__clip" />}
+        <div
+          key={i}
+          className="relative w-6 rounded-[2px] overflow-hidden bg-[#060607] [box-shadow:inset_0_1px_2px_rgba(0,0,0,0.95),0_1px_0_rgba(255,255,255,0.07)] after:content-[''] after:absolute after:inset-0 after:pointer-events-none after:[background:repeating-linear-gradient(transparent_0_2px,rgba(0,0,0,0.55)_2px_3px)]"
+          style={{ height: travel }}
+        >
+          <div
+            className="absolute inset-0 [background:linear-gradient(to_top,#1fae55_0%,#3fd474_62%,#f2c14e_78%,#ff8a3c_88%,#ff3b2f_100%)] [box-shadow:0_0_6px_rgba(80,230,130,0.35)]"
+            style={{ clipPath: `inset(${(1 - fill(v)) * 100}% 0 0 0)` }}
+          />
+          {v >= 1 && <div className="absolute left-0 right-0 top-0 h-4 bg-[#ff3b2f] [box-shadow:0_0_6px_#ff3b2f]" />}
         </div>
       ))}
     </div>
@@ -399,12 +422,12 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
 
   const slots = Array.from({ length: zone.capacity }, (_, i) => units[i]);
   return (
-    <div className="inserts" role="list" aria-label={`${zone.label} inserts`}>
+    <div className="flex flex-col gap-3 w-full" role="list" aria-label={`${zone.label} inserts`}>
       {slots.map((unit, i) => (
         <div
           key={unit ? unit.id : `empty-${i}`}
           role="listitem"
-          className={`insert${unit ? '' : ' insert--empty'}${unit?.bypass ? ' is-bypassed' : ''}${canTake && over === i ? ' is-over' : ''}${canTake && (unit || !full) ? ' is-armed' : ''}`}
+          className={`group/insert relative h-22 flex items-stretch rounded-[3px] overflow-hidden [background:linear-gradient(#41454c,#2a2d32)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.8),0_0_0_1px_#050505] [&.is-empty]:[background:rgba(0,0,0,0.32)] [&.is-empty]:[box-shadow:inset_0_1px_3px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-armed]:[box-shadow:inset_0_0_0_1px_rgba(242,193,78,0.45),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-over]:[box-shadow:inset_0_0_0_1.5px_var(--select),0_0_10px_rgba(242,193,78,0.45)] ${unit ? '' : 'is-empty'} ${unit?.bypass ? 'is-bypassed' : ''} ${canTake && over === i ? 'is-over' : ''} ${canTake && (unit || !full) ? 'is-armed' : ''}`}
           onDragOver={(e) => {
             if (!canTake || (!unit && full)) return;
             e.preventDefault();
@@ -420,7 +443,7 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
             <>
               <button
                 type="button"
-                className="insert__power"
+                className="w-18 flex-none grid place-items-center p-0 border-0 cursor-pointer [background:linear-gradient(90deg,rgba(0,0,0,0.35),rgba(0,0,0,0.15))] [border-right:1px_solid_rgba(0,0,0,0.6)]"
                 aria-label={`${unit.name} on/off`}
                 title={unit.bypass ? `${unit.name} is bypassed. Click to switch it on` : `${unit.name} is on. Click to bypass it`}
                 aria-pressed={!unit.bypass}
@@ -430,7 +453,7 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
               </button>
               <button
                 type="button"
-                className="insert__name"
+                className="[&&]:group-[.is-bypassed]/insert:text-[#6e747d] truncate flex-1 min-w-0 py-0 px-5 border-0 [background:none] cursor-pointer text-left font-display text-[10px] font-bold tracking-[0.04em] uppercase text-[#dfe3e8] [text-shadow:0_1px_0_rgba(0,0,0,0.8)] hover:text-white"
                 title={`${unit.name}: click to open, right-click for more`}
                 onClick={() => rig.select({ kind: 'node', id: unit.id })}
                 onContextMenu={(e) => {
@@ -444,7 +467,7 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
           ) : (
             <button
               type="button"
-              className="insert__add"
+              className="flex-1 border-0 [background:none] cursor-pointer text-[#5b616b] text-[15px] leading-none hover:enabled:text-[#e8e2d4] disabled:cursor-default"
               aria-label={`Add an insert to ${zone.label}`}
               title={full ? 'No free insert slots' : 'Add a rack effect to this channel'}
               onClick={(e) => pick(e)}
@@ -467,7 +490,7 @@ function AutoAlign() {
   return (
     <button
       type="button"
-      className={`strip__align${error ? ' is-failed' : ''}`}
+      className={`h-18 py-0 px-7 [border:1px_solid_#000] rounded-[4px] cursor-pointer text-muted font-display text-[10px] font-bold tracking-[0.12em] uppercase [background:linear-gradient(#34373e,#24262b)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.08)] hover:not-disabled:text-ink [&.is-failed]:text-[#ff9a9a] ${error ? 'is-failed' : ''}`}
       disabled={busy}
       title={error || 'Auto-align: measure the amp path and delay the DI to match it'}
       onClick={() => {
@@ -486,15 +509,15 @@ function DiControls({ tap, delay, set }: { tap?: ParamInfo; delay?: ParamInfo; s
   if (!tap || !delay) return null;
   const after = tap.value >= 0.5;
   return (
-    <div className="strip__di">
-      <div className="strip__tap" role="radiogroup" aria-label="DI tap">
+    <div className="flex flex-col items-center gap-8">
+      <div className="flex rounded-[4px] overflow-hidden [box-shadow:0_0_0_1px_#000,0_2px_3px_rgba(0,0,0,0.6)]" role="radiogroup" aria-label="DI tap">
         {['Pre', 'Post'].map((label, i) => (
           <button
             key={label}
             type="button"
             role="radio"
             aria-checked={after === (i === 1)}
-            className={`strip__tap-btn${after === (i === 1) ? ' is-on' : ''}`}
+            className={`stripTapBtn border-0 py-4 px-8 cursor-pointer font-display text-[11px] font-extrabold tracking-[0.1em] uppercase text-[#8f96a3] [background:linear-gradient(#2e3137,#1d1f24)] [.stripTapBtn+&]:[border-left:1px_solid_#000] [&.is-on]:text-[#d8ecff] [&.is-on]:[background:linear-gradient(#26508a,#183559)] [&.is-on]:[text-shadow:0_0_6px_rgba(74,163,255,0.7)] ${after === (i === 1) ? 'is-on' : ''}`}
             title={i === 0 ? 'Tap the DI before the effects' : 'Tap the DI after the stomps'}
             onClick={() => set(tap.id)(i)}
           >

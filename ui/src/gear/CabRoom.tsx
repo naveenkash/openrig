@@ -2,6 +2,7 @@
 // drag over its cones, an overhead pair for the room, and a console with
 // pages for the mics, the speakers in each cone, the room and the cab's
 // tone. Cones glow with how much they bleed into the focused mic.
+import { btnClass } from '../ui/classes';
 import { useLayoutEffect, useRef, useState, type DragEvent, type PointerEvent } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ToggleSwitch } from '../components/Controls';
@@ -81,7 +82,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
           )}
           {page === 'speakers' && (
             <div className="cab-speakers">
-              <div className="cab-speakers__shelf" aria-label="Speakers">
+              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-6 pb-10 [border-bottom:1px_solid_rgba(255,255,255,0.07)]" aria-label="Speakers">
                 {speakers.map((sp, i) => (
                   <button
                     key={sp.name}
@@ -117,7 +118,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
               {cones > 1 && (
                 <button
                   type="button"
-                  className="btn btn--small cab-speakers__all"
+                  className={`${btnClass} is-small cab-speakers__all`}
                   onClick={() => {
                     for (let i = 2; i <= cones; i++) set(`speaker${i}`)(v('speaker1'));
                   }}
@@ -348,7 +349,7 @@ function CabFront({
           ))}
           {dropCone !== null && spots[dropCone] && (
             <span
-              className="cab-room__drop"
+              className="absolute [transform:translate(-50%,-50%)] rounded-[50%] pointer-events-none [box-shadow:0_0_0_3px_rgba(255,255,255,0.9),0_0_26px_rgba(255,255,255,0.55),inset_0_0_30px_rgba(255,255,255,0.18)]"
               style={{ left: spots[dropCone].x, top: spots[dropCone].y, width: spots[dropCone].r * 2.9, height: spots[dropCone].r * 2.9 }}
             />
           )}
@@ -474,7 +475,7 @@ function MicChannel({ node, index, focused, onFocus, cones }: { node: NodeInfo; 
           ))}
         </div>
       )}
-      <div className="mic-channel__knobs mic-channel__knobs--four">
+      <div className="mic-channel__knobs group/micChannelKnobs [&.is-four]:grid-cols-[repeat(4,minmax(0,1fr))] [&_.is-idle]:opacity-40 is-four">
         {(['distance', 'level', 'pan'] as const).map((id) => {
           const param = p(id);
           const knob = param ? (
@@ -525,7 +526,7 @@ function RotateWheel({ x, y, set }: { x?: ParamInfo; y?: ParamInfo; set: (id: st
 
 function Select({ param, label, onChange }: { param: ParamInfo; label: string; onChange: (v: number) => void }) {
   return (
-    <label className="cab-select">
+    <label className="cab-select cabSelect">
       <Dropdown aria-label={label} value={Math.round(param.value)} onChange={(e) => onChange(Number(e.target.value))}>
         {(param.choices ?? []).map((c, i) => (
           <option key={c} value={i}>

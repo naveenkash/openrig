@@ -2,6 +2,7 @@
 // large. Stomps show the whole pedalboard of their zone; racks show the
 // rack they sit in; amps and cabs fill the stage. A unit that shows only its
 // picture there opens over it for editing.
+import { btnClass, iconBtnClass } from '../ui/classes';
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from './icons';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
@@ -45,7 +46,7 @@ export function GearView() {
     }
     setEditing(null);
   }, [editing, rig.rig, rig.selection]);
-  if (!rig.rig) return <div className="gear-view" />;
+  if (!rig.rig) return <div className="gear-view [grid-column:1] [grid-row:2]" />;
   const sel = rig.selection;
 
   let content: ReactNode = null;
@@ -77,7 +78,7 @@ export function GearView() {
   }
 
   return (
-    <div className="gear-view">
+    <div className="gear-view [grid-column:1] [grid-row:2]">
       <GearHeader title={title} />
       <Stage>{content}</Stage>
     </div>
@@ -100,13 +101,18 @@ function GearHeader({ title }: { title: string }) {
     void rig.replaceGear(node.id, next.type);
   };
   return (
-    <div className="gear-header">
+    <div className="gear-header [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]">
       {node && options.length > 1 ? (
         <>
-          <button type="button" className="icon-btn" aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
+          <button type="button" className={iconBtnClass} aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
             <ChevronIcon dir="left" />
           </button>
-          <Dropdown className="gear-header__select" aria-label="Model" value={node.type} onChange={(e) => void rig.replaceGear(node.id, e.target.value)}>
+          <Dropdown
+            className="gear-header__select gearHeaderSelect"
+            aria-label="Model"
+            value={node.type}
+            onChange={(e) => void rig.replaceGear(node.id, e.target.value)}
+          >
             {groupBy(options).map(([group, items]) => (
               <optgroup key={group} label={group}>
                 {items.map((g) => (
@@ -117,7 +123,7 @@ function GearHeader({ title }: { title: string }) {
               </optgroup>
             ))}
           </Dropdown>
-          <button type="button" className="icon-btn" aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
+          <button type="button" className={iconBtnClass} aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
             <ChevronIcon dir="right" />
           </button>
         </>
@@ -128,14 +134,14 @@ function GearHeader({ title }: { title: string }) {
         <div className="gear-header__right">
           {zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1 && <BypassAll zone={zone} />}
           {node.category === 'cab' && cabBypass && (
-            <span className="gear-header__note" title="Preferences › Bypass all cabs is on">
+            <span className="self-center text-[11.5px] font-semibold text-[#f7d27a] whitespace-nowrap" title="Preferences › Bypass all cabs is on">
               All cabs bypassed
             </span>
           )}
           {(node.category === 'amp' || node.category === 'cab') && (
             <button
               type="button"
-              className={`btn btn--small btn--icon${cabLink ? ' btn--on' : ''}`}
+              className={`${btnClass} is-small is-icon ${cabLink ? 'is-on' : ''}`}
               aria-pressed={cabLink}
               title="Cab link: changing the amp also loads its matching cabinet"
               onClick={() => setCabLink(!cabLink)}
@@ -147,7 +153,7 @@ function GearHeader({ title }: { title: string }) {
           <HeaderMenu node={node} />
           <button
             type="button"
-            className="btn btn--small btn--icon"
+            className={`${btnClass} is-small is-icon`}
             title="Reset: put every control on this unit back to its default"
             onClick={() => rig.resetNode(node.id)}
           >
@@ -156,7 +162,7 @@ function GearHeader({ title }: { title: string }) {
           </button>
           <button
             type="button"
-            className={`btn btn--small btn--icon${node.bypass ? '' : ' btn--on'}`}
+            className={`${btnClass} is-small is-icon ${node.bypass ? '' : 'is-on'}`}
             aria-pressed={!node.bypass}
             title={node.bypass ? 'Bypassed: the signal passes through untouched. Click to switch it on' : 'On. Click to bypass this unit'}
             onClick={() => rig.setBypass(node.id, !node.bypass)}
@@ -179,7 +185,7 @@ function HeaderMenu({ node }: { node: NodeInfo }) {
     <>
       <button
         type="button"
-        className="btn btn--small btn--icon"
+        className={`${btnClass} is-small is-icon`}
         aria-haspopup="menu"
         aria-label={`${node.name} settings menu`}
         title="Copy, paste and presets for this model"
@@ -203,7 +209,7 @@ function BypassAll({ zone }: { zone: ZoneInfo }) {
   return (
     <button
       type="button"
-      className="btn btn--small btn--icon"
+      className={`${btnClass} is-small is-icon`}
       title={anyOn ? 'Bypass every unit in this section' : 'Switch every unit in this section on'}
       onClick={() => units.forEach((n) => rig.setBypass(n.id, anyOn))}
     >
@@ -645,7 +651,7 @@ function EmptyZone({ zone }: { zone: ZoneInfo }) {
   const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone, drag.category) && !full;
   return (
     <div
-      className={`empty-zone${canTake ? ' is-target' : ''}`}
+      className={`w-660 p-30 [border:1px_dashed_rgba(255,255,255,0.22)] rounded-[12px] text-center bg-[rgba(12,12,14,0.78)] [backdrop-filter:blur(6px)] [box-shadow:0_24px_40px_rgba(0,0,0,0.55)] [transition:border-color_0.15s,background-color_0.15s] [&.is-target]:border-path [&.is-target]:[background:rgba(40,32,12,0.8)] ${canTake ? 'is-target' : ''}`}
       onDragOver={(e) => {
         if (canTake) e.preventDefault();
       }}
@@ -658,12 +664,14 @@ function EmptyZone({ zone }: { zone: ZoneInfo }) {
         }
       }}
     >
-      <div className="empty-zone__title">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
-      <div className="empty-zone__hint">Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}</div>
+      <div className="font-display text-[24px] font-bold tracking-[0.04em]">{full ? `${zone.label} is full` : `Add to ${zone.label}`}</div>
+      <div className="text-muted mx-0 mt-6 mb-18 text-pretty">
+        Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}
+      </div>
       {!full && (
-        <div className="empty-zone__grid">
+        <div className="flex flex-wrap gap-6 justify-center">
           {options.slice(0, 24).map((g) => (
-            <button key={g.type} type="button" className="btn" title={g.description || `Add ${g.name}`} onClick={() => void rig.addGear(zone.id, g.type)}>
+            <button key={g.type} type="button" className={btnClass} title={g.description || `Add ${g.name}`} onClick={() => void rig.addGear(zone.id, g.type)}>
               {g.name}
             </button>
           ))}
@@ -679,7 +687,7 @@ function IoPanel({ which }: { which: 'input' | 'output' }) {
   const g = rig.rig?.globals.find((x) => x.id === id);
   if (!g) return null;
   return (
-    <div className="io-panel">
+    <div className="flex gap-30 items-center py-30 px-40 rounded-[12px] relative bg-[#1c1d21] [background-image:linear-gradient(#2a2c31,#17181b),var(--tex-brushed)] [background-size:auto,512px_128px] [background-blend-mode:soft-light] [box-shadow:0_30px_45px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.14),0_0_0_1px_#000]">
       <Knob
         param={{ ...g, kind: 'continuous', skew: 0 }}
         onChange={(v) => rig.setGlobal(g.id, v)}
@@ -688,7 +696,7 @@ function IoPanel({ which }: { which: 'input' | 'output' }) {
         size={110}
       />
       <Meter which={which === 'input' ? 'in' : 'out'} vertical />
-      <div className="io-panel__info">
+      <div className="text-muted max-w-220 leading-[1.5] text-pretty">
         {which === 'input' ? 'Input trim sets the level going into the rig.' : 'Output level sets the master volume.'}
         {which === 'output' && rig.rig && rig.rig.latency > 0 && <div>Latency: {rig.rig.latency} samples</div>}
       </div>

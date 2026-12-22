@@ -1,6 +1,7 @@
 // A console fader: drag the cap (Shift or Cmd/Ctrl for fine), click the
 // track to jump, scroll, arrow keys, double-click to reset. A slider to
 // screen readers, like the knobs.
+import { faderMarkClass } from '../ui/classes';
 import { useMidiLearn, useParamTarget } from './MidiLearn';
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import type { ParamInfo } from '../bridge/types';
@@ -87,26 +88,26 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
   const text = !horizontal && param.value <= param.min ? '−∞ dB' : formatValue(param, param.value);
   return (
     <div
-      className={`fader${horizontal ? ' fader--horizontal' : ''}${learn.learning ? ' is-learning' : ''}`}
+      className={`group/fader [.strip>&]:mt-auto flex gap-6 ${horizontal ? 'fader--horizontal is-horizontal' : ''} ${learn.learning ? 'is-learning' : ''}`}
       style={horizontal ? { width: height } : { height }}
       onContextMenu={learn.onContextMenu}
     >
       {learn.menu}
       {!horizontal && (
-        <div className="fader__scale" aria-hidden="true">
+        <div className="relative w-22 in-[.loopTrackFader]:hidden in-[.recStripMix]:hidden" aria-hidden="true">
           {marks.map((m) => (
-            <span key={m} className={`fader__mark${m === 0 ? ' is-unity' : ''}`} style={{ top: cap / 2 + (1 - toNormalised(param, m)) * travel }}>
+            <span key={m} className={`${faderMarkClass} ${m === 0 ? 'is-unity' : ''}`} style={{ top: cap / 2 + (1 - toNormalised(param, m)) * travel }}>
               {m > 0 ? `+${m}` : m}
             </span>
           ))}
-          <span className="fader__mark" style={{ top: cap / 2 + travel }}>
+          <span className={faderMarkClass} style={{ top: cap / 2 + travel }}>
             ∞
           </span>
         </div>
       )}
       <div
         ref={track}
-        className={`fader__track${active ? ' is-active' : ''}`}
+        className={`fader__track group/faderTrack relative w-30 cursor-ns-resize [touch-action:none] rounded-[4px] focus-visible:[outline-offset:4px] group-[.is-learning]/fader:after:content-[''] group-[.is-learning]/fader:after:absolute group-[.is-learning]/fader:after:-inset-7 group-[.is-learning]/fader:after:z-5 group-[.is-learning]/fader:after:rounded-[50%] group-[.is-learning]/fader:after:pointer-events-none group-[.is-learning]/fader:after:[border:2px_solid_rgba(247,210,122,0.95)] group-[.is-learning]/fader:after:[animation:learn-ring_1.1s_ease-in-out_infinite] [&&]:group-[.is-learning]/fader:after:-inset-4 [&&]:group-[.is-learning]/fader:after:rounded-[8px] motion-reduce:group-[.is-learning]/fader:after:[animation:none] ${active ? 'is-active' : ''}`}
         role="slider"
         tabIndex={0}
         aria-orientation={horizontal ? 'horizontal' : 'vertical'}
@@ -125,9 +126,12 @@ export function Fader({ param, onChange, onGesture, label, height = 196, marks =
         onKeyDown={onKeyDown}
         title={`${label}: ${text}`}
       >
-        <div className="fader__slot" />
-        <div className="fader__cap" style={horizontal ? { left: norm * travel, width: cap } : { top: (1 - norm) * travel, height: cap }}>
-          <span className="fader__line" />
+        <div className="fader__slot absolute left-[50%] top-10 bottom-10 w-6 -ml-3 rounded-[3px] bg-[#050506] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.07)]" />
+        <div
+          className="fader__cap group-[.is-muted]/strip:[filter:brightness(0.7)] absolute left-0 w-30 h-34 rounded-[4px] [background:repeating-linear-gradient(rgba(0,0,0,0.32)_0_1px,transparent_1px_4px),linear-gradient(#eceef1,#a8adb4_45%,#6c7178_55%,#c2c6cb)] [box-shadow:0_6px_8px_rgba(0,0,0,0.65),0_2px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.85),0_0_0_1px_#111] [transition:box-shadow_0.15s] group-[.is-active]/faderTrack:[box-shadow:0_8px_10px_rgba(0,0,0,0.7),0_2px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.85),0_0_0_1px_#111,0_0_10px_rgba(242,193,78,0.35)] group-hover/faderTrack:[box-shadow:0_8px_10px_rgba(0,0,0,0.7),0_2px_2px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.85),0_0_0_1px_#111,0_0_10px_rgba(242,193,78,0.35)]"
+          style={horizontal ? { left: norm * travel, width: cap } : { top: (1 - norm) * travel, height: cap }}
+        >
+          <span className="fader__line absolute left-3 right-3 top-[50%] h-2 -mt-1 bg-white [box-shadow:0_0_0_1px_rgba(0,0,0,0.45)] group-[.is-di]/strip:[background:#bfe0ff]" />
         </div>
       </div>
     </div>

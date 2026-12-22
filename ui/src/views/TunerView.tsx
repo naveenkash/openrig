@@ -16,6 +16,7 @@
 // display is live; only switching it on mutes the output.
 //
 // TunerDisplay (the LED arc) is the Live Mode's tuner.
+import { segBtnClass, segClass, tunerArrowClass, tunerDisplayGlassClass, tunerDisplayIdleClass, tunerDisplayMutedClass, tunerLedClass } from '../ui/classes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import type { TunerReading, TunerSettings } from '../bridge/types';
@@ -73,14 +74,14 @@ export function TunerView() {
           </RackUnit>
         )}
       </div>
-      <div className="tuner-unit__modes seg seg--inline" role="tablist" aria-label="Tuner mode">
+      <div className={`tunerUnitModes p-3 gap-3 ${segClass} is-inline`} role="tablist" aria-label="Tuner mode">
         {(['easy', 'advanced'] as const).map((m) => (
           <button
             key={m}
             type="button"
             role="tab"
             aria-selected={mode === m}
-            className={`seg__btn${mode === m ? ' is-on' : ''}`}
+            className={`${segBtnClass} ${mode === m ? 'is-on' : ''}`}
             title={m === 'easy' ? 'Easy: the note and how far off it is' : 'Advanced: strobe display, alternate tunings and temperaments'}
             onClick={() => setMode(m)}
           >
@@ -169,7 +170,7 @@ function TunerWindow({ reading, muted, strobe }: { reading?: TunerReading; muted
   const status = !reading?.active ? 'No input' : pitched ? '' : 'Play a single string';
   return (
     <div
-      className={`tuner-window${inTune ? ' is-in-tune' : ''}${pitched ? ' is-pitched' : ''}`}
+      className={`tuner-window tunerWindow ${inTune ? 'is-in-tune' : ''} ${pitched ? 'is-pitched' : ''}`}
       role="group"
       aria-label={strobe ? 'Strobe tuner display' : 'Tuner display'}
     >
@@ -178,7 +179,7 @@ function TunerWindow({ reading, muted, strobe }: { reading?: TunerReading; muted
       </div>
       <div className="tuner-window__top">
         <span className="tuner-window__figure">{pitched ? `${cents > 0 ? '+' : cents < 0 ? '−' : '±'}${Math.abs(cents).toFixed(1)} ¢` : '— ¢'}</span>
-        <span className={`tuner-arrow tuner-arrow--flat${pitched && cents < -IN_TUNE_CENTS ? ' is-lit' : ''}`} aria-hidden="true" />
+        <span className={`${tunerArrowClass} is-flat ${pitched && cents < -IN_TUNE_CENTS ? 'is-lit' : ''}`} aria-hidden="true" />
         <div className="tuner-window__note" aria-live="polite">
           {pitched ? (
             <>
@@ -189,17 +190,17 @@ function TunerWindow({ reading, muted, strobe }: { reading?: TunerReading; muted
               </span>
             </>
           ) : (
-            <span className="tuner-display__idle">{status}</span>
+            <span className={tunerDisplayIdleClass}>{status}</span>
           )}
         </div>
-        <span className={`tuner-arrow tuner-arrow--sharp${pitched && cents > IN_TUNE_CENTS ? ' is-lit' : ''}`} aria-hidden="true" />
+        <span className={`${tunerArrowClass} is-sharp ${pitched && cents > IN_TUNE_CENTS ? 'is-lit' : ''}`} aria-hidden="true" />
         <span className="tuner-window__figure tuner-window__figure--right">
-          {muted && <span className="tuner-display__muted">Muted</span>}
+          {muted && <span className={tunerDisplayMutedClass}>Muted</span>}
           {pitched && reading!.hz ? `${reading!.hz.toFixed(2)} Hz` : '— Hz'}
         </span>
       </div>
       <canvas ref={canvas} className={strobe ? 'tuner-window__bars strobe__canvas' : 'tuner-window__bars'} width={1080} height={168} aria-hidden="true" />
-      <div className="tuner-display__glass" aria-hidden="true" />
+      <div className={tunerDisplayGlassClass} aria-hidden="true" />
     </div>
   );
 }
@@ -254,8 +255,12 @@ export function TunerDisplay({ reading, muted }: { reading?: TunerReading; muted
   const status = !reading?.active ? 'No input' : pitched ? '' : 'Play a single string';
 
   return (
-    <div className={`tuner-display${inTune ? ' is-in-tune' : ''}${pitched ? ' is-pitched' : ''}`} role="group" aria-label="Tuner display">
-      <svg className="tuner-display__arc" viewBox="0 0 440 150" aria-hidden="true">
+    <div
+      className={`group/tunerDisplay relative h-256 rounded-[12px] overflow-hidden [background:radial-gradient(ellipse_80%_70%_at_50%_35%,#10161a,#050607_75%)] [box-shadow:inset_0_3px_12px_rgba(0,0,0,0.95),inset_0_0_0_1px_#000,0_0_0_5px_#121316,0_0_0_6px_rgba(255,255,255,0.07),0_-1px_0_6px_rgba(0,0,0,0.5)] group-[.is-tuner]/liveTakeover:w-520 group-[.is-tuner]/liveTakeover:max-w-[70%] group-[.is-tuner]/liveTakeover:[transform:scale(1.3)] [&&]:group-[.is-tuner]/liveTakeover:[transform-origin:center] group-[.is-tuner]/liveTakeover:my-44 group-[.is-tuner]/liveTakeover:mx-0 ${inTune ? 'is-in-tune' : ''} ${pitched ? 'is-pitched' : ''}`}
+      role="group"
+      aria-label="Tuner display"
+    >
+      <svg className="absolute left-8 right-8 top-2 w-[calc(100%_-_16px)]" viewBox="0 0 440 150" aria-hidden="true">
         <defs>
           <filter id="tuner-glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
@@ -269,7 +274,12 @@ export function TunerDisplay({ reading, muted }: { reading?: TunerReading; muted
         {[-50, -25, 0, 25, 50].map((c) => {
           const [x, y] = polar(c, 196);
           return (
-            <text key={c} x={x} y={y} className="tuner-display__tick">
+            <text
+              key={c}
+              x={x}
+              y={y}
+              className="[fill:rgba(236,232,223,0.36)] [font:600_11px_Inter,sans-serif] [text-anchor:middle] [dominant-baseline:middle]"
+            >
               {c === 0 ? '0' : c > 0 ? `+${c}` : `−${-c}`}
             </text>
           );
@@ -283,7 +293,7 @@ export function TunerDisplay({ reading, muted }: { reading?: TunerReading; muted
           const big = c === 0;
           return (
             <g key={c} transform={`translate(${x} ${y}) rotate(${rotate})`}>
-              <rect x={big ? -5 : -3.5} y={big ? -17 : -13} width={big ? 10 : 7} height={big ? 34 : 26} rx="2.5" className="tuner-led" />
+              <rect x={big ? -5 : -3.5} y={big ? -17 : -13} width={big ? 10 : 7} height={big ? 34 : 26} rx="2.5" className={tunerLedClass} />
               {intensity > 0.02 && (
                 <rect
                   x={big ? -5 : -3.5}
@@ -291,7 +301,7 @@ export function TunerDisplay({ reading, muted }: { reading?: TunerReading; muted
                   width={big ? 10 : 7}
                   height={big ? 34 : 26}
                   rx="2.5"
-                  className={`tuner-led is-lit is-${color}`}
+                  className={`${tunerLedClass} is-lit is-${color}`}
                   style={{ opacity: intensity }}
                   filter="url(#tuner-glow)"
                 />
@@ -301,32 +311,39 @@ export function TunerDisplay({ reading, muted }: { reading?: TunerReading; muted
         })}
       </svg>
 
-      <div className="tuner-display__note" aria-live="polite">
+      <div
+        className="absolute left-0 right-0 top-74 h-112 flex items-center justify-center font-display font-bold leading-none text-[#f1ece1]"
+        aria-live="polite"
+      >
         {pitched ? (
           <>
-            <span className="tuner-display__letter">{letter}</span>
-            <span className="tuner-display__marks">
-              <span className="tuner-display__sharp">{accidental}</span>
-              <span className="tuner-display__octave">{reading!.octave}</span>
+            <span className="text-[112px] [text-shadow:0_0_22px_rgba(255,244,220,0.22)] [transition:color_0.15s,text-shadow_0.15s] group-[.is-in-tune]/tunerDisplay:text-[#c4ffd8] group-[.is-in-tune]/tunerDisplay:[text-shadow:0_0_26px_rgba(67,209,122,0.75),0_0_6px_rgba(67,209,122,0.6)]">
+              {letter}
+            </span>
+            <span className="flex flex-col justify-between h-84 ml-4 w-26">
+              <span className="text-[34px]">{accidental}</span>
+              <span className="text-[24px] text-[rgba(241,236,225,0.55)]">{reading!.octave}</span>
             </span>
           </>
         ) : (
-          <span className="tuner-display__idle">{status}</span>
+          <span className={tunerDisplayIdleClass}>{status}</span>
         )}
       </div>
 
-      <div className="tuner-display__lamps" aria-hidden="true">
-        <span className={`tuner-arrow tuner-arrow--flat${pitched && cents < -IN_TUNE_CENTS ? ' is-lit' : ''}`} />
-        <span className={`tuner-lamp${inTune ? ' is-lit' : ''}`} />
-        <span className={`tuner-arrow tuner-arrow--sharp${pitched && cents > IN_TUNE_CENTS ? ' is-lit' : ''}`} />
+      <div className="absolute left-0 right-0 bottom-36 flex items-center justify-center gap-26" aria-hidden="true">
+        <span className={`${tunerArrowClass} is-flat ${pitched && cents < -IN_TUNE_CENTS ? 'is-lit' : ''}`} />
+        <span
+          className={`size-22 rounded-[50%] [background:radial-gradient(circle_at_40%_35%,#1d3a27,#07120b)] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.9),0_0_0_2px_#0b0c0d] [transition:background_0.1s,box-shadow_0.1s] [&.is-lit]:[background:radial-gradient(circle_at_40%_35%,#f2fff6,#4dff8e_45%,#0f8a3e)] [&.is-lit]:[box-shadow:0_0_0_2px_#0b0c0d,0_0_12px_3px_rgba(77,255,142,0.7),0_0_34px_10px_rgba(77,255,142,0.25)] ${inTune ? 'is-lit' : ''}`}
+        />
+        <span className={`${tunerArrowClass} is-sharp ${pitched && cents > IN_TUNE_CENTS ? 'is-lit' : ''}`} />
       </div>
 
-      <div className="tuner-display__readouts">
+      <div className="absolute left-18 right-18 bottom-10 flex justify-between items-center text-[12px] font-semibold tabular-nums text-[rgba(236,232,223,0.55)]">
         <span>{pitched ? `${cents > 0 ? '+' : cents < 0 ? '−' : ''}${Math.abs(cents).toFixed(1)} ¢` : '— ¢'}</span>
-        {muted && <span className="tuner-display__muted">Muted</span>}
+        {muted && <span className={tunerDisplayMutedClass}>Muted</span>}
         <span>{pitched && reading!.hz ? `${reading!.hz.toFixed(2)} Hz` : '— Hz'}</span>
       </div>
-      <div className="tuner-display__glass" aria-hidden="true" />
+      <div className={tunerDisplayGlassClass} aria-hidden="true" />
     </div>
   );
 }
@@ -405,7 +422,7 @@ function TunerSettingsPanel({
       <div className="tuner-fields">
         <div className="tuner-field">
           <span className="tuner-field__label">Ref</span>
-          <div className="tuner-stepper tuner-lcd">
+          <div className="tuner-stepper tuner-lcd tunerLcd">
             <button
               type="button"
               className="tuner-stepper__btn"
@@ -433,7 +450,7 @@ function TunerSettingsPanel({
         </div>
         <label className="tuner-field">
           <Dropdown
-            className="tuner-lcd tuner-lcd--select"
+            className="tuner-lcd tunerLcd tuner-lcd--select"
             title="Tuning: how far the strings are tuned from concert pitch"
             value={settings.transpose}
             onChange={(e) => update({ transpose: Number(e.target.value) })}
@@ -466,7 +483,7 @@ function TunerSettingsPanel({
         <label className="tuner-field">
           <span className="tuner-field__label">Temp</span>
           <Dropdown
-            className="tuner-lcd tuner-lcd--select"
+            className="tuner-lcd tunerLcd tuner-lcd--select"
             title="Temperament"
             value={settings.temperament}
             onChange={(e) => update({ temperament: Number(e.target.value) })}
@@ -480,7 +497,7 @@ function TunerSettingsPanel({
         </label>
         <label className="tuner-field">
           <Dropdown
-            className="tuner-lcd tuner-lcd--select"
+            className="tuner-lcd tunerLcd tuner-lcd--select"
             title="The temperament's root note"
             value={settings.root}
             disabled={settings.temperament === 0}

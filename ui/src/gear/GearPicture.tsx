@@ -24,7 +24,7 @@ function Faceplate({ node }: { node: NodeInfo }) {
 
 export const GearPicture = memo(function GearPicture({ node, width, height }: { node: NodeInfo; width: number; height: number }) {
   return (
-    <FitInside width={width} height={height} className="gear-picture">
+    <FitInside width={width} height={height} className="gear-picture group-[.is-bypassed]/thumb:in-[.thumbBody]:[filter:brightness(0.42)_saturate(0.4)]">
       <Faceplate node={node} />
     </FitInside>
   );

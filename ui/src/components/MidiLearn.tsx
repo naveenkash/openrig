@@ -1,6 +1,7 @@
 // Right-click MIDI Learn (F24), as in the reference app: right-click a knob (or a
 // unit's menu for its on/off) and choose MIDI Learn, then move a control on
 // the MIDI controller. The control glows until a CC arrives.
+import { btnClass } from '../ui/classes';
 import { createContext, useContext, useState, type MouseEvent, type ReactNode } from 'react';
 import { automation, bindingsFor, ccLabel, firstFreeHostSlot, hostSlotFor, hostSlotName, midi, sameTarget, useMidi, type MidiTargetRef } from '../state/midi';
 import { ContextMenu, type MenuItem } from './ContextMenu';
@@ -72,12 +73,18 @@ export function MidiLearnBanner() {
   const state = useMidi();
   if (!state.learning) return null;
   return (
-    <div className="learn-banner" role="status">
-      <span className="learn-banner__dot" aria-hidden="true" />
+    <div
+      className="fixed left-[50%] bottom-64 z-250 [transform:translateX(-50%)] flex items-center gap-12 py-7 pr-8 pl-14 rounded-[999px] text-[12.5px] text-[#eae4d6] whitespace-nowrap bg-[rgba(28,29,33,0.96)] [backdrop-filter:blur(8px)] [box-shadow:0_0_0_1px_#000,inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_4px_rgba(242,193,78,0.12),0_14px_30px_rgba(0,0,0,0.55)] [animation:rise-in_0.2s_var(--ease-out)] [&_b]:text-[#f7d27a] [&_b]:font-bold [&_b]:tracking-[0.02em]"
+      role="status"
+    >
+      <span
+        className="size-8 rounded-[50%] bg-[#f2c14e] [box-shadow:0_0_8px_rgba(242,193,78,0.9)] [animation:learn-dot_0.9s_ease-in-out_infinite] motion-reduce:[animation:none]"
+        aria-hidden="true"
+      />
       <span>
         <b>MIDI Learn</b> — move a pedal or knob, or press a switch, on your MIDI controller
       </span>
-      <button type="button" className="btn btn--small" onClick={() => midi.cancel()}>
+      <button type="button" className={`${btnClass} is-small`} onClick={() => midi.cancel()}>
         Cancel
       </button>
     </div>

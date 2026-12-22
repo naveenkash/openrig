@@ -4,6 +4,7 @@
 //
 // Shortcuts: Cmd/Ctrl+Z undo, Shift+Cmd/Ctrl+Z or Ctrl+Y redo, Cmd/Ctrl+S
 // save (straight over a user preset, through the dialog otherwise).
+import { btnClass, iconBtnClass, menuClass, menuHeadingClass, menuItemClass, toolBtnClass, topBarGroupClass } from '../ui/classes';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PresetSummary } from '../bridge/types';
@@ -88,16 +89,21 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
   }, []);
 
   return (
-    <header className="top-bar">
-      <div className="top-bar__logo" aria-label="OpenRig">
-        <span className="top-bar__logo-mark">◉</span>
-        <span className="top-bar__logo-word">OpenRig</span>
+    <header className="[grid-column:1_/_-1] [grid-row:1] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-14 py-0 px-12 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel),0_2px_6px_rgba(0,0,0,0.5)] relative z-3 [@media_(max-width:_1180px)]:gap-10">
+      <div
+        className="font-display font-extrabold text-[19px] tracking-[0.06em] uppercase flex items-center gap-7 [background:linear-gradient(#fdfbf6,#a9a59c)] [-webkit-background-clip:text] [&&]:[background-clip:text] text-transparent"
+        aria-label="OpenRig"
+      >
+        <span className="size-14 rounded-[50%] text-[length:0] [background:radial-gradient(circle_at_40%_35%,#fff2c4,var(--path)_45%,#8f6410)] [box-shadow:0_0_10px_rgba(242,193,78,0.55),inset_0_-1px_1px_rgba(0,0,0,0.4)]">
+          ◉
+        </span>
+        <span className="[@media_(max-width:_1180px)]:hidden">OpenRig</span>
       </div>
 
-      <div className="top-bar__group">
+      <div className={topBarGroupClass}>
         <button
           type="button"
-          className={`tool-btn${browserOpen ? ' is-on' : ''}`}
+          className={`${toolBtnClass} ${browserOpen ? 'is-on' : ''}`}
           aria-label="Preset Browser"
           aria-pressed={browserOpen}
           title="Preset Browser: search, filter and load presets"
@@ -105,10 +111,10 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         >
           <FolderIcon />
         </button>
-        <div className="top-bar__preset">
+        <div className="flex items-center gap-2 [background:linear-gradient(#08090a,#111215)] [border:1px_solid_#000] rounded-[6px] py-2 px-3 w-[clamp(240px,26vw,400px)] [box-shadow:var(--recess)] [@media_(max-width:_1180px)]:w-[clamp(200px,24vw,300px)]">
           <button
             type="button"
-            className="icon-btn"
+            className={iconBtnClass}
             aria-label="Previous preset"
             title="Previous preset"
             disabled={order.length === 0}
@@ -119,38 +125,44 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
           <button
             ref={nameRef}
             type="button"
-            className={`top-bar__preset-name${menuOpen ? ' is-open' : ''}`}
+            className={`flex-1 min-w-0 h-26 flex items-center justify-center gap-6 [background:none] border-0 rounded-[4px] cursor-pointer py-0 px-6 font-semibold tracking-[0.02em] text-[#f4e3b5] [text-shadow:0_0_10px_rgba(242,193,78,0.35)] [transition:background-color_0.15s] [&&]:hover:[background:rgba(255,255,255,0.05)] [&.is-open]:[background:rgba(255,255,255,0.05)] [&_svg]:flex-none [&_svg]:text-muted ${menuOpen ? 'is-open' : ''}`}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             title={session?.preset.info.description || 'Presets'}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            <span className="top-bar__preset-text">{session?.preset.name || 'Untitled'}</span>
+            <span data-preset-name className="truncate">
+              {session?.preset.name || 'Untitled'}
+            </span>
             {session?.preset.modified && (
-              <span className="top-bar__modified" title="Edited since it was loaded or saved" aria-label="modified">
+              <span
+                className="flex-none text-[8px] text-path [text-shadow:0_0_6px_rgba(242,193,78,0.8)]"
+                title="Edited since it was loaded or saved"
+                aria-label="modified"
+              >
                 ●
               </span>
             )}
             <ChevronIcon dir="down" />
           </button>
-          <button type="button" className="icon-btn" aria-label="Next preset" title="Next preset" disabled={order.length === 0} onClick={() => step(1)}>
+          <button type="button" className={iconBtnClass} aria-label="Next preset" title="Next preset" disabled={order.length === 0} onClick={() => step(1)}>
             <ChevronIcon dir="right" />
           </button>
         </div>
-        <button type="button" className="tool-btn" aria-label="Save preset" title="Save preset (⌘S)" onClick={() => setDialog('save')}>
+        <button type="button" className={toolBtnClass} aria-label="Save preset" title="Save preset (⌘S)" onClick={() => setDialog('save')}>
           <SaveIcon />
         </button>
       </div>
 
-      <div className="top-bar__group" aria-label="A/B compare">
-        <div className="ab" role="radiogroup" aria-label="Compare slot">
+      <div className={topBarGroupClass} aria-label="A/B compare">
+        <div className="ab flex gap-2 [background:var(--well)] rounded-[6px] p-2 [box-shadow:var(--recess)]" role="radiogroup" aria-label="Compare slot">
           {(['A', 'B'] as const).map((label, slot) => (
             <button
               key={label}
               type="button"
               role="radio"
               aria-checked={session?.ab === slot}
-              className={`ab__btn${session?.ab === slot ? ' is-on' : ''}`}
+              className={`w-28 h-24 border-0 rounded-[4px] [background:none] cursor-pointer text-muted font-display font-extrabold text-[15px] tracking-[0.04em] [transition:color_0.15s] hover:text-ink [&.is-on]:text-[#1c1503] [&.is-on]:[background:linear-gradient(#f7d27a,#dca52b)] [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.45),0_1px_3px_rgba(0,0,0,0.6),0_0_8px_rgba(242,193,78,0.3)] ${session?.ab === slot ? 'is-on' : ''}`}
               title={`Compare: switch to version ${label} of this rig`}
               onClick={() => rig.selectAb(slot as 0 | 1)}
             >
@@ -160,7 +172,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </div>
         <button
           type="button"
-          className="tool-btn tool-btn--text"
+          className={`${toolBtnClass} is-text`}
           title={session?.ab === 1 ? 'Copy B to A' : 'Copy A to B'}
           aria-label={session?.ab === 1 ? 'Copy B to A' : 'Copy A to B'}
           onClick={rig.copyAb}
@@ -170,10 +182,10 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </button>
       </div>
 
-      <div className="top-bar__group">
+      <div className={topBarGroupClass}>
         <button
           type="button"
-          className="tool-btn"
+          className={toolBtnClass}
           aria-label={session?.undo.can ? `Undo ${session.undo.label}` : 'Undo'}
           title={session?.undo.can ? `Undo ${session.undo.label} (⌘Z)` : 'Nothing to undo'}
           disabled={!session?.undo.can}
@@ -183,7 +195,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </button>
         <button
           type="button"
-          className="tool-btn"
+          className={toolBtnClass}
           aria-label={session?.redo.can ? `Redo ${session.redo.label}` : 'Redo'}
           title={session?.redo.can ? `Redo ${session.redo.label} (⇧⌘Z)` : 'Nothing to redo'}
           disabled={!session?.redo.can}
@@ -193,14 +205,14 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </button>
       </div>
 
-      <div className="top-bar__spacer" />
+      <div className="flex-1" />
       {standalone && (
-        <nav className="top-bar__modes" aria-label="Mode">
+        <nav className="flex gap-2 [background:var(--well)] rounded-[6px] p-3 [box-shadow:var(--recess)]" aria-label="Mode">
           {(['rig', 'looper', 'recorder', 'live'] as const).map((m) => (
             <button
               key={m}
               type="button"
-              className={`mode-btn${mode === m ? ' is-on' : ''}`}
+              className={`[background:none] border-0 py-5 px-13 rounded-[4px] cursor-pointer text-muted font-display font-semibold text-[14px] tracking-[0.06em] uppercase inline-flex items-center gap-6 [&_svg]:size-14 [&_svg]:flex-none [&_svg]:opacity-80 [&.is-on]:[&_svg]:text-path [&.is-on]:[&_svg]:opacity-100 [&.is-on]:[background:linear-gradient(#3a3d45,#2a2c32)] [&.is-on]:text-ink [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.6)] disabled:opacity-35 disabled:cursor-default [@media_(max-width:_1180px)]:py-5 [@media_(max-width:_1180px)]:px-8 [@media_(max-width:_1180px)]:text-[13px] ${mode === m ? 'is-on' : ''}`}
               aria-pressed={mode === m}
               title={MODE_TIPS[m]}
               onClick={() => setMode(m)}
@@ -213,7 +225,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
       )}
       <button
         type="button"
-        className="tool-btn"
+        className={toolBtnClass}
         aria-label="Preferences"
         title="Preferences: audio and MIDI devices, cab link, tempo"
         onClick={() => setPrefsOpen(true)}
@@ -222,7 +234,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
       </button>
       {prefsOpen && <Preferences onClose={() => setPrefsOpen(false)} />}
       {rig.lastError && (
-        <div className="top-bar__error" role="alert" title={rig.lastError}>
+        <div className="truncate text-[#ffd0d0] bg-[#3f1414] [border:1px_solid_#7a2525] rounded-[5px] py-3 px-8 max-w-340" role="alert" title={rig.lastError}>
           {rig.lastError}
         </div>
       )}
@@ -311,18 +323,23 @@ function PresetMenu({
   };
 
   return createPortal(
-    <div className="menu preset-menu" ref={ref} role="menu" style={{ left: rect.left, top: rect.bottom + 6, minWidth: Math.max(260, rect.width) }}>
-      <div className="preset-menu__list">
+    <div
+      className={`menu ${menuClass} [&&]:p-0 flex flex-col max-w-360`}
+      ref={ref}
+      role="menu"
+      style={{ left: rect.left, top: rect.bottom + 6, minWidth: Math.max(260, rect.width) }}
+    >
+      <div className="max-h-[min(60vh,520px)] overflow-y-auto p-4">
         {[...groups].map(([folder, items]) => (
           <div key={folder} role="group" aria-label={folder}>
-            <div className="menu__heading">{folder.replace(/\//g, ' › ')}</div>
+            <div className={menuHeadingClass}>{folder.replace(/\//g, ' › ')}</div>
             {items.map((p) => (
               <button
                 key={p.id}
                 type="button"
                 role="menuitemradio"
                 aria-checked={p.id === currentId}
-                className={`menu__item${p.id === currentId ? ' is-current' : ''}`}
+                className={`${menuItemClass} ${p.id === currentId ? 'is-current' : ''}`}
                 onClick={act(() => onPick(p.id))}
               >
                 {p.name}
@@ -331,14 +348,14 @@ function PresetMenu({
           </div>
         ))}
       </div>
-      <div className="preset-menu__actions">
-        <button type="button" className="btn btn--small btn--icon" title="Rename this preset or change its description and tags" onClick={act(onEdit)}>
+      <div className="flex justify-end gap-6 p-8 [border-top:1px_solid_#000] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.05)]">
+        <button type="button" className={`${btnClass} is-small is-icon`} title="Rename this preset or change its description and tags" onClick={act(onEdit)}>
           <PencilIcon />
           Edit
         </button>
         <button
           type="button"
-          className="btn btn--small btn--icon"
+          className={`${btnClass} is-small is-icon`}
           disabled={!canDelete}
           title={canDelete ? 'Delete this preset from your library' : "Factory presets can't be deleted"}
           onClick={act(onDelete)}
@@ -346,7 +363,7 @@ function PresetMenu({
           <TrashIcon />
           Delete
         </button>
-        <button type="button" className="btn btn--small btn--accent btn--icon" title="Save the rig as it is now (⌘S)" onClick={act(onSave)}>
+        <button type="button" className={`${btnClass} is-small is-accent is-icon`} title="Save the rig as it is now (⌘S)" onClick={act(onSave)}>
           <SaveIcon />
           Save
         </button>

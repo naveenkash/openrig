@@ -2,6 +2,20 @@
 // Like the reference app's MIDI window: a list of controller assignments for this
 // preset and for all presets, each with its CC, channel, range, curve and
 // mode, plus the program-change table that picks presets by number.
+import {
+  autoItemClass,
+  autoPaneClass,
+  autoPaneHeadClass,
+  autoPaneListClass,
+  btnClass,
+  fieldClass,
+  iconBtnClass,
+  midiPanelLeadClass,
+  midiTableRowClass,
+  segBtnClass,
+  segClass,
+  selectorCaretClass,
+} from '../ui/classes';
 import { useState, type ReactNode } from 'react';
 import type { HostBinding, MidiBinding, MidiTargetKind, NodeInfo } from '../bridge/types';
 import { Modal } from '../components/Modal';
@@ -39,7 +53,7 @@ export function MidiPanel({ onClose }: { onClose: () => void }) {
       width={820}
       footer={
         <>
-          <span className="midi-panel__hint">
+          <span className="mr-auto text-[11.5px] text-faint [&_b]:text-muted">
             {tab === 'automation' ? (
               <>
                 Tip: right-click any knob or fader and choose <b>Automate</b>.
@@ -50,14 +64,14 @@ export function MidiPanel({ onClose }: { onClose: () => void }) {
               </>
             )}
           </span>
-          <button type="button" className="btn btn--accent" onClick={onClose}>
+          <button type="button" className={`${btnClass} is-accent`} onClick={onClose}>
             Done
           </button>
         </>
       }
     >
-      <div className="midi-panel">
-        <div className="seg seg--inline midi-panel__tabs" role="tablist">
+      <div className="flex flex-col gap-12 min-h-420">
+        <div className={`${segClass} is-inline midiPanelTabs self-start`} role="tablist">
           {(
             [
               ['preset', `This Preset (${state.preset.length})`],
@@ -66,7 +80,14 @@ export function MidiPanel({ onClose }: { onClose: () => void }) {
               ...(state.hosted ? [['automation', `Automation (${state.automation?.length ?? 0})`]] : []),
             ] as [Tab, string][]
           ).map(([id, label]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} className={`seg__btn${tab === id ? ' is-on' : ''}`} onClick={() => setTab(id)}>
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={`${segBtnClass} ${tab === id ? 'is-on' : ''}`}
+              onClick={() => setTab(id)}
+            >
               {label}
             </button>
           ))}
@@ -97,32 +118,40 @@ function BindingTable({ scope, list, learningTarget }: { scope: MidiScope; list:
   const remove = (i: number) => void midi.set({ [scope]: list.filter((_, j) => j !== i) });
   return (
     <>
-      <p className="midi-panel__lead">
+      <p className={midiPanelLeadClass}>
         {scope === 'preset'
           ? 'Assignments saved with this preset. They follow the gear they control.'
           : 'Assignments that work in every preset: footswitches for stomp slots, preset changes, levels and the tuner.'}
       </p>
-      <div className="midi-table" role="table" aria-label={scope === 'preset' ? 'Preset assignments' : 'Global assignments'}>
-        <div className="midi-table__row midi-table__row--head" role="row">
+      <div
+        className="flex flex-col rounded-[8px] overflow-hidden [background:var(--well)] [box-shadow:var(--recess)] [border:1px_solid_#000]"
+        role="table"
+        aria-label={scope === 'preset' ? 'Preset assignments' : 'Global assignments'}
+      >
+        <div className={`${midiTableRowClass} is-head`} role="row">
           {['Control', 'CC', 'Channel', 'Min', 'Max', 'Curve', 'Mode', ''].map((h, i) => (
             <span key={i} role="columnheader">
               {h}
             </span>
           ))}
         </div>
-        {list.length === 0 && <div className="midi-table__empty">No assignments yet. Add one below, or use MIDI Learn on a control.</div>}
+        {list.length === 0 && (
+          <div className="py-26 px-16 text-center text-faint text-[12px] [border-top:1px_solid_rgba(0,0,0,0.6)]">
+            No assignments yet. Add one below, or use MIDI Learn on a control.
+          </div>
+        )}
         {list.map((b, i) => {
           const learningThis = !!learningTarget && sameTarget(learningTarget, b);
           return (
-            <div key={i} className={`midi-table__row${learningThis ? ' is-learning' : ''}`} role="row">
-              <span className="midi-table__target" title={describeTarget(b, rig.rig)}>
+            <div key={i} className={`${midiTableRowClass} ${learningThis ? 'is-learning' : ''}`} role="row">
+              <span className="truncate text-[12.5px] font-semibold text-ink" title={describeTarget(b, rig.rig)}>
                 {describeTarget(b, rig.rig)}
               </span>
-              <span className="midi-table__cc">
+              <span className="midiTableCc flex gap-5">
                 <NumberField value={b.cc} min={0} max={127} label="CC number" onCommit={(cc) => replace(i, { cc })} />
                 <button
                   type="button"
-                  className={`btn btn--small btn--icon midi-table__learn${learningThis ? ' btn--on' : ''}`}
+                  className={`${btnClass} is-small is-icon flex-1 [&&&]:py-0 [&&&]:px-6 ${learningThis ? 'is-on' : ''}`}
                   title={learningThis ? 'Waiting for a control to move. Click to cancel' : 'Learn: then move the knob or pedal on your controller'}
                   onClick={() => (learningThis ? midi.cancel() : midi.learn(scope, b))}
                 >
@@ -153,7 +182,7 @@ function BindingTable({ scope, list, learningTarget }: { scope: MidiScope; list:
               </Select>
               <button
                 type="button"
-                className="icon-btn midi-table__remove"
+                className={`${iconBtnClass} [&&]:size-24 [&&]:text-faint [&&]:hover:text-[#ff8a8a]`}
                 aria-label={`Remove ${describeTarget(b, rig.rig)}`}
                 title="Remove this assignment"
                 onClick={() => remove(i)}
@@ -198,18 +227,23 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
     });
   return (
     <>
-      <p className="midi-panel__lead">
+      <p className={midiPanelLeadClass}>
         Your DAW sees sixteen parameters, Param 1 to Param 16. Choose a control on the left and a parameter on the right, then Add: the parameter’s automation
         lane then moves that control. Assignments are saved with the project and with the preset.
       </p>
-      <div className="auto-panes">
-        <div className="auto-pane">
-          <div className="auto-pane__head">Rig controls</div>
-          <div className="auto-pane__list" role="listbox" aria-label="Rig controls">
+      <div className="grid grid-cols-[minmax(0,1fr)_116px_minmax(0,1fr)] gap-12 flex-1 min-h-0">
+        <div className={autoPaneClass}>
+          <div className={autoPaneHeadClass}>Rig controls</div>
+          <div className={autoPaneListClass} role="listbox" aria-label="Rig controls">
             {groups.map((g) => (
-              <div key={g} className="auto-group">
-                <button type="button" className="auto-group__title" aria-expanded={!closed.has(g)} onClick={() => toggle(g)}>
-                  <span className={`selector__caret${closed.has(g) ? '' : ' is-open'}`} aria-hidden="true" />
+              <div key={g} className="flex flex-col gap-1">
+                <button
+                  type="button"
+                  className="flex items-center gap-7 px-8 pt-6 pb-4 [background:none] border-0 cursor-pointer text-left text-[11px] font-bold tracking-[0.08em] uppercase text-muted hover:text-ink"
+                  aria-expanded={!closed.has(g)}
+                  onClick={() => toggle(g)}
+                >
+                  <span className={`${selectorCaretClass} ${closed.has(g) ? '' : 'is-open'}`} aria-hidden="true" />
                   {g}
                 </button>
                 {!closed.has(g) &&
@@ -224,7 +258,7 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
                           type="button"
                           role="option"
                           aria-selected={on}
-                          className={`auto-item${on ? ' is-on' : ''}`}
+                          className={`${autoItemClass} ${on ? 'is-on' : ''}`}
                           onClick={() => setPicked(o.target)}
                           onDoubleClick={() => {
                             setPicked(o.target);
@@ -232,7 +266,9 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
                           }}
                         >
                           <span>{o.label}</span>
-                          {at !== null && <span className="auto-item__slot">{hostSlotName(at)}</span>}
+                          {at !== null && (
+                            <span className="text-[10.5px] font-bold tracking-[0.04em] text-[#f2c14e] whitespace-nowrap">{hostSlotName(at)}</span>
+                          )}
                         </button>
                       );
                     })}
@@ -240,10 +276,10 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
             ))}
           </div>
         </div>
-        <div className="auto-mid">
+        <div className="autoMid flex flex-col justify-center gap-8">
           <button
             type="button"
-            className="btn btn--accent btn--icon"
+            className={`${btnClass} is-accent is-icon`}
             disabled={!picked}
             title={picked ? `Assign the chosen control to ${hostSlotName(slot)}` : 'Choose a control on the left first'}
             onClick={add}
@@ -253,7 +289,7 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
           </button>
           <button
             type="button"
-            className="btn btn--icon"
+            className={`${btnClass} is-icon`}
             disabled={!bySlot.has(slot)}
             title={`Free ${hostSlotName(slot)}`}
             onClick={() => automation.clear(slot)}
@@ -261,13 +297,13 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
             <TrashIcon />
             Remove
           </button>
-          <button type="button" className="btn" disabled={list.length === 0} title="Free all sixteen parameters" onClick={() => automation.clearAll()}>
+          <button type="button" className={btnClass} disabled={list.length === 0} title="Free all sixteen parameters" onClick={() => automation.clearAll()}>
             Remove All
           </button>
-          <div className="auto-mid__move">
+          <div className="autoMidMove flex justify-center gap-6 mt-6">
             <button
               type="button"
-              className="icon-btn"
+              className={iconBtnClass}
               aria-label="Move up"
               title="Move this assignment to the parameter above"
               disabled={!bySlot.has(slot) || slot === 0}
@@ -280,7 +316,7 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
             </button>
             <button
               type="button"
-              className="icon-btn"
+              className={iconBtnClass}
               aria-label="Move down"
               title="Move this assignment to the parameter below"
               disabled={!bySlot.has(slot) || slot === HOST_SLOTS - 1}
@@ -293,9 +329,9 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
             </button>
           </div>
         </div>
-        <div className="auto-pane">
-          <div className="auto-pane__head">DAW automation</div>
-          <div className="auto-pane__list" role="listbox" aria-label="DAW automation parameters">
+        <div className={autoPaneClass}>
+          <div className={autoPaneHeadClass}>DAW automation</div>
+          <div className={autoPaneListClass} role="listbox" aria-label="DAW automation parameters">
             {Array.from({ length: HOST_SLOTS }, (_, s) => {
               const b = bySlot.get(s);
               return (
@@ -304,11 +340,13 @@ function AutomationPanes({ list }: { list: HostBinding[] }) {
                   type="button"
                   role="option"
                   aria-selected={slot === s}
-                  className={`auto-item auto-item--slot${slot === s ? ' is-on' : ''}${b ? ' is-set' : ''}`}
+                  className={`${autoItemClass} is-slot ${slot === s ? 'is-on' : ''} ${b ? 'is-set' : ''}`}
                   onClick={() => setSlot(s)}
                 >
-                  <span className="auto-item__num">{hostSlotName(s)}</span>
-                  <span className="auto-item__what">{b ? describeHostBinding(b, rig.rig) : '—'}</span>
+                  <span className="flex-none w-62 tabular-nums font-bold text-faint group-[.is-slot.is-set]/autoItem:text-[#f2c14e]">{hostSlotName(s)}</span>
+                  <span className="truncate min-w-0 text-faint group-[.is-slot.is-set]/autoItem:text-ink group-[.is-slot.is-set]/autoItem:font-semibold">
+                    {b ? describeHostBinding(b, rig.rig) : '—'}
+                  </span>
                 </button>
               );
             })}
@@ -336,9 +374,14 @@ function AddBinding({ scope, list }: { scope: MidiScope; list: MidiBinding[] }) 
   };
   const groups = [...new Set(options.map((o) => o.group))];
   return (
-    <div className="midi-add">
-      <span className="midi-add__label">Add</span>
-      <Dropdown className="field midi-add__select" aria-label="Control to assign" value={choice} onChange={(e) => setChoice(Number(e.target.value))}>
+    <div className="flex items-center gap-8">
+      <span className="font-display text-[12px] font-bold tracking-[0.14em] uppercase text-faint">Add</span>
+      <Dropdown
+        className={`${fieldClass} flex-1 [&&]:py-5 [&&]:px-8`}
+        aria-label="Control to assign"
+        value={choice}
+        onChange={(e) => setChoice(Number(e.target.value))}
+      >
         {groups.map((g) => (
           <optgroup key={g} label={g}>
             {options.map((o, i) =>
@@ -351,13 +394,13 @@ function AddBinding({ scope, list }: { scope: MidiScope; list: MidiBinding[] }) 
           </optgroup>
         ))}
       </Dropdown>
-      <button type="button" className="btn btn--icon" title="Add the assignment and type its CC number yourself" onClick={() => add(false)}>
+      <button type="button" className={`${btnClass} is-icon`} title="Add the assignment and type its CC number yourself" onClick={() => add(false)}>
         <PlusIcon />
         Add
       </button>
       <button
         type="button"
-        className="btn btn--accent btn--icon"
+        className={`${btnClass} is-accent is-icon`}
         title="Add the assignment, then move a control on your controller to set its CC"
         onClick={() => add(true)}
       >
@@ -407,9 +450,9 @@ function ProgramTable() {
   };
   return (
     <>
-      <div className="midi-panel__lead midi-panel__lead--row">
+      <div className={`${midiPanelLeadClass} is-row`}>
         <span>Program Change messages load these presets. Shared by every preset.</span>
-        <label className="midi-panel__channel">
+        <label className="midiPanelChannel flex items-center gap-8 text-[12px] font-semibold text-muted">
           Channel
           <Select value={state.programChannel} label="Program change channel" onChange={(programChannel) => void midi.set({ programChannel })}>
             <option value={0}>Any</option>
@@ -421,11 +464,20 @@ function ProgramTable() {
           </Select>
         </label>
       </div>
-      <div className="midi-programs" role="list">
+      <div
+        className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-y-4 gap-x-18 max-h-380 overflow-y-auto py-8 px-12 rounded-[8px] [background:var(--well)] [box-shadow:var(--recess)] [border:1px_solid_#000]"
+        role="list"
+      >
         {Array.from({ length: Math.min(128, rows) }, (_, n) => (
-          <div key={n} className={`midi-programs__row${state.programs[n] ? ' is-set' : ''}`} role="listitem">
-            <span className="midi-programs__num">PC {n}</span>
-            <Dropdown className="field" aria-label={`Preset for program ${n}`} value={state.programs[n] ?? ''} onChange={(e) => assign(n, e.target.value)}>
+          <div
+            key={n}
+            className={`midiProgramsRow group/midiProgramsRow grid grid-cols-[52px_minmax(0,1fr)] items-center gap-8 ${state.programs[n] ? 'is-set' : ''}`}
+            role="listitem"
+          >
+            <span className="font-display text-[12.5px] font-bold tracking-[0.06em] text-faint tabular-nums group-[.is-set]/midiProgramsRow:text-[#f7d27a]">
+              PC {n}
+            </span>
+            <Dropdown className={fieldClass} aria-label={`Preset for program ${n}`} value={state.programs[n] ?? ''} onChange={(e) => assign(n, e.target.value)}>
               <option value="">— None —</option>
               <optgroup label="Factory">
                 {presets
@@ -451,7 +503,7 @@ function ProgramTable() {
         ))}
       </div>
       {rows < 128 && (
-        <button type="button" className="btn btn--small midi-programs__more" onClick={() => setShown(Math.min(128, rows + 16))}>
+        <button type="button" className={`${btnClass} is-small self-center`} onClick={() => setShown(Math.min(128, rows + 16))}>
           Show more programs
         </button>
       )}
@@ -487,9 +539,9 @@ function NumberField({
     }
   };
   return (
-    <span className="midi-number">
+    <span className={`midiNumber group/midiNumber in-[.midiTableCc]:w-48 relative block ${suffix ? 'is-suffixed' : ''}`}>
       <input
-        className="field"
+        className={fieldClass}
         inputMode="numeric"
         aria-label={label}
         value={text ?? String(Math.round(value))}
@@ -503,14 +555,14 @@ function NumberField({
           }
         }}
       />
-      {suffix && <span className="midi-number__suffix">{suffix}</span>}
+      {suffix && <span className="absolute right-7 top-[50%] [transform:translateY(-50%)] text-[11px] text-faint pointer-events-none">{suffix}</span>}
     </span>
   );
 }
 
 function Select({ value, label, onChange, children }: { value: number; label: string; onChange: (v: number) => void; children: ReactNode }) {
   return (
-    <Dropdown className="field" aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+    <Dropdown className={fieldClass} aria-label={label} value={value} onChange={(e) => onChange(Number(e.target.value))}>
       {children}
     </Dropdown>
   );

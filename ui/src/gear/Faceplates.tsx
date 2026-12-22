@@ -3,6 +3,7 @@
 // grille cloth. Every faceplate is built from the block's parameter list,
 // so new gear appears without UI changes; looks.ts sets colours and
 // materials.
+import { btnClass } from '../ui/classes';
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ChoiceSelector, Footswitch, Led, ParamControl, ToggleSwitch } from '../components/Controls';
@@ -256,14 +257,20 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
             <div className="capture-display__buttons">
               <button
                 type="button"
-                className="btn btn--accent btn--small btn--icon"
+                className={`${btnClass} is-accent is-small is-icon`}
                 title="Choose a .nam capture file from disk"
                 onClick={() => rig.browseFile(node.id)}
               >
                 <FolderIcon />
                 Load capture…
               </button>
-              <button type="button" className="btn btn--small btn--icon" title="Unload the capture" disabled={!model} onClick={() => rig.clearFile(node.id)}>
+              <button
+                type="button"
+                className={`${btnClass} is-small is-icon`}
+                title="Unload the capture"
+                disabled={!model}
+                onClick={() => rig.clearFile(node.id)}
+              >
                 <CloseIcon />
                 Clear
               </button>
@@ -427,7 +434,7 @@ export function Cabinet({ node }: { node: NodeInfo }) {
           <div className="cab-panel__buttons">
             <button
               type="button"
-              className="btn btn--accent btn--small btn--icon"
+              className={`${btnClass} is-accent is-small is-icon`}
               title="Choose a .wav impulse response from disk"
               onClick={() => rig.browseFile(node.id)}
             >
@@ -436,7 +443,7 @@ export function Cabinet({ node }: { node: NodeInfo }) {
             </button>
             <button
               type="button"
-              className="btn btn--small btn--icon"
+              className={`${btnClass} is-small is-icon`}
               title="Unload the impulse response"
               disabled={!irName}
               onClick={() => rig.clearFile(node.id)}

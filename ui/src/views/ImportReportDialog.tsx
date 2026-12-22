@@ -1,6 +1,16 @@
 // Shown after a preset from another program was imported. One row for each
 // part of the file: what it was called there, what it is in OpenRig now, and
 // which of its settings came across.
+import {
+  btnClass,
+  importReportCellClass,
+  importReportDetailClass,
+  importReportNameClass,
+  importReportSetClass,
+  importReportSetLabelClass,
+  importReportTagClass,
+  modalMessageClass,
+} from '../ui/classes';
 import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
 import type { ImportLine } from '../bridge/types';
@@ -10,16 +20,16 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function Target({ line }: { line: ImportLine }) {
   if (line.kind === 'skipped')
     return (
-      <div className="import-report__cell">
-        <span className="import-report__name import-report__name--none">Left out</span>
-        <span className="import-report__detail">{line.detail || line.text}</span>
+      <div className={importReportCellClass}>
+        <span className={`${importReportNameClass} is-none`}>Left out</span>
+        <span className={importReportDetailClass}>{line.detail || line.text}</span>
       </div>
     );
   return (
-    <div className="import-report__cell">
-      <span className="import-report__name">{line.target || line.source}</span>
+    <div className={importReportCellClass}>
+      <span className={importReportNameClass}>{line.target || line.source}</span>
       {/* An older engine sends only the sentence. */}
-      <span className="import-report__detail">{line.target ? line.detail : line.text}</span>
+      <span className={importReportDetailClass}>{line.target ? line.detail : line.text}</span>
     </div>
   );
 }
@@ -27,16 +37,19 @@ function Target({ line }: { line: ImportLine }) {
 function Settings({ line }: { line: ImportLine }) {
   const carried = line.carried ?? [];
   const missed = line.missed ?? [];
-  if (line.kind === 'skipped') return <div className="import-report__cell import-report__cell--quiet">&ndash;</div>;
-  if (line.kind === 'carried') return <div className="import-report__cell import-report__cell--kept">As in the file</div>;
+  if (line.kind === 'skipped') return <div className={`${importReportCellClass} is-quiet`}>&ndash;</div>;
+  if (line.kind === 'carried') return <div className={`${importReportCellClass} is-kept`}>As in the file</div>;
   return (
-    <div className="import-report__cell">
+    <div className={importReportCellClass}>
       {carried.length > 0 && (
-        <div className="import-report__set">
-          <span className="import-report__set-label">Copied</span>
-          <span className="import-report__chips">
+        <div className={importReportSetClass}>
+          <span className={importReportSetLabelClass}>Copied</span>
+          <span className="flex flex-wrap gap-4">
             {carried.map((c) => (
-              <span key={c} className="import-report__chip">
+              <span
+                key={c}
+                className="py-1 px-7 rounded-[3px] bg-[rgba(143,214,148,0.1)] [box-shadow:inset_0_0_0_1px_rgba(143,214,148,0.22)] text-[#d9eedb] text-[11.5px] tabular-nums"
+              >
                 {c}
               </span>
             ))}
@@ -44,12 +57,12 @@ function Settings({ line }: { line: ImportLine }) {
         </div>
       )}
       {missed.length > 0 && (
-        <div className="import-report__set import-report__set--missed">
-          <span className="import-report__set-label">Not copied</span>
-          <span className="import-report__missed">{missed.join('; ')}</span>
+        <div className={`${importReportSetClass} is-missed`}>
+          <span className={importReportSetLabelClass}>Not copied</span>
+          <span className="text-[#c4c0b7] text-[11.5px] text-pretty">{missed.join('; ')}</span>
         </div>
       )}
-      {carried.length === 0 && <span className="import-report__defaults">OpenRig&rsquo;s defaults</span>}
+      {carried.length === 0 && <span className="text-[#7f838b]">OpenRig&rsquo;s defaults</span>}
     </div>
   );
 }
@@ -70,15 +83,15 @@ export function ImportReportDialog() {
       width={760}
       onClose={rig.dismissImportReport}
       footer={
-        <button type="button" className="btn btn--accent" onClick={rig.dismissImportReport}>
+        <button type="button" className={`${btnClass} is-accent`} onClick={rig.dismissImportReport}>
           OK
         </button>
       }
     >
-      <p className="modal__message">
+      <p className={modalMessageClass}>
         <strong>{report.name}</strong> was saved to your presets, rebuilt from OpenRig&rsquo;s own gear.
       </p>
-      <div className="import-report__summary">
+      <div className="flex flex-wrap gap-y-6 gap-x-18 mt-10 text-[12px] text-[#a9a59c] [&_b]:text-[#f1ede4] [&_b]:font-semibold [&_b]:tabular-nums">
         <span>
           <b>{gear.length}</b> {gear.length === 1 ? 'part' : 'parts'} in the file
         </span>
@@ -91,29 +104,40 @@ export function ImportReportDialog() {
         <span>
           <b>{defaults}</b> at OpenRig&rsquo;s defaults
         </span>
-        <span className={skipped > 0 ? 'import-report__summary--skipped' : undefined}>
+        <span className={skipped > 0 ? '[&_b]:text-[#ffb27a]' : undefined}>
           <b>{skipped}</b> left out
         </span>
       </div>
-      <div className="import-report" role="table" aria-label={`What ${plural(parts.length, 'part', 'parts')} of the file became`}>
-        <div className="import-report__head" role="row">
+      <div
+        className="mx-0 mt-12 mb-14 rounded-[6px] bg-[rgba(0,0,0,0.22)] [box-shadow:0_0_0_1px_#000,inset_0_1px_0_rgba(255,255,255,0.03)]"
+        role="table"
+        aria-label={`What ${plural(parts.length, 'part', 'parts')} of the file became`}
+      >
+        <div
+          className="grid grid-cols-[minmax(0,0.8fr)_18px_minmax(0,1.15fr)_minmax(0,1.25fr)] gap-12 py-10 px-14 pt-8 pb-7 [border-bottom:1px_solid_rgba(0,0,0,0.6)] bg-[rgba(255,255,255,0.025)] [border-radius:6px_6px_0_0] font-display font-bold text-[10.5px] tracking-[0.1em] uppercase text-[#8d9199]"
+          role="row"
+        >
           <span role="columnheader">In the file</span>
           <span aria-hidden="true" />
           <span role="columnheader">In OpenRig now</span>
           <span role="columnheader">Settings</span>
         </div>
         {parts.map((l, i) => (
-          <div key={i} role="row" className={`import-report__row import-report__row--${l.kind}`}>
-            <div className="import-report__cell" role="cell">
-              <span className="import-report__name">{l.source}</span>
+          <div
+            key={i}
+            role="row"
+            className={`importReportRow group/importReportRow grid grid-cols-[minmax(0,0.8fr)_18px_minmax(0,1.15fr)_minmax(0,1.25fr)] gap-12 py-10 px-14 [align-items:start] text-[12.5px] leading-[1.45] [.importReportRow+&]:[border-top:1px_solid_rgba(255,255,255,0.05)] is-${l.kind}`}
+          >
+            <div className={importReportCellClass} role="cell">
+              <span className={importReportNameClass}>{l.source}</span>
               {(l.where || l.off) && (
-                <span className="import-report__tags">
-                  {l.where && <span className="import-report__tag">{l.where}</span>}
-                  {l.off && <span className="import-report__tag">Off</span>}
+                <span className="flex flex-wrap gap-4">
+                  {l.where && <span className={importReportTagClass}>{l.where}</span>}
+                  {l.off && <span className={importReportTagClass}>Off</span>}
                 </span>
               )}
             </div>
-            <span className="import-report__arrow" aria-hidden="true">
+            <span className="text-[#6f737b] text-[14px] leading-[1.35] text-center group-[.is-skipped]/importReportRow:text-[#ffb27a]" aria-hidden="true">
               {l.kind === 'skipped' ? '\u00d7' : '\u2192'}
             </span>
             <Target line={l} />
@@ -122,7 +146,7 @@ export function ImportReportDialog() {
         ))}
       </div>
       {notes.map((l, i) => (
-        <p key={i} className="modal__message import-report__note">
+        <p key={i} className={`${modalMessageClass} importReportNote text-[12.5px] [&&]:text-[#a9a59c] [.importReportNote+&]:mt-8`}>
           {l.text}
         </p>
       ))}

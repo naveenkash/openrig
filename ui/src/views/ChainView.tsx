@@ -4,6 +4,7 @@
 // orange; the DI path leaves its blue box and runs underneath [M 3.7]. Click to show a block in the Gear View, drag gear in from the
 // browser, drag blocks to reorder or off the strip to remove them,
 // right-click for a menu.
+import { chainClass, chainIconClass, wireClass, zoneMarkerClass } from '../ui/classes';
 import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { lookFor } from '../gear/looks';
@@ -30,7 +31,7 @@ export function ChainView() {
   const rig = useRig();
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const midiState = useMidi();
-  if (!rig.rig) return <div className="chain" />;
+  if (!rig.rig) return <div className={`chain ${chainClass}`} />;
   const snapshot = rig.rig;
   const type = snapshot.chainType;
   const compact = type !== 'single';
@@ -85,7 +86,7 @@ export function ChainView() {
     <>
       {split && zoneEl(split)}
       {branches > 1 && type !== 'parallel' && (
-        <span className="chain-icon chain-icon--split" title="The signal splits here into the paths below" aria-hidden="true">
+        <span className={`${chainIconClass} is-split`} title="The signal splits here into the paths below" aria-hidden="true">
           <SplitIcon />
         </span>
       )}
@@ -108,7 +109,7 @@ export function ChainView() {
   const diBox = di && (
     <button
       type="button"
-      className={`di-chip${diOn ? ' is-on' : ''}${rig.selection.kind === 'mixer' ? ' is-selected' : ''}`}
+      className={`di-chip size-46 flex-none mt-[calc(var(--cable-y,var(--spine))_-_23px)] [box-sizing:border-box] grid place-items-center p-0 rounded-[7px] cursor-pointer text-[#8d9097] relative z-1 bg-[#111214] [border:1.5px_solid_#6b6e75] [transition:color_0.12s,border-color_0.12s,box-shadow_0.12s] hover:text-[#e6e6e6] hover:border-[#a3a6ad] font-display text-[21px] font-extrabold tracking-[0.02em] [&.is-on]:text-[#4a9eff] [&.is-on]:border-[#3d97ff] [&.is-on]:[box-shadow:0_0_10px_rgba(50,140,255,0.45)] [&.is-on]:[text-shadow:0_0_8px_rgba(50,140,255,0.55)] [&.is-selected]:border-[#8fc4ff] [&.is-selected]:[box-shadow:0_0_12px_rgba(50,140,255,0.6)] ${diOn ? 'is-on' : ''} ${rig.selection.kind === 'mixer' ? 'is-selected' : ''}`}
       title={`DI path, tapped ${diAfter ? 'after' : 'before'} the effects${diOn ? '' : ' (muted in the mixer)'}. Right-click to move it.`}
       onClick={() => rig.select({ kind: 'mixer' })}
       onContextMenu={(e) =>
@@ -139,8 +140,12 @@ export function ChainView() {
     );
 
   return (
-    <div className={`chain chain--${type}${compact ? ' chain--compact' : ''}`}>
-      <div className="chain__types" role="radiogroup" aria-label="Chain type">
+    <div className={`chain ${chainClass} is-${type} ${compact ? 'is-compact' : ''}`}>
+      <div
+        className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex flex-col justify-center gap-4 py-8 px-12 [border-right:1px_solid_#000] [box-shadow:var(--bevel)]"
+        role="radiogroup"
+        aria-label="Chain type"
+      >
         {chainTypes.map((t) => (
           <button
             key={t.id}
@@ -149,7 +154,7 @@ export function ChainView() {
             aria-checked={type === t.id}
             aria-label={t.label}
             title={t.label}
-            className={`chain-type chain-type--${t.id}${type === t.id ? ' is-on' : ''}`}
+            className={`w-44 h-36 rounded-[3px] border-0 cursor-pointer grid place-items-center p-0 bg-[#3b3c40] text-[#f2f2f2] [transition:background-color_0.12s,color_0.12s] hover:[background:#47484d] [&.is-on]:[background:#131416] [&.is-on]:text-[#f6a623] [&.is-on]:[&_svg]:[filter:drop-shadow(0_0_4px_rgba(246,166,35,0.6))] disabled:opacity-35 disabled:cursor-default is-${t.id} ${type === t.id ? 'is-on' : ''}`}
             onClick={() => type !== t.id && void rig.setChainType(t.id)}
           >
             <ChainTypeIcon type={t.id} />
@@ -157,17 +162,17 @@ export function ChainView() {
         ))}
       </div>
       <div
-        className="chain__scroll"
+        className="flex-1 overflow-x-auto overflow-y-hidden min-w-0"
         onWheel={(e) => {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
         }}
       >
-        <div className="chain__path">
+        <div className="[--spine:61px] [--spine-compact:33px] [--pad-top:14px] flex items-start gap-8 min-h-full [padding:var(--pad-top)_20px_12px] relative w-[max-content] [box-sizing:border-box] mr-20 group-[.is-compact]/chain:[--spine:33px] group-[.is-compact]/chain:[--pad-top:12px]">
           <Wires />
           <Endpoint label="IN" selected={rig.selection.kind === 'input'} onClick={() => rig.select({ kind: 'input' })} />
           <button
             type="button"
-            className={`chain-icon chain-icon--tuner${rig.selection.kind === 'tuner' ? ' is-selected' : ''}${tunerOn ? ' is-on' : ''}`}
+            className={`${chainIconClass} is-tuner ${rig.selection.kind === 'tuner' ? 'is-selected' : ''} ${tunerOn ? 'is-on' : ''}`}
             onClick={() => rig.select({ kind: 'tuner' })}
             title={tunerOn ? 'Tuner (on)' : 'Tuner'}
           >
@@ -188,7 +193,7 @@ export function ChainView() {
           )}
           <button
             type="button"
-            className={`chain-icon chain-icon--mixer${rig.selection.kind === 'mixer' ? ' is-selected' : ''}`}
+            className={`${chainIconClass} chain-icon--mixer is-mixer ${rig.selection.kind === 'mixer' ? 'is-selected' : ''}`}
             onClick={() => rig.select({ kind: 'mixer' })}
             title="Mixer"
           >
@@ -206,13 +211,20 @@ export function ChainView() {
 // Parallel paths stacked top to bottom. The first lane carries on along the
 // line it came from; Wires draws how the others leave it and come back.
 function Lanes({ children }: { children: ReactNode }) {
-  return <div className="lanes">{children}</div>;
+  return <div className="lanes relative flex flex-col gap-6">{children}</div>;
 }
 
 function Lane({ tone, tag, off, children }: { tone: Tone; tag?: string; off?: boolean; children: ReactNode }) {
   return (
-    <div className={`lane lane--${tone}${off ? ' is-off' : ''}`} data-tone={tone}>
-      {tag && <span className="lane__tag">{tag}</span>}
+    <div
+      className={`lane [--cable-y:var(--spine)] relative flex items-start gap-8 py-0 px-12 [&&&]:in-[.lane]:py-0 [&&&]:in-[.lane]:px-12 [&.is-di]:[--cable-y:var(--spine-compact)] [&.is-di]:pl-62 is-${tone} ${off ? 'is-off' : ''}`}
+      data-tone={tone}
+    >
+      {tag && (
+        <span className="relative z-1 mt-[calc(var(--cable-y)_-_9px)] min-w-18 h-18 py-0 px-4 [box-sizing:border-box] grid place-items-center rounded-[4px] font-display text-[11px] font-extrabold tracking-[0.06em] text-[#1c1503] [background:linear-gradient(#ffe3a0,var(--path))] [box-shadow:0_1px_2px_rgba(0,0,0,0.7),0_0_0_1px_#000] [.lane.is-branch>&]:[background:linear-gradient(#ffd2a6,var(--branch))]">
+          {tag}
+        </span>
+      )}
       {children}
     </div>
   );
@@ -344,11 +356,11 @@ function Wires() {
       for (const loop of root.querySelectorAll('.zone[data-zone$=".loop"]')) {
         const amp = loop.previousElementSibling?.querySelector('[data-thumb]');
         if (!amp) continue;
-        const compact = loop.classList.contains('zone--compact');
+        const compact = loop.classList.contains('is-compact');
         const y = lineOf(loop);
         const under = px(y + (compact ? 31 : 51));
         wires.push({
-          tone: loop.closest('.lane--branch') ? 'branch' : 'main',
+          tone: loop.closest('[data-tone="branch"]') ? 'branch' : 'main',
           d: route(
             [
               [px(box(amp).cx), y],
@@ -402,17 +414,29 @@ function Wires() {
     };
   }, []);
   return (
-    <svg ref={ref} className="wires" width={drawn.w} height={drawn.h} aria-hidden="true">
+    <svg ref={ref} className="wires absolute left-0 top-0 z-0 pointer-events-none overflow-visible" width={drawn.w} height={drawn.h} aria-hidden="true">
       {drawn.wires.map((w, i) => (
-        <g key={i} className={`wire wire--${w.tone}${w.off ? ' is-off' : ''}`}>
-          <path className="wire__glow" d={w.d} />
-          <path className="wire__core" d={w.d} />
-          <path className="wire__shine" d={w.d} />
+        <g key={i} className={`${wireClass} is-${w.tone} ${w.off ? 'is-off' : ''}`}>
+          <path
+            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--c)] [&&]:[stroke-width:8] opacity-16 group-[.is-off]/wire:hidden"
+            d={w.d}
+          />
+          <path
+            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--c)] [&&]:[stroke-width:2] [filter:drop-shadow(0_0_2.5px_var(--c))] group-[.is-off]/wire:[filter:none]"
+            d={w.d}
+          />
+          <path
+            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--hi)] [&&]:[stroke-width:0.6] opacity-60 group-[.is-off]/wire:hidden"
+            d={w.d}
+          />
         </g>
       ))}
       {drawn.heads.map(([x, y], i) => (
-        <g key={`h${i}`} className="wire wire--main">
-          <path className="wire__head" d={`M${x} ${y - 5} L${x + 9} ${y} L${x} ${y + 5} Z`} />
+        <g key={`h${i}`} className={`${wireClass} is-main`}>
+          <path
+            className="in-[.wire]:[fill:var(--hi)] in-[.wire]:[stroke:var(--c)] in-[.wire]:[stroke-width:1] in-[.wire]:[stroke-linejoin:round] in-[.wire]:[filter:drop-shadow(0_0_3px_var(--c))]"
+            d={`M${x} ${y - 5} L${x + 9} ${y} L${x} ${y + 5} Z`}
+          />
         </g>
       ))}
     </svg>
@@ -474,26 +498,26 @@ function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onM
   const selected = rig.selection.kind === 'zone' && rig.selection.zone === zone.id;
   return (
     <div
-      className={`zone zone--${zone.role} zone--${zone.stage}${compact ? ' zone--compact' : ''}${canTake ? ' is-target' : ''}${drag && !canTake ? ' is-dimmed' : ''}`}
+      className={`zone group/zone flex flex-col items-center gap-5 px-8 pt-5 pb-6 rounded-[10px] [border:1px_dashed_transparent] relative z-1 [transition:background-color_0.15s,border-color_0.15s,opacity_0.15s] [&.is-target]:border-[rgba(242,193,78,0.7)] [&.is-target]:[background:rgba(242,193,78,0.07)] [&.is-dimmed]:opacity-40 [&.is-compact]:px-5 [&.is-compact]:pt-5 [&.is-compact]:pb-4 is-${zone.role} is-${zone.stage} ${compact ? 'is-compact' : ''} ${canTake ? 'is-target' : ''} ${drag && !canTake ? 'is-dimmed' : ''}`}
       onDragOver={onDragOver}
       onDragLeave={() => setInsertAt(null)}
       onDrop={onDrop}
       data-zone={zone.id}
       title={compact ? zone.label : undefined}
     >
-      {!compact && <div className="zone__label">{zone.label}</div>}
-      <div className="zone__items" ref={listRef}>
+      {!compact && <div className="font-display text-[11px] leading-[13px] font-bold tracking-[0.16em] uppercase text-faint">{zone.label}</div>}
+      <div className="flex items-center gap-8 min-h-76 group-[.is-compact]/zone:min-h-56 group-[.is-compact]/zone:gap-4" ref={listRef}>
         {nodes.map((n, i) => (
-          <div key={n.id} className="zone__slot">
-            {insertAt === i && !swaps && <div className="zone__marker" />}
+          <div key={n.id} className="flex items-center gap-8 group-[.is-compact]/zone:gap-4">
+            {insertAt === i && !swaps && <div className={zoneMarkerClass} />}
             <Thumb node={n} zone={zone.id} onMenu={onMenu} />
           </div>
         ))}
-        {insertAt === nodes.length && !swaps && nodes.length > 0 && <div className="zone__marker" />}
+        {insertAt === nodes.length && !swaps && nodes.length > 0 && <div className={zoneMarkerClass} />}
         {!full && (
           <button
             type="button"
-            className={`zone__empty${selected ? ' is-selected' : ''}`}
+            className={`zone__empty [&&]:group-[.is-target]/zone:border-path [&&]:group-[.is-target]/zone:text-path w-36 h-50 [border:1px_dashed_#3d4049] rounded-[7px] bg-[rgba(12,12,14,0.9)] text-[#5f636d] cursor-pointer text-[18px] [transition:border-color_0.15s,color_0.15s] hover:border-[#6b707a] hover:text-ink [&.is-selected]:border-select [&.is-selected]:text-select group-[.is-compact]/zone:w-26 group-[.is-compact]/zone:h-38 group-[.is-compact]/zone:text-[15px] group-[.is-compact]/zone:rounded-[6px] ${selected ? 'is-selected' : ''}`}
             title={`Add to ${zone.label}`}
             aria-label={`Add to ${zone.label}`}
             onClick={() => rig.select({ kind: 'zone', zone: zone.id })}
@@ -521,7 +545,7 @@ function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (
       tabIndex={0}
       data-thumb
       draggable
-      className={`thumb thumb--${look.shape}${selected ? ' is-selected' : ''}${node.bypass || (cabsOff && node.category === 'cab') ? ' is-bypassed' : ''}`}
+      className={`group/thumb flex flex-col items-center gap-5 [background:none] border-0 px-3 pt-4 pb-2 cursor-grab rounded-[8px] relative [transition:background-color_0.15s] hover:[background:rgba(255,255,255,0.04)] group-[.is-compact]/zone:py-2 group-[.is-compact]/zone:px-1 is-${look.shape} ${selected ? 'is-selected' : ''} ${node.bypass || (cabsOff && node.category === 'cab') ? 'is-bypassed' : ''}`}
       title={node.name}
       aria-label={`${node.name}${node.bypass ? ' (bypassed)' : ''}`}
       onClick={() => rig.select({ kind: 'node', id: node.id })}
@@ -534,11 +558,17 @@ function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (
         if (!dropped && e.dataTransfer.dropEffect === 'none' && isOutsideChain(e.clientX, e.clientY)) void rig.removeGear(node.id);
       }}
     >
-      <span className="thumb__body">
+      <span className="thumbBody block relative [transition:transform_0.15s_var(--ease-out),filter_0.15s] group-hover/thumb:[transform:translateY(-2px)] group-active/thumb:[transform:translateY(0)_scale(0.97)] group-[.is-selected]/thumb:[filter:drop-shadow(0_0_6px_rgba(242,193,78,0.65))] group-[.is-compact]/zone:[zoom:0.72]">
         <GearPicture node={node} {...(look.shape === 'amp' ? AMP_THUMB : THUMB)} />
-        {node.bypass && <span className="thumb__off">OFF</span>}
+        {node.bypass && (
+          <span className="absolute left-[50%] top-[50%] [transform:translate(-50%,-50%)] font-display font-extrabold text-[10px] tracking-[0.12em] text-[#ddd] bg-[rgba(0,0,0,0.7)] py-1 px-4 rounded-[3px] pointer-events-none">
+            OFF
+          </span>
+        )}
       </span>
-      <span className="thumb__name">{node.name}</span>
+      <span className="truncate text-[10.5px] font-semibold text-muted max-w-84 bg-[rgba(10,10,12,0.85)] py-1 px-5 rounded-[3px] group-[.is-selected]/thumb:text-[#1c1503] group-[.is-selected]/thumb:[background:var(--select)] group-[.is-compact]/zone:hidden">
+        {node.name}
+      </span>
     </div>
   );
 }
@@ -556,7 +586,7 @@ function Endpoint({ label, selected, onClick }: { label: string; selected: boole
   return (
     <button
       type="button"
-      className={`chain-icon chain-icon--jack${selected ? ' is-selected' : ''}`}
+      className={`${chainIconClass} chain-icon--jack is-jack ${selected ? 'is-selected' : ''}`}
       onClick={onClick}
       aria-label={label === 'IN' ? 'Input' : 'Output'}
       title={label === 'IN' ? 'Input' : 'Output'}

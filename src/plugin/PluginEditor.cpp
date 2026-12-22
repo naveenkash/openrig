@@ -100,11 +100,11 @@ void OpenRigEditor::runSelfTest()
     if (step == 30)
     {
         const char* script = R"js((() => {
-            const knob = document.querySelector('.bottom-bar [role=slider][aria-label="Input"]');
+            const knob = document.querySelector('footer [role=slider][aria-label="Input"]');
             if (knob) knob.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
             return JSON.stringify({
-                zones: document.querySelectorAll('.zone').length,
-                thumbs: document.querySelectorAll('.thumb').length,
+                zones: document.querySelectorAll('[data-zone]').length,
+                thumbs: document.querySelectorAll('[data-thumb]').length,
                 knobs: document.querySelectorAll('[role=slider]').length,
                 native: !!(window.__JUCE__ && window.__JUCE__.backend),
                 inputKnob: !!knob
@@ -140,7 +140,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 70)
     {
         const char* script = R"js((() => {
-            const shown = document.querySelector('.bottom-bar [role=slider][aria-label="Output"]').getAttribute('aria-valuenow');
+            const shown = document.querySelector('footer [role=slider][aria-label="Output"]').getAttribute('aria-valuenow');
             document.querySelector('[aria-label="Preset Browser"]').click();
             return shown;
         })())js";
@@ -159,7 +159,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 90)
     {
         const char* script = R"js((() => {
-            const rows = [...document.querySelectorAll('.presets__body .presets__row')];
+            const rows = [...document.querySelectorAll('[aria-label="Presets"][role=grid] [aria-selected]')];
             const row = rows.find((r) => r.textContent.includes('Glass Clean'));
             if (row) row.click();
             return rows.length;
@@ -184,7 +184,7 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "presets: loaded '" + juce::String(rigProcessor.currentPreset().id) + "'");
         }
         const char* script = R"js((() => {
-            const name = document.querySelector('.top-bar__preset-text').textContent;
+            const name = document.querySelector('[data-preset-name]').textContent;
             document.querySelector('[aria-label="Close the Preset Browser"]').click();
             window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, ctrlKey: true, bubbles: true }));
             return name;
@@ -209,7 +209,7 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "undo: redo label is '" + juce::String(h.redoLabel()) + "'");
         }
         // Routing (M7): switch to a three-way split from the chain strip.
-        browser.evaluateJavascript("document.querySelector('.chain-type--split3').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label^=\"Three-way split\"]').click()");
     }
     else if (step == 150)
     {
@@ -219,8 +219,8 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "routing: the chain type is still " + juce::String(engine::chainTypeName(rigProcessor.rig().chainType())));
         }
         const char* script = R"js((() => JSON.stringify({
-            lanes: document.querySelectorAll('.lane--branch').length,
-            amps: document.querySelectorAll('[data-zone$=".amp"] .thumb').length
+            lanes: document.querySelectorAll('[data-tone=branch]').length,
+            amps: document.querySelectorAll('[data-zone$=".amp"] [data-thumb]').length
         }))())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
             if (safe == nullptr)
@@ -237,7 +237,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 170)
     {
         // Cab room (M8): open the first cab and turn its room on.
-        browser.evaluateJavascript("document.querySelector('[data-zone=\"b0.cab\"] .thumb').click()");
+        browser.evaluateJavascript("document.querySelector('[data-zone=\"b0.cab\"] [data-thumb]').click()");
     }
     else if (step == 190)
     {
@@ -282,9 +282,9 @@ void OpenRigEditor::runSelfTest()
         // Three-way split: mic 1, mic 2, room, three buses and the master.
         // Solo mic 1 and open the master's insert menu.
         const char* script = R"js((() => {
-            const strips = document.querySelectorAll('.mixer .strip').length;
-            document.querySelector('.strip--mic .strip-btn--solo').click();
-            document.querySelector('.mixer__group--master .insert__add').click();
+            const strips = document.querySelectorAll('[aria-label=Mixer] [data-strip]').length;
+            document.querySelector('[aria-label="Solo Mic 1"]').click();
+            document.querySelector('section[aria-label=Master] [aria-label^="Add an insert"]').click();
             return strips;
         })())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
@@ -321,7 +321,7 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "mixer: the master insert wasn't added");
         }
         // MIDI (M10): open the amp and MIDI-learn its first knob.
-        browser.evaluateJavascript("document.querySelector('[data-zone=\"b0.amp\"] .thumb').click()");
+        browser.evaluateJavascript("document.querySelector('[data-zone=\"b0.amp\"] [data-thumb]').click()");
     }
     else if (step == 300)
     {
@@ -339,7 +339,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "midi: MIDI Learn from a knob didn't reach the engine");
         }
-        browser.evaluateJavascript("document.querySelector('.learn-banner button').click()");
+        browser.evaluateJavascript("document.querySelector('[role=status] button').click()");
     }
     else if (step == 340)
     {
@@ -349,25 +349,25 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "midi: cancelling MIDI Learn didn't reach the engine");
         }
         // The tuner's Advanced mode (M10).
-        browser.evaluateJavascript("document.querySelector('.chain-icon--tuner').click()");
+        browser.evaluateJavascript("document.querySelector('.chain [title^=Tuner]').click()");
     }
     else if (step == 360)
     {
-        browser.evaluateJavascript("document.querySelectorAll('.tuner-unit__modes .seg__btn')[1].click()");
+        browser.evaluateJavascript("document.querySelectorAll('[aria-label=\"Tuner mode\"] [role=tab]')[1].click()");
     }
     else if (step == 380)
     {
         const char* script = R"js((() => {
-            const selects = document.querySelectorAll('.tuner-settings .select');
+            const selects = document.querySelectorAll('.tuner-settings [aria-haspopup=listbox]');
             const strobe = !!document.querySelector('.strobe__canvas');
             if (selects.length === 3) {
                 // The drop-downs are OpenRig's own: open the temperament's list and click Meantone.
                 // The list is drawn after the click returns, so the choice is clicked a moment later.
                 selects[1].click();
                 setTimeout(() => {
-                    const meantone = [...document.querySelectorAll('.select-menu [role="option"]')].find((o) => /meantone/i.test(o.textContent));
+                    const meantone = [...document.querySelectorAll('[role="option"]')].find((o) => /meantone/i.test(o.textContent));
                     if (meantone) meantone.click();
-                    else document.title = 'no meantone: ' + document.querySelectorAll('.select-menu [role="option"]').length + ' options, open ' + selects[1].getAttribute('aria-expanded');
+                    else document.title = 'no meantone: ' + document.querySelectorAll('[role="option"]').length + ' options, open ' + selects[1].getAttribute('aria-expanded');
                 }, 250);
             }
             return JSON.stringify({ selects: selects.length, strobe });
@@ -391,12 +391,12 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "tuner: the temperament didn't reach the engine");
         }
-        browser.evaluateJavascript("document.querySelector('.midi-light').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label=\"MIDI control\"]').click()");
     }
     else if (step == 420)
     {
         const char* script = R"js((() => {
-            const ok = !!document.querySelector('.midi-panel .midi-table');
+            const ok = !!document.querySelector('[role=dialog] [role=table]');
             document.querySelector('.modal__close').click();
             return ok;
         })())js";
@@ -415,7 +415,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 440)
     {
         browser.evaluateJavascript(
-            "[...document.querySelectorAll('.mode-btn')].find((b) => b.textContent === 'Looper').click()");
+            "[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Looper').click()");
     }
     else if (step == 470)
     {
@@ -424,7 +424,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "looper: opening the looper didn't enable it");
         }
-        browser.evaluateJavascript("document.querySelector('.loop-button').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label^=\"Track 1:\"]').click()");
     }
     else if (step == 490)
     {
@@ -442,7 +442,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "looper: pressing track 1 didn't start recording");
         }
-        browser.evaluateJavascript("document.querySelector('.loop-button').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label^=\"Track 1:\"]').click()");
     }
     else if (step == 510)
     {
@@ -460,7 +460,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 530)
     {
         const char* script = R"js((() => {
-            const b = document.querySelector('.loop-button');
+            const b = document.querySelector('[aria-label^="Track 1:"]');
             return b ? b.className : 'none';
         })())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
@@ -480,7 +480,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 550)
     {
         browser.evaluateJavascript(
-            "[...document.querySelectorAll('.mode-btn')].find((b) => b.textContent === 'Recorder').click()");
+            "[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Recorder').click()");
     }
     else if (step == 590)
     {
@@ -490,8 +490,8 @@ void OpenRigEditor::runSelfTest()
             return finish(false, "recorder: opening the recorder didn't enable it");
         }
         const char* script = R"js((() => {
-            const heads = document.querySelectorAll('.rec-head').length;
-            document.querySelector('.rec-hbtn--arm')?.click();
+            const heads = document.querySelectorAll('[data-track-head]').length;
+            document.querySelector('[data-track-head] [data-kind=arm]')?.click();
             return heads;
         })())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
@@ -512,7 +512,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "recorder: the arm button didn't arm track 1");
         }
-        browser.evaluateJavascript("document.querySelector('.deck-btn--rec').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label=Transport] [data-kind=rec]').click()");
     }
     else if (step == 630)
     {
@@ -530,7 +530,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "recorder: pressing Record didn't start recording");
         }
-        browser.evaluateJavascript("document.querySelector('.deck-btn[aria-label=Stop]').click()");
+        browser.evaluateJavascript("document.querySelector('[aria-label=Transport] [aria-label=Stop]').click()");
     }
     else if (step == 650)
     {
@@ -552,7 +552,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "recorder: the take didn't land on track 1");
         }
-        const char* script = R"js((() => document.querySelectorAll('.rec-lane')[0]?.querySelectorAll('.rec-clip').length ?? -1)())js";
+        const char* script = R"js((() => document.querySelectorAll('[data-lane]')[0]?.querySelectorAll('[data-clip]').length ?? -1)())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
             if (safe == nullptr)
                 return;
@@ -569,7 +569,7 @@ void OpenRigEditor::runSelfTest()
     else if (step == 700)
     {
         browser.evaluateJavascript(
-            "[...document.querySelectorAll('.mode-btn')].find((b) => b.textContent === 'Live').click()");
+            "[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Live').click()");
     }
     else if (step == 740)
     {
@@ -578,7 +578,7 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "live: opening Live Mode didn't start it");
         }
-        browser.evaluateJavascript("document.querySelector('.live-empty .btn--accent')?.click()");
+        browser.evaluateJavascript("document.querySelector('[data-use-all]')?.click()");
     }
     else if (step == 770)
     {
@@ -605,7 +605,7 @@ void OpenRigEditor::runSelfTest()
     }
     else if (step == 800)
     {
-        const char* script = R"js((() => document.querySelector('.live-pad.is-current .live-pad__name')?.textContent ?? '')())js";
+        const char* script = R"js((() => document.querySelector('.is-current [data-pad-name]')?.textContent ?? '')())js";
         const auto expected = juce::String(rigProcessor.currentPreset().info.name);
         browser.evaluateJavascript(script, [safe, finish, expected](juce::WebBrowserComponent::EvaluationResult r) {
             if (safe == nullptr)

@@ -1,6 +1,7 @@
 // Rotary knob (F15): drag up/down, Shift (or Cmd/Ctrl) for fine adjust,
 // double-click to reset, scroll wheel, arrow keys; shows the value while
 // hovered or dragged. Exposed to screen readers as a slider (N10).
+import { knobLabelClass } from '../ui/classes';
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react';
 import type { ParamInfo } from '../bridge/types';
 import { KnobArt } from './KnobArt';
@@ -90,11 +91,11 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
   const name = label ?? param.name;
   return (
     <div
-      className={`knob knob--${look}${active ? ' is-active' : ''}${learn.learning ? ' is-learning' : ''}`}
+      className={`knob group/knob in-[.bottomBar]:flex-row in-[.bottomBar]:gap-7 in-[.bottomBar]:w-auto! in-[.metronome]:w-auto! in-[.recMetro]:w-auto! [&&]:in-[.recMaster]:w-auto! [&&&&]:in-[.recStripEq]:w-auto! [&&&]:in-[.recStripMix]:w-auto! [&&]:in-[.recStripPractice]:w-auto! knob--${look} ${active ? 'is-active' : ''} ${learn.learning ? 'is-learning' : ''}`}
       style={{ width: Math.max(size + (scale ? 22 : ticks ? 18 : 0), 44), '--angle': `${angle}deg` } as CSSProperties}
     >
       <div
-        className="knob__dial"
+        className="knob__dial group-[.is-learning]/knob:after:content-[''] group-[.is-learning]/knob:after:absolute group-[.is-learning]/knob:after:-inset-7 group-[.is-learning]/knob:after:z-5 group-[.is-learning]/knob:after:rounded-[50%] group-[.is-learning]/knob:after:pointer-events-none group-[.is-learning]/knob:after:[border:2px_solid_rgba(247,210,122,0.95)] group-[.is-learning]/knob:after:[animation:learn-ring_1.1s_ease-in-out_infinite] motion-reduce:group-[.is-learning]/knob:after:[animation:none]"
         role="slider"
         tabIndex={0}
         aria-label={name}
@@ -126,7 +127,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
         )}
         {(hover || active) && <div className="knob__value">{text}</div>}
       </div>
-      {!hideLabel && <div className="knob__label">{name}</div>}
+      {!hideLabel && <div className={`knob__label ${knobLabelClass}`}>{name}</div>}
       {learn.menu}
     </div>
   );

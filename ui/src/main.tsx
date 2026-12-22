@@ -11,6 +11,7 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/yellowtail/latin-400.css';
 import './styles.css';
+import './tailwind.css';
 
 installTextures();
 

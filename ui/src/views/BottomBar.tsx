@@ -1,5 +1,6 @@
 // Bottom bar (the reference app's Bottom Bar): input trim and meter, MIDI light,
 // quick tuner, tempo, output level and meter.
+import { btnClass, tempoValueClass } from '../ui/classes';
 import { TempoIcon, TuningForkIcon } from './icons';
 import { useEffect, useRef, useState } from 'react';
 import { backend } from '../bridge/backend';
@@ -19,14 +20,20 @@ export function Meter({ which, vertical }: { which: 'in' | 'out'; vertical?: boo
   const meters = useMeters();
   const levels = meters[which];
   return (
-    <div className={`meter${vertical ? ' meter--vertical' : ''}`} aria-hidden="true">
+    <div
+      className={`group/meter flex flex-col gap-2 w-120 [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
+      aria-hidden="true"
+    >
       {levels.map((v, i) => {
         const db = toDb(v);
         const pct = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
         return (
-          <div key={i} className="meter__bar">
+          <div
+            key={i}
+            className="h-5 bg-[#050506] rounded-[3px] overflow-hidden [box-shadow:inset_0_1px_2px_#000,0_1px_0_rgba(255,255,255,0.05)] group-[.is-vertical]/meter:w-9 group-[.is-vertical]/meter:h-full group-[.is-vertical]/meter:flex group-[.is-vertical]/meter:items-end"
+          >
             <div
-              className={`meter__fill${db > -0.1 ? ' is-clip' : db > -6 ? ' is-hot' : ''}`}
+              className={`h-full [background:linear-gradient(90deg,#1f8f48,#5fd474)] [box-shadow:0_0_6px_rgba(95,212,116,0.5)] [transition:width_0.05s_linear] [&.is-hot]:[background:linear-gradient(90deg,#1f8f48,#5fd474_60%,#e8c547)] [&&]:[&.is-clip]:[background:var(--danger)] [&.is-clip]:[box-shadow:0_0_6px_var(--danger)] group-[.is-vertical]/meter:w-full group-[.is-vertical]/meter:h-0 [&&&]:group-[.is-vertical]/meter:[background:linear-gradient(0deg,#1f8f48,#5fd474_70%,#e8c547)] ${db > -0.1 ? 'is-clip' : db > -6 ? 'is-hot' : ''}`}
               style={vertical ? { height: `${pct}%` } : { width: `${pct}%` }}
             />
           </div>
@@ -65,10 +72,10 @@ function QuickTuner() {
   const cents = pitched ? (reading!.cents ?? 0) : 0;
   const inTune = pitched && Math.abs(cents) <= IN_TUNE_CENTS;
   return (
-    <div className="quick-tuner">
+    <div className="flex items-center gap-6">
       <button
         type="button"
-        className={`btn btn--small btn--icon${on ? ' btn--on' : ''}`}
+        className={`${btnClass} is-small is-icon ${on ? 'is-on' : ''}`}
         aria-pressed={on}
         title={on ? 'Switch the tuner off' : 'Switch the tuner on: shows the note you play here'}
         onClick={() => rig.setGlobal('global.tuner', on ? 0 : 1)}
@@ -79,17 +86,22 @@ function QuickTuner() {
       {on && (
         <button
           type="button"
-          className={`quick-tuner__readout${inTune ? ' is-in-tune' : ''}`}
+          className={`group/quickTunerReadout flex items-center gap-8 h-26 py-0 px-9 border-0 rounded-[5px] cursor-pointer [background:var(--well)] [box-shadow:var(--recess)] text-ink ${inTune ? 'is-in-tune' : ''}`}
           title="Open the tuner"
           onClick={() => rig.select({ kind: 'tuner' })}
         >
-          <span className="quick-tuner__note">{pitched ? reading!.note!.replace('#', '♯') : '–'}</span>
-          <span className="quick-tuner__scale" aria-hidden="true">
+          <span className="min-w-20 font-display text-[17px] font-bold text-center group-[.is-in-tune]/quickTunerReadout:text-[#8dffb6] group-[.is-in-tune]/quickTunerReadout:[text-shadow:0_0_8px_rgba(67,209,122,0.7)]">
+            {pitched ? reading!.note!.replace('#', '♯') : '–'}
+          </span>
+          <span className="flex gap-3" aria-hidden="true">
             {[-20, -10, 0, 10, 20].map((c) => (
-              <span key={c} className={`quick-tuner__seg${c === 0 ? ' is-centre' : ''}${pitched && Math.abs(cents - c) < 5 ? ' is-lit' : ''}`} />
+              <span
+                key={c}
+                className={`w-4 h-12 rounded-[2px] bg-[#24272b] [&.is-lit]:[background:#ff4b3b] [&.is-lit]:[box-shadow:0_0_5px_rgba(255,75,59,0.8)] [&.is-centre.is-lit]:[background:#4dff8e] [&.is-centre.is-lit]:[box-shadow:0_0_5px_rgba(77,255,142,0.8)] ${c === 0 ? 'is-centre' : ''} ${pitched && Math.abs(cents - c) < 5 ? 'is-lit' : ''}`}
+              />
             ))}
           </span>
-          <span className="quick-tuner__cents">{pitched ? signed(Math.round(cents)) : ''}</span>
+          <span className="min-w-22 text-[11px] tabular-nums text-muted text-right">{pitched ? signed(Math.round(cents)) : ''}</span>
         </button>
       )}
     </div>
@@ -124,12 +136,15 @@ function MidiLight({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
-      className={`midi-light${lit ? ' is-lit' : ''}${learning ? ' is-learning' : ''}`}
+      className={`group/midiLight flex items-center gap-6 h-24 py-0 pr-8 pl-7 [border:1px_solid_#000] rounded-[5px] cursor-pointer font-display text-[11.5px] font-bold tracking-[0.12em] text-muted [background:var(--well)] [box-shadow:var(--recess)] [transition:color_0.12s] hover:text-ink [&.is-learning]:text-[#f7d27a] ${lit ? 'is-lit' : ''} ${learning ? 'is-learning' : ''}`}
       title={`MIDI control${assigned ? ` · ${assigned} assignment${assigned === 1 ? '' : 's'}` : ''}`}
       aria-label="MIDI control"
       onClick={onClick}
     >
-      <span className="midi-light__led" aria-hidden="true" />
+      <span
+        className="size-7 rounded-[50%] [background:radial-gradient(circle_at_40%_35%,#3a2420,#1a0e0c)] [box-shadow:inset_0_1px_1px_rgba(0,0,0,0.8),0_1px_0_rgba(255,255,255,0.06)] group-[.is-lit]/midiLight:[background:radial-gradient(circle_at_40%_35%,#fff2ec,#ff5a40_50%,#a3200e)] group-[.is-lit]/midiLight:[box-shadow:0_0_6px_1px_rgba(255,90,64,0.8)] group-[.is-learning]/midiLight:[animation:learn-led_0.9s_ease-in-out_infinite] motion-reduce:group-[.is-learning]/midiLight:[animation:none]"
+        aria-hidden="true"
+      />
       MIDI
     </button>
   );
@@ -150,11 +165,11 @@ export function TempoControl() {
     setEditing(null);
   };
   return (
-    <div className="tempo" title={rig.rig?.isStandalone ? 'Tempo' : 'Tempo (the host’s tempo is used when it sends one)'}>
-      <span className="tempo__label">BPM</span>
+    <div className="flex items-center gap-6" title={rig.rig?.isStandalone ? 'Tempo' : 'Tempo (the host’s tempo is used when it sends one)'}>
+      <span className="font-display text-[11px] font-bold tracking-[0.12em] text-faint">BPM</span>
       {editing !== null ? (
         <input
-          className="tempo__value tempo__input"
+          className={`${tempoValueClass} w-58 text-center cursor-text [outline:none]`}
           aria-label="Tempo in BPM"
           autoFocus
           value={editing}
@@ -167,7 +182,7 @@ export function TempoControl() {
         />
       ) : (
         <span
-          className={`tempo__value${fromPreset ? ' is-preset' : ''}`}
+          className={`${tempoValueClass} ${fromPreset ? 'is-preset' : ''}`}
           title={fromPreset ? 'Tempo comes from the preset (Preferences)' : undefined}
           role="spinbutton"
           tabIndex={0}
@@ -198,7 +213,7 @@ export function TempoControl() {
       )}
       <button
         type="button"
-        className="btn btn--small btn--icon tempo__tap"
+        className={`${btnClass} is-small is-icon [&&&]:py-3 [&&&]:px-9`}
         title="Tap tempo: click in time with the song to set the BPM"
         onClick={() => void backend.invoke('tapTempo')}
       >
@@ -212,24 +227,24 @@ export function TempoControl() {
 export function BottomBar() {
   const rig = useRig();
   return (
-    <footer className="bottom-bar">
-      <div className="bottom-bar__group">
+    <footer className="bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-18 py-0 px-14 [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3">
+      <div className="flex items-center gap-10">
         <GlobalKnob id="global.inputTrim" label="Input" />
         <Meter which="in" />
       </div>
-      <div className="bottom-bar__group">
+      <div className="flex items-center gap-10">
         <MidiButton />
         <QuickTuner />
         <TempoControl />
       </div>
-      <div className="bottom-bar__spacer" />
-      <div className="bottom-bar__group">
-        <span className="bottom-bar__info">
+      <div className="flex-1" />
+      <div className="flex items-center gap-10">
+        <span className="text-muted text-[11px] tabular-nums">
           {rig.rig ? `${(rig.rig.sampleRate / 1000).toFixed(1)} kHz` : ''}
           {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp latency` : ''}
         </span>
       </div>
-      <div className="bottom-bar__group">
+      <div className="flex items-center gap-10">
         <Meter which="out" />
         <GlobalKnob id="global.outputLevel" label="Output" />
       </div>

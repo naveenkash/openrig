@@ -1,6 +1,7 @@
 // The menu of a rack slot (the reference app's slot menu): every model the slot
 // can hold, by kind or by collection, each kind opening a list beside it.
 // The model in the slot is marked; Empty takes it out.
+import { menuClass, menuItemClass, slotMenuRuleClass } from '../ui/classes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
@@ -70,7 +71,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
       role="menuitem"
       aria-haspopup="menu"
       aria-expanded={open?.label === group.label}
-      className={`menu__item slot-menu__row${holds(group) ? ' is-current' : ''}${open?.label === group.label ? ' is-open' : ''}`}
+      className={`${menuItemClass} flex! items-center gap-0 [&>span]:mr-auto [&>span]:pr-18 [&&]:[&.is-open]:[&:not(:hover)]:[&:not(:focus-visible)]:[background:rgba(255,255,255,0.08)] ${holds(group) ? 'is-current' : ''} ${open?.label === group.label ? 'is-open' : ''}`}
       onPointerEnter={(e) => setOpen({ label: group.label, top: e.currentTarget.offsetTop })}
       onFocus={(e) => setOpen({ label: group.label, top: e.currentTarget.offsetTop })}
       onClick={(e) => setOpen({ label: group.label, top: e.currentTarget.offsetTop })}
@@ -84,27 +85,27 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
   const shown = [...groups.main, ...groups.stomps].find((g) => g.label === open?.label);
 
   return createPortal(
-    <div className={`slot-menu${place.flip ? ' slot-menu--flip' : ''}`} ref={ref} style={{ left: place.left, top: place.top }}>
-      <div className="menu slot-menu__main" role="menu" aria-label={`Models for ${zone.label}`}>
+    <div className={`slotMenu group/slotMenu fixed z-100 ${place.flip ? 'is-flip' : ''}`} ref={ref} style={{ left: place.left, top: place.top }}>
+      <div className={`menu ${menuClass} slot-menu__main slotMenuMain min-w-200`} role="menu" aria-label={`Models for ${zone.label}`}>
         {(['type', 'collection'] as const).map((s) => (
           <button
             key={s}
             type="button"
             role="menuitemradio"
             aria-checked={sortBy === s}
-            className={`menu__item${sortBy === s ? ' is-current' : ''}`}
+            className={`${menuItemClass} ${sortBy === s ? 'is-current' : ''}`}
             onPointerEnter={() => setOpen(null)}
             onClick={() => setSortBy(s)}
           >
             {s === 'type' ? 'Type' : 'Collection'}
           </button>
         ))}
-        <div className="slot-menu__rule" />
+        <div className={slotMenuRuleClass} />
         {node && (
           <button
             type="button"
             role="menuitem"
-            className="menu__item"
+            className={menuItemClass}
             onPointerEnter={() => setOpen(null)}
             onClick={() => {
               void rig.removeGear(node.id);
@@ -115,12 +116,12 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
           </button>
         )}
         {groups.main.map(row)}
-        {groups.stomps.length > 0 && <div className="slot-menu__rule" />}
+        {groups.stomps.length > 0 && <div className={slotMenuRuleClass} />}
         {groups.stomps.map(row)}
       </div>
       {shown && open && (
         <div
-          className="menu slot-menu__list"
+          className={`menu ${menuClass} slotMenuList [&&]:in-[.slotMenu]:absolute in-[.slotMenu]:left-[calc(100%_+_3px)] in-[.slotMenu]:min-w-210 in-[.slotMenu]:max-h-[70vh] in-[.slotMenu]:overflow-y-auto group-[.is-flip]/slotMenu:left-auto group-[.is-flip]/slotMenu:right-[calc(100%_+_3px)]`}
           role="menu"
           aria-label={shown.label}
           style={{ top: open.top }}
@@ -134,7 +135,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
               type="button"
               role="menuitem"
               title={g.description}
-              className={`menu__item${node?.type === g.type ? ' is-current' : ''}`}
+              className={`${menuItemClass} ${node?.type === g.type ? 'is-current' : ''}`}
               onClick={() => pick(g)}
             >
               {g.name}

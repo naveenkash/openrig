@@ -107,7 +107,12 @@ export function Tooltips() {
 
   if (!tip) return null;
   return (
-    <div ref={box} className={`tooltip${place ? ' is-shown' : ''}`} role="tooltip" style={place ?? { left: 0, top: 0 }}>
+    <div
+      ref={box}
+      className={`fixed z-10000 pointer-events-none max-w-280 px-9 pt-5 pb-6 rounded-[6px] text-[12px] leading-[1.35] font-medium text-[#f1eee6] w-[max-content] bg-[rgba(14,15,18,0.97)] [border:1px_solid_rgba(255,255,255,0.14)] [box-shadow:0_8px_22px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.05)_inset] opacity-0 [transform:translateY(2px)] [&.is-shown]:opacity-100 [&.is-shown]:[transform:none] [&.is-shown]:[transition:opacity_0.12s,transform_0.12s_var(--ease-out)] motion-reduce:[&.is-shown]:[transition:none] ${place ? 'is-shown' : ''}`}
+      role="tooltip"
+      style={place ?? { left: 0, top: 0 }}
+    >
       {tip.text}
     </div>
   );

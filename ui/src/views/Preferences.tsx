@@ -1,4 +1,5 @@
 // Preferences (the reference app manual §9): settings that hold for every preset.
+import { btnClass, prefsItemClass, prefsSwitchClass, prefsTextClass, segBtnClass, segClass } from '../ui/classes';
 import { useState } from 'react';
 import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
@@ -18,24 +19,31 @@ export function Preferences({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       width={540}
       footer={
-        <button type="button" className="btn btn--accent" onClick={onClose}>
+        <button type="button" className={`${btnClass} is-accent`} onClick={onClose}>
           Done
         </button>
       }
     >
       {standalone && (
-        <div className="seg prefs__pages" role="tablist" aria-label="Preferences page">
+        <div className={`${segClass} mb-14`} role="tablist" aria-label="Preferences page">
           {(['general', 'audio'] as const).map((p) => (
-            <button key={p} type="button" role="tab" aria-selected={page === p} className={`seg__btn${page === p ? ' is-on' : ''}`} onClick={() => setPage(p)}>
+            <button
+              key={p}
+              type="button"
+              role="tab"
+              aria-selected={page === p}
+              className={`${segBtnClass} ${page === p ? 'is-on' : ''}`}
+              onClick={() => setPage(p)}
+            >
               {p === 'general' ? 'General' : 'Audio & MIDI'}
             </button>
           ))}
         </div>
       )}
       {standalone && page === 'audio' && <AudioSettings />}
-      <div className="prefs" hidden={standalone && page === 'audio'}>
-        <section className="prefs__item">
-          <div className="prefs__text">
+      <div className="[&[hidden]]:hidden flex flex-col" hidden={standalone && page === 'audio'}>
+        <section className={prefsItemClass}>
+          <div className={prefsTextClass}>
             <h3>Tempo</h3>
             <p>
               {tempoSource === 'preset'
@@ -43,14 +51,14 @@ export function Preferences({ onClose }: { onClose: () => void }) {
                 : 'One tempo for every preset: the host’s in a DAW, the BPM in the bottom bar otherwise.'}
             </p>
           </div>
-          <div className="seg seg--inline" role="radiogroup" aria-label="Tempo source">
+          <div className={`${segClass} is-inline`} role="radiogroup" aria-label="Tempo source">
             {(['global', 'preset'] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 role="radio"
                 aria-checked={tempoSource === s}
-                className={`seg__btn${tempoSource === s ? ' is-on' : ''}`}
+                className={`${segBtnClass} ${tempoSource === s ? 'is-on' : ''}`}
                 onClick={() => setTempoSource(s)}
               >
                 {s === 'global' ? 'Global' : 'Preset'}
@@ -77,12 +85,19 @@ export function Preferences({ onClose }: { onClose: () => void }) {
 
 function Switch({ title, text, on, onChange }: { title: string; text: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
-    <section className="prefs__item">
-      <div className="prefs__text">
+    <section className={prefsItemClass}>
+      <div className={prefsTextClass}>
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
-      <button type="button" role="switch" aria-checked={on} aria-label={title} className={`prefs__switch${on ? ' is-on' : ''}`} onClick={() => onChange(!on)}>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={title}
+        className={`${prefsSwitchClass} ${on ? 'is-on' : ''}`}
+        onClick={() => onChange(!on)}
+      >
         <span />
       </button>
     </section>

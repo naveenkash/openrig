@@ -27,7 +27,7 @@ export function App() {
   const mode = useMode();
   const closeBrowser = useCallback(() => setBrowserOpen(false), []);
   return (
-    <div className="app">
+    <div className="grid grid-cols-[minmax(0,1fr)_256px] grid-rows-[46px_minmax(0,1fr)_auto_48px] h-[100vh] [background:var(--bg)]">
       <KnobDefs />
       <Tooltips />
       <TopBar list={presets} browserOpen={browserOpen} onToggleBrowser={() => setBrowserOpen((o) => !o)} />
@@ -45,7 +45,7 @@ export function App() {
           {browserOpen && <PresetBrowser list={presets} onClose={closeBrowser} />}
         </>
       ) : (
-        <div className="loading">Connecting to the audio engine…</div>
+        <div className="[grid-column:1_/_-1] [grid-row:2_/_4] grid place-items-center text-muted">Connecting to the audio engine…</div>
       )}
       <BottomBar />
       <MidiLearnBanner />

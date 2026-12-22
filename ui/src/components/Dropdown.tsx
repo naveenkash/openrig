@@ -4,6 +4,7 @@
 //
 // It is written like a <select>: <option> and <optgroup> children, a value,
 // and an onChange that receives { target: { value } } (always a string).
+import { menuClass, menuHeadingClass, menuItemClass } from '../ui/classes';
 import { Children, isValidElement, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -134,7 +135,7 @@ export function Dropdown({ value, onChange, children, className, disabled, title
         aria-label={ariaLabel}
         title={title}
         disabled={disabled}
-        className={`select${className ? ` ${className}` : ''}${open ? ' is-open' : ''}`}
+        className={`select group/select flex items-center justify-between gap-8 text-left cursor-pointer min-w-0 disabled:cursor-default disabled:opacity-50 [&.is-open]:border-[#5a4511] [&.is-open]:[box-shadow:var(--recess),0_0_0_2px_rgba(242,193,78,0.25)] in-[.audioPick]:w-full in-[.audioPick]:text-ellipsis ${className ? `${className}` : ''} ${open ? 'is-open' : ''}`}
         data-value={String(value)}
         onClick={(e) => {
           // Inside a <label>, a click on the label's text arrives as a second click here.
@@ -144,8 +145,14 @@ export function Dropdown({ value, onChange, children, className, disabled, title
         }}
         onKeyDown={onKeyDown}
       >
-        <span className="select__value">{current ? current.label : '—'}</span>
-        <svg className="select__chevron" viewBox="0 0 10 6" width="9" height="6" aria-hidden="true">
+        <span className="truncate flex-1 min-w-0 in-[.tunerLcd]:text-center">{current ? current.label : '—'}</span>
+        <svg
+          className="flex-none text-muted [transition:transform_0.12s] group-[.is-open]/select:[transform:rotate(180deg)] [&&]:in-[.gearHeaderSelect]:hidden [&&]:in-[.cabSelect]:hidden in-[.tunerLcd]:hidden"
+          viewBox="0 0 10 6"
+          width="9"
+          height="6"
+          aria-hidden="true"
+        >
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
@@ -153,21 +160,21 @@ export function Dropdown({ value, onChange, children, className, disabled, title
         createPortal(
           <div
             ref={list}
-            className="menu select-menu"
+            className={`menu ${menuClass} selectMenu overflow-y-auto [&_[role='presentation']+[role='presentation']]:mt-3`}
             role="listbox"
             aria-label={ariaLabel}
             style={{ left: place.left, top: place.top, bottom: place.bottom, minWidth: place.width, maxHeight: place.maxHeight }}
           >
             {choices.map((c, i) => (
               <div key={`${c.group ?? ''}/${c.value}`} role="presentation">
-                {c.group && c.group !== choices[i - 1]?.group && <div className="menu__heading">{c.group}</div>}
+                {c.group && c.group !== choices[i - 1]?.group && <div className={menuHeadingClass}>{c.group}</div>}
                 <button
                   type="button"
                   role="option"
                   aria-selected={c.value === String(value)}
                   disabled={c.disabled}
                   tabIndex={-1}
-                  className={`menu__item${c.value === String(value) ? ' is-current' : ''}${i === active ? ' is-active' : ''}`}
+                  className={`${menuItemClass} ${c.value === String(value) ? 'is-current' : ''} ${i === active ? 'is-active' : ''}`}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => pick(c)}
                 >

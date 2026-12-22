@@ -2,6 +2,18 @@
 // favourites and folders; tags by category (several at once); and the
 // results, sortable by clicking a column header, with a favourite star.
 // Click a preset to load it, double-click to load it and close.
+import {
+  btnClass,
+  iconBtnClass,
+  presetsCellClass,
+  presetsColClass,
+  presetsItemClass,
+  presetsRowClass,
+  presetsSectionTitleClass,
+  segBtnClass,
+  segClass,
+  selectorSearchClass,
+} from '../ui/classes';
 import { useMemo, useState, type MouseEvent } from 'react';
 import type { PresetSummary } from '../bridge/types';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
@@ -86,35 +98,38 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
   ];
 
   return (
-    <section className="presets" aria-label="Preset Browser">
-      <header className="presets__header">
-        <h2 className="presets__title">Presets</h2>
-        <span className="presets__count">
+    <section
+      className="presets [grid-column:1_/_-1] [grid-row:2_/_4] z-2 min-h-0 flex flex-col bg-[#111215] [box-shadow:0_10px_30px_rgba(0,0,0,0.6)] [animation:rise-in_0.18s_var(--ease-out)]"
+      aria-label="Preset Browser"
+    >
+      <header className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-8 h-40 py-0 pr-8 pl-14 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]">
+        <h2 className="m-0 font-display font-bold text-[16px] tracking-[0.08em] uppercase">Presets</h2>
+        <span className="text-faint text-[11.5px] tabular-nums">
           {results.length === list.presets.length ? `${list.presets.length} presets` : `${results.length} of ${list.presets.length}`}
         </span>
-        <div className="top-bar__spacer" />
+        <div className="flex-1" />
         <button
           type="button"
-          className="btn btn--small btn--icon"
+          className={`${btnClass} is-small is-icon`}
           onClick={rig.importPreset}
           title="Import a preset file into your library: an OpenRig preset (.openrig), or a Guitar Rig rack (.ngrr) or AmpliTube 5 preset (.at5p), which is rebuilt from OpenRig's gear"
         >
           <ImportIcon />
           Import…
         </button>
-        <button type="button" className="btn btn--small btn--icon" onClick={rig.exportPreset} title="Export the current rig as a .openrig file">
+        <button type="button" className={`${btnClass} is-small is-icon`} onClick={rig.exportPreset} title="Export the current rig as a .openrig file">
           <ExportIcon />
           Export…
         </button>
-        <button type="button" className="icon-btn" aria-label="Close the Preset Browser" title="Close the Preset Browser" onClick={onClose}>
+        <button type="button" className={iconBtnClass} aria-label="Close the Preset Browser" title="Close the Preset Browser" onClick={onClose}>
           <CloseIcon />
         </button>
       </header>
 
-      <div className="presets__columns">
-        <div className="presets__col presets__col--search">
+      <div className="flex-1 min-h-0 grid grid-cols-[210px_200px_minmax(0,1fr)] [@media_(max-width:_1180px)]:grid-cols-[180px_170px_minmax(0,1fr)]">
+        <div className={`${presetsColClass} is-search`}>
           <input
-            className="selector__search"
+            className={selectorSearchClass}
             type="search"
             placeholder="Search presets…"
             aria-label="Search presets"
@@ -122,14 +137,14 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
           />
-          <div className="seg" role="radiogroup" aria-label="Show">
+          <div className={segClass} role="radiogroup" aria-label="Show">
             {[false, true].map((fav) => (
               <button
                 key={String(fav)}
                 type="button"
                 role="radio"
                 aria-checked={favoritesOnly === fav}
-                className={`seg__btn${favoritesOnly === fav ? ' is-on' : ''}`}
+                className={`${segBtnClass} ${favoritesOnly === fav ? 'is-on' : ''}`}
                 title={fav ? 'Show only the presets you starred' : 'Show every preset'}
                 onClick={() => setFavoritesOnly(fav)}
               >
@@ -137,8 +152,8 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
               </button>
             ))}
           </div>
-          <div className="presets__section-title">Folders</div>
-          <div className="presets__list" role="listbox" aria-label="Folders">
+          <div className={presetsSectionTitleClass}>Folders</div>
+          <div className="flex-1 overflow-y-auto flex flex-col gap-1" role="listbox" aria-label="Folders">
             {['', ...folders].map((f) => {
               const depth = f ? f.split('/').length - 1 : 0;
               return (
@@ -147,31 +162,37 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
                   type="button"
                   role="option"
                   aria-selected={folder === f}
-                  className={`presets__item${folder === f ? ' is-on' : ''}`}
+                  className={`${presetsItemClass} ${folder === f ? 'is-on' : ''}`}
                   style={{ paddingLeft: 10 + depth * 14 }}
                   onClick={() => setFolder(f)}
                 >
                   <FolderIcon />
-                  <span className="presets__item-label">{f ? f.split('/').at(-1) : 'All Presets'}</span>
+                  <span className="truncate flex-1 min-w-0">{f ? f.split('/').at(-1) : 'All Presets'}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="presets__col presets__col--tags">
-          <div className="presets__tags-head">
-            <span className="presets__section-title">Tags</span>
-            <button type="button" className="link-btn" disabled={!anyTags} title="Clear every tag filter" onClick={() => setTags(noTags())}>
+        <div className={`${presetsColClass} is-tags`}>
+          <div className="flex items-center justify-between pt-14 pb-2 pr-10 pl-12">
+            <span className={presetsSectionTitleClass}>Tags</span>
+            <button
+              type="button"
+              className="[background:none] border-0 py-2 px-4 text-path text-[11.5px] font-semibold cursor-pointer disabled:text-faint disabled:cursor-default"
+              disabled={!anyTags}
+              title="Clear every tag filter"
+              onClick={() => setTags(noTags())}
+            >
               Clear
             </button>
           </div>
-          <div className="presets__tag-scroll">
+          <div className="flex-1 overflow-y-auto px-6 pt-0 pb-14">
             {tagCategories.map(({ id, label }) => {
               const counts = tagCounts(list.presets, filter, id);
               return (
                 <div key={id} className="presets__tag-group">
-                  <div className="presets__group-title">{label}</div>
+                  <div className="px-10 pt-10 pb-3 text-[10.5px] font-bold tracking-[0.1em] uppercase text-faint">{label}</div>
                   {tagOptions(id).map((t) => {
                     const on = tags[id].includes(t);
                     const n = counts.get(t) ?? 0;
@@ -180,12 +201,15 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
                         key={t}
                         type="button"
                         aria-pressed={on}
-                        className={`presets__item presets__tag${on ? ' is-on' : ''}${n === 0 && !on ? ' is-empty' : ''}`}
+                        className={`${presetsItemClass} group/presetsTag pt-4 pb-4 [&.is-empty]:opacity-40 ${on ? 'is-on' : ''} ${n === 0 && !on ? 'is-empty' : ''}`}
                         onClick={(e) => pickTag(id, t, e)}
                       >
-                        <span className="presets__check" aria-hidden="true" />
-                        <span className="presets__item-label">{t}</span>
-                        <span className="presets__n">{n}</span>
+                        <span
+                          className="size-13 relative flex-none rounded-[3px] [background:var(--well)] [border:1px_solid_#3c3f46] [box-shadow:inset_0_1px_2px_rgba(0,0,0,0.8)] group-[.is-on]/presetsTag:[background:linear-gradient(#f7d27a,#dca52b)] group-[.is-on]/presetsTag:border-[#6b4f10] group-[.is-on]/presetsTag:[box-shadow:0_0_6px_rgba(242,193,78,0.4)] group-[.is-on]/presetsTag:after:content-[''] group-[.is-on]/presetsTag:after:absolute group-[.is-on]/presetsTag:after:left-3.5 group-[.is-on]/presetsTag:after:top-0.5 group-[.is-on]/presetsTag:after:w-3 group-[.is-on]/presetsTag:after:h-7 group-[.is-on]/presetsTag:after:[border:solid_#1c1503] [&&]:group-[.is-on]/presetsTag:after:[border-width:0_1.6px_1.6px_0] group-[.is-on]/presetsTag:after:[transform:rotate(45deg)]"
+                          aria-hidden="true"
+                        />
+                        <span className="truncate flex-1 min-w-0">{t}</span>
+                        <span className="text-[10.5px] font-semibold text-faint tabular-nums">{n}</span>
                       </button>
                     );
                   })}
@@ -195,26 +219,26 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
           </div>
         </div>
 
-        <div className="presets__col presets__col--results">
-          <div className="presets__table" role="grid" aria-label="Presets" aria-rowcount={results.length}>
-            <div className="presets__row presets__row--head" role="row">
-              <span className="presets__star-cell" role="columnheader" aria-label="Favourite" />
+        <div className={`${presetsColClass} is-results`}>
+          <div className="flex-1 min-h-0 flex flex-col" role="grid" aria-label="Presets" aria-rowcount={results.length}>
+            <div className={`${presetsRowClass} is-head`} role="row">
+              <span className="grid place-items-center" role="columnheader" aria-label="Favourite" />
               {columns.map((c) => (
                 <button
                   key={c.key}
                   type="button"
                   role="columnheader"
                   aria-sort={sort === c.key ? (descending ? 'descending' : 'ascending') : 'none'}
-                  className={`presets__th presets__th--${c.key}${sort === c.key ? ' is-sorted' : ''}`}
+                  className={`h-full min-w-0 py-0 px-10 border-0 [background:none] text-left cursor-pointer text-muted flex items-center whitespace-nowrap overflow-hidden font-display text-[12px] font-bold tracking-[0.12em] uppercase [&&]:hover:text-ink [&.is-sorted]:text-ink [@media_(max-width:_1180px)]:[&.is-author]:hidden is-${c.key} ${sort === c.key ? 'is-sorted' : ''}`}
                   title={`Sort by ${c.label.toLowerCase()}; click again to reverse`}
                   onClick={() => sortBy(c.key)}
                 >
                   {c.label}
-                  {sort === c.key && <span className="presets__sort">{descending ? '▾' : '▴'}</span>}
+                  {sort === c.key && <span className="ml-5 text-path">{descending ? '▾' : '▴'}</span>}
                 </button>
               ))}
             </div>
-            <div className="presets__body">
+            <div className="presetsBody flex-1 overflow-y-auto [scrollbar-gutter:stable]">
               {results.map((p) => {
                 const fav = favorites.includes(p.id);
                 return (
@@ -222,7 +246,7 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
                     key={p.id}
                     role="row"
                     aria-selected={p.id === currentId}
-                    className={`presets__row${p.id === currentId ? ' is-current' : ''}`}
+                    className={`${presetsRowClass} ${p.id === currentId ? 'is-current' : ''}`}
                     title={p.description || undefined}
                     onClick={() => void rig.loadPreset(p.id)}
                     onDoubleClick={onClose}
@@ -231,10 +255,10 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
                       setMenu({ x: e.clientX, y: e.clientY, preset: p });
                     }}
                   >
-                    <span className="presets__star-cell" role="gridcell">
+                    <span className="grid place-items-center" role="gridcell">
                       <button
                         type="button"
-                        className={`presets__star${fav ? ' is-on' : ''}`}
+                        className={`size-26 border-0 rounded-[5px] [background:none] cursor-pointer text-faint grid place-items-center opacity-45 [transition:opacity_0.12s,color_0.12s] [&&]:group-hover/presetsRow:opacity-100 focus-visible:opacity-100 hover:text-ink [&.is-on]:text-path [&.is-on]:opacity-100 [&.is-on]:[filter:drop-shadow(0_0_4px_rgba(242,193,78,0.5))] ${fav ? 'is-on' : ''}`}
                         aria-label={fav ? `Remove ${p.name} from favourites` : `Add ${p.name} to favourites`}
                         aria-pressed={fav}
                         title={fav ? 'Remove from favourites' : 'Add to favourites'}
@@ -246,30 +270,32 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
                         <StarIcon filled={fav} />
                       </button>
                     </span>
-                    <span className="presets__cell presets__cell--name" role="gridcell">
-                      <span className="presets__name">{p.name}</span>
-                      <span className="presets__sub">
+                    <span className={`${presetsCellClass} is-name`} role="gridcell">
+                      <span className="overflow-hidden text-ellipsis font-semibold text-[13px] text-ink group-[.is-current]/presetsRow:text-[#f4e3b5]">
+                        {p.name}
+                      </span>
+                      <span className="overflow-hidden text-ellipsis text-[10.5px] text-faint">
                         {p.factory ? 'Factory' : folderOf(p.id)}
                         {p.gear.length > 0 && ` · ${p.gear.join(', ')}`}
                       </span>
                     </span>
-                    <span className="presets__cell presets__cell--instrument" role="gridcell">
+                    <span className={`${presetsCellClass} is-instrument`} role="gridcell">
                       {p.tags.instrument}
                     </span>
-                    <span className="presets__cell presets__cell--style" role="gridcell">
+                    <span className={`${presetsCellClass} is-style`} role="gridcell">
                       {p.tags.style.join(', ')}
                     </span>
-                    <span className="presets__cell presets__cell--character" role="gridcell">
+                    <span className={`${presetsCellClass} is-character`} role="gridcell">
                       {p.tags.character.join(', ')}
                     </span>
-                    <span className="presets__cell presets__cell--author" role="gridcell">
+                    <span className={`${presetsCellClass} is-author`} role="gridcell">
                       {p.author}
                     </span>
                   </div>
                 );
               })}
               {results.length === 0 && (
-                <div className="selector__empty">
+                <div className="text-muted p-18 text-center text-pretty">
                   {list.presets.length === 0 ? 'Loading presets…' : 'No presets match. Try fewer tags or a shorter search.'}
                 </div>
               )}

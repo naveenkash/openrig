@@ -1,0 +1,45 @@
+/* Tailwind, for everything that is not a drawing of gear (those are in styles.css). It is loaded after
+   styles.css and outside any layer, so a class in the markup wins over a rule of the same weight there.
+   Preflight and Tailwind's default theme are left out: this is the whole palette. */
+@import 'tailwindcss/utilities.css' source('./');
+
+@theme inline {
+  --spacing: 1px; /* p-6 is 6px */
+  --color-*: initial;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-path: var(--path); /* main signal path */
+  --color-branch: var(--branch);
+  --color-di: var(--di);
+  --color-select: var(--select);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-display: var(--display);
+  --font-script: var(--script);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+}
+
+@keyframes learn-led {
+  50% { background: radial-gradient(circle at 40% 35%, #fff8e6, #f2c14e 50%, #8a6210); box-shadow: 0 0 7px 2px rgba(242, 193, 78, 0.75); }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+@keyframes learn-ring {
+  0%, 100% { opacity: 1; box-shadow: 0 0 12px 2px rgba(242, 193, 78, 0.55), inset 0 0 8px rgba(242, 193, 78, 0.35); }
+  50% { opacity: 0.45; box-shadow: 0 0 20px 6px rgba(242, 193, 78, 0.2), inset 0 0 4px rgba(242, 193, 78, 0.15); }
+}
+@keyframes learn-dot { 50% { opacity: 0.25; } }
+@keyframes loop-flash { 50% { opacity: 0.25; } }
+@keyframes beat-fade { to { opacity: 0.35; } }
+@keyframes rec-toast { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes rec-pulse { 50% { color: #ff9a8c; filter: drop-shadow(0 0 6px rgba(255, 75, 59, 0.85)); } }
+@keyframes live-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }

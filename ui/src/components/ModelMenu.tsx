@@ -2,6 +2,7 @@
 // copy and paste between instances of the same model, and presets for a
 // single pedal, amp, cab or rack unit. Shared by the Gear View and chain
 // context menus.
+import { btnClass, fieldClass, iconBtnClass } from '../ui/classes';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { backend } from '../bridge/backend';
 import type { NodeInfo } from '../bridge/types';
@@ -70,46 +71,46 @@ export function ModelPresetsDialog() {
       title={`${dialog.name} Presets`}
       onClose={close}
       footer={
-        <button type="button" className="btn btn--accent" onClick={close}>
+        <button type="button" className={`${btnClass} is-accent`} onClick={close}>
           Done
         </button>
       }
     >
-      <div className="model-presets">
+      <div className="flex flex-col gap-10">
         <form
-          className="model-presets__save"
+          className="flex gap-8"
           onSubmit={(e) => {
             e.preventDefault();
             save();
           }}
         >
           <input
-            className="field"
+            className={fieldClass}
             aria-label="Preset name"
             placeholder="Save the current settings as…"
             maxLength={60}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <button type="submit" className="btn btn--icon" disabled={!name.trim()} title="Save this unit's current settings under that name">
+          <button type="submit" className={`${btnClass} is-icon`} disabled={!name.trim()} title="Save this unit's current settings under that name">
             <SaveIcon />
             Save
           </button>
         </form>
         {error && (
-          <p className="model-presets__error" role="alert">
+          <p className="m-0 text-[12px] text-danger" role="alert">
             {error}
           </p>
         )}
         {presets.length === 0 ? (
-          <p className="model-presets__empty">No presets for this model yet. They apply to any {dialog.name}, in any rig.</p>
+          <p className="my-4 mx-0 text-[12.5px] leading-[1.5] text-muted">No presets for this model yet. They apply to any {dialog.name}, in any rig.</p>
         ) : (
-          <ul className="model-presets__list">
+          <ul className="[list-style:none] m-0 p-3 max-h-240 overflow-y-auto rounded-[7px] [background:var(--well)] [box-shadow:var(--recess)] [&_li]:flex [&_li]:items-center [&_li]:gap-4 [&_li]:rounded-[5px] [&_li:hover]:[background:rgba(255,255,255,0.05)]">
             {presets.map((p) => (
               <li key={p}>
                 <button
                   type="button"
-                  className="model-presets__load"
+                  className="truncate flex-1 min-w-0 py-7 px-9 border-0 [background:none] text-ink [font:inherit] [&&]:text-[13px] text-left cursor-pointer"
                   title="Load these settings"
                   onClick={() => void backend.invoke('modelPresetLoad', { node: dialog.id, name: p }).then((r) => done(r) && close())}
                 >
@@ -117,7 +118,7 @@ export function ModelPresetsDialog() {
                 </button>
                 <button
                   type="button"
-                  className="icon-btn"
+                  className={iconBtnClass}
                   aria-label={`Delete ${p}`}
                   title="Delete these saved settings"
                   onClick={() => void backend.invoke('modelPresetDelete', { type: dialog.type, name: p }).then(done)}

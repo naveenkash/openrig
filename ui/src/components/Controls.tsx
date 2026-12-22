@@ -1,5 +1,6 @@
 // Small shared controls: toggle switch, stepped selector, footswitch, LED,
 // and ParamControl, which picks the right control for a parameter.
+import { knobLabelClass } from '../ui/classes';
 import type { ParamInfo } from '../bridge/types';
 import { Knob, type KnobStyle } from './Knob';
 import { FootswitchArt, ToggleArt } from './KnobArt';
@@ -27,7 +28,7 @@ export function ToggleSwitch({ param, onChange, label }: { param: ParamInfo; onC
       >
         <ToggleArt />
       </button>
-      <div className="knob__label">{label ?? param.name}</div>
+      <div className={`knob__label ${knobLabelClass}`}>{label ?? param.name}</div>
     </div>
   );
 }
@@ -72,7 +73,7 @@ export function ChoiceSelector({ param, onChange, label }: { param: ParamInfo; o
           </button>
         ))}
       </div>
-      <div className="knob__label">{label ?? param.name}</div>
+      <div className={`knob__label ${knobLabelClass}`}>{label ?? param.name}</div>
     </div>
   );
 }

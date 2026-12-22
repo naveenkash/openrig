@@ -1,6 +1,7 @@
 // The standalone app's audio and MIDI settings (the reference app manual §2.2):
 // devices, channels, sample rate, buffer size and MIDI inputs. Every figure
 // shown is the device's own, read back after each change.
+import { btnClass, prefsSwitchClass } from '../ui/classes';
 import { useEffect, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import { SlidersIcon, VolumeIcon } from './icons';
@@ -66,19 +67,19 @@ export function AudioSettings() {
     };
   }, []);
 
-  if (!audio) return <p className="audio__empty">Reading the audio devices…</p>;
+  if (!audio) return <p className="my-6 mx-0 text-[12px] text-muted">Reading the audio devices…</p>;
   const rate = audio.sampleRate ?? 0;
   const ins = channelChoices(audio.inputChannels);
   const outs = channelChoices(audio.outputChannels);
   const key = (v: number[]) => v.join('+');
 
   return (
-    <div className="audio">
+    <div className="audio flex flex-col min-h-420">
       {audio.types.length > 1 && (
         <Row label="Driver">
           <Pick value={audio.type} options={audio.types.map((t) => ({ label: t, value: t }))} onChange={(type) => set({ type })} />
           {audio.hasControlPanel && (
-            <button type="button" className="btn btn--icon" title="Open the driver's own control panel" onClick={() => set({ controlPanel: true })}>
+            <button type="button" className={`${btnClass} is-icon`} title="Open the driver's own control panel" onClick={() => set({ controlPanel: true })}>
               <SlidersIcon />
               Control panel
             </button>
@@ -110,7 +111,7 @@ export function AudioSettings() {
           options={[{ label: 'None', value: '' }, ...audio.outputs.map((d) => ({ label: d, value: d }))]}
           onChange={(output) => set({ output })}
         />
-        <button type="button" className="btn btn--icon" title="Plays a short tone through the outputs" onClick={() => set({ testTone: true })}>
+        <button type="button" className={`${btnClass} is-icon`} title="Plays a short tone through the outputs" onClick={() => set({ testTone: true })}>
           <VolumeIcon />
           Test
         </button>
@@ -148,16 +149,23 @@ export function AudioSettings() {
           role="switch"
           aria-checked={audio.muteInput}
           aria-label="Mute input"
-          className={`prefs__switch${audio.muteInput ? ' is-on' : ''}`}
+          className={`${prefsSwitchClass} ${audio.muteInput ? 'is-on' : ''}`}
           onClick={() => set({ muteInput: !audio.muteInput })}
         >
           <span />
         </button>
       </Row>
 
-      {(error || audio.error) && <p className="audio__error">{error || audio.error}</p>}
+      {(error || audio.error) && (
+        <p className="mx-0 mt-8 mb-0 py-8 px-10 rounded-[5px] text-[12px] text-[#ffb4b4] bg-[rgba(200,50,50,0.16)] [box-shadow:inset_0_0_0_1px_rgba(255,110,110,0.3)]">
+          {error || audio.error}
+        </p>
+      )}
 
-      <dl className="audio__facts" aria-label="What the device reports">
+      <dl
+        className="grid grid-cols-[1fr_1fr] gap-y-1 gap-x-18 mx-0 mt-14 mb-4 py-10 px-12 rounded-[6px] bg-[rgba(0,0,0,0.3)] [box-shadow:inset_0_1px_3px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.05)] [&_div]:flex [&_div]:justify-between [&_div]:gap-10 [&_div]:py-3 [&_div]:px-0 [&_div]:text-[11.5px] [&_dt]:text-muted [&_dd]:m-0 [&_dd]:text-ink [&_dd]:tabular-nums [&_dd]:whitespace-nowrap [&_.is-bad_dd]:text-[#ff9c9c]"
+        aria-label="What the device reports"
+      >
         <Fact name="Status" value={audio.running ? 'Running' : 'Stopped'} bad={!audio.running} />
         {rate > 0 && audio.bufferSize !== undefined && <Fact name="Buffer" value={`${audio.bufferSize} samples · ${ms(audio.bufferSize, rate)}`} />}
         {rate > 0 && audio.inputLatency !== undefined && (
@@ -172,8 +180,8 @@ export function AudioSettings() {
         {audio.xruns !== undefined && audio.xruns >= 0 && <Fact name="Dropouts" value={String(audio.xruns)} bad={audio.xruns > 0} />}
       </dl>
 
-      <h3 className="audio__heading">MIDI inputs</h3>
-      {audio.midiInputs.length === 0 && <p className="audio__empty">No MIDI devices are connected.</p>}
+      <h3 className="mx-0 mt-16 mb-4 pt-12 [border-top:1px_solid_rgba(255,255,255,0.06)] text-[13.5px] font-[650] text-ink">MIDI inputs</h3>
+      {audio.midiInputs.length === 0 && <p className="my-6 mx-0 text-[12px] text-muted">No MIDI devices are connected.</p>}
       {audio.midiInputs.map((m) => (
         <Row key={m.id} label={m.name}>
           <button
@@ -181,7 +189,7 @@ export function AudioSettings() {
             role="switch"
             aria-checked={m.on}
             aria-label={m.name}
-            className={`prefs__switch${m.on ? ' is-on' : ''}`}
+            className={`${prefsSwitchClass} ${m.on ? 'is-on' : ''}`}
             onClick={() => set({ midiInput: { id: m.id, on: !m.on } })}
           >
             <span />
@@ -194,12 +202,12 @@ export function AudioSettings() {
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="audio__row">
-      <div className="audio__label">
+    <div className="flex items-center gap-16 py-7 px-0">
+      <div className="flex-none w-150 text-[12.5px] font-semibold text-ink [&_small]:block [&_small]:mt-3 [&_small]:text-[11px] [&_small]:font-normal [&_small]:leading-[1.4] [&_small]:text-muted">
         <span>{label}</span>
         {hint && <small>{hint}</small>}
       </div>
-      <div className="audio__control">{children}</div>
+      <div className="flex-1 min-w-0 flex items-center justify-end gap-8">{children}</div>
     </div>
   );
 }
@@ -208,7 +216,7 @@ function Pick({ value, options, onChange }: { value: string; options: { label: s
   // A setting the list doesn't have (a device just unplugged) still shows.
   const known = options.some((o) => o.value === value);
   return (
-    <label className="cab-select audio__pick">
+    <label className="cab-select cabSelect audioPick flex-1 min-w-0">
       <Dropdown value={value} onChange={(e) => onChange(e.target.value)}>
         {!known && <option value={value}>{value || '—'}</option>}
         {options.map((o) => (

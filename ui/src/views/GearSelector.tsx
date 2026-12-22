@@ -2,6 +2,16 @@
 // grouped by type or by collection, favourites, search, collapsible groups
 // (Cmd/Ctrl-click collapses or expands all). Click an item to swap the
 // selected gear for it, or drag it onto the chain or the Gear View.
+import {
+  segBtnClass,
+  segClass,
+  selectorCaretClass,
+  selectorDescClass,
+  selectorItemClass,
+  selectorNameClass,
+  selectorRowClass,
+  selectorSearchClass,
+} from '../ui/classes';
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
 import { freshNode, GearPicture } from '../gear/GearPicture';
@@ -100,15 +110,21 @@ export function GearSelector() {
   const toggleFavorite = (type: string) => setFavorites(favorites.includes(type) ? favorites.filter((t) => t !== type) : [...favorites, type]);
 
   return (
-    <aside className="selector" aria-label="Gear browser">
-      <div className="selector__tabs" role="tablist">
+    <aside
+      className="[grid-column:2] [grid-row:2_/_4] flex flex-col min-h-0 [border-left:1px_solid_#000] [background:linear-gradient(90deg,#121316,#16171b)] [box-shadow:inset_1px_0_0_rgba(255,255,255,0.04)]"
+      aria-label="Gear browser"
+    >
+      <div
+        className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] grid grid-cols-[repeat(4,1fr)] gap-3 p-6 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]"
+        role="tablist"
+      >
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             role="tab"
             aria-selected={t.id === current.id}
-            className={`selector__tab${t.id === current.id ? ' is-on' : ''}`}
+            className={`[background:none] border-0 rounded-[5px] py-6 px-0 cursor-pointer text-muted font-display font-bold text-[13.5px] tracking-[0.06em] uppercase [transition:color_0.15s,background-color_0.15s] flex flex-col items-center gap-3 [&&]:px-0 [&&]:pt-6 [&&]:pb-5 [&_svg]:size-16 [&_svg]:opacity-80 [&.is-on]:[&_svg]:opacity-100 hover:text-ink [&.is-on]:text-[#1c1503] [&.is-on]:[background:linear-gradient(#f7d27a,#dca52b)] [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.45),0_1px_3px_rgba(0,0,0,0.6)] ${t.id === current.id ? 'is-on' : ''}`}
             title={TAB_TIPS[t.id]}
             onClick={() => setTab(t.id)}
           >
@@ -117,9 +133,9 @@ export function GearSelector() {
           </button>
         ))}
       </div>
-      <div className="selector__tools">
+      <div className="p-8 flex flex-col gap-7 [border-bottom:1px_solid_#000] [box-shadow:0_1px_0_var(--line-soft)]">
         <input
-          className="selector__search"
+          className={selectorSearchClass}
           type="search"
           placeholder="Search gear"
           aria-label="Search gear"
@@ -127,14 +143,14 @@ export function GearSelector() {
           onChange={(e) => setQuery(e.target.value)}
         />
         {current.id === 'cabs' && (
-          <div className="seg selector__parts" role="radiogroup" aria-label="Cab section">
+          <div className={`${segClass} selectorParts [&&&]:flex-none`} role="radiogroup" aria-label="Cab section">
             {(['cabinets', 'speakers', 'mics', 'rooms'] as const).map((p) => (
               <button
                 key={p}
                 type="button"
                 role="radio"
                 aria-checked={cabPart === p}
-                className={`seg__btn${cabPart === p ? ' is-on' : ''}`}
+                className={`${segBtnClass} ${cabPart === p ? 'is-on' : ''}`}
                 title={PART_TIPS[p]}
                 onClick={() => setCabPart(p)}
               >
@@ -143,15 +159,15 @@ export function GearSelector() {
             ))}
           </div>
         )}
-        <div className={`selector__filters${parts ? ' is-hidden' : ''}`}>
-          <div className="seg" role="radiogroup" aria-label="Group by">
+        <div className={`flex gap-6 items-center [&.is-hidden]:hidden ${parts ? 'is-hidden' : ''}`}>
+          <div className={segClass} role="radiogroup" aria-label="Group by">
             {(['type', 'collection'] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 role="radio"
                 aria-checked={sortBy === s}
-                className={`seg__btn${sortBy === s ? ' is-on' : ''}`}
+                className={`${segBtnClass} ${sortBy === s ? 'is-on' : ''}`}
                 title={s === 'type' ? 'Group the list by kind of gear' : 'Group the list by collection'}
                 onClick={() => setSortBy(s)}
               >
@@ -161,7 +177,7 @@ export function GearSelector() {
           </div>
           <button
             type="button"
-            className={`star-filter${onlyFavorites ? ' is-on' : ''}`}
+            className={`w-30 h-28 rounded-[6px] border-0 cursor-pointer grid place-items-center text-muted [background:var(--well)] [box-shadow:var(--recess)] [&.is-on]:text-path ${onlyFavorites ? 'is-on' : ''}`}
             aria-pressed={onlyFavorites}
             title={onlyFavorites ? 'Showing favourites only. Click to show everything' : 'Show only the gear you starred'}
             onClick={() => setOnlyFavorites(!onlyFavorites)}
@@ -170,51 +186,51 @@ export function GearSelector() {
           </button>
         </div>
       </div>
-      <div className="selector__list">
+      <div className="overflow-y-auto flex-1 px-0 pt-4 pb-14">
         {parts && <CabParts part={parts} query={query.trim()} />}
         {!parts && groups.length === 0 && (
-          <div className="selector__empty">{onlyFavorites ? 'No favourites here yet. Star gear to pin it.' : 'Nothing matches.'}</div>
+          <div className="text-muted p-18 text-center text-pretty">{onlyFavorites ? 'No favourites here yet. Star gear to pin it.' : 'Nothing matches.'}</div>
         )}
         {(parts ? [] : groups).map(([group, items]) => (
           <section key={group} className="selector__group">
             <button
               type="button"
-              className="selector__group-title"
+              className="flex items-center gap-7 w-full [background:none] border-0 px-12 pt-9 pb-6 cursor-pointer font-display text-[12.5px] font-bold tracking-[0.14em] uppercase text-muted hover:text-ink"
               aria-expanded={!collapsed.has(group)}
               title="Collapse or expand this group (⌘-click for every group)"
               onClick={(e) => toggleGroup(group, e.metaKey || e.ctrlKey)}
             >
-              <span className={`selector__caret${collapsed.has(group) ? '' : ' is-open'}`} aria-hidden="true" />
+              <span className={`${selectorCaretClass} ${collapsed.has(group) ? '' : 'is-open'}`} aria-hidden="true" />
               {group}
-              <span className="selector__count">{items.length}</span>
+              <span className="ml-auto [font-family:Inter,sans-serif] text-[10.5px] font-semibold tracking-[0] text-faint tabular-nums">{items.length}</span>
             </button>
             {!collapsed.has(group) &&
               items.map((g) => (
-                <div key={g.type} className="selector__row">
+                <div key={g.type} className={selectorRowClass}>
                   <div
                     role="button"
                     tabIndex={0}
                     draggable
-                    className="selector__item"
+                    className={selectorItemClass}
                     title={g.description}
                     onClick={() => choose(g)}
                     onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && choose(g)}
                     onDragStart={(e) => startDrag(e, { kind: 'gear', type: g.type, category: g.category })}
                     onDragEnd={() => endDrag()}
                   >
-                    <span className="selector__thumb">
+                    <span className="w-62 h-50 flex-none grid place-items-center">
                       <StillRig>
                         <GearPicture node={freshNode(g)} width={62} height={50} />
                       </StillRig>
                     </span>
-                    <span className="selector__text">
-                      <span className="selector__name">{g.name}</span>
-                      <span className="selector__desc">{g.description}</span>
+                    <span className="flex flex-col min-w-0 gap-1">
+                      <span className={selectorNameClass}>{g.name}</span>
+                      <span className={selectorDescClass}>{g.description}</span>
                     </span>
                   </div>
                   <button
                     type="button"
-                    className={`selector__fav${favorites.includes(g.type) ? ' is-on' : ''}`}
+                    className={`size-26 flex-none mr-4 border-0 rounded-[5px] [background:none] cursor-pointer text-faint grid place-items-center opacity-0 [transition:opacity_0.12s,color_0.12s] [&&&]:group-hover/selectorRow:opacity-100 [&&]:focus-visible:opacity-100 [&.is-on]:opacity-100 hover:text-ink [&.is-on]:text-path ${favorites.includes(g.type) ? 'is-on' : ''}`}
                     aria-pressed={favorites.includes(g.type)}
                     aria-label={`${favorites.includes(g.type) ? 'Unstar' : 'Star'} ${g.name}`}
                     title={favorites.includes(g.type) ? 'Remove from favourites' : 'Add to favourites'}
