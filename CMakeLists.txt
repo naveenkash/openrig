@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.25)
 
+# Before project(), which otherwise fixes it to the version of the Mac that builds.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+
 project(OpenRig VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -7,10 +10,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
-
-if(APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
-endif()
 
 option(OPENRIG_WERROR "Treat warnings in OpenRig sources as errors" ON)
 option(OPENRIG_COPY_PLUGINS "Copy built plugins to the user plugin folders" OFF)
