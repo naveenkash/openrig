@@ -85,12 +85,13 @@ export function Timeline({ project, status }: { project: RecProject; status: Rec
           <ToolSwitch tool={tool} />
           <button
             type="button"
-            className={`${recMiniClass} ${project.settings.snap ? 'is-on' : ''}`}
+            className={`${recMiniClass} [&&]:px-0 ${project.settings.snap ? 'is-on' : ''}`}
             aria-pressed={project.settings.snap}
+            aria-label="Snap"
             title="Snap edits to the beat grid (hold Alt to move freely)"
             onClick={() => void rec.set({ snap: !project.settings.snap })}
           >
-            Snap
+            <SnapIcon />
           </button>
           <button
             type="button"
@@ -138,6 +139,14 @@ export function Timeline({ project, status }: { project: RecProject; status: Rec
         </div>
       </div>
     </div>
+  );
+}
+
+function SnapIcon() {
+  return (
+    <svg className="block mx-auto" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M2.5 2.5h3.6v5.6a1.9 1.9 0 0 0 3.8 0V2.5h3.6v5.6a5.5 5.5 0 0 1-11 0zM2.5 5.4h3.6M9.9 5.4h3.6" />
+    </svg>
   );
 }
 
