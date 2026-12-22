@@ -180,7 +180,10 @@ std::vector<Rig> rigs()
         if (info.category == gear::Category::Stomp)
             pedals.push_back(info.type.c_str());
     list.push_back(oneOfEach("racks", gear::racks::rackTypes()));
-    list.push_back(oneOfEach("pedals", pedals));
+    // More pedals than one rig has slots for: half in each.
+    const auto half = pedals.begin() + static_cast<std::ptrdiff_t>(pedals.size() / 2);
+    list.push_back(oneOfEach("pedals, first half", {pedals.begin(), half}));
+    list.push_back(oneOfEach("pedals, second half", {half, pedals.end()}));
     // A two-way split: two built-in amps and cabs, the reference app's dual-amp rig.
     list.push_back(
         {"two-way split, two amps", 25.0,
