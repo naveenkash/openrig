@@ -8,43 +8,6 @@
 
 namespace openrig::gear {
 
-const std::vector<CabInfo>& builtInCabs()
-{
-    auto design = [](int cones, double inches, bool open, double res, double q, double dipHz, double dipDb,
-                     double presHz, double presDb, double breakup, double ripple, double top, unsigned seed) {
-        dsp::CabDesign d;
-        d.cones = cones;
-        d.coneInches = inches;
-        d.openBack = open;
-        d.resonanceHz = res;
-        d.resonanceQ = q;
-        d.midDipHz = dipHz;
-        d.midDipDb = dipDb;
-        d.presenceHz = presHz;
-        d.presenceDb = presDb;
-        d.breakupHz = breakup;
-        d.rippleDb = ripple;
-        d.topHz = top;
-        d.seed = seed;
-        return d;
-    };
-    static const std::vector<CabInfo> cabs{
-        {"cab.open112", "Open 1x12", "1x12", "Open-back combo cab: airy and loose, with a wide sound.",
-         design(1, 12, true, 95, 1.1, 450, -1.5, 2600, 4.5, 1800, 3.0, 5600, 11)},
-        {"cab.studio212", "Studio 2x12", "2x12", "Closed 2x12: balanced and focused, a studio favourite.",
-         design(2, 12, false, 90, 1.4, 500, -2.0, 2300, 4.0, 2000, 2.5, 5200, 23)},
-        {"cab.vintage412", "Vintage 4x12", "4x12", "Classic closed 4x12 with a warm, mid-forward voice.",
-         design(4, 12, false, 85, 1.6, 550, -2.5, 2000, 5.0, 1600, 3.5, 4600, 37)},
-        {"cab.modern412", "Modern 4x12", "4x12", "Tight low end and a scooped, cutting top for high gain.",
-         design(4, 12, false, 80, 1.9, 650, -4.0, 3200, 4.5, 2500, 3.0, 6200, 41)},
-        {"cab.bass410", "Bass 4x10", "Bass", "Punchy bass cab with clear mids.",
-         design(4, 10, false, 65, 1.3, 700, -2.0, 2200, 2.0, 2500, 2.0, 4500, 53)},
-        {"cab.bass115", "Bass 1x15", "Bass", "Deep, round single 15-inch bass cab.",
-         design(1, 15, false, 50, 1.2, 400, -1.0, 1500, 2.0, 1200, 2.5, 2800, 61)},
-    };
-    return cabs;
-}
-
 namespace {
 
 // Per mic: model, cone, x, y, distance, 45 degrees, level, pan, mute, invert, solo.

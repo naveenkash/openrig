@@ -41,6 +41,28 @@ void waitForRig(juce::AudioProcessor& p)
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
 }
+// One of each of these in a three-way split, all switched on.
+Rig oneOfEach(const std::string& what, const std::vector<const char*>& types)
+{
+    return {"one of each: " + std::to_string(types.size()) + " " + what, 25.0,
+            [types] {
+                auto p = std::make_unique<OpenRigProcessor>();
+                p->core().session().setChainType(engine::ChainType::Split3);
+                auto& rig = p->core().session().rig();
+                std::size_t next = 0;
+                for (const char* zone : {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop",
+                                         "pre", "split", "di", "b0.pre", "b1.pre", "b2.pre"})
+                    while (next < types.size() && rig.insert(zone, -1, p->core().session().createBlock(types[next])))
+                        ++next;
+                // The name says all of them: say so if that stops being true.
+                if (next < types.size())
+                    std::fprintf(stderr, "bench: only %zu of %zu placed\n", next, types.size());
+                p->core().session().rigChanged();
+                return p;
+            },
+            [](juce::AudioProcessor&) {}, waitForRig};
+}
+
 } // namespace
 
 std::vector<Rig> rigs()
@@ -152,26 +174,13 @@ std::vector<Rig> rigs()
                         return p;
                     },
                     [](juce::AudioProcessor&) {}, waitForRig});
-    // Every rack effect at once, in the master and FX loop slots that hold them.
-    list.push_back(
-        {"rack effects: all 33 in series", 25.0,
-         [] {
-             auto p = std::make_unique<OpenRigProcessor>();
-             p->core().session().setChainType(engine::ChainType::Split3);
-             auto& rig = p->core().session().rig();
-             const auto& types = gear::racks::rackTypes();
-             std::size_t next = 0;
-             for (const char* zone : {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop",
-                                      "split", "di", "b0.pre", "b1.pre", "b2.pre"})
-                 while (next < types.size() && rig.insert(zone, -1, p->core().session().createBlock(types[next])))
-                     ++next;
-             // The name says all of them: say so if that stops being true.
-             if (next < types.size())
-                 std::fprintf(stderr, "rack effects bench: only %zu of %zu placed\n", next, types.size());
-             p->core().session().rigChanged();
-             return p;
-         },
-         [](juce::AudioProcessor&) {}, waitForRig});
+    // Every rack effect at once, and every pedal, in the slots that hold them.
+    std::vector<const char*> pedals;
+    for (const auto& info : gear::Registry::instance().all())
+        if (info.category == gear::Category::Stomp)
+            pedals.push_back(info.type.c_str());
+    list.push_back(oneOfEach("racks", gear::racks::rackTypes()));
+    list.push_back(oneOfEach("pedals", pedals));
     // A two-way split: two built-in amps and cabs, the reference app's dual-amp rig.
     list.push_back(
         {"two-way split, two amps", 25.0,

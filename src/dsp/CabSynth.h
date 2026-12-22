@@ -27,16 +27,38 @@ struct CabDesign
     unsigned seed = 1;     // shapes the breakup ripple; fixed per cabinet
 };
 
-// Mic models. The first three keep their indices from v0.5 presets.
+// Mic models. Presets store the index, so new ones go at the end.
 enum class Mic {
     Dynamic,        // the classic cab dynamic: tight, upper-mid bite
     Condenser,      // large diaphragm: full and even
     Ribbon,         // smooth, rolled-off top, big lows up close
     DynamicBroad,   // a broader dynamic: fuller lows, presence higher up
     SmallCondenser, // bright and detailed, little proximity effect
-    VintageRibbon   // darker and rounder than the modern ribbon
+    VintageRibbon,  // darker and rounder than the modern ribbon
+    SideDynamic,    // a flat side-address dynamic: brighter and more open than the classic
+    KickDynamic,    // a big-diaphragm dynamic: deep lows, a click on top
+    Broadcast,      // a speech dynamic: flat, thick and smooth
+    WarmCondenser,  // a large condenser with a gentle top
+    TubeCondenser,  // a large tube condenser: rich lows, sparkling air
+    ActiveRibbon,   // a ribbon that keeps more of its top
+    Bullet,         // a harmonica mic: all midrange
+    Measurement,    // an omni: flat, and no proximity effect
+    Count
 };
 const std::vector<std::string>& micNames();
+
+// A mic's response on axis, as the few shapes that make it up.
+struct MicTraits
+{
+    const char* name;
+    double peakHz, peakOctaves, peakDb;       // presence peak
+    double warmthHz, warmthOctaves, warmthDb; // broad low lift
+    double airHz, airSlope, airDb;            // a shelf in the highs
+    double tiltHz, tiltDb, tiltFloorDb;       // falls this much an octave above tiltHz, no further than the floor
+    double topHz, bottomHz;                   // where the response ends; 0 = beyond hearing
+    double proximityHz, proximityDb;          // the low lift with the mic on the grille
+};
+const MicTraits& micTraits(Mic mic) noexcept;
 
 struct MicSetup
 {
@@ -47,6 +69,7 @@ struct MicSetup
 };
 
 // Replacement speakers (F8, Speaker Swap). Index 0 keeps the cabinet's own.
+// Presets store the index, so new ones go at the end.
 struct SpeakerInfo
 {
     std::string name;

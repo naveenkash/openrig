@@ -3,12 +3,12 @@
 #include "engine/Mixer.h"
 #include "engine/Rig.h"
 #include "gear/Registry.h"
+#include "gear/stomps/DrivePedals.h"
 
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstring>
-#include <initializer_list>
 #include <map>
 #include <memory>
 #include <vector>
@@ -50,44 +50,44 @@ const UnitMap kUnits[] = {
     {"bf72ebc2-a539-4cd2-9204-2d91e9d573df", "Replica", "delay"},
     {"28bb2c33-0bdf-44f7-9274-2eca934cbbff", "SSTE", "rack.tapeecho"},
     {"8bbfc5b9-bf29-4a55-8211-ca21dcfda8bf", "Tape Echo", "rack.tapeecho"},
-    {"58dbec22-58e0-464c-8c04-91fb9d9973e2", "BigPig", "overdrive"},
-    {"305c9b6b-04cf-4673-b58a-e62afb4fefcb", "Crusher", ""},
+    {"58dbec22-58e0-464c-8c04-91fb9d9973e2", "BigPig", "fuzz.wall"},
+    {"305c9b6b-04cf-4673-b58a-e62afb4fefcb", "Crusher", "rack.crusher"},
     {"5e65abef-82eb-4995-b911-d5eca4f8291e", "Diode Overdrive", "overdrive"},
-    {"510f6d25-6ec4-417b-bf58-0f8028209cce", "Distortion", "overdrive"},
-    {"395ed825-f3e8-40c1-8d69-34d8b23c9100", "Feedback", "overdrive"},
-    {"1910832b-2b47-46ff-b14c-46ec168e50e6", "Metal Distortion", "overdrive"},
-    {"e5c8acd3-3771-4df9-8d2e-ee33c8dd3d21", "Metal Distortion 2", "overdrive"},
+    {"510f6d25-6ec4-417b-bf58-0f8028209cce", "Distortion", "dist.classic"},
+    {"395ed825-f3e8-40c1-8d69-34d8b23c9100", "Feedback", "dist.classic"},
+    {"1910832b-2b47-46ff-b14c-46ec168e50e6", "Metal Distortion", "dist.scoop"},
+    {"e5c8acd3-3771-4df9-8d2e-ee33c8dd3d21", "Metal Distortion 2", "dist.tight"},
     {"fd627f5e-ba11-4082-b546-a4f0b05985ff", "Overdrive", "overdrive"},
     {"fa1de2e2-102b-4edf-b3b5-23ceaeddedf0", "OverScream", "overdrive"},
     {"9b672f82-2832-4134-8db7-5cb9147c69a3", "PROdrive", "overdrive"},
-    {"c8b142b0-4480-4d79-bc5c-f0232440ce05", "The Ambass'dor", "overdrive"},
-    {"1d665fde-1a62-42a1-be6d-bad9bbe5df3d", "SVX-OD", "overdrive"},
-    {"7c499158-084f-49b1-9543-f7e9acc122e0", "OCD", "overdrive"},
+    {"c8b142b0-4480-4d79-bc5c-f0232440ce05", "The Ambass'dor", "drive.stack"},
+    {"1d665fde-1a62-42a1-be6d-bad9bbe5df3d", "SVX-OD", "dist.bass"},
+    {"7c499158-084f-49b1-9543-f7e9acc122e0", "OCD", "drive.stack"},
     {"16daf2e6-1c56-4abe-97c9-1fffe2b22bb2", "Power Grid", "overdrive"},
-    {"967e57ac-b67d-4b97-942e-aca407e306e0", "OctoBlue", "overdrive"},
-    {"1d03a910-c5a3-461e-a43a-485ddf3d84ef", "Moller", "overdrive"},
-    {"e5644c95-e382-4cfe-9c1f-85451017771d", "Mudhoney", "overdrive"},
-    {"67f25e2b-1c3f-40ff-9ad2-635d782416af", "Satch Dist", "overdrive"},
+    {"967e57ac-b67d-4b97-942e-aca407e306e0", "OctoBlue", "fuzz.octave"},
+    {"1d03a910-c5a3-461e-a43a-485ddf3d84ef", "Moller", "dist.tight"},
+    {"e5644c95-e382-4cfe-9c1f-85451017771d", "Mudhoney", "dist.grit"},
+    {"67f25e2b-1c3f-40ff-9ad2-635d782416af", "Satch Dist", "dist.classic"},
     {"fc48618d-3dc3-4d3a-9183-fa3362bd277d", "Satch Overdrive", "overdrive"},
     {"be3bb897-6e7d-4d9a-ba58-8a034919dc3b", "Tube Overdrive", "overdrive"},
-    {"d36a32bf-200c-4906-93b9-0aa91cd1f579", "AmpLess", "overdrive"},
+    {"d36a32bf-200c-4906-93b9-0aa91cd1f579", "AmpLess", "drive.stack"},
     {"dbeca376-df39-45c1-b63e-3ee55b747b00", "VariDiode+", "overdrive"},
-    {"8a96f6a6-49af-41fb-ab36-a62a18f17def", "Pinnacle Deluxe", "overdrive"},
-    {"8beec4ce-fb43-4f81-935a-3b5cb3695c8b", "Class Fuzz", "overdrive"},
-    {"6c3ff0bf-b840-47f3-83d3-66816763097f", "Fuzz Age", "overdrive"},
-    {"09ac5b94-f238-4e4c-914e-ba7662f280d9", "Fuzz Age 2", "overdrive"},
-    {"0679dea3-2588-4d9d-8d0d-ef3762f1f478", "FuzzOne", "overdrive"},
-    {"aa74a915-a1fe-4f54-a8a8-5297c3e09b56", "Octa-V", "overdrive"},
-    {"b0f5949f-4825-4202-92a0-c5817f493116", "RightFuzz", "overdrive"},
-    {"64e7c1cd-b860-40c7-930b-6d820b1ffa77", "XS Fuzz", "overdrive"},
-    {"a58d91b0-d7c5-4d3d-8a9a-5c8b75335502", "Fuzz Wah", "overdrive"},
+    {"8a96f6a6-49af-41fb-ab36-a62a18f17def", "Pinnacle Deluxe", "drive.stack"},
+    {"8beec4ce-fb43-4f81-935a-3b5cb3695c8b", "Class Fuzz", "fuzz.round"},
+    {"6c3ff0bf-b840-47f3-83d3-66816763097f", "Fuzz Age", "fuzz.round"},
+    {"09ac5b94-f238-4e4c-914e-ba7662f280d9", "Fuzz Age 2", "fuzz.round"},
+    {"0679dea3-2588-4d9d-8d0d-ef3762f1f478", "FuzzOne", "fuzz.round"},
+    {"aa74a915-a1fe-4f54-a8a8-5297c3e09b56", "Octa-V", "fuzz.octave"},
+    {"b0f5949f-4825-4202-92a0-c5817f493116", "RightFuzz", "fuzz.wall"},
+    {"64e7c1cd-b860-40c7-930b-6d820b1ffa77", "XS Fuzz", "fuzz.torn"},
+    {"a58d91b0-d7c5-4d3d-8a9a-5c8b75335502", "Fuzz Wah", "fuzz.round"},
     {"5478981b-b18a-469f-81e7-a3e228cc9d50", "Compressor", "compressor"},
     {"26c75920-d4bf-4e5e-900f-f78c70e06c17", "Dcomp", "compressor"},
     {"8a24aa96-f0ae-4e1c-a534-6671e245a690", "SVX Compressor", "compressor"},
     {"f5edced9-6dfc-4851-8651-f81f5423d210", "Fender Compressor", "compressor"},
-    {"77f0f320-cc4e-44be-9ffe-2f0b679434ae", "Booster", "overdrive"},
-    {"382fd7fe-b60f-440b-aed8-3dae6e9e94c6", "Treble Booster", "overdrive"},
-    {"97c9c8d9-2f26-4126-98f7-64fbc60765ca", "Red Special", ""},
+    {"77f0f320-cc4e-44be-9ffe-2f0b679434ae", "Booster", "boost.clean"},
+    {"382fd7fe-b60f-440b-aed8-3dae6e9e94c6", "Treble Booster", "boost.treble"},
+    {"97c9c8d9-2f26-4126-98f7-64fbc60765ca", "Red Special", "boost.treble"},
     {"d3e05ec0-2c7b-498a-adc0-b263e853ad30", "Gate", "gate"},
     {"5aa37004-52de-4846-bb7b-1816d98562de", "Dime Noise Gate", "gate"},
     {"0455f997-43ca-4c9b-9269-286a19d10d48", "Noise Gate", "gate"},
@@ -95,17 +95,17 @@ const UnitMap kUnits[] = {
     {"babadeaf-9c28-4641-8fa9-d7366a3238a2", "10 Band Graphic", "rack.graphic10"},
     {"53d32ff2-4726-40d8-93ef-70f23fd36b73", "6 Band EQ", "eq5"},
     {"07bbabf3-09b7-4042-ad30-5a62ff6b1a0c", "Pre EQ 3", "rack.parametric"},
-    {"77a321dd-69e1-4474-be07-d8a97e78bd1f", "Envelope Filter", "rack.filter"},
+    {"77a321dd-69e1-4474-be07-d8a97e78bd1f", "Envelope Filter", "envfilter"},
     {"390c602d-5834-417d-bf0c-cafe544c5869", "LFO Filter", "rack.filter"},
     {"327d6d53-b6cb-4d33-bdaf-620fb52c20ec", "Rezo", "rack.filter"},
-    {"25425c78-31db-48f4-ad57-09f41e0e1291", "Step Filter", "rack.filter"},
+    {"25425c78-31db-48f4-ad57-09f41e0e1291", "Step Filter", "rack.stepfilter"},
     {"6482748e-9382-4ad6-b284-5c29ee50f2d7", "Wah", "wah"},
     {"2de5239a-78d6-4a01-82e6-2ea3afb60501", "Wah 10", "wah"},
     {"bc86a019-ffd5-4b71-8bfe-5913e3d58d7c", "Wah 46", "wah"},
     {"02cd5797-10d8-4ffa-b4f4-438b93028941", "Wah 47", "wah"},
-    {"0332d916-2ab2-4b7d-98c4-73a80a42b3b1", "Nu-Tron III", "rack.filter"},
+    {"0332d916-2ab2-4b7d-98c4-73a80a42b3b1", "Nu-Tron III", "envfilter"},
     {"01cadfae-3ced-4ea6-8676-29a7e6c920b2", "Bass Wah", "wah"},
-    {"15b140e0-3e02-4adc-a9c4-c652960e60f9", "SVX Envelope Filter", "rack.filter"},
+    {"15b140e0-3e02-4adc-a9c4-c652960e60f9", "SVX Envelope Filter", "envfilter"},
     {"590df33c-23a6-4d35-bd49-b5b589ffd248", "Star Gate", "gate"},
     {"23c22c20-42ec-472f-84cf-2ae6b20f6f3b", "May Wah", "wah"},
     {"27cd0940-620d-401c-abe2-c9d541673cf6", "Dime Wah", "wah"},
@@ -115,41 +115,41 @@ const UnitMap kUnits[] = {
     {"ecc79add-83b7-46ae-896a-3f1c02ece992", "Satch Wah", "wah"},
     {"0ba47121-179c-4d42-bbb6-c3e81bb4f7af", "Seek Wah", "wah"},
     {"1636cd4e-e31f-4817-be9c-244f3dfbe77d", "Power Wah Fuzz", "wah"},
-    {"ae6177c2-27c2-4463-a06a-357408bb2082", "Analog Flanger", "rack.flanger"},
+    {"ae6177c2-27c2-4463-a06a-357408bb2082", "Analog Flanger", "flanger"},
     {"bc6a9f33-ac11-41f8-973d-0327d4f3e018", "Chorus", "chorus"},
     {"2a9ef349-fb29-4e66-99a9-cc66d10192cc", "Chorus-1", "chorus"},
-    {"8a878202-9126-4d20-8e73-374e178312f4", "Electric Flanger", "rack.flanger"},
-    {"7ccf016f-e540-4e46-a124-8f19ce5ab2b1", "Flanger", "rack.flanger"},
-    {"4e4d82f9-224a-4ffb-9994-97ef8285c315", "Metal Flanger", "rack.flanger"},
-    {"50378f09-a919-4dee-9bbe-c242403a52a2", "Opto Tremolo", "rack.autopan"},
-    {"187eb9ab-7ae6-4797-954b-079de09e26bb", "Tremolo", "rack.autopan"},
-    {"a4ed5e25-707d-40ef-9846-64eeb820aeea", "Phaze Nine", "rack.phaser"},
-    {"cc424097-15e5-47d3-abb9-3925073ac22b", "Phazer10", "rack.phaser"},
-    {"0ef53d8f-2dd5-4acd-95f8-e8652ae31240", "Small Phazer", "rack.phaser"},
-    {"6178531f-d021-43c0-8922-858ffa085746", "Phaser", "rack.phaser"},
-    {"92605dfc-4716-49ef-944f-fd8c86d76bb2", "FOX Phaser", "rack.phaser"},
-    {"a6d48956-a0e5-4d63-9c22-b5b38604d2a5", "Uni-V", "rack.phaser"},
-    {"ed2c3a06-d304-496b-b031-7725a3d27eea", "Analog Chorus", "chorus"},
+    {"8a878202-9126-4d20-8e73-374e178312f4", "Electric Flanger", "flanger"},
+    {"7ccf016f-e540-4e46-a124-8f19ce5ab2b1", "Flanger", "flanger"},
+    {"4e4d82f9-224a-4ffb-9994-97ef8285c315", "Metal Flanger", "flanger"},
+    {"50378f09-a919-4dee-9bbe-c242403a52a2", "Opto Tremolo", "tremolo"},
+    {"187eb9ab-7ae6-4797-954b-079de09e26bb", "Tremolo", "tremolo"},
+    {"a4ed5e25-707d-40ef-9846-64eeb820aeea", "Phaze Nine", "phaser"},
+    {"cc424097-15e5-47d3-abb9-3925073ac22b", "Phazer10", "phaser"},
+    {"0ef53d8f-2dd5-4acd-95f8-e8652ae31240", "Small Phazer", "phaser"},
+    {"6178531f-d021-43c0-8922-858ffa085746", "Phaser", "phaser"},
+    {"92605dfc-4716-49ef-944f-fd8c86d76bb2", "FOX Phaser", "phaser"},
+    {"a6d48956-a0e5-4d63-9c22-b5b38604d2a5", "Uni-V", "vibe"},
+    {"ed2c3a06-d304-496b-b031-7725a3d27eea", "Analog Chorus", "chorus.analog"},
     {"5f3947b1-6a09-4570-9f9c-1cc53a7fd88f", "X-Chorus", "chorus"},
     {"b1ad4a5d-1ad2-4b32-8532-945b869409e3", "Nirvana", "chorus"},
     {"96ae9a18-1c2b-48cc-843a-851adb43c091", "Shape Shifter", "rack.autopan"},
-    {"86875e91-6fbd-4198-a45c-a06119e6a967", "Seek Trem", "rack.autopan"},
+    {"86875e91-6fbd-4198-a45c-a06119e6a967", "Seek Trem", "tremolo"},
     {"b3703de8-ff21-4f1e-aa89-364eeed3cb57", "Flanger Doubler", "rack.flanger"},
     {"46f09ab5-ffd9-4c5b-8eec-681f880d4530", "Harmonator", "rack.pitch"},
-    {"994770ae-ebb4-4ca8-884e-374f88fa3db0", "Octav", "rack.pitch"},
+    {"994770ae-ebb4-4ca8-884e-374f88fa3db0", "Octav", "octaver"},
     {"e2b29e5c-33a0-41f0-9d54-dc749d371fe0", "Pitch Shifter", "rack.pitch"},
-    {"9b8e89e2-2959-41b2-90eb-dc5de12964d0", "Wharmonator", "rack.pitch"},
-    {"9afc331b-c0c3-4592-b03f-c97f8d911e34", "SVX-OCT", "rack.pitch"},
+    {"9b8e89e2-2959-41b2-90eb-dc5de12964d0", "Wharmonator", "bend"},
+    {"9afc331b-c0c3-4592-b03f-c97f8d911e34", "SVX-OCT", "octaver"},
     {"84de10c4-22cf-4e69-9c2d-b7fbc7a8cea2", "Satch Octave", "rack.pitch"},
     {"01648ef1-6369-4170-81a3-90dd20451260", "Blender", "overdrive"},
-    {"ad9d0a70-7a59-4fef-ace5-c592764e3749", "'63 Reverb", "reverb"},
-    {"71fe6e6d-5879-42a7-9a31-6093ecee2a1c", "Acoustic Sim", ""},
+    {"ad9d0a70-7a59-4fef-ace5-c592764e3749", "'63 Reverb", "spring"},
+    {"71fe6e6d-5879-42a7-9a31-6093ecee2a1c", "Acoustic Sim", "acoustic"},
     {"de12969a-31cc-4985-b4cf-289d2970823d", "Volume", "volume"},
-    {"66410529-1158-4d6e-a33a-474541a64571", "Step Slicer", ""},
-    {"ca453f6e-7af5-4e90-90df-ff954b17ecc2", "Swell", ""},
+    {"66410529-1158-4d6e-a33a-474541a64571", "Step Slicer", "rack.gater"},
+    {"ca453f6e-7af5-4e90-90df-ff954b17ecc2", "Swell", "swell"},
     {"7b1dc197-a4ac-41cc-8b1e-d8ed4102f432", "SVX Volume", "volume"},
     {"01776ae8-8442-4633-b5f7-6bfdaf423ccb", "Fender Volume", "volume"},
-    {"6db46983-d9ff-4ebf-a1eb-d59789bdd501", "X-VIBE", ""},
+    {"6db46983-d9ff-4ebf-a1eb-d59789bdd501", "X-VIBE", "vibe"},
     {"b0b9f092-704a-4232-bac4-c13b4cda902a", "X-DRIVE", "overdrive"},
     {"3889d7a5-4131-4c1d-b94e-6d37dcedefc4", "X-SPACE", "rack.hall"},
     {"063668e9-2af7-4a21-a554-abb1ff51a913", "X-TIME", "delay"},
@@ -163,7 +163,7 @@ const UnitMap kUnits[] = {
     {"1520c0ae-a27f-4b36-a73f-942f9cd3e262", "Shimmer Reverb", "rack.shimmer"},
     {"59ab0817-b168-4bdc-b837-e3cba1efb2dd", "Digital Reverb", "rack.hall"},
     {"ae881acd-227c-418e-a0b4-8463ef2b6461", "Model 670", "rack.varimu"},
-    {"205ef910-f937-4d2b-a02f-a8483a3339a4", "Saturator-X", "rack.tape"},
+    {"205ef910-f937-4d2b-a02f-a8483a3339a4", "Saturator-X", "rack.saturator"},
     {"5550afaf-263b-458b-98ef-4db90bb2f219", "Vintage EQ1-A", "rack.programeq"},
     {"719106ad-5c84-4f94-a9db-eb3264281314", "White 2A", "rack.opto"},
     {"aecfbde7-4f23-44ca-9f58-b0a110f0ea7a", "Black 76", "rack.fet"},
@@ -173,28 +173,28 @@ const UnitMap kUnits[] = {
     {"d0211742-18e6-4fdb-9efa-3d72e4ae515b", "Tube Compressor", "rack.varimu"},
     {"9f1147a6-302f-48f3-a5bc-26cc5d399a8b", "Parametric EQ 3", "rack.parametric"},
     {"845b672b-255f-4edf-9e67-68b607dcf63a", "Pitch Shifter", "rack.pitch"},
-    {"4b91de5f-73c6-46d2-957b-6b9451abf050", "Step Slicer", ""},
+    {"4b91de5f-73c6-46d2-957b-6b9451abf050", "Step Slicer", "rack.gater"},
     {"e2e5495c-5ac3-405f-9fdd-b73670d413c0", "Rezo", "rack.filter"},
     {"647b8569-e3b4-48c3-b8a1-37c5f920e3f6", "Harmonator", "rack.pitch"},
-    {"02df7fb2-5418-46f2-8c80-7283a3871551", "AM Modulator", ""},
+    {"02df7fb2-5418-46f2-8c80-7283a3871551", "AM Modulator", "rack.modulator"},
     {"db51c05e-fc56-4347-81c4-be74dd9ec22e", "AutoPan", "rack.autopan"},
-    {"a7e2c155-6af8-40d5-8914-8446c46790b2", "Filter Formant", "rack.filter"},
+    {"a7e2c155-6af8-40d5-8914-8446c46790b2", "Filter Formant", "rack.formant"},
     {"96ee1a4f-4090-4870-bd1a-1c3d908c3e63", "Filter Phaser", "rack.phaser"},
-    {"91caea60-f052-477a-b0d7-8b5520050813", "FM Modulator", ""},
-    {"95c36693-f913-4fc5-b60f-6b1732103cee", "Tape Cassette", "rack.tape"},
+    {"91caea60-f052-477a-b0d7-8b5520050813", "FM Modulator", "rack.modulator"},
+    {"95c36693-f913-4fc5-b60f-6b1732103cee", "Tape Cassette", "rack.cassette"},
     {"ec1212e3-d949-4d91-a1dd-4bb6803f8432", "EQ PG", "rack.graphic10"},
     {"7511f3f3-cac1-476f-a1da-089556f62f58", "Parametric EQ", "rack.parametric"},
     {"fa35cf20-ec32-4482-963c-87b5534a3e08", "Filter-C", "rack.filter"},
     {"f58b7298-6321-4cd9-814d-42116a056352", "Filter-M", "rack.filter"},
     {"198e9bca-4466-4bc5-be66-dfbca98c8db0", "Filter-O", "rack.filter"},
     {"1877f1c9-002a-4c05-9433-31f05c864430", "Filter-R", "rack.filter"},
-    {"179cdb9f-d2bf-4ee4-9172-94f2dc57a724", "EQ-81", "rack.parametric"},
+    {"179cdb9f-d2bf-4ee4-9172-94f2dc57a724", "EQ-81", "rack.console"},
     {"02643125-de84-4c94-b214-4d300652332b", "Analog Chorus", "rack.ensemble"},
     {"1edbb450-d048-11dc-95ff-0800200c9a66", "Digital Chorus", "rack.ensemble"},
     {"c11388bb-6326-4766-a440-ea9fa3f82425", "Digital Flanger", "rack.flanger"},
-    {"1e27e673-20fe-474e-a438-d85a9bc566b4", "Swell", ""},
-    {"fb5d2469-05f6-4a44-9576-41ae232c9385", "Step Filter", "rack.filter"},
-    {"b592ab1d-0de9-4814-8d7c-9d96ffe558db", "Oil Can Delay", "delay"},
+    {"1e27e673-20fe-474e-a438-d85a9bc566b4", "Swell", "swell"},
+    {"fb5d2469-05f6-4a44-9576-41ae232c9385", "Step Filter", "rack.stepfilter"},
+    {"b592ab1d-0de9-4814-8d7c-9d96ffe558db", "Oil Can Delay", "echo.oil"},
 };
 
 const AmpMap kAmps[] = {
@@ -312,33 +312,43 @@ const UnitMap* findUnit(const std::string& guid)
     return nullptr;
 }
 
-// Which of OpenRig's five amps a model is nearest to, from its name. Empty
+// Which of OpenRig's amps a model is nearest to, from its name. Empty
 // if the name says nothing.
 std::string ampCharacter(const std::string& model)
 {
     const auto name = lower(model);
-    const auto has = [&](std::initializer_list<const char*> words) {
+    const auto has = [&](const std::vector<const char*>& words) {
         return std::any_of(words.begin(), words.end(),
                            [&](const char* w) { return name.find(w) != std::string::npos; });
     };
-    if (has({"bassman300", "ampeg", "svt", "svx", "b15", "ba500", "v4b", "360bass", "sunn", "b750", "solidstatebass",
-             "ad200", "combo150mb", "newyork"}))
-        return "amp.deepwell";
-    if (has({"clean"}))
-        return "amp.clearwater";
-    if (has({"rectifier", "5150", "engl", "metal", "diezel", "vhandcraft", "darrell", "dime", "triplecrown", "carvin",
-             "archon", "silverplate", "moderntube", "thunderverb", "rockerverb"}))
-        return "amp.ironclad";
-    if (has({"soldano", "slo100", "mark", "americanlead", "friedman", "jvm", "afd", "slash", "jubilee", "britsilver",
-             "jcm900", "ecstasy", "german34", "rockman", "jetcity", "supersonic"}))
-        return "amp.redline";
-    if (has({"jcm800", "marshall", "jtm",    "jmp",  "brit",       "vox",   "ac30",        "copper", "tb30",
-             "orange", "or120",    "or50",   "ad30", "terror",     "hiamp", "redpig",      "major",  "deacy",
-             "drz",    "maz",      "zwreck", "thd",  "silvertone", "ta30",  "vintagecombo"}))
-        return "amp.amberline";
-    if (has({"fender", "twin", "deluxe", "champ", "princeton", "bassman", "bandmaster", "showman", "vibro", "tweed",
-             "jazz", "roland", "superreverb", "leslie", "vintageb", "flexi"}))
-        return "amp.clearwater";
+    // First match wins, so the particular comes before the general.
+    static const std::pair<const char*, std::vector<const char*>> kinds[] = {
+        {"amp.undertow", {"b15"}},
+        {"amp.groundswell", {"svtclassic", "svtvr", "v4b", "sunn", "ad200"}},
+        {"amp.longwave", {"bassman300", "ba500", "svt4pro", "360bass", "b750", "newyork", "solidstatebass"}},
+        {"amp.deepwell", {"ampeg", "svt", "svx", "combo150mb"}},
+        {"amp.glasswing", {"jazz", "roland"}},
+        {"amp.clearwater", {"clean"}},
+        {"amp.blackthorn", {"rectifier"}},
+        {"amp.evensong", {"triplecrown", "supersonic", "carvin", "rockerverb"}},
+        {"amp.sawtooth", {"engl", "metal", "diezel", "vhandcraft", "darrell", "dime"}},
+        {"amp.ironclad", {"5150", "archon", "silverplate", "moderntube", "thunderverb"}},
+        {"amp.stormglass", {"soldano", "slo100", "mark", "americanlead", "rockman"}},
+        {"amp.nightjar", {"jvm", "afd", "slash", "jcm900", "jetcity"}},
+        {"amp.redline", {"friedman", "jubilee", "britsilver", "ecstasy", "german34"}},
+        {"amp.chimewood", {"vox", "ac30", "copper", "tb30", "ta30", "drz", "maz", "zwreck"}},
+        {"amp.foxglove", {"hiamp"}},
+        {"amp.rustwater", {"orange", "or120", "or50", "ad30", "terror"}},
+        {"amp.littleember", {"deacy", "champ", "projunior", "silvertone"}},
+        {"amp.amberline", {"jcm800", "marshall", "jtm", "jmp", "brit", "redpig", "major", "thd", "vintagecombo"}},
+        {"amp.silverbell", {"twin", "showman"}},
+        {"amp.bramble", {"tweed", "deluxe57", "57custom", "bassman", "bandmaster"}},
+        {"amp.hearthlight", {"princeton", "custompro", "vibroking"}},
+        {"amp.clearwater", {"fender", "deluxe", "vibro", "superreverb", "leslie", "vintageb", "flexi"}},
+    };
+    for (const auto& [type, words] : kinds)
+        if (has(words))
+            return type;
     return {};
 }
 
@@ -441,7 +451,8 @@ const std::vector<Carry>& carriesFor(const std::string& type)
         {"rack.opto", {{"peakReduction", {"PealReduction", "PeakReduction"}, As::Unit, "719106ad"}}},
     };
     static const std::vector<Carry> none;
-    const auto it = byType.find(type);
+    // Every drive pedal here has the overdrive's Drive and Tone.
+    const auto it = byType.find(gear::isDrivePedal(type) ? "overdrive" : type);
     return it == byType.end() ? none : it->second;
 }
 
@@ -456,20 +467,9 @@ struct Unit
     const juce::XmlElement* slot = nullptr;
 };
 
-std::string gearName(const std::string& type)
+std::string listed(const std::vector<std::string>& names)
 {
-    const auto* info = gear::Registry::instance().find(type);
-    return info == nullptr ? type : info->name;
-}
-
-std::string joined(const std::vector<std::string>& names)
-{
-    if (names.size() > 6)
-        return std::to_string(names.size()) + " settings";
-    std::string out;
-    for (std::size_t i = 0; i < names.size(); ++i)
-        out += (i == 0 ? "" : ", ") + names[i];
-    return out;
+    return names.size() > 6 ? std::to_string(names.size()) + " settings" : joined(names);
 }
 
 double gainToDb(double gain) { return gain > 1.0e-6 ? 20.0 * std::log10(gain) : -120.0; }
@@ -892,8 +892,6 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
             };
             if (u.map == nullptr)
                 skipped("OpenRig doesn't know this model yet (id " + u.guid.substr(0, 8) + ")");
-            else if (u.map->type[0] == '\0')
-                skipped("OpenRig has nothing like it");
             else if (capacity.find(zone) == capacity.end())
                 skipped("OpenRig has no place for it in this layout");
             else if (!hasRoom(zone))
@@ -906,7 +904,7 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                 add(zone, makeBlock(u, u.map->type, carried, synced, dropped));
                 std::string text =
                     where + "became OpenRig's " + gearName(u.map->type) +
-                    (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried));
+                    (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + listed(carried));
                 std::vector<std::string> missed;
                 if (synced)
                 {
@@ -951,7 +949,7 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                  label(p) +
                      (amp.known ? "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp"
                                 : "OpenRig doesn't know this amp, so " + gearName(ampType) + " stands in for it") +
-                     (amp.carried.empty() ? ", at its default settings" : "; carried over: " + joined(amp.carried)) +
+                     (amp.carried.empty() ? ", at its default settings" : "; carried over: " + listed(amp.carried)) +
                      (on ? "" : " (off, as in the file)")});
             report.lines.back()
                 .on(label(p), !on)

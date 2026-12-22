@@ -66,5 +66,5 @@ function Stompbox({ node, selected, onSelect, onMenu }: UnitProps) {
 }
 
 export function Pedal(props: UnitProps) {
-  return props.node.type === 'wah' || props.node.type === 'volume' ? <TreadlePedal {...props} /> : <Stompbox {...props} />;
+  return ['wah', 'volume', 'bend'].includes(props.node.type) ? <TreadlePedal {...props} /> : <Stompbox {...props} />;
 }

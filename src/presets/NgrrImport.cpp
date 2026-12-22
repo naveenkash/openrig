@@ -3,6 +3,7 @@
 #include "engine/FileRef.h"
 #include "engine/Rig.h"
 #include "gear/Registry.h"
+#include "gear/stomps/DrivePedals.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
@@ -69,31 +70,31 @@ struct GearMap
 const GearMap kGear[] = {
     // Amps, by character.
     {"twangreverb", Role::Amp, "amp.clearwater"},
-    {"jazzamp", Role::Amp, "amp.clearwater"},
+    {"jazzamp", Role::Amp, "amp.glasswing"},
     {"reverbdelight", Role::Amp, "amp.clearwater"},
-    {"tweedman", Role::Amp, "amp.clearwater"},
-    {"acbox", Role::Amp, "amp.amberline"},
-    {"acboxxv", Role::Amp, "amp.amberline"},
+    {"tweedman", Role::Amp, "amp.bramble"},
+    {"acbox", Role::Amp, "amp.chimewood"},
+    {"acboxxv", Role::Amp, "amp.chimewood"},
     {"chicago", Role::Amp, "amp.amberline"},
-    {"citrus", Role::Amp, "amp.amberline"},
+    {"citrus", Role::Amp, "amp.rustwater"},
     {"coolplex", Role::Amp, "amp.amberline"},
     {"hotplex", Role::Amp, "amp.amberline"},
     {"jump", Role::Amp, "amp.amberline"},
     {"lead800", Role::Amp, "amp.amberline"},
     {"plex", Role::Amp, "amp.amberline"},
-    {"highwhite", Role::Amp, "amp.amberline"},
-    {"tweeddelight", Role::Amp, "amp.amberline"},
+    {"highwhite", Role::Amp, "amp.foxglove"},
+    {"tweeddelight", Role::Amp, "amp.hearthlight"},
     {"fireseeker", Role::Amp, "amp.amberline"},
-    {"firebreather", Role::Amp, "amp.amberline"},
-    {"hotsolo", Role::Amp, "amp.redline"},
+    {"firebreather", Role::Amp, "amp.nightjar"},
+    {"hotsolo", Role::Amp, "amp.stormglass"},
     {"van51", Role::Amp, "amp.redline"},
-    {"superfast100", Role::Amp, "amp.redline"},
-    {"gratifier", Role::Amp, "amp.ironclad"},
+    {"superfast100", Role::Amp, "amp.stormglass"},
+    {"gratifier", Role::Amp, "amp.blackthorn"},
     {"ultrasonic", Role::Amp, "amp.ironclad"},
     {"rammfire", Role::Amp, "amp.ironclad"},
     {"bassinvader", Role::Amp, "amp.deepwell"},
     {"basspro", Role::Amp, "amp.deepwell"},
-    {"bassrage", Role::Amp, "amp.deepwell"},
+    {"bassrage", Role::Amp, "amp.groundswell"},
     // Cabinets: the cab OpenRig pairs with the amp.
     {"cabinetirloader", Role::Cab, ""},
     {"controlroom", Role::Cab, ""},
@@ -117,26 +118,26 @@ const GearMap kGear[] = {
     {"cabinetsmics", Role::Cab, ""},
     {"cabpanel", Role::Cab, ""},
     // Drive.
-    {"bigfuzz", Role::Effect, "overdrive"},
+    {"bigfuzz", Role::Effect, "fuzz.wall"},
     {"bite", Role::Effect, "overdrive"},
-    {"cat", Role::Effect, "overdrive"},
-    {"chainsaw", Role::Effect, "overdrive"},
-    {"demon", Role::Effect, "overdrive"},
-    {"dirt", Role::Effect, "overdrive"},
-    {"distortion", Role::Effect, "overdrive"},
-    {"fuzz", Role::Effect, "overdrive"},
-    {"gainbooster", Role::Effect, "overdrive"},
+    {"cat", Role::Effect, "dist.grit"},
+    {"chainsaw", Role::Effect, "dist.scoop"},
+    {"demon", Role::Effect, "dist.scoop"},
+    {"dirt", Role::Effect, "drive.stack"},
+    {"distortion", Role::Effect, "dist.classic"},
+    {"fuzz", Role::Effect, "fuzz.round"},
+    {"gainbooster", Role::Effect, "boost.clean"},
     {"ivpstomp", Role::Effect, "overdrive"},
     {"kolor", Role::Effect, "overdrive"},
-    {"mezone", Role::Effect, "overdrive"},
-    {"mulhollanddrive", Role::Effect, "overdrive"},
-    {"redfuzz", Role::Effect, "overdrive"},
-    {"seattlefuzz", Role::Effect, "overdrive"},
+    {"mezone", Role::Effect, "dist.tight"},
+    {"mulhollanddrive", Role::Effect, "drive.open"},
+    {"redfuzz", Role::Effect, "fuzz.round"},
+    {"seattlefuzz", Role::Effect, "fuzz.wall"},
     {"skreamer", Role::Effect, "overdrive"},
     {"skreamerdeluxe", Role::Effect, "overdrive"},
-    {"sledgehammer", Role::Effect, "overdrive"},
+    {"sledgehammer", Role::Effect, "dist.tight"},
     {"transamp", Role::Effect, "overdrive"},
-    {"treblebooster", Role::Effect, "overdrive"},
+    {"treblebooster", Role::Effect, "boost.treble"},
     // Dynamics.
     {"noisegate", Role::Effect, "gate"},
     {"noisereduction", Role::Effect, "gate"},
@@ -168,7 +169,7 @@ const GearMap kGear[] = {
     {"filterbank", Role::Effect, "rack.filter"},
     {"doppelfilter", Role::Effect, "rack.filter"},
     {"driver", Role::Effect, "rack.filter"},
-    {"formantfilter", Role::Effect, "rack.filter"},
+    {"formantfilter", Role::Effect, "rack.formant"},
     {"peakfilter", Role::Effect, "rack.filter"},
     // Modulation and pitch.
     {"choral", Role::Effect, "rack.ensemble"},
@@ -186,7 +187,7 @@ const GearMap kGear[] = {
     {"ringmodulator", Role::Effect, "rack.ringmod"},
     {"ringmod", Role::Effect, "rack.ringmod"},
     {"harmonicsynthesizer", Role::Effect, "rack.pitch"},
-    {"oktaver", Role::Effect, "rack.pitch"},
+    {"oktaver", Role::Effect, "octaver"},
     {"pitchpedal", Role::Effect, "rack.pitch"},
     {"transposestretch", Role::Effect, "rack.pitch"},
     // Delay and reverb.
@@ -197,7 +198,7 @@ const GearMap kGear[] = {
     {"psychedelay", Role::Effect, "rack.stereodelay"},
     {"quaddelay", Role::Effect, "rack.stereodelay"},
     {"twindelay", Role::Effect, "rack.stereodelay"},
-    {"springreverb", Role::Effect, "reverb"},
+    {"springreverb", Role::Effect, "spring"},
     {"studioreverb", Role::Effect, "rack.hall"},
     {"raum", Role::Effect, "rack.hall"},
     {"rc24", Role::Effect, "rack.hall"},
@@ -285,6 +286,8 @@ const std::vector<Carry>& carriesFor(const std::string& type)
           {"mix", {"wet", "mix", "drywet"}}}},
         {"rack.tapeecho", {{"feedback", {"feedback"}}, {"wow", {"warble"}}, {"mix", {"echovolume", "mix", "drywet"}}}},
         {"reverb", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"spring", {{"mix", {"mix", "wet", "drywet"}}}},
+        {"rack.formant", {{"mix", {"mix", "drywet"}}}},
         {"rack.hall", {{"mix", {"mix", "wet", "drywet"}}}},
         {"rack.plate", {{"mix", {"mix", "wet", "drywet"}}}},
         {"rack.shimmer", {{"shimmer", {"shimmer", "ice"}}, {"mix", {"mix", "wet", "drywet"}}}},
@@ -292,7 +295,8 @@ const std::vector<Carry>& carriesFor(const std::string& type)
     static const std::vector<Carry> none;
     if (type.rfind("amp.", 0) == 0)
         return amp;
-    const auto it = byType.find(type);
+    // Every drive pedal here has the overdrive's Drive, Tone and Level.
+    const auto it = byType.find(gear::isDrivePedal(type) ? "overdrive" : type);
     return it == byType.end() ? none : it->second;
 }
 
@@ -315,12 +319,6 @@ double param(const Component& c, const char* name, double fallback)
 
 bool isCabLike(const Component& c) { return c.gear != nullptr && (c.gear->role == Role::Cab || c.asCab); }
 bool isAmp(const Component& c) { return c.gear != nullptr && c.gear->role == Role::Amp; }
-
-std::string gearName(const std::string& type)
-{
-    const auto* info = gear::Registry::instance().find(type);
-    return info == nullptr ? type : info->name;
-}
 
 // Knobs whose real value is known (github.com/IamP5/tubamp, docs/research/fx).
 // Two kinds of figure come from there, and each one below says which it is:
@@ -543,14 +541,6 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
         }
     }
     return block;
-}
-
-std::string joined(const std::vector<std::string>& names)
-{
-    std::string out;
-    for (std::size_t i = 0; i < names.size(); ++i)
-        out += (i == 0 ? "" : ", ") + names[i];
-    return out;
 }
 
 // ------------------------------------------------------- impulse responses

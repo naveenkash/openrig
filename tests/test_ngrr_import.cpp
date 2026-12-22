@@ -141,9 +141,9 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "single");
     CHECK(types(rig, "pre") == std::vector<std::string>{"gate", "overdrive"});
-    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.redline"});
+    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.stormglass"});
     CHECK(types(rig, "b0.loop") == std::vector<std::string>{"rack.parametric"});
-    CHECK(types(rig, "b0.cab") == std::vector<std::string>{"cab.vintage412"}); // Redline's own cab
+    CHECK(types(rig, "b0.cab") == std::vector<std::string>{"cab.closed112"}); // Stormglass's own cab
     CHECK(types(rig, "b0.post") == std::vector<std::string>{"rack.tapeecho"});
 
     // On and off as in the file.
@@ -203,7 +203,7 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
              component("Cat", {}) + "</component-data><component-data component-id=\"2\">" + component("Lead 800", {}) +
              "</component-data></component-container></component>" + component("Raum", {})),
         scratch.dir, boxed, error));
-    CHECK(types(boxed.rig, "pre") == std::vector<std::string>{"overdrive", "overdrive"});
+    CHECK(types(boxed.rig, "pre") == std::vector<std::string>{"overdrive", "dist.grit"});
     CHECK(types(boxed.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
     CHECK(types(boxed.rig, "b0.loop") == std::vector<std::string>{"rack.hall"});
     presets::ImportedPreset banded;

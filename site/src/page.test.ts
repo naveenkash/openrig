@@ -6,11 +6,16 @@ import { render } from './prerender';
 
 const html = render();
 
-test("the gear on the page matches the app's catalog", () => {
-  const shown = catalog
-    .filter((g) => ['amp', 'cab', 'stomp', 'rack'].includes(g.category))
-    .map(({ type, category, name, description }) => ({ type, category, name, description }));
-  expect(gear.map(({ type, category, name, description }) => ({ type, category, name, description }))).toEqual(shown);
+// The page shows what is in the version people can download. Gear added to
+// the app since then joins it with the next release.
+test("the gear on the page is in the app's catalog, by the same name", () => {
+  const facts = ({ type, category, name, description }: { type: string; category: string; name: string; description: string }) => ({
+    type,
+    category,
+    name,
+    description,
+  });
+  expect(catalog.map(facts)).toEqual(expect.arrayContaining(gear.map(facts)));
 });
 
 test('the numbers in the text are the numbers of things', () => {

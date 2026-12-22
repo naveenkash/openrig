@@ -5,6 +5,9 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <set>
+#include <tuple>
+
 #include <array>
 #include <complex>
 #include <numbers>
@@ -352,11 +355,19 @@ TEST_CASE("Built-in cabs load in the processor and rebuild when the mic moves", 
 
 // Found by importing a preset with Bass at 0: the tone stack's fitted filter
 // was unstable there and the amp put out nothing at all.
-TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tonestack]")
+TEST_CASE("Every amp's tone stack is stable over the whole range of its knobs", "[amps][tonestack]")
 {
     // The filter itself, over the whole range of the three pots and the
-    // sample rates the amps run it at: an impulse dies away.
+    // sample rates the amps run it at: an impulse dies away. Amps that share
+    // a stack are the same filter, so each stack is measured once.
+    const auto parts = [](const dsp::ToneStack::Components& c) {
+        return std::tuple(c.R1, c.R2, c.R3, c.R4, c.C1, c.C2, c.C3);
+    };
+    std::set<std::tuple<double, double, double, double, double, double, double>> measured;
     for (const auto& model : gear::ampModels())
+    {
+        if (!measured.insert(parts(model.stack)).second)
+            continue;
         for (const double rate : {44100.0, 88200.0, 96000.0, 192000.0, 384000.0, 768000.0})
             for (int li = 0; li <= 40; ++li)
                 for (int mi = 0; mi <= 10; ++mi)
@@ -374,8 +385,12 @@ TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tone
                                  << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0 << ", treble "
                                  << ti / 10.0 << ": the impulse response doesn't decay (" << tail << ")");
                     }
-    SUCCEED();
+    }
+    CHECK(measured.size() >= 4);
+}
 
+TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tonestack]")
+{
     // The amp as a player meets it: a note in, with each combination of the
     // three knobs fully down or fully up, comes out finite and audible.
     for (const auto& model : gear::ampModels())

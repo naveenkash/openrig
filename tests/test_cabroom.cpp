@@ -117,8 +117,7 @@ TEST_CASE("Speakers and mics shape the cab's response", "[cabroom]")
                                  dsp::cabMagnitudeDb(dsp::withSpeaker(cab, static_cast<int>(b)), mic, f));
             CHECK(diff > 10.0);
         }
-    // Six mics, and turning one 45 degrees softens its top.
-    REQUIRE(dsp::micNames().size() == 6);
+    // Turning a mic 45 degrees softens its top.
     auto angled = mic;
     angled.angled = true;
     CHECK(dsp::cabMagnitudeDb(cab, angled, 5000.0) < dsp::cabMagnitudeDb(cab, mic, 5000.0) - 2.0);
@@ -350,7 +349,7 @@ TEST_CASE("Every mic, speaker and room on the lists gives the cab a sound of its
             }
     };
 
-    SECTION("the six mics")
+    SECTION("the mics")
     {
         std::vector<juce::AudioBuffer<float>> irs;
         for (std::size_t m = 0; m < dsp::micNames().size(); ++m)
@@ -359,7 +358,7 @@ TEST_CASE("Every mic, speaker and room on the lists gives the cab a sound of its
             setup.mics[0].placement.mic = static_cast<dsp::Mic>(m);
             irs.push_back(gear::buildCabRoom(setup, cache));
         }
-        REQUIRE(irs.size() == 6);
+        REQUIRE(irs.size() == static_cast<std::size_t>(dsp::Mic::Count));
         allDiffer(irs);
     }
     SECTION("the speakers, the cab's own among them")

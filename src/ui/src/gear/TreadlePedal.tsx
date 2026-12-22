@@ -32,7 +32,7 @@ function SlideSwitch({ stops, at, onPick, label }: { stops: string[]; at: number
   );
 }
 
-// The rocker of a wah or volume pedal, seen from above: drag it toe-down for
+// The rocker, seen from above: drag it toe-down for
 // more, heel-down for less. It tips as it moves.
 function Treadle({ param, onChange }: { param: ParamInfo; onChange: (v: number) => void }) {
   const drag = useRef<{ y: number; n: number } | null>(null);
@@ -90,7 +90,7 @@ function Treadle({ param, onChange }: { param: ParamInfo; onChange: (v: number) 
   );
 }
 
-// A wah or a volume pedal: a cast rocker pedal seen from above, its lead in
+// A wah, a volume pedal or a pitch bend: a cast rocker pedal seen from above, its lead in
 // on the right and out on the left. The toe plate has the lamp, the slide
 // switch and the trimmers; the rubber treadle is the control.
 export function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
@@ -102,7 +102,8 @@ export function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
   const mode = p('mode');
   const taper = p('taper');
   const auto = !!mode && mode.value >= 0.5;
-  const trims = (wah ? ['sensitivity', 'resonance', 'level'] : ['minLevel']).map(p).filter((x): x is ParamInfo => !!x);
+  // The knobs on the toe plate: every dial but the one under the foot.
+  const trims = node.params.filter((x) => x !== rocker && (x.kind === 'continuous' || (x.choices?.length ?? 0) > 4));
   return (
     <div className={`pedal-rocker${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>
       {(['in', 'out'] as const).map((side) => (
@@ -129,7 +130,7 @@ export function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
                 }}
               />
             ) : (
-              <SlideSwitch label="Volume pedal" stops={['On', 'Off']} at={node.bypass ? 1 : 0} onPick={(i) => rig.setBypass(node.id, i === 1)} />
+              <SlideSwitch label={node.name} stops={['On', 'Off']} at={node.bypass ? 1 : 0} onPick={(i) => rig.setBypass(node.id, i === 1)} />
             )}
           </div>
           <div className="pedal-rocker__trims">

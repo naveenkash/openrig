@@ -1,4 +1,6 @@
 #include "dsp/Util.h"
+#include "gear/racks/RackSynth.h"
+#include "gear/racks/RackTone.h"
 #include "gear/racks/Racks.h"
 
 #include <cmath>
@@ -13,15 +15,16 @@ using Type = dsp::Biquad::Type;
 const std::vector<const char*>& rackTypes()
 {
     static const std::vector<const char*> types{
-        FetCompressor::typeName, OptoLeveler::typeName,     TubeCompressor::typeName, BusLimiter::typeName,
-        ParametricEq::typeName,  GraphicEq10::typeName,     ProgramEq::typeName,      MultiFilter::typeName,
-        Phaser::typeName,        Flanger::typeName,         Ensemble::typeName,       Rotary::typeName,
-        AutoPan::typeName,       RingModulator::typeName,   StereoDelay::typeName,    TapeEcho::typeName,
-        PlateReverb::typeName,   HallReverb::typeName,      RoomReverb::typeName,     ShimmerReverb::typeName,
-        ReverseReverb::typeName, PitchShift::typeName,      TapeSaturator::typeName,  StereoEnhancer::typeName,
-        BitCrusher::typeName,    TransientShaper::typeName, RhythmGate::typeName,     NoiseFloor::typeName,
-        Resonator::typeName,     GrainDelay::typeName,      GrainScrub::typeName,     Slicer::typeName,
-        Stutter::typeName};
+        FetCompressor::typeName,  OptoLeveler::typeName,     TubeCompressor::typeName, BusLimiter::typeName,
+        ParametricEq::typeName,   GraphicEq10::typeName,     ProgramEq::typeName,      MultiFilter::typeName,
+        Phaser::typeName,         Flanger::typeName,         Ensemble::typeName,       Rotary::typeName,
+        AutoPan::typeName,        RingModulator::typeName,   StereoDelay::typeName,    TapeEcho::typeName,
+        PlateReverb::typeName,    HallReverb::typeName,      RoomReverb::typeName,     ShimmerReverb::typeName,
+        ReverseReverb::typeName,  PitchShift::typeName,      TapeSaturator::typeName,  StereoEnhancer::typeName,
+        BitCrusher::typeName,     TransientShaper::typeName, RhythmGate::typeName,     NoiseFloor::typeName,
+        Resonator::typeName,      GrainDelay::typeName,      GrainScrub::typeName,     Slicer::typeName,
+        Stutter::typeName,        ConsoleEq::typeName,       StepFilter::typeName,     FormantFilter::typeName,
+        AudioModulator::typeName, Saturator::typeName,       CassetteDeck::typeName};
     return types;
 }
 

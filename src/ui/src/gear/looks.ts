@@ -25,8 +25,7 @@ export interface Look {
   sliders?: boolean; // a graphic EQ: sliders on their sides instead of knobs
 }
 
-const byType: Record<string, Partial<Look>> = {
-  // Amps
+const ampLooks: Record<string, Partial<Look>> = {
   'amp.clearwater': {
     body: '#1b1b1d',
     panel: 'silver',
@@ -41,6 +40,58 @@ const byType: Record<string, Partial<Look>> = {
   'amp.redline': { body: '#19191a', panel: 'red', piping: '#d6d6d6', grille: '#2c2c2e', knob: 'chrome', accent: '#ff4b3e', ink: '#fff4f0', logo: 'block' },
   'amp.ironclad': { body: '#2a2c30', panel: 'black', piping: '#8a8f96', grille: '#19191b', knob: 'chrome', accent: '#ff2b2b', ink: '#e8e8e8', logo: 'stencil' },
   'amp.deepwell': { body: '#1e2a37', panel: 'silver', piping: '#dfe4ea', grille: '#5b6570', knob: 'pedal', accent: '#4fc3f7', ink: '#141820', logo: 'block' },
+  'amp.silverbell': {
+    body: '#2b2d31',
+    panel: 'silver',
+    piping: '#dfe3e8',
+    grille: '#5f666e',
+    knob: 'cream',
+    accent: '#6fc3ff',
+    ink: '#15181d',
+    logo: 'script',
+  },
+  'amp.glasswing': { body: '#3c4650', panel: 'silver', piping: '#c5ccd4', grille: '#2b3036', knob: 'chrome', accent: '#8ff0e8', ink: '#12161a', logo: 'block' },
+  'amp.hearthlight': { body: '#c39a5a', panel: 'gold', piping: '#7a4a22', grille: '#7a5a38', knob: 'amp', accent: '#ffb347', ink: '#2a1c0c', logo: 'script' },
+  'amp.chimewood': { body: '#1d2a24', panel: 'gold', piping: '#d8b56a', grille: '#6e5337', knob: 'cream', accent: '#ffdf8a', ink: '#1e160a', logo: 'script' },
+  'amp.bramble': { body: '#c8a566', panel: 'silver', piping: '#6a4425', grille: '#8f6b43', knob: 'chrome', accent: '#ff8a3c', ink: '#20180d', logo: 'script' },
+  'amp.foxglove': { body: '#18181a', panel: 'gold', piping: '#f0e6cc', grille: '#8f866e', knob: 'amp', accent: '#ff7a3c', ink: '#1c140a', logo: 'script' },
+  'amp.rustwater': { body: '#8a3d1c', panel: 'black', piping: '#e0c9a0', grille: '#3a2c22', knob: 'cream', accent: '#ffb84d', ink: '#f6e7cc', logo: 'stencil' },
+  'amp.littleember': { body: '#6d1f1f', panel: 'black', piping: '#d9b38c', grille: '#4a3a2e', knob: 'amp', accent: '#ff5a3c', ink: '#f3e2cf', logo: 'script' },
+  'amp.nightjar': { body: '#141a24', panel: 'black', piping: '#9fb0c4', grille: '#20262e', knob: 'chrome', accent: '#5fa8ff', ink: '#e6eefa', logo: 'block' },
+  'amp.stormglass': { body: '#2d3a33', panel: 'gold', piping: '#c9d6cc', grille: '#39423c', knob: 'cream', accent: '#7ee0a6', ink: '#1a1a10', logo: 'script' },
+  'amp.blackthorn': {
+    body: '#0f0f10',
+    panel: 'silver',
+    piping: '#6f747b',
+    grille: '#141415',
+    knob: 'chrome',
+    accent: '#ff4b3e',
+    ink: '#101113',
+    logo: 'stencil',
+  },
+  'amp.sawtooth': {
+    body: '#23262b',
+    panel: 'silver',
+    piping: '#ffcf4a',
+    grille: '#17191c',
+    knob: 'chrome',
+    accent: '#ffcf4a',
+    ink: '#121316',
+    logo: 'stencil',
+  },
+  'amp.evensong': { body: '#4a2f1c', panel: 'black', piping: '#d8b88a', grille: '#2c221a', knob: 'amp', accent: '#ffd98a', ink: '#f2e6d2', logo: 'script' },
+  'amp.undertow': { body: '#23303a', panel: 'silver', piping: '#aeb8c1', grille: '#55606a', knob: 'cream', accent: '#9fd8ff', ink: '#14191e', logo: 'script' },
+  'amp.groundswell': {
+    body: '#17191c',
+    panel: 'silver',
+    piping: '#c9ced5',
+    grille: '#3b4048',
+    knob: 'chrome',
+    accent: '#5fb0ff',
+    ink: '#111419',
+    logo: 'block',
+  },
+  'amp.longwave': { body: '#30343a', panel: 'black', piping: '#6fd0c8', grille: '#1e2125', knob: 'pedal', accent: '#4fe0c4', ink: '#e4f6f3', logo: 'block' },
   nam: {
     shape: 'amp',
     body: '#17191d',
@@ -52,15 +103,35 @@ const byType: Record<string, Partial<Look>> = {
     knob: 'chrome',
     logo: 'block',
   },
-  // Cabinets
+};
+
+const cabLooks: Record<string, Partial<Look>> = {
   'cab.open112': { body: '#1b1b1d', grille: '#70757c', piping: '#c9ccd1', accent: '#8fd0ff', logo: 'script' },
   'cab.studio212': { body: '#222224', grille: '#2c2c2e', piping: '#bfbfbf', accent: '#d0d0d0', logo: 'block' },
   'cab.vintage412': { body: '#5b3b22', grille: '#b49d74', piping: '#efe3c6', accent: '#f2c14e', logo: 'script' },
   'cab.modern412': { body: '#2a2c30', grille: '#19191b', piping: '#8a8f96', accent: '#ff2b2b', logo: 'stencil' },
   'cab.bass410': { body: '#1e2a37', grille: '#5b6570', piping: '#dfe4ea', accent: '#4fc3f7', logo: 'block' },
   'cab.bass115': { body: '#1e2a37', grille: '#47505a', piping: '#dfe4ea', accent: '#4fc3f7', logo: 'block' },
+  'cab.closed112': { body: '#26282c', grille: '#33363b', piping: '#9aa0a8', accent: '#8fd0ff', logo: 'block' },
+  'cab.mini106': { body: '#8c2f2a', grille: '#c9b48a', piping: '#f0e2c0', accent: '#ffd98a', logo: 'script' },
+  'cab.practice108': { body: '#6d1f1f', grille: '#4a3a2e', piping: '#d9b38c', accent: '#ff5a3c', logo: 'script' },
+  'cab.combo110': { body: '#c39a5a', grille: '#7a5a38', piping: '#7a4a22', accent: '#ffb347', logo: 'script' },
+  'cab.open212': { body: '#2b2d31', grille: '#8d949c', piping: '#dfe3e8', accent: '#6fc3ff', logo: 'script' },
+  'cab.chime212': { body: '#1d2a24', grille: '#6e5337', piping: '#d8b56a', accent: '#ffdf8a', logo: 'script' },
+  'cab.open210': { body: '#3a4a3f', grille: '#b8b094', piping: '#e6dfc4', accent: '#a8e0b0', logo: 'script' },
+  'cab.open310': { body: '#7a5230', grille: '#a58b62', piping: '#f0ddb4', accent: '#ffc46b', logo: 'script' },
+  'cab.open410': { body: '#c8a566', grille: '#8f6b43', piping: '#6a4425', accent: '#ff8a3c', logo: 'script' },
+  'cab.slant412': { body: '#8a3d1c', grille: '#3a2c22', piping: '#e0c9a0', accent: '#ffb84d', logo: 'stencil' },
+  'cab.oversize412': { body: '#0f0f10', grille: '#1a1a1c', piping: '#6f747b', accent: '#ff4b3e', logo: 'stencil' },
+  'cab.open115': { body: '#2f2a26', grille: '#8b8272', piping: '#d9cdb4', accent: '#ffcf8a', logo: 'script' },
+  'cab.bass810': { body: '#17191c', grille: '#3b4048', piping: '#c9ced5', accent: '#5fb0ff', logo: 'block' },
+  'cab.bass212': { body: '#30343a', grille: '#1e2125', piping: '#6fd0c8', accent: '#4fe0c4', logo: 'block' },
+  'cab.bass215': { body: '#23303a', grille: '#7d868e', piping: '#aeb8c1', accent: '#9fd8ff', logo: 'script' },
+  'cab.bass118': { body: '#1b1f24', grille: '#2a2f35', piping: '#8d97a3', accent: '#7fa8ff', logo: 'block' },
   ircab: { shape: 'cab', body: '#24211e', grille: '#3b352c', piping: '#c9a227', accent: '#c9a227', logo: 'block' },
-  // Core stomps (M3)
+};
+
+const stompLooks: Record<string, Partial<Look>> = {
   gate: { body: '#3b3f46', ink: '#e9edf2', accent: '#43d17a', knob: 'pedal', finish: 'metal', logo: 'stencil', trim: 'pinstripe' },
   compressor: { body: '#1f63a8', ink: '#f2f6fb', accent: '#ff5b4f', knob: 'chrome', finish: 'gloss', logo: 'block', trim: 'band' },
   overdrive: { body: '#d9a92f', ink: '#1f1a0e', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'pinstripe' },
@@ -70,7 +141,39 @@ const byType: Record<string, Partial<Look>> = {
   delay: { body: '#6c47c4', ink: '#f4efff', accent: '#ff3b30', knob: 'chrome', finish: 'sparkle', logo: 'script', trim: 'band' },
   reverb: { body: '#1d3557', ink: '#e8f1ff', accent: '#8fd3ff', knob: 'chrome', finish: 'metal', logo: 'script', trim: 'pinstripe' },
   volume: { body: '#45484e', ink: '#f0f0f0', accent: '#9ccc65', knob: 'pedal', finish: 'metal' },
-  // Studio racks (M9)
+  'boost.clean': { body: '#e9e4d8', ink: '#22201b', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'script', trim: 'pinstripe' },
+  'boost.treble': { body: '#8f1f24', ink: '#ffe9d6', accent: '#ffd24d', knob: 'cream', finish: 'gloss', logo: 'script', trim: 'band' },
+  'drive.open': { body: '#4d7f5b', ink: '#f2f7ea', accent: '#ff3b30', knob: 'cream', finish: 'matte', logo: 'script', trim: 'pinstripe' },
+  'drive.stack': { body: '#1a1a1c', ink: '#e8c877', accent: '#ff3b30', knob: 'amp', finish: 'matte', logo: 'block', trim: 'band' },
+  'drive.gold': { body: '#c39a3c', ink: '#2a1e08', accent: '#ff3b30', knob: 'cream', finish: 'sparkle', logo: 'script', trim: 'band' },
+  'dist.classic': { body: '#e2622b', ink: '#1f0f07', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'band' },
+  'dist.grit': { body: '#2f3338', ink: '#e6eaee', accent: '#ff3b30', knob: 'pedal', finish: 'matte', logo: 'stencil', trim: 'pinstripe' },
+  'dist.scoop': { body: '#2a1238', ink: '#e9d7ff', accent: '#c77dff', knob: 'chrome', finish: 'metal', logo: 'stencil', trim: 'band' },
+  'dist.tight': { body: '#101418', ink: '#9fe870', accent: '#9fe870', knob: 'chrome', finish: 'matte', logo: 'stencil', trim: 'pinstripe' },
+  'dist.bass': { body: '#1f4d46', ink: '#e4faf4', accent: '#ffb347', knob: 'pedal', finish: 'metal', logo: 'block', trim: 'band' },
+  'fuzz.round': { body: '#a83a5b', ink: '#fff0e6', accent: '#ffd24d', knob: 'amp', finish: 'sparkle', logo: 'script', trim: 'pinstripe' },
+  'fuzz.wall': { body: '#c9ccd1', ink: '#a3261f', accent: '#ff3b30', knob: 'pedal', finish: 'metal', logo: 'block', trim: 'pinstripe' },
+  'fuzz.torn': { body: '#6e6a2c', ink: '#f7f2c8', accent: '#ff3b30', knob: 'cream', finish: 'matte', logo: 'stencil', trim: 'band' },
+  'fuzz.octave': { body: '#274b8f', ink: '#ffe28a', accent: '#ff3b30', knob: 'chrome', finish: 'sparkle', logo: 'script', trim: 'band' },
+  acoustic: { body: '#a86f3a', ink: '#fff3df', accent: '#9ccc65', knob: 'cream', finish: 'matte', logo: 'script', trim: 'pinstripe' },
+  envfilter: { body: '#d94f8a', ink: '#2a0a18', accent: '#ffe14d', knob: 'pedal', finish: 'sparkle', logo: 'script', trim: 'band' },
+  flanger: { body: '#4a5a78', ink: '#eaf1ff', accent: '#ff3b30', knob: 'chrome', finish: 'metal', logo: 'script', trim: 'pinstripe' },
+  'chorus.analog': { body: '#2f6fa8', ink: '#eaf6ff', accent: '#ff3b30', knob: 'cream', finish: 'matte', logo: 'script', trim: 'band' },
+  vibrato: { body: '#3aa08a', ink: '#062a22', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'script', trim: 'band' },
+  phaser: { body: '#e08a2a', ink: '#2a1606', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'script', trim: 'pinstripe' },
+  vibe: { body: '#3a2f57', ink: '#efe6ff', accent: '#ffb347', knob: 'cream', finish: 'metal', logo: 'script', trim: 'band' },
+  tremolo: { body: '#6aa84f', ink: '#10240a', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'script', trim: 'pinstripe' },
+  octaver: { body: '#7a4a2a', ink: '#ffe9cf', accent: '#ff3b30', knob: 'cream', finish: 'metal', logo: 'block', trim: 'band' },
+  harmony: { body: '#c94f4f', ink: '#fff2ea', accent: '#ffe28a', knob: 'chrome', finish: 'sparkle', logo: 'script', trim: 'pinstripe' },
+  bend: { body: '#a31f2b', ink: '#f7e6e6', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'band' },
+  'echo.analog': { body: '#8a2f4a', ink: '#ffe9ef', accent: '#ff3b30', knob: 'cream', finish: 'matte', logo: 'script', trim: 'pinstripe' },
+  'echo.reel': { body: '#4a5a3a', ink: '#f4f0d8', accent: '#ff5b4f', knob: 'cream', finish: 'matte', logo: 'script', trim: 'band' },
+  'echo.oil': { body: '#2b3a3f', ink: '#d8e8d8', accent: '#ffb347', knob: 'amp', finish: 'metal', logo: 'script', trim: 'band' },
+  spring: { body: '#2a5a6a', ink: '#e6f7fb', accent: '#ffcf4a', knob: 'cream', finish: 'matte', logo: 'script', trim: 'band' },
+  swell: { body: '#7f8fa8', ink: '#101722', accent: '#ff3b30', knob: 'chrome', finish: 'metal', logo: 'script', trim: 'pinstripe' },
+};
+
+const rackLooks: Record<string, Partial<Look>> = {
   'rack.fet': { face: 'black', body: '#151617', ink: '#e9e6df', accent: '#ff5a3c', knob: 'chrome' },
   'rack.opto': { face: 'steel', body: '#c3c7cc', ink: '#1b1d21', accent: '#ff3b30', knob: 'amp' },
   'rack.varimu': { face: 'anodised', body: '#33414e', ink: '#eef1f4', accent: '#f2c14e', knob: 'cream' },
@@ -116,7 +219,15 @@ const byType: Record<string, Partial<Look>> = {
   'rack.pitch': { face: 'glass', body: '#0c110d', ink: '#d9ffd9', accent: '#5dff8a', knob: 'rack' },
   'rack.tape': { face: 'hammertone', body: '#4a4d52', ink: '#f0ede4', accent: '#ffb000', knob: 'amp' },
   'rack.enhancer': { face: 'anodised', body: '#1f3b5c', ink: '#e7f1ff', accent: '#6fb6ff', knob: 'chrome' },
+  'rack.console': { face: 'steel', body: '#8f9aa6', ink: '#14181d', accent: '#ff6a3c', knob: 'cream' },
+  'rack.stepfilter': { face: 'black', body: '#14171a', ink: '#e4f2ea', accent: '#6be08f', knob: 'chrome' },
+  'rack.formant': { face: 'anodised', body: '#7a2f55', ink: '#ffeaf4', accent: '#ff8ac2', knob: 'cream' },
+  'rack.modulator': { face: 'anodised', body: '#2f3a78', ink: '#e8ecff', accent: '#7f9bff', knob: 'chrome' },
+  'rack.saturator': { face: 'hammertone', body: '#6b2a1e', ink: '#ffeede', accent: '#ff7a3c', knob: 'amp' },
+  'rack.cassette': { face: 'cream', body: '#d9d2bf', ink: '#26231c', accent: '#d9532c', knob: 'rack' },
 };
+
+const byType: Record<string, Partial<Look>> = { ...ampLooks, ...cabLooks, ...stompLooks, ...rackLooks };
 
 const byCategory: Record<Category, Look> = {
   stomp: { shape: 'pedal', body: '#3a7bd5', ink: '#ffffff', accent: '#ff3b30', knob: 'pedal', finish: 'gloss', logo: 'block', trim: 'pinstripe' },
@@ -145,5 +256,5 @@ export function lookFor(type: string, category: Category): Look {
 // Cone layout for a cabinet, from its status (built-in cabs report it).
 export function conesFor(status: Record<string, unknown> | undefined): number {
   const n = Number(status?.cones ?? 4);
-  return n === 1 || n === 2 || n === 4 ? n : 4;
+  return [1, 2, 3, 4, 8].includes(n) ? n : 4;
 }

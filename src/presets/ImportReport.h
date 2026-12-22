@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gear/Registry.h"
 #include "presets/Preset.h"
 
 #include <nlohmann/json.hpp>
@@ -91,6 +92,21 @@ struct ImportReport
         return j;
     }
 };
+
+// Words the reports share: a gear's name from its type, and a list of names.
+inline std::string gearName(const std::string& type)
+{
+    const auto* info = gear::Registry::instance().find(type);
+    return info == nullptr ? type : info->name;
+}
+
+inline std::string joined(const std::vector<std::string>& names)
+{
+    std::string out;
+    for (std::size_t i = 0; i < names.size(); ++i)
+        out += (i == 0 ? "" : ", ") + names[i];
+    return out;
+}
 
 struct ImportedPreset
 {

@@ -22,7 +22,6 @@ const pages: { id: Page; label: string }[] = [
   { id: 'cab', label: 'Cab' },
 ];
 
-// The look of each mic model, by index (src/dsp/CabSynth.h, Mic).
 const cabParams = ['lowCut', 'highCut', 'tilt', 'size', 'volume', 'delay'];
 
 export function CabRoom({ node }: { node: NodeInfo }) {
@@ -32,7 +31,6 @@ export function CabRoom({ node }: { node: NodeInfo }) {
   const p = (id: string) => node.params.find((x) => x.id === id);
   const v = (id: string, fallback = 0) => p(id)?.value ?? fallback;
   const set = (id: string) => (value: number) => rig.setParam(node.id, id, value);
-  const speakers = (node.status.speakers as Info[] | undefined) ?? [];
   const rooms = (node.status.rooms as Info[] | undefined) ?? [];
   const cones = Number(node.status.cones ?? 4);
   const roomOn = v('room.mute', 1) < 0.5 && v('room.level') > -59.9;
@@ -63,54 +61,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
               ))}
             </div>
           )}
-          {page === 'speakers' && (
-            <div className="cab-speakers">
-              <div className="grid grid-cols-[repeat(4,minmax(0,1fr))] gap-6 pb-10 [border-bottom:1px_solid_rgba(255,255,255,0.07)]" aria-label="Speakers">
-                {speakers.map((sp, i) => (
-                  <button
-                    key={sp.name}
-                    type="button"
-                    className={`cab-tile cab-tile--speaker${Array.from({ length: cones }, (_, c) => Math.round(v(`speaker${c + 1}`))).every((x) => x === i) ? ' is-on' : ''}`}
-                    draggable={cones > 1}
-                    title={`${sp.description ?? sp.name}. Click to fit it in ${cones > 1 ? 'every cone, or drag it onto one' : 'the cab'}.`}
-                    onDragStart={(e) => speakerDrag.start(e, i)}
-                    onDragEnd={speakerDrag.end}
-                    onClick={() => {
-                      for (let c = 1; c <= cones; c++) set(`speaker${c}`)(i);
-                    }}
-                  >
-                    <SpeakerArt index={i} />
-                    <span className="cab-tile__name">{sp.name}</span>
-                  </button>
-                ))}
-              </div>
-              {Array.from({ length: cones }, (_, i) => {
-                const param = p(`speaker${i + 1}`);
-                if (!param) return null;
-                const chosen = speakers[Math.round(param.value)];
-                return (
-                  <div key={i} className="cab-speakers__row">
-                    <span className="cab-speakers__cone">{cones > 1 ? i + 1 : '•'}</span>
-                    <div className="cab-speakers__pick">
-                      <Select param={param} label={`Speaker in cone ${i + 1}`} onChange={set(param.id)} />
-                      <span className="cab-speakers__about">{chosen?.description}</span>
-                    </div>
-                  </div>
-                );
-              })}
-              {cones > 1 && (
-                <button
-                  type="button"
-                  className={`${btnClass} is-small cab-speakers__all`}
-                  onClick={() => {
-                    for (let i = 2; i <= cones; i++) set(`speaker${i}`)(v('speaker1'));
-                  }}
-                >
-                  Fit cone 1's speaker in every cone
-                </button>
-              )}
-            </div>
-          )}
+          {page === 'speakers' && <SpeakerPage node={node} cones={cones} />}
           {page === 'room' && (
             <div className="cab-roompage">
               <div className="cab-roompage__head">
@@ -171,6 +122,68 @@ export function CabRoom({ node }: { node: NodeInfo }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+// Every speaker as a tile, and which one is in each cone.
+function SpeakerPage({ node, cones }: { node: NodeInfo; cones: number }) {
+  const rig = useRig();
+  const p = (id: string) => node.params.find((x) => x.id === id);
+  const v = (id: string) => p(id)?.value ?? 0;
+  const set = (id: string) => (value: number) => rig.setParam(node.id, id, value);
+  const speakers = (node.status.speakers as Info[] | undefined) ?? [];
+  return (
+    <div className="cab-speakers">
+      <div
+        className="grid max-h-232 grid-cols-[repeat(4,minmax(0,1fr))] gap-6 overflow-y-auto pb-10 [border-bottom:1px_solid_rgba(255,255,255,0.07)]"
+        aria-label="Speakers"
+      >
+        {speakers.map((sp, i) => (
+          <button
+            key={sp.name}
+            type="button"
+            className={`cab-tile cab-tile--speaker${Array.from({ length: cones }, (_, c) => Math.round(v(`speaker${c + 1}`))).every((x) => x === i) ? ' is-on' : ''}`}
+            draggable={cones > 1}
+            title={`${sp.description ?? sp.name}. Click to fit it in ${cones > 1 ? 'every cone, or drag it onto one' : 'the cab'}.`}
+            onDragStart={(e) => speakerDrag.start(e, i)}
+            onDragEnd={speakerDrag.end}
+            onClick={() => {
+              for (let c = 1; c <= cones; c++) set(`speaker${c}`)(i);
+            }}
+          >
+            <SpeakerArt index={i} />
+            <span className="cab-tile__name">{sp.name}</span>
+          </button>
+        ))}
+      </div>
+      <div className={`grid gap-10 ${cones > 2 ? 'grid-cols-2' : ''}`}>
+        {Array.from({ length: cones }, (_, i) => {
+          const param = p(`speaker${i + 1}`);
+          if (!param) return null;
+          const chosen = speakers[Math.round(param.value)];
+          return (
+            <div key={i} className="cab-speakers__row" title={chosen?.description}>
+              <span className="cab-speakers__cone">{cones > 1 ? i + 1 : '•'}</span>
+              <div className="cab-speakers__pick">
+                <Select param={param} label={`Speaker in cone ${i + 1}`} onChange={set(param.id)} />
+                {cones <= 2 && <span className="cab-speakers__about">{chosen?.description}</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {cones > 1 && (
+        <button
+          type="button"
+          className={`${btnClass} is-small cab-speakers__all`}
+          onClick={() => {
+            for (let i = 2; i <= cones; i++) set(`speaker${i}`)(v('speaker1'));
+          }}
+        >
+          Fit cone 1's speaker in every cone
+        </button>
+      )}
     </div>
   );
 }

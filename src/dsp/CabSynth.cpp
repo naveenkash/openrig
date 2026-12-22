@@ -64,33 +64,18 @@ std::array<Ripple, 10> breakupRipples(const CabDesign& cab)
 
 double micDb(const MicSetup& m, double f) noexcept
 {
+    const auto& t = micTraits(m.mic);
     const double proximity = std::pow(1.0 - std::clamp(m.distance, 0.0, 1.0), 2.0);
-    switch (m.mic)
-    {
-    case Mic::Dynamic:
-        return 4.0 * bump(f, 5000.0, 0.7) + lowPassButterDb(f, 13000.0, 2) + highPass2Db(f, 45.0, 0.7) +
-               5.0 * proximity * (1.0 - std::tanh(f / 220.0));
-    case Mic::Condenser:
-        return 1.5 * (1.0 + std::tanh(std::log2(f / 9000.0) * 2.0)) * 0.5 + lowPassButterDb(f, 20000.0, 2) +
-               3.0 * proximity * (1.0 - std::tanh(f / 200.0));
-    case Mic::Ribbon:
-    {
-        const double tilt = f > 1500.0 ? -2.6 * std::log2(f / 1500.0) : 0.0;
-        return std::max(tilt, -16.0) + 1.5 * bump(f, 110.0, 1.0) + 6.0 * proximity * (1.0 - std::tanh(f / 180.0));
-    }
-    case Mic::DynamicBroad:
-        return 3.0 * bump(f, 4200.0, 0.9) + 1.0 * bump(f, 150.0, 1.2) + lowPassButterDb(f, 15000.0, 2) +
-               highPass2Db(f, 35.0, 0.7) + 4.0 * proximity * (1.0 - std::tanh(f / 200.0));
-    case Mic::SmallCondenser:
-        return 3.0 * (1.0 + std::tanh(std::log2(f / 7000.0) * 1.5)) * 0.5 + lowPassButterDb(f, 21000.0, 2) +
-               highPass2Db(f, 60.0, 0.7) + 1.5 * proximity * (1.0 - std::tanh(f / 200.0));
-    case Mic::VintageRibbon:
-    {
-        const double tilt = f > 1200.0 ? -3.4 * std::log2(f / 1200.0) : 0.0;
-        return std::max(tilt, -20.0) + 2.0 * bump(f, 90.0, 1.0) + 6.5 * proximity * (1.0 - std::tanh(f / 170.0));
-    }
-    }
-    return 0.0;
+    double db = t.peakDb * bump(f, t.peakHz, t.peakOctaves) + t.warmthDb * bump(f, t.warmthHz, t.warmthOctaves);
+    if (t.airDb != 0.0)
+        db += t.airDb * (1.0 + std::tanh(std::log2(f / t.airHz) * t.airSlope)) * 0.5;
+    if (t.tiltDb != 0.0 && f > t.tiltHz)
+        db += std::max(-t.tiltDb * std::log2(f / t.tiltHz), -t.tiltFloorDb);
+    if (t.topHz > 0.0)
+        db += lowPassButterDb(f, t.topHz, 2);
+    if (t.bottomHz > 0.0)
+        db += highPass2Db(f, t.bottomHz, 0.7);
+    return db + t.proximityDb * proximity * (1.0 - std::tanh(f / t.proximityHz));
 }
 
 // Synthesis size: 16384 points at 48 kHz leaves room for the 90 ms IR and
@@ -160,32 +145,6 @@ double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double f)
     return db;
 }
 
-const std::vector<std::string>& micNames()
-{
-    static const std::vector<std::string> names{
-        "Dynamic", "Condenser", "Ribbon", "Broad Dynamic", "Small Condenser", "Vintage Ribbon"};
-    return names;
-}
-
-const std::vector<SpeakerInfo>& speakers()
-{
-    // name, description, resonance scale, presence Hz/dB, breakup Hz, ripple dB, top Hz, mid dip dB, seed
-    static const std::vector<SpeakerInfo> list{
-        {"Cab Default", "The speakers the cabinet was designed around.", 1.0, 0, 0, 0, 0, 0, 0, 0},
-        {"Warm 25", "A 25 W ceramic: mid-forward and soft on top, for classic rock.", 1.0, 1900, 5.0, 1500, 3.5, 4400,
-         -0.5, 101},
-        {"Heavy 30", "A 60 W ceramic with an aggressive upper-mid peak that cuts through.", 0.95, 2700, 6.5, 2200, 4.0,
-         5200, -1.5, 103},
-        {"Alnico 15", "A low-power alnico: chimey and bright, and it breaks up early.", 1.1, 3300, 4.0, 2600, 2.5, 6400,
-         -1.0, 107},
-        {"American 12", "Scooped mids and a sparkling top, for clean tones.", 1.05, 3000, 3.0, 2800, 2.0, 6800, -3.0,
-         109},
-        {"Smooth 65", "A high-power ceramic: tight lows and a smooth top.", 0.9, 2200, 3.0, 2400, 1.5, 5000, -1.0, 113},
-        {"Bass Neo", "A neodymium bass driver: deep, even and clear.", 0.85, 1800, 2.0, 2400, 1.5, 4200, 0.0, 127},
-    };
-    return list;
-}
-
 CabDesign withSpeaker(const CabDesign& cab, int speaker)
 {
     const auto& list = speakers();
@@ -217,14 +176,17 @@ std::vector<Point> coneCentres(const CabDesign& cab)
         return {{0.0, 0.0}};
     case 2:
         return {{-s, 0.0}, {s, 0.0}};
+    case 3: // one over two
+        return {{0.0, s}, {-s, -s}, {s, -s}};
     case 4:
         return {{-s, s}, {s, s}, {-s, -s}, {s, -s}};
-    default:
+    default: // two columns, as tall as it needs
     {
-        std::vector<Point> row;
+        std::vector<Point> all;
+        const int rows = (cab.cones + 1) / 2;
         for (int i = 0; i < cab.cones; ++i)
-            row.push_back({(i - (cab.cones - 1) / 2.0) * 2.0 * s, 0.0});
-        return row;
+            all.push_back({i % 2 == 0 ? -s : s, ((rows - 1) / 2.0 - i / 2) * 2.0 * s});
+        return all;
     }
     }
 }

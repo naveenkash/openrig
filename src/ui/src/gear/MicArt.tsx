@@ -48,8 +48,23 @@ const rubber: [number, string][] = [
   [100, '#030303'],
 ];
 
-// The looks in the order the engine lists its mic models (BuiltInCab.cpp).
-export const micLooks: MicLook[] = ['dynamic', 'condenser', 'ribbon', 'broad', 'pencil', 'vintage'];
+// The looks in the order the engine lists its mic models (CabParts.cpp).
+export const micLooks: MicLook[] = [
+  'dynamic',
+  'condenser',
+  'ribbon',
+  'broad',
+  'pencil',
+  'vintage',
+  'side',
+  'kick',
+  'broadcast',
+  'warm',
+  'tube',
+  'activeRibbon',
+  'bullet',
+  'wand',
+];
 
 // A mic on its own, in its clip, for a list.
 export function MicThumb({ index }: { index: number }) {

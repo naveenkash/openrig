@@ -134,7 +134,7 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     REQUIRE(presets::at5pToRig(xml, out, error));
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "single");
-    CHECK(types(rig, "pre") == std::vector<std::string>{"gate", "overdrive", "rack.graphic10"});
+    CHECK(types(rig, "pre") == std::vector<std::string>{"gate", "overdrive", "rack.crusher", "rack.graphic10"});
     CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
     CHECK(types(rig, "b0.loop") == std::vector<std::string>{"delay", "delay"});
     CHECK(types(rig, "b0.cab").size() == 1);
@@ -157,7 +157,7 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     CHECK_FALSE(drive["params"].contains("level"));
 
     // The graphic EQ's ten bands are at the same frequencies: decibels straight across, held to OpenRig's +/-12.
-    const auto& eq = rig["zones"]["pre"][2]["params"];
+    const auto& eq = rig["zones"]["pre"][3]["params"];
     CHECK(eq["band1"].get<double>() == Approx(-12.0));
     CHECK(eq["band4"].get<double>() == Approx(1.5));
     CHECK(eq["band9"].get<double>() == Approx(6.0));
@@ -197,13 +197,14 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     CHECK(rig["zones"]["master"][0]["bypass"] == true);
     CHECK(rig["zones"]["master"][0]["params"]["mix"].get<double>() == Approx(20.0));
 
-    // The report: an unknown model with its id, a model with no counterpart, and the section that isn't in this layout.
+    // The report: an unknown model with its id, a model that became a rack unit, and the section that isn't in this
+    // layout.
     using K = presets::ImportLine::Kind;
     REQUIRE(lineFor(out.report, "Unknown unit") != nullptr);
     CHECK(lineFor(out.report, "Unknown unit")->kind == K::Skipped);
     CHECK(lineFor(out.report, "Unknown unit")->text.find("12345678") != std::string::npos);
     REQUIRE(lineFor(out.report, "Crusher") != nullptr);
-    CHECK(lineFor(out.report, "Crusher")->kind == K::Skipped);
+    CHECK(lineFor(out.report, "Crusher")->kind == K::Substituted);
     REQUIRE(lineFor(out.report, "JCM800AT4") != nullptr);
     CHECK(lineFor(out.report, "JCM800AT4")->text.find("Gain, Bass, Middle, Treble, Presence, Master") !=
           std::string::npos);
@@ -266,7 +267,7 @@ TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each
     CHECK(types(rig, "split") == std::vector<std::string>{"delay"});
     CHECK(types(rig, "b2.pre") == std::vector<std::string>{"gate"});
     CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.deepwell"});
-    CHECK(types(rig, "b1.amp") == std::vector<std::string>{"amp.amberline"});
+    CHECK(types(rig, "b1.amp") == std::vector<std::string>{"amp.chimewood"});
     CHECK(types(rig, "b2.amp") == std::vector<std::string>{"amp.amberline"});
     CHECK(types(rig, "b2.post") == std::vector<std::string>{"rack.hall"});
     for (const char* zone : {"b0.cab", "b1.cab", "b2.cab"})
@@ -332,7 +333,7 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(types(parallel.rig, "inR") == std::vector<std::string>{"gate"});
     CHECK(types(parallel.rig, "b1.pre") == std::vector<std::string>{"rack.graphic10"});
     CHECK(types(parallel.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
-    CHECK(types(parallel.rig, "b1.amp") == std::vector<std::string>{"amp.deepwell"});
+    CHECK(types(parallel.rig, "b1.amp") == std::vector<std::string>{"amp.groundswell"});
     // The table knows the model by one spelling and the file's settings use another: the knobs still come across.
     presets::ImportedPreset respelled;
     REQUIRE(presets::at5pToRig(

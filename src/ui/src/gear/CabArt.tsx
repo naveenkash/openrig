@@ -1,6 +1,6 @@
 // Small pictures for the cab room's choices: each speaker seen from the
 // front, each room seen from its doorway. Original drawings of generic
-// types, keyed by the order the engine lists them in (BuiltInCab.cpp).
+// types, keyed by the order the engine lists them in (CabParts.cpp).
 import { useId } from 'react';
 
 interface SpeakerLook {
@@ -19,6 +19,19 @@ const speakerLooks: SpeakerLook[] = [
   { frame: '#17181a', cone: ['#9a8663', '#5d4f38'], cap: '#3a3226', capSize: 7, ribs: 3 }, // American 12
   { frame: '#8c2f2a', cone: ['#34363a', '#16171a'], cap: '#26282b', capSize: 8, ribs: 2 }, // Smooth 65
   { frame: '#b9bcc2', cone: ['#1f2022', '#08080a'], cap: '#0f1011', capSize: 10.5, ribs: 5 }, // Bass Neo
+  { frame: '#6b6a52', cone: ['#4a4030', '#241e15'], cap: '#8a7750', capSize: 6.5, ribs: 4 }, // Vintage 20
+  { frame: '#b08a3a', cone: ['#5d5348', '#2a241f'], cap: '#e4d3a0', capSize: 7.5, ribs: 3, dome: true }, // Alnico 50
+  { frame: '#26282c', cone: ['#303236', '#131416'], cap: '#1c1d20', capSize: 8.5, ribs: 4 }, // Ceramic 75
+  { frame: '#565b63', cone: ['#3e4044', '#1d1e21'], cap: '#2c2e32', capSize: 7, ribs: 1 }, // Classic 80
+  { frame: '#d8ccaa', cone: ['#3b3631', '#1c1916'], cap: '#d8ccaa', capSize: 6.5, ribs: 2 }, // Thick 65
+  { frame: '#121316', cone: ['#1c1d20', '#070708'], cap: '#0b0b0c', capSize: 9, ribs: 3 }, // Dark 100
+  { frame: '#c9ccd1', cone: ['#8d8778', '#4a463c'], cap: '#e8eaee', capSize: 9.5, ribs: 2, dome: true }, // Bright 120
+  { frame: '#3f7f86', cone: ['#37393d', '#17181b'], cap: '#25272b', capSize: 7.5, ribs: 2 }, // Blend 40
+  { frame: '#a8512a', cone: ['#33302d', '#141211'], cap: '#1b1918', capSize: 8, ribs: 5 }, // Growl 60
+  { frame: '#7c7f86', cone: ['#b7a684', '#7a6b4c'], cap: '#94835f', capSize: 5.5, ribs: 5 }, // Paper 8
+  { frame: '#5a4028', cone: ['#7a684c', '#3a2f20'], cap: '#4c3d28', capSize: 6, ribs: 4 }, // Field Coil 12
+  { frame: '#2b3f5c', cone: ['#26282c', '#0d0e10'], cap: '#17191c', capSize: 11, ribs: 2 }, // Bass Ceramic
+  { frame: '#e2e4e8', cone: ['#2f3135', '#101113'], cap: '#d5d8dc', capSize: 5, ribs: 1, dome: true }, // Full Range
 ];
 
 export function SpeakerArt({ index }: { index: number }) {

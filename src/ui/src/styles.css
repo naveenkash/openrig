@@ -508,6 +508,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
     inset 0 2px 1px rgba(255, 255, 255, 0.15), inset 0 -3px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
 }
 .cab-box--4 { width: 500px; height: 500px; }
+/* Shorter than life next to the others: the scene is scaled to fit it, and the controls shrink with it. */
+.cab-box--8 { width: 340px; height: 560px; }
+.cab-box--3 { width: 520px; height: 520px; }
 .cab-box--2 { width: 600px; height: 380px; }
 .cab-box--1 { width: 400px; height: 430px; }
 .cab-box--compact { transform: scale(0.6); margin-top: -40px; }
@@ -526,6 +529,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.45);
 }
 .cab-box--4 .cab-box__grille { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding-bottom: 12%; }
+.cab-box--8 .cab-box__grille { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 2%; padding: 4% 7% 11%; }
+/* One speaker over two. */
+.cab-box--3 .cab-box__grille { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding-bottom: 12%; }
+.cab-box--3 .cab-box__cone:first-child { grid-column: 1 / 3; }
 .cab-box--2 .cab-box__grille { grid-template-columns: 1fr 1fr; padding: 9% 5% 13%; }
 .cab-box--1 .cab-box__grille { padding: 10% 10% 18%; }
 /* Speakers seen through the cloth: shading only, the weave stays on top. */
@@ -912,7 +919,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* A unit with many switches (a capture in a stomp slot has five) wraps them
    into rows inside the face instead of running off both sides. */
 .pedal__switches { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 4px; max-width: 100%; }
-.pedal__switches .toggle, .pedal__switches .choice { flex: 0 0 58px; min-width: 0; }
+.pedal__switches .toggle { flex: 0 0 58px; min-width: 0; }
+.pedal__switches .choice { flex: none; max-width: 100%; }
 .pedal__switches .knob__label { max-width: 58px; white-space: nowrap; }
 .pedal__label { margin-top: auto; text-align: center; }
 .pedal__name {

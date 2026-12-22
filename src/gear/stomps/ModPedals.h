@@ -1,0 +1,99 @@
+#pragma once
+
+// Modulation pedals: tremolo, the phasers, and the pedals built on a short
+// moving delay (flanger, vibrato, analog chorus).
+
+#include "dsp/DelayLine.h"
+#include "dsp/Smooth.h"
+#include "engine/Block.h"
+
+#include <array>
+#include <vector>
+
+namespace openrig::gear {
+
+// Tremolo, free or in time with the tempo.
+class TremoloPedal final : public engine::Block
+{
+public:
+    static constexpr const char* typeName = "tremolo";
+    enum Param { Rate, Depth, Shape, Sync, Level };
+
+    TremoloPedal();
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    void setContext(const engine::ProcessContext& context) noexcept override { bpm = context.bpm; }
+
+private:
+    double sampleRate = 48000.0, phase = 0.0, bpm = 120.0;
+    float gain = 1.0f;
+    dsp::Ramp level;
+};
+
+// A phaser's traits: where each of its four stages sits, and how it sweeps.
+struct PhaserModel
+{
+    const char* type;
+    const char* name;
+    const char* description;
+    std::array<float, 4> spread; // each stage's frequency against the sweep's
+    float lowHz, highHz;         // the sweep's ends at full depth
+    float lean;                  // 1 = an even sweep; higher spends longer low, like a lamp and photocell
+    float feedback;              // at most
+};
+const std::vector<PhaserModel>& phaserModels();
+
+class PhaserPedal final : public engine::Block
+{
+public:
+    enum Param { Speed, Depth, Feedback, Mode };
+
+    explicit PhaserPedal(const PhaserModel& model);
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+
+private:
+    const PhaserModel& pedal;
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<std::array<float, 4>, 2> state{};
+    std::array<float, 2> fed{};
+    dsp::Ramp dry;
+};
+
+// A pedal whose sound is a short delay that moves.
+struct SweptDelayModel
+{
+    const char* type;
+    const char* name;
+    const char* description;
+    float baseMs, sweepMs;      // the delay at rest and how far Depth moves it
+    float rateDefault, rateMax; // Hz
+    float dry;                  // dry signal beside the delayed one
+    float feedback;             // the Regen knob's most; 0 = no such knob
+    float topHz;                // a bucket-brigade line's lost highs
+};
+const std::vector<SweptDelayModel>& sweptDelayModels();
+
+class SweptDelayPedal final : public engine::Block
+{
+public:
+    enum Param { Rate, Depth, Regen };
+
+    explicit SweptDelayPedal(const SweptDelayModel& model);
+    void prepare(const engine::PrepareSpec& spec) override;
+    void reset() noexcept override;
+    void process(float* const* io, int numChannels, int numSamples) noexcept override;
+    double tailSeconds() const noexcept override { return pedal.feedback > 0.0f ? 0.2 : 0.03; }
+
+private:
+    const SweptDelayModel& pedal;
+    double sampleRate = 48000.0, phase = 0.0;
+    std::array<dsp::DelayLine, 2> lines;
+    std::array<dsp::OnePole, 2> top;
+    std::array<float, 2> fed{};
+    dsp::Ramp depth;
+};
+
+} // namespace openrig::gear
