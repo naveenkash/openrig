@@ -225,13 +225,13 @@ private:
     dsp::Ramp gain;
 };
 
-// Wah: a resonant state-variable band-pass swept from 350 Hz to 2.2 kHz by
+// Wah: a resonant state-variable band-pass swept from 450 Hz to 1.6 kHz by
 // the pedal, or by the input envelope in Auto mode.
 class WahBlock final : public engine::Block
 {
 public:
     static constexpr const char* typeName = "wah";
-    static constexpr double lowHz = 350.0, highHz = 2200.0;
+    static constexpr double lowHz = 450.0, highHz = 1600.0;
     enum Param { Pedal, Mode, Sensitivity, Resonance, Level };
 
     WahBlock();

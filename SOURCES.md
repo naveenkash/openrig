@@ -91,7 +91,7 @@ From the circuits: which frequencies are amplified and how that moves with Drive
 | Drift Echo | EHX Deluxe Memory Man | [a calibration guide](https://sites.google.com/site/davidmorrinoldsite/home/trouble/troubleeffects/electro-harmonix-memory-man/eh-7850-calibration) |
 | Analog Echo | Boss DM-2 | [filters of its sister, the DM-3](https://toshi.life.coocan.jp/review/en_diy_analog_delay.html). Ours goes on to 800 ms; the real one stops at 300 |
 | Spring Reverb | Fender 6G15 | Published times and range of [its kind of spring tank](https://sound-au.com/articles/reverb.htm) |
-| Wah | Dunlop Cry Baby | [ElectroSmash](https://www.electrosmash.com/posts/crybaby-gcb-95-analysis/) |
+| Wah | Dunlop Cry Baby | [ElectroSmash](https://www.electrosmash.com/posts/crybaby-gcb-95-analysis/), for the ends of its sweep. The height of its peak is an estimate |
 | Envelope Filter | Mu-Tron III | [drawing](https://generalguitargadgets.com/pdf/ggg_neutron_sc.pdf) |
 | Compressor | MXR Dyna Comp | [a simulation](https://cushychicken.github.io/ltspice-mxr-dyna-comp-compressor), for the release only |
 | Octaver | Boss OC-2 | [how it works](https://synth-diy.org/pipermail/synth-diy/2024-October/174605.html). Its filters are estimates |

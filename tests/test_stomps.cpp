@@ -506,11 +506,11 @@ TEST_CASE("Wah sweeps from heel to toe and follows the picking in Auto", "[stomp
         r.run(s);
         return rmsDb(s, 0, 7200, 14400) - dbOf(amp / std::sqrt(2.0f));
     };
-    CHECK(gainAt(0.0f, 350.0) > gainAt(0.0f, 2200.0) + 10.0f);
-    CHECK(gainAt(100.0f, 2200.0) > gainAt(100.0f, 350.0) + 10.0f);
-    CHECK(gainAt(0.0f, 350.0) == Catch::Approx(7.0f).margin(1.5)); // sqrt(Q) boost at the peak
-    // Auto: a hard-picked note opens the filter further than a soft one.
-    CHECK(gainAt(0.0f, 2200.0, 1, 0.5f) > gainAt(0.0f, 2200.0, 1, 0.005f) + 6.0f);
+    constexpr double heel = gear::WahBlock::lowHz, toe = gear::WahBlock::highHz;
+    CHECK(gainAt(0.0f, heel) > gainAt(0.0f, toe) + 10.0f);
+    CHECK(gainAt(100.0f, toe) > gainAt(100.0f, heel) + 10.0f);
+    CHECK(gainAt(0.0f, heel) == Catch::Approx(7.0f).margin(1.5));            // sqrt(Q) boost at the peak
+    CHECK(gainAt(0.0f, toe, 1, 0.5f) > gainAt(0.0f, toe, 1, 0.005f) + 6.0f); // Auto: harder picking opens it
 }
 
 TEST_CASE("Stomps at their defaults stay near unity level", "[stomps]")
