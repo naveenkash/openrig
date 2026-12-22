@@ -2,6 +2,7 @@
 #include "support/TestHost.h"
 
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <thread>
 #include <catch2/catch_approx.hpp>
@@ -232,6 +233,15 @@ TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][
             loudest = std::max(loudest.load(), peak);
         }
     });
+    // The amp's and the cab's files load in the background, and the rig is
+    // silent until they have.
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+    while (loudest.load() <= 0.001f && std::chrono::steady_clock::now() < deadline)
+    {
+        proc.serviceMessageThread();
+        juce::Thread::sleep(2);
+    }
+    const bool started = loudest.exchange(0.0f) > 0.001f;
     // The amp and the cab stay; a pedal comes and goes in front of them.
     for (int round = 0; round < 150; ++round)
     {
@@ -247,5 +257,6 @@ TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][
     stop = true;
     audio.join();
     CHECK(finite.load());
-    CHECK(loudest.load() > 0.001f); // it was playing, not silent
+    CHECK(started);
+    CHECK(loudest.load() > 0.001f); // it went on playing through the changes
 }
