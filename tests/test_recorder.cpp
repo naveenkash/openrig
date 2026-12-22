@@ -189,8 +189,7 @@ struct Studio
         outR.clear();
     }
 
-    template <typename Signal>
-    void run(int blocks, Signal signal)
+    template <typename Signal> void run(int blocks, Signal signal)
     {
         for (int b = 0; b < blocks; ++b)
         {
@@ -213,12 +212,18 @@ struct Studio
             proc.serviceMessageThread();
         }
     }
-    void silence(int blocks) { run(blocks, [](std::int64_t) { return 0.0f; }); }
+    void silence(int blocks)
+    {
+        run(blocks, [](std::int64_t) { return 0.0f; });
+    }
     void command(Op op, std::int64_t position = 0) { REQUIRE(proc.recorderEngine().post({op, position})); }
     Project& doc() { return session->project(); }
     recorder::Recorder::Status status() { return proc.recorderEngine().status(); }
     // The audio a clip plays from its source (left channel).
-    float sourceAt(const Clip& c, std::int64_t i) { return doc().source(c.source)->audio->getSample(0, static_cast<int>(c.offset + i)); }
+    float sourceAt(const Clip& c, std::int64_t i)
+    {
+        return doc().source(c.source)->audio->getSample(0, static_cast<int>(c.offset + i));
+    }
     // Waits (servicing) until the freezer has caught up on every track.
     bool waitFrozen()
     {
@@ -624,7 +629,8 @@ TEST_CASE("The UI drives the recorder through the bridge", "[recorder][ui]")
         return p;
     };
     REQUIRE(ui.handle("recorderEnable", nlohmann::json::object())["ok"] == true);
-    REQUIRE(ui.handle("recorderTrack", {{"track", 3}, {"arm", true}, {"name", "  Lead  "}, {"eq", {2, 0, -2}}})["ok"] == true);
+    REQUIRE(ui.handle("recorderTrack", {{"track", 3}, {"arm", true}, {"name", "  Lead  "}, {"eq", {2, 0, -2}}})["ok"] ==
+            true);
     auto p = project();
     REQUIRE(p.is_object());
     CHECK(p["tracks"][3]["name"] == "Lead");
@@ -670,7 +676,8 @@ TEST_CASE("The UI drives the recorder through the bridge", "[recorder][ui]")
     REQUIRE(pasted["ok"] == true);
     CHECK(project()["tracks"][6]["clips"][0]["start"] == 48000);
 
-    REQUIRE(ui.handle("recorderSet", {{"loop", {{"start", 100}, {"end", 5000}, {"on", true}}}, {"speed", 9.0}})["ok"] == true);
+    REQUIRE(ui.handle("recorderSet", {{"loop", {{"start", 100}, {"end", 5000}, {"on", true}}}, {"speed", 9.0}})["ok"] ==
+            true);
     p = project();
     CHECK(p["loop"]["on"] == true);
     CHECK(p["settings"]["speed"] == 2.0);
@@ -686,9 +693,14 @@ TEST_CASE("The UI drives the recorder through the bridge", "[recorder][ui]")
     temp.loadFileAsData(bytes);
     const auto token = ui.handle("recorderUploadBegin", {{"name", "drums.wav"}})["token"].get<std::string>();
     const auto half = bytes.getSize() / 2;
-    REQUIRE(ui.handle("recorderUploadChunk", {{"token", token}, {"data", juce::Base64::toBase64(bytes.getData(), half).toStdString()}})["ok"] == true);
-    REQUIRE(ui.handle("recorderUploadChunk", {{"token", token},
-                                              {"data", juce::Base64::toBase64(static_cast<const char*>(bytes.getData()) + half, bytes.getSize() - half).toStdString()}})["ok"] == true);
+    REQUIRE(ui.handle("recorderUploadChunk",
+                      {{"token", token},
+                       {"data", juce::Base64::toBase64(bytes.getData(), half).toStdString()}})["ok"] == true);
+    REQUIRE(ui.handle("recorderUploadChunk",
+                      {{"token", token},
+                       {"data",
+                        juce::Base64::toBase64(static_cast<const char*>(bytes.getData()) + half, bytes.getSize() - half)
+                            .toStdString()}})["ok"] == true);
     REQUIRE(ui.handle("recorderUploadEnd", {{"token", token}, {"track", 7}, {"at", 0}})["ok"] == true);
     p = project();
     CHECK(p["tracks"][7]["name"] == "1-drums");
@@ -698,7 +710,9 @@ TEST_CASE("The UI drives the recorder through the bridge", "[recorder][ui]")
     // Bounce through the save dialog.
     ui.handle("recorderSet", {{"loop", {{"on", false}}}});
     const auto out = juce::File::createTempFile(".wav");
-    ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) { done(out.getFullPathName().toStdString()); });
+    ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) {
+        done(out.getFullPathName().toStdString());
+    });
     REQUIRE(ui.handle("recorderBounce", {{"format", "wav"}, {"bits", 24}})["ok"] == true);
     const auto mix = readAudioFile(out, 48000.0, error);
     CHECK(mix.getNumSamples() == 48000 + 30 * Studio::block);

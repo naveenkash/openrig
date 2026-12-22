@@ -14,10 +14,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
-#include <thread>
 #include <numbers>
 #include <random>
 #include <set>
+#include <thread>
 #include <tuple>
 
 using namespace openrig;
@@ -358,7 +358,8 @@ TEST_CASE("The EQs boost and cut where they say", "[racks]")
 
 TEST_CASE("Modulation racks move and widen the sound without changing its level much", "[racks]")
 {
-    for (const char* type : {Phaser::typeName, Flanger::typeName, Ensemble::typeName, Rotary::typeName, AutoPan::typeName})
+    for (const char* type :
+         {Phaser::typeName, Flanger::typeName, Ensemble::typeName, Rotary::typeName, AutoPan::typeName})
     {
         INFO(type);
         auto block = gear::Registry::instance().create(type, {});
@@ -455,7 +456,8 @@ TEST_CASE("The rack delays repeat at their set times", "[racks]")
 
 TEST_CASE("The rack reverbs ring for their decay, in stereo", "[racks]")
 {
-    for (const char* type : {PlateReverb::typeName, HallReverb::typeName, RoomReverb::typeName, ShimmerReverb::typeName})
+    for (const char* type :
+         {PlateReverb::typeName, HallReverb::typeName, RoomReverb::typeName, ShimmerReverb::typeName})
     {
         INFO(type);
         auto block = gear::Registry::instance().create(type, {});
@@ -543,7 +545,8 @@ TEST_CASE("Pitch, tape and width racks do their jobs", "[racks]")
             return x;
         };
         CHECK(thd(run(10.0f, 1, 200.0), 200.0) > 4.0 * thd(run(1.0f, 1, 200.0), 200.0));
-        CHECK(toneAmplitude(run(0.0f, 0, 14000.0), 0, 14000.0) < 0.5 * toneAmplitude(run(0.0f, 2, 14000.0), 0, 14000.0));
+        CHECK(toneAmplitude(run(0.0f, 0, 14000.0), 0, 14000.0) <
+              0.5 * toneAmplitude(run(0.0f, 2, 14000.0), 0, 14000.0));
     }
     SECTION("Enhancer: width 0 is mono, Haas makes a mono source wide, lows stay mono")
     {
@@ -633,7 +636,8 @@ TEST_CASE("The bit crusher holds samples at its rate and rounds them to its bits
             changes += x.getSample(0, i) != x.getSample(0, i - 1) ? 1 : 0;
         CHECK(changes <= static_cast<int>(rate) + 1);
         CHECK(changes >= static_cast<int>(rate * 0.97f)); // a few samples land on the value already held
-        CHECK(rmsDb(x, 0, 0.1, 1.0) == Catch::Approx(rmsDb(sine(333.0, 0.5f, 1.0), 0, 0.1, 1.0)).margin(1.5)); // and it is still the note
+        CHECK(rmsDb(x, 0, 0.1, 1.0) ==
+              Catch::Approx(rmsDb(sine(333.0, 0.5f, 1.0), 0, 0.1, 1.0)).margin(1.5)); // and it is still the note
     }
     // Bits is the word length: at 4 bits every sample is a whole number of sixteenths of the full swing.
     {
@@ -772,7 +776,8 @@ TEST_CASE("The rhythm gate opens for its share of each step, at its rate or the 
         CHECK(seen.lowest < 0.001f); // shut is shut
     }
     // To the tempo: sixteenths at 120 are 8 a second, at 90 they are 6; eighth triplets at 120 are 6.
-    for (const auto& [sync, bpm, perSecond] : {std::tuple{4.0f, 120.0, 8}, std::tuple{4.0f, 90.0, 6}, std::tuple{3.0f, 120.0, 6}, std::tuple{1.0f, 120.0, 2}})
+    for (const auto& [sync, bpm, perSecond] : {std::tuple{4.0f, 120.0, 8}, std::tuple{4.0f, 90.0, 6},
+                                               std::tuple{3.0f, 120.0, 6}, std::tuple{1.0f, 120.0, 2}})
     {
         INFO(sync << " at " << bpm);
         RhythmGate gate;
@@ -838,7 +843,8 @@ TEST_CASE("The noise floor adds hiss and hum at the levels on its knobs", "[rack
         CHECK(rmsDb(x, 0, 1.0, 3.0) == Catch::Approx(-50.0).margin(0.2));
         const double hz = mains == 0.0f ? 50.0 : 60.0, other = mains == 0.0f ? 60.0 : 50.0;
         CHECK(toneBetween(x, 0, hz, 1.0, 3.0) > 50.0 * toneBetween(x, 0, other, 1.0, 3.0));
-        CHECK(toneBetween(x, 0, 2.0 * hz, 1.0, 3.0) == Catch::Approx(0.5 * toneBetween(x, 0, hz, 1.0, 3.0)).epsilon(0.03));
+        CHECK(toneBetween(x, 0, 2.0 * hz, 1.0, 3.0) ==
+              Catch::Approx(0.5 * toneBetween(x, 0, hz, 1.0, 3.0)).epsilon(0.03));
         CHECK(maxAbsDiff(x, x) == 0.0f);
         for (int i = 0; i < x.getNumSamples(); ++i)
             REQUIRE(x.getSample(0, i) == x.getSample(1, i)); // the same hum in both sides
@@ -867,9 +873,10 @@ TEST_CASE("The noise floor adds hiss and hum at the levels on its knobs", "[rack
 
 TEST_CASE("The resonator rings at the notes of its chord for as long as its decay says", "[racks][creative]")
 {
-    CHECK(Resonator::voiceHz(9, 1, 0, 0) == Catch::Approx(220.0)); // A, middle octave
+    CHECK(Resonator::voiceHz(9, 1, 0, 0) == Catch::Approx(220.0));                // A, middle octave
     CHECK(Resonator::voiceHz(0, 0, 0, 0) == Catch::Approx(65.406).margin(0.001)); // the lowest note there is
-    const auto ring = [](float key, float octave, float chord, float decay, float bright, double seconds, double sr = 48000.0) {
+    const auto ring = [](float key, float octave, float chord, float decay, float bright, double seconds,
+                         double sr = 48000.0) {
         Resonator resonator;
         set(resonator, "key", key);
         set(resonator, "octave", octave);
@@ -915,7 +922,8 @@ TEST_CASE("The resonator rings at the notes of its chord for as long as its deca
         {
             INFO("bright " << bright << ", decay " << decay);
             const auto x = ring(9.0f, 1.0f, 0.0f, decay, bright, decay + 0.6);
-            const double early = toneBetween(x, 0, 220.0, 0.2, 0.5), late = toneBetween(x, 0, 220.0, 0.2 + decay * 0.5, 0.5 + decay * 0.5);
+            const double early = toneBetween(x, 0, 220.0, 0.2, 0.5),
+                         late = toneBetween(x, 0, 220.0, 0.2 + decay * 0.5, 0.5 + decay * 0.5);
             REQUIRE(dbOf(early) > -80.0f);
             CHECK(dbOf(early) - dbOf(late) == Catch::Approx(30.0).margin(2.0));
         }
@@ -923,7 +931,8 @@ TEST_CASE("The resonator rings at the notes of its chord for as long as its deca
     {
         const double e = Resonator::voiceHz(0, 1, 2, 1), eFlat = Resonator::voiceHz(0, 1, 3, 1);
         CHECK(e == Catch::Approx(130.813 * std::exp2(4.0 / 12.0)).margin(0.01));
-        const auto major = ring(0.0f, 1.0f, 2.0f, 4.0f, 16000.0f, 2.0), minor = ring(0.0f, 1.0f, 3.0f, 4.0f, 16000.0f, 2.0);
+        const auto major = ring(0.0f, 1.0f, 2.0f, 4.0f, 16000.0f, 2.0),
+                   minor = ring(0.0f, 1.0f, 3.0f, 4.0f, 16000.0f, 2.0);
         CHECK(dbOf(toneBetween(major, 0, e, 0.5, 2.0)) > dbOf(toneBetween(major, 0, eFlat, 0.5, 2.0)) + 20.0f);
         CHECK(dbOf(toneBetween(minor, 0, eFlat, 0.5, 2.0)) > dbOf(toneBetween(minor, 0, e, 0.5, 2.0)) + 20.0f);
     }
@@ -958,9 +967,11 @@ TEST_CASE("The resonator rings at the notes of its chord for as long as its deca
             CHECK(out < in + 6.0f); // at the shortest ring the six voices are six copies of the input, which add up
             CHECK(out > in - 12.0f);
         }
-        // Bright set far below a note damps that note, as it would a string: it dies sooner than Decay says, never later.
+        // Bright set far below a note damps that note, as it would a string: it dies sooner than Decay says, never
+        // later.
         {
-            const auto dark = ring(11.0f, 2.0f, 0.0f, 6.0f, 500.0f, 3.5), open = ring(11.0f, 2.0f, 0.0f, 6.0f, 16000.0f, 3.5);
+            const auto dark = ring(11.0f, 2.0f, 0.0f, 6.0f, 500.0f, 3.5),
+                       open = ring(11.0f, 2.0f, 0.0f, 6.0f, 16000.0f, 3.5);
             const double hz = Resonator::voiceHz(11, 2, 0, 0);
             CHECK(dbOf(toneBetween(open, 0, hz, 2.5, 3.5)) > -75.0f);
             CHECK(dbOf(toneBetween(dark, 0, hz, 2.5, 3.5)) < dbOf(toneBetween(open, 0, hz, 2.5, 3.5)) - 30.0f);
@@ -999,11 +1010,11 @@ juce::AudioBuffer<float> stereoNoise(double seconds, float level, unsigned seed 
 }
 
 // Runs `x` through a block in two goes, calling `between` after the first `at` samples (a whole number of blocks).
-template <typename Fn>
-void runWithChange(Runner& runner, juce::AudioBuffer<float>& x, int at, Fn&& between)
+template <typename Fn> void runWithChange(Runner& runner, juce::AudioBuffer<float>& x, int at, Fn&& between)
 {
     REQUIRE(at % runner.maxBlock == 0);
-    juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at), rest(x.getArrayOfWritePointers(), 2, at, x.getNumSamples() - at);
+    juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at),
+        rest(x.getArrayOfWritePointers(), 2, at, x.getNumSamples() - at);
     REQUIRE(runner.run(first) == 0);
     between();
     REQUIRE(runner.run(rest) == 0);
@@ -1021,7 +1032,8 @@ double pitchBetween(const juce::AudioBuffer<float>& b, double from, double to, d
 
 } // namespace
 
-TEST_CASE("The grain delay repeats the sound after its time, in grains that can be pitched, reversed and frozen", "[racks][creative]")
+TEST_CASE("The grain delay repeats the sound after its time, in grains that can be pitched, reversed and frozen",
+          "[racks][creative]")
 {
     // Time is the delay: with nothing else changed, what comes out is what went in that long ago, both sides.
     for (const double sr : {44100.0, 48000.0, 96000.0})
@@ -1048,12 +1060,14 @@ TEST_CASE("The grain delay repeats the sound after its time, in grains that can 
             CHECK(loudest > 0.4f);
         }
     // Pitch: an octave up is twice the frequency, an octave down half.
-    for (const auto& [semitones, heard] : {std::pair{12.0f, 440.0}, std::pair{-12.0f, 110.0}, std::pair{7.0f, 220.0 * std::exp2(7.0 / 12.0)}})
+    for (const auto& [semitones, heard] :
+         {std::pair{12.0f, 440.0}, std::pair{-12.0f, 110.0}, std::pair{7.0f, 220.0 * std::exp2(7.0 / 12.0)}})
     {
         INFO(semitones);
         GrainDelay delay;
         set(delay, "pitch", semitones);
-        set(delay, "size", 250.0f); // long grains: each holds many cycles of the note, so the joins between them count for little
+        set(delay, "size",
+            250.0f); // long grains: each holds many cycles of the note, so the joins between them count for little
         set(delay, "feedback", 0.0f);
         set(delay, "mix", 100.0f);
         Runner runner(delay);
@@ -1077,16 +1091,20 @@ TEST_CASE("The grain delay repeats the sound after its time, in grains that can 
         runner.run(x);
         const int size = 3840, d = 12000; // 80 ms and 250 ms
         int checked = 0;
-        for (int start = 10 * size / 2; start + size < x.getNumSamples(); start += size / 2) // a grain starts every half grain
+        for (int start = 10 * size / 2; start + size < x.getNumSamples();
+             start += size / 2) // a grain starts every half grain
             for (int a = size / 2 - 3; a <= size / 2 + 3; ++a)
             {
-                const float window = 0.5f - 0.5f * std::cos(2.0f * std::numbers::pi_v<float> * static_cast<float>(a) / static_cast<float>(size));
+                const float window = 0.5f - 0.5f * std::cos(2.0f * std::numbers::pi_v<float> * static_cast<float>(a) /
+                                                            static_cast<float>(size));
                 const float other = 1.0f - window; // the grain before or after it, which is at most this loud here
-                CHECK(std::abs(x.getSample(0, start + a) - window * dry.getSample(0, start - d - a)) <= other * 0.5f + 1.0e-5f);
+                CHECK(std::abs(x.getSample(0, start + a) - window * dry.getSample(0, start - d - a)) <=
+                      other * 0.5f + 1.0e-5f);
                 ++checked;
             }
         CHECK(checked > 100);
-        CHECK(x.getSample(0, 20 * size / 2 + size / 2) == Catch::Approx(dry.getSample(0, 20 * size / 2 - d - size / 2)).margin(1.0e-5));
+        CHECK(x.getSample(0, 20 * size / 2 + size / 2) ==
+              Catch::Approx(dry.getSample(0, 20 * size / 2 - d - size / 2)).margin(1.0e-5));
     }
     // Feedback: each repeat is that share of the one before (50% is 6 dB down).
     {
@@ -1121,8 +1139,9 @@ TEST_CASE("The grain delay repeats the sound after its time, in grains that can 
             x.copyFrom(ch, 48000, after, ch, 0, 4 * 48000);
         }
         runWithChange(runner, x, 48128, [&] { set(delay, "freeze", 1.0f); });
-        CHECK(rmsDb(x, 0, 4.0, 5.0) > rmsDb(before, 0, 0.0, 1.0) - 8.0f);                   // still sounding four seconds on
-        CHECK(dbOf(toneBetween(x, 0, 1000.0, 3.0, 5.0)) < rmsDb(x, 0, 3.0, 5.0) - 20.0f); // and none of it is the new note
+        CHECK(rmsDb(x, 0, 4.0, 5.0) > rmsDb(before, 0, 0.0, 1.0) - 8.0f); // still sounding four seconds on
+        CHECK(dbOf(toneBetween(x, 0, 1000.0, 3.0, 5.0)) <
+              rmsDb(x, 0, 3.0, 5.0) - 20.0f); // and none of it is the new note
     }
     // Spray scatters the grains in time: no longer a plain copy of the past, but no louder and not gone.
     {
@@ -1192,14 +1211,16 @@ TEST_CASE("The grain scrub holds the last moment and plays it backwards or forwa
         GrainScrub scrub;
         Runner runner(scrub);
         auto x = dry;
-        juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at), second(x.getArrayOfWritePointers(), 2, at, 48128),
+        juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at),
+            second(x.getArrayOfWritePointers(), 2, at, 48128),
             third(x.getArrayOfWritePointers(), 2, at + 48128, x.getNumSamples() - at - 48128);
         runner.run(first);
         set(scrub, "hold", 1.0f);
         runner.run(second);
         set(scrub, "hold", 0.0f);
         REQUIRE(runner.run(third) == 0);
-        CHECK(maxAbsDiff(second, juce::AudioBuffer<float>(const_cast<float* const*>(dry.getArrayOfReadPointers()), 2, at, 48128)) > 0.2f); // it was held
+        CHECK(maxAbsDiff(second, juce::AudioBuffer<float>(const_cast<float* const*>(dry.getArrayOfReadPointers()), 2,
+                                                          at, 48128)) > 0.2f); // it was held
         for (int i = at + 48128 + fade; i < x.getNumSamples(); ++i)
             REQUIRE(x.getSample(0, i) == dry.getSample(0, i));
     }
@@ -1297,10 +1318,12 @@ TEST_CASE("The stutter catches the next beat and repeats it until it is switched
         runWithChange(runner, x, at, [&] { set(stutter, "on", 1.0f); });
         return x;
     };
-    for (const auto& setup : {Setup{1.0f, 120.0f, 0.0f, 100.0f, 100.0f}, Setup{3.0f, 100.0f, 0.0f, 100.0f, 100.0f}, Setup{1.0f, 120.0f, 1.0f, 100.0f, 100.0f},
-                              Setup{1.0f, 120.0f, 0.0f, 50.0f, 100.0f}, Setup{1.0f, 120.0f, 0.0f, 100.0f, 50.0f}})
+    for (const auto& setup : {Setup{1.0f, 120.0f, 0.0f, 100.0f, 100.0f}, Setup{3.0f, 100.0f, 0.0f, 100.0f, 100.0f},
+                              Setup{1.0f, 120.0f, 1.0f, 100.0f, 100.0f}, Setup{1.0f, 120.0f, 0.0f, 50.0f, 100.0f},
+                              Setup{1.0f, 120.0f, 0.0f, 100.0f, 50.0f}})
     {
-        INFO("length " << setup.length << ", " << setup.bpm << " BPM, reverse " << setup.reverse << ", gate " << setup.gate << ", mix " << setup.mix);
+        INFO("length " << setup.length << ", " << setup.bpm << " BPM, reverse " << setup.reverse << ", gate "
+                       << setup.gate << ", mix " << setup.mix);
         const auto x = run(setup);
         const int length = Stutter::repeatSamples(static_cast<int>(setup.length), setup.bpm, 48000.0), edge = 200;
         const int open = static_cast<int>(setup.gate * 0.01f * static_cast<float>(length));
@@ -1317,8 +1340,11 @@ TEST_CASE("The stutter catches the next beat and repeats it until it is switched
                     if (i > open - edge && i < open + edge)
                         continue; // the gate's own edge
                     // The first time through is the playing; every one after it is that same stretch again.
-                    const float caught = i >= open ? 0.0f : dry.getSample(ch, at + (repeats > 0 && setup.reverse > 0.5f ? length - 1 - i : i));
-                    worst = std::max(worst, std::abs(x.getSample(ch, n + i) - (mix * caught + (1.0f - mix) * dry.getSample(ch, n + i))));
+                    const float caught =
+                        i >= open ? 0.0f
+                                  : dry.getSample(ch, at + (repeats > 0 && setup.reverse > 0.5f ? length - 1 - i : i));
+                    worst = std::max(worst, std::abs(x.getSample(ch, n + i) -
+                                                     (mix * caught + (1.0f - mix) * dry.getSample(ch, n + i))));
                     loudest = std::max(loudest, std::abs(x.getSample(ch, n + i)));
                 }
         CHECK(repeats >= 10);
@@ -1331,8 +1357,9 @@ TEST_CASE("The stutter catches the next beat and repeats it until it is switched
         stutter.setContext({120.0, 0.0, true});
         Runner runner(stutter);
         auto x = dry;
-        juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at), second(x.getArrayOfWritePointers(), 2, at, 48128),
-            third(x.getArrayOfWritePointers(), 2, at + 48128, 24064), fourth(x.getArrayOfWritePointers(), 2, at + 72192, x.getNumSamples() - at - 72192);
+        juce::AudioBuffer<float> first(x.getArrayOfWritePointers(), 2, 0, at),
+            second(x.getArrayOfWritePointers(), 2, at, 48128), third(x.getArrayOfWritePointers(), 2, at + 48128, 24064),
+            fourth(x.getArrayOfWritePointers(), 2, at + 72192, x.getNumSamples() - at - 72192);
         runner.run(first);
         set(stutter, "on", 1.0f);
         runner.run(second);

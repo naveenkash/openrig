@@ -24,12 +24,13 @@ bool writeAudioFile(const juce::File& file, const juce::AudioBuffer<float>& audi
             error = "Can't write " + file.getFullPathName().toStdString();
             return false;
         }
-        const auto options = juce::AudioFormatWriterOptions{}
-                                 .withSampleRate(sampleRate)
-                                 .withNumChannels(audio.getNumChannels())
-                                 .withBitsPerSample(bits)
-                                 .withSampleFormat(bits == 32 ? juce::AudioFormatWriterOptions::SampleFormat::floatingPoint
-                                                              : juce::AudioFormatWriterOptions::SampleFormat::integral);
+        const auto options =
+            juce::AudioFormatWriterOptions{}
+                .withSampleRate(sampleRate)
+                .withNumChannels(audio.getNumChannels())
+                .withBitsPerSample(bits)
+                .withSampleFormat(bits == 32 ? juce::AudioFormatWriterOptions::SampleFormat::floatingPoint
+                                             : juce::AudioFormatWriterOptions::SampleFormat::integral);
         std::unique_ptr<juce::OutputStream> out(stream.release());
         auto writer = format->createWriterFor(out, options);
         if (writer == nullptr)

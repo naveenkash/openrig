@@ -9,8 +9,7 @@ namespace openrig::engine {
 
 // Wait-free single-producer / single-consumer queue for trivially copyable
 // items. push() and pop() never allocate or block.
-template <typename T, std::size_t Capacity>
-class SpscQueue
+template <typename T, std::size_t Capacity> class SpscQueue
 {
     static_assert((Capacity & (Capacity - 1)) == 0, "Capacity must be a power of two");
     static_assert(std::is_trivially_copyable_v<T>, "SpscQueue items must be trivially copyable");
@@ -36,10 +35,7 @@ public:
         return true;
     }
 
-    bool empty() const noexcept
-    {
-        return head.load(std::memory_order_acquire) == tail.load(std::memory_order_acquire);
-    }
+    bool empty() const noexcept { return head.load(std::memory_order_acquire) == tail.load(std::memory_order_acquire); }
 
 private:
     std::array<T, Capacity> items{};
@@ -52,8 +48,7 @@ private:
 // publishes again before the audio thread took the previous one, publish()
 // returns the superseded object so the loader can delete it (the audio thread
 // never saw it).
-template <typename T>
-class Mailbox
+template <typename T> class Mailbox
 {
 public:
     ~Mailbox() { delete slot.exchange(nullptr); }

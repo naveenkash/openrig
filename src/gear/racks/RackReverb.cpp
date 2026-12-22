@@ -73,8 +73,7 @@ PlateReverb::PlateReverb()
                        continuous("lowCut", "Low Cut", 20.0f, 600.0f, 150.0f, "Hz", 150.0f),
                        continuous("modulation", "Mod", 0.0f, 100.0f, 40.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
-{
-}
+{}
 
 double PlateReverb::tailSeconds() const noexcept { return params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1; }
 
@@ -115,15 +114,14 @@ void PlateReverb::process(float* const* io, int numChannels, int numSamples) noe
 // ----------------------------------------------------------------- hall
 
 HallReverb::HallReverb()
-    : Block(typeName, {continuous("size", "Size", 0.0f, 10.0f, 6.0f),
-                       continuous("decay", "Decay", 0.5f, 15.0f, 3.5f, "s", 3.0f),
-                       continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 30.0f, "ms"),
-                       continuous("bass", "Bass Mult", 0.5f, 2.0f, 1.2f, "x", 1.0f),
-                       continuous("damping", "Damping", 0.0f, 10.0f, 4.0f),
-                       continuous("width", "Width", 0.0f, 150.0f, 100.0f, "%"),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("size", "Size", 0.0f, 10.0f, 6.0f), continuous("decay", "Decay", 0.5f, 15.0f, 3.5f, "s", 3.0f),
+             continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 30.0f, "ms"),
+             continuous("bass", "Bass Mult", 0.5f, 2.0f, 1.2f, "x", 1.0f),
+             continuous("damping", "Damping", 0.0f, 10.0f, 4.0f),
+             continuous("width", "Width", 0.0f, 150.0f, 100.0f, "%"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
+{}
 
 double HallReverb::tailSeconds() const noexcept
 {
@@ -150,8 +148,8 @@ void HallReverb::process(float* const* io, int numChannels, int numSamples) noex
 {
     if (numChannels < 2)
         return;
-    reverb.set(0.6f + 0.1f * params().get(Size), params().get(Decay), params().get(Bass), dampingHz(params().get(Damping)),
-               params().get(PreDelay));
+    reverb.set(0.6f + 0.1f * params().get(Size), params().get(Decay), params().get(Bass),
+               dampingHz(params().get(Damping)), params().get(PreDelay));
     mix.setTarget(params().get(Mix) * 0.01f);
     width.setTarget(params().get(Width) * 0.01f);
     for (int i = 0; i < numSamples; ++i)
@@ -168,19 +166,18 @@ void HallReverb::process(float* const* io, int numChannels, int numSamples) noex
 
 namespace {
 // Early reflections: delays (ms at size 1) and gains, per side.
-constexpr std::array<std::array<float, 6>, 2> earlyMs{{{4.3f, 7.9f, 11.3f, 15.7f, 19.9f, 26.3f}, {5.1f, 8.7f, 12.9f, 16.3f, 21.7f, 24.1f}}};
+constexpr std::array<std::array<float, 6>, 2> earlyMs{
+    {{4.3f, 7.9f, 11.3f, 15.7f, 19.9f, 26.3f}, {5.1f, 8.7f, 12.9f, 16.3f, 21.7f, 24.1f}}};
 constexpr std::array<float, 6> earlyGain{0.55f, -0.45f, 0.38f, 0.32f, -0.26f, 0.2f};
 } // namespace
 
 RoomReverb::RoomReverb()
-    : Block(typeName, {continuous("size", "Size", 0.0f, 10.0f, 4.0f),
-                       continuous("decay", "Decay", 0.1f, 3.0f, 0.7f, "s", 0.8f),
-                       continuous("preDelay", "Pre-Delay", 0.0f, 100.0f, 2.0f, "ms"),
-                       continuous("early", "Early", 0.0f, 100.0f, 60.0f, "%"),
-                       continuous("damping", "Damping", 0.0f, 10.0f, 5.0f),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("size", "Size", 0.0f, 10.0f, 4.0f), continuous("decay", "Decay", 0.1f, 3.0f, 0.7f, "s", 0.8f),
+             continuous("preDelay", "Pre-Delay", 0.0f, 100.0f, 2.0f, "ms"),
+             continuous("early", "Early", 0.0f, 100.0f, 60.0f, "%"),
+             continuous("damping", "Damping", 0.0f, 10.0f, 5.0f), continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
+{}
 
 double RoomReverb::tailSeconds() const noexcept { return params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1; }
 
@@ -234,10 +231,12 @@ ShimmerReverb::ShimmerReverb()
                        continuous("tone", "Tone", 0.0f, 10.0f, 6.0f),
                        continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 40.0f, "ms"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%")})
-{
-}
+{}
 
-double ShimmerReverb::tailSeconds() const noexcept { return params().get(Decay) * 1.5 + params().get(PreDelay) * 0.001 + 0.2; }
+double ShimmerReverb::tailSeconds() const noexcept
+{
+    return params().get(Decay) * 1.5 + params().get(PreDelay) * 0.001 + 0.2;
+}
 
 void ShimmerReverb::prepare(const PrepareSpec& spec)
 {
@@ -265,8 +264,10 @@ void ShimmerReverb::process(float* const* io, int numChannels, int numSamples) n
     if (numChannels < 2)
         return;
     static constexpr std::array<float, 5> semitones{12.0f, 7.0f, 5.0f, -12.0f, 19.0f};
-    shifter.setRatio(dsp::PitchShifter::ratioFor(semitones[static_cast<std::size_t>(std::clamp(params().getInt(Interval), 0, 4))]));
-    reverb.set(1.4f, params().get(Decay), 0.7, 2500.0 * std::exp2(params().get(Tone) * 0.3), params().get(PreDelay), 1.5f);
+    shifter.setRatio(
+        dsp::PitchShifter::ratioFor(semitones[static_cast<std::size_t>(std::clamp(params().getInt(Interval), 0, 4))]));
+    reverb.set(1.4f, params().get(Decay), 0.7, 2500.0 * std::exp2(params().get(Tone) * 0.3), params().get(PreDelay),
+               1.5f);
     mix.setTarget(params().get(Mix) * 0.01f);
     amount.setTarget(params().get(Shimmer) * 0.01f);
     for (int i = 0; i < numSamples; ++i)
@@ -285,14 +286,16 @@ void ShimmerReverb::process(float* const* io, int numChannels, int numSamples) n
 // -------------------------------------------------------------- reverse
 
 ReverseReverb::ReverseReverb()
-    : Block(typeName, {continuous("length", "Length", 100.0f, 1500.0f, 500.0f, "ms", 500.0f),
-                       continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 0.0f, "ms"),
-                       continuous("tone", "Tone", 0.0f, 10.0f, 6.0f),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 40.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("length", "Length", 100.0f, 1500.0f, 500.0f, "ms", 500.0f),
+             continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 0.0f, "ms"),
+             continuous("tone", "Tone", 0.0f, 10.0f, 6.0f), continuous("mix", "Mix", 0.0f, 100.0f, 40.0f, "%")})
+{}
 
-double ReverseReverb::tailSeconds() const noexcept { return (params().get(Length) + params().get(PreDelay)) * 0.001 + 0.05; }
+double ReverseReverb::tailSeconds() const noexcept
+{
+    return (params().get(Length) + params().get(PreDelay)) * 0.001 + 0.05;
+}
 
 void ReverseReverb::prepare(const PrepareSpec& spec)
 {
@@ -337,7 +340,8 @@ void ReverseReverb::process(float* const* io, int numChannels, int numSamples) n
         for (std::size_t ch = 0; ch < 2; ++ch)
             for (std::size_t k = 0; k < taps; ++k)
             {
-                const float t = (static_cast<float>(k) + 0.5f + 0.35f * std::sin(static_cast<float>(k * 7 + ch * 13))) / taps;
+                const float t =
+                    (static_cast<float>(k) + 0.5f + 0.35f * std::sin(static_cast<float>(k * 7 + ch * 13))) / taps;
                 tapPos[ch][k] = std::clamp(t, 0.0f, 1.0f) * length * 0.001f * static_cast<float>(sampleRate);
                 tapGain[ch][k] = (k % 2 == 0 ? 1.0f : -1.0f) * std::pow(t, 1.6f);
                 if (ch == 0)

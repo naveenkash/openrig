@@ -73,10 +73,10 @@ private:
 // Note naming for tuners.
 struct NoteReading
 {
-    int midi = 0;      // nearest equal-tempered note
-    double cents = 0;  // offset from it, -50..+50
-    std::string name;  // "C", "C#", ... "B"
-    int octave = 0;    // scientific pitch notation: A4 = 440 Hz
+    int midi = 0;     // nearest equal-tempered note
+    double cents = 0; // offset from it, -50..+50
+    std::string name; // "C", "C#", ... "B"
+    int octave = 0;   // scientific pitch notation: A4 = 440 Hz
 };
 
 NoteReading noteFor(double hz, double referenceA4 = 440.0);

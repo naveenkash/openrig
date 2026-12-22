@@ -32,8 +32,7 @@ constexpr int liveSwitches = 4;
 // How the controller talks: the "Live controller" profile.
 struct LiveProfile
 {
-    enum class Kind : std::uint8_t
-    {
+    enum class Kind : std::uint8_t {
         Cc,     // a control change; 64 and up is a press, below a release
         Program // a program change: a press with no release
     };
@@ -44,12 +43,12 @@ struct LiveProfile
         bool operator==(const Switch&) const = default;
     };
     std::array<Switch, liveSwitches> switches{{{Kind::Cc, 80}, {Kind::Cc, 81}, {Kind::Cc, 82}, {Kind::Cc, 83}}};
-    int channel = 0;        // 0 = any, else 1-16
-    bool momentary = true;  // CC switches send a release; off for latching switches
-    bool holds = true;      // hold and two-switch gestures
+    int channel = 0;       // 0 = any, else 1-16
+    bool momentary = true; // CC switches send a release; off for latching switches
+    bool holds = true;     // hold and two-switch gestures
     int holdMs = 600;
-    int expressionCc = 11;  // -1 for none
-    int expressionMin = 0;  // the pedal's travel, as calibrated
+    int expressionCc = 11; // -1 for none
+    int expressionMin = 0; // the pedal's travel, as calibrated
     int expressionMax = 127;
     std::string expressionTarget = "auto"; // "auto" (the first wah or volume pedal), "wah", "volume" or "off"
 
@@ -59,29 +58,21 @@ struct LiveProfile
     bool operator==(const LiveProfile&) const = default;
 };
 
-enum class LiveMode : std::uint8_t
-{
-    Preset,
-    Stomp,
-    Tuner,
-    Tap,
-    Looper
-};
+enum class LiveMode : std::uint8_t { Preset, Stomp, Tuner, Tap, Looper };
 const char* liveModeName(LiveMode m) noexcept;
 bool liveModeFromName(const std::string& name, LiveMode& out) noexcept;
 
 struct LiveAction
 {
-    enum class Kind : std::uint8_t
-    {
-        LoadSlot,      // arg: 0-3 in the current bank
-        Bank,          // arg: -1 or +1
-        Preset,        // arg: -1 or +1, through the set list
-        Stomp,         // arg: 0-3
-        Mode,          // arg: the new LiveMode (the controller has switched)
+    enum class Kind : std::uint8_t {
+        LoadSlot, // arg: 0-3 in the current bank
+        Bank,     // arg: -1 or +1
+        Preset,   // arg: -1 or +1, through the set list
+        Stomp,    // arg: 0-3
+        Mode,     // arg: the new LiveMode (the controller has switched)
         TapTempo,
-        LooperTrack,   // arg: track 0-1
-        LooperUndo,    // arg: track 0-1
+        LooperTrack, // arg: track 0-1
+        LooperUndo,  // arg: track 0-1
         LooperPlayStop
     };
     Kind kind = Kind::LoadSlot;
@@ -109,7 +100,10 @@ public:
     // Call regularly: holds fire from here.
     std::vector<LiveAction> tick(double ms);
 
-    bool isDown(int sw) const noexcept { return sw >= 0 && sw < liveSwitches && state[static_cast<std::size_t>(sw)].down; }
+    bool isDown(int sw) const noexcept
+    {
+        return sw >= 0 && sw < liveSwitches && state[static_cast<std::size_t>(sw)].down;
+    }
     void releaseAll() noexcept;
 
 private:

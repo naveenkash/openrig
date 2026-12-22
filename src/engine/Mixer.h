@@ -23,8 +23,7 @@ public:
     static constexpr float minLevelDb = -60.0f;   // at the bottom: off
     static constexpr float maxDiDelayMs = 20.0f;
 
-    enum class DiTap
-    {
+    enum class DiTap {
         BeforeEffects, // straight from the input (after the tuner)
         AfterEffects   // after the stomps before the amp or split
     };

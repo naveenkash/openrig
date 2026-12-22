@@ -74,21 +74,49 @@ void* operator new(std::size_t size) { return allocate(size); }
 void* operator new[](std::size_t size) { return allocate(size); }
 void* operator new(std::size_t size, const std::nothrow_t&) noexcept
 {
-    try { return allocate(size); } catch (...) { return nullptr; }
+    try
+    {
+        return allocate(size);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 void* operator new[](std::size_t size, const std::nothrow_t&) noexcept
 {
-    try { return allocate(size); } catch (...) { return nullptr; }
+    try
+    {
+        return allocate(size);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 void* operator new(std::size_t size, std::align_val_t a) { return allocateAligned(size, a); }
 void* operator new[](std::size_t size, std::align_val_t a) { return allocateAligned(size, a); }
 void* operator new(std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept
 {
-    try { return allocateAligned(size, a); } catch (...) { return nullptr; }
+    try
+    {
+        return allocateAligned(size, a);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 void* operator new[](std::size_t size, std::align_val_t a, const std::nothrow_t&) noexcept
 {
-    try { return allocateAligned(size, a); } catch (...) { return nullptr; }
+    try
+    {
+        return allocateAligned(size, a);
+    }
+    catch (...)
+    {
+        return nullptr;
+    }
 }
 
 void operator delete(void* p) noexcept { release(p); }

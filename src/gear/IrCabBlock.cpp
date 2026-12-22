@@ -11,17 +11,7 @@
 namespace openrig::gear {
 
 namespace {
-enum Param
-{
-    On,
-    LowCut,
-    HighCut,
-    Tilt,
-    Size,
-    Volume,
-    Polarity,
-    DelayMs
-};
+enum Param { On, LowCut, HighCut, Tilt, Size, Volume, Polarity, DelayMs };
 
 std::vector<engine::ParamSpec> cabParams()
 {
@@ -74,8 +64,7 @@ struct IrCabBlock::Shared
 {
     explicit Shared(juce::dsp::ConvolutionMessageQueue& queue)
         : left(juce::dsp::Convolution::NonUniform{256}, queue), right(juce::dsp::Convolution::NonUniform{256}, queue)
-    {
-    }
+    {}
 
     juce::dsp::Convolution left, right;
     std::atomic<bool> hasIr{false};
@@ -95,7 +84,7 @@ struct IrCabBlock::Shared
     juce::AudioBuffer<float> source; // normalised IR before stretching
     double sourceRate = 48000.0;
     int length = 0;
-    Stamp stamp; // of the response the convolvers were last given
+    Stamp stamp;                 // of the response the convolvers were last given
     std::atomic<int> pending{0}; // jobs posted to the loader that haven't run yet
 
     // Loader thread or message thread, with the mutex held. Only one thread
@@ -127,8 +116,7 @@ struct IrCabBlock::Shared
 
 IrCabBlock::IrCabBlock(engine::Services s)
     : Block(typeName, cabParams()), services(s), shared(std::make_shared<Shared>(*s.convolutionQueue))
-{
-}
+{}
 
 namespace {
 std::vector<engine::ParamSpec> withExtra(std::vector<engine::ParamSpec> extra)
@@ -142,8 +130,7 @@ std::vector<engine::ParamSpec> withExtra(std::vector<engine::ParamSpec> extra)
 IrCabBlock::IrCabBlock(engine::Services s, std::string type, std::vector<engine::ParamSpec> extraParams)
     : Block(std::move(type), withExtra(std::move(extraParams))), services(s),
       shared(std::make_shared<Shared>(*s.convolutionQueue))
-{
-}
+{}
 
 IrCabBlock::~IrCabBlock() = default;
 
@@ -238,7 +225,8 @@ double IrCabBlock::stretchGain(const juce::AudioBuffer<float>& ir, double factor
         return 1.0;
     const double before = bandPower(ir, sampleRate), after = bandPower(stretchShape(ir, factor), sampleRate);
     // As stretch() applies it: through a float.
-    return before > 1.0e-12 && after > 1.0e-12 ? static_cast<double>(static_cast<float>(std::sqrt(before / after))) : 1.0;
+    return before > 1.0e-12 && after > 1.0e-12 ? static_cast<double>(static_cast<float>(std::sqrt(before / after)))
+                                               : 1.0;
 }
 
 juce::AudioBuffer<float> IrCabBlock::stretchShape(const juce::AudioBuffer<float>& ir, double factor)
@@ -547,7 +535,8 @@ int IrCabBlock::activeIrLength() const
     if (!shared->hasIr)
         return 0;
     // Without the stamp's padding (see Stamp).
-    const int padding = shared->stamp.lengthAt(sampleRate) - lengthAtRate(shared->length, shared->sourceRate, sampleRate);
+    const int padding =
+        shared->stamp.lengthAt(sampleRate) - lengthAtRate(shared->length, shared->sourceRate, sampleRate);
     return std::max(0, shared->left.getCurrentIRSize() - padding);
 }
 
@@ -562,7 +551,8 @@ bool IrCabBlock::isSettled() const noexcept
         return true;
     // The convolver takes a new response on its own thread; its stamp
     // tells this one from the one before.
-    return shared->stamp.runs(shared->left, sampleRate) && (!shared->stereo.load() || shared->stamp.runs(shared->right, sampleRate));
+    return shared->stamp.runs(shared->left, sampleRate) &&
+           (!shared->stereo.load() || shared->stamp.runs(shared->right, sampleRate));
 }
 
 int IrCabBlock::loadedIrLength() const

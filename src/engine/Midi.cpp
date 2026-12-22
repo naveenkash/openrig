@@ -12,11 +12,26 @@ namespace {
 constexpr std::array<const char*, 6> targetNames{"param", "bypass", "global", "command", "slot", "pedal"};
 constexpr std::array<const char*, static_cast<std::size_t>(MidiGlobal::Count)> globalIds{
     "global.inputTrim", "global.outputLevel", "global.tuner", "global.tunerMute"};
-constexpr std::array<const char*, static_cast<std::size_t>(MidiCommand::Count)> commandIds{
-    "preset.next",   "preset.prev",   "ab.toggle",     "tempo.tap",      "metronome.toggle", "looper.track1", "looper.track2",
-    "looper.stop1",  "looper.stop2",  "looper.undo1",  "looper.undo2",   "looper.playStop",  "looper.clearAll",
-    "recorder.playStop", "recorder.record", "recorder.stop", "recorder.rewind",
-    "preset.browse", "preset.browse.offset", "preset.browse.sign"};
+constexpr std::array<const char*, static_cast<std::size_t>(MidiCommand::Count)> commandIds{"preset.next",
+                                                                                           "preset.prev",
+                                                                                           "ab.toggle",
+                                                                                           "tempo.tap",
+                                                                                           "metronome.toggle",
+                                                                                           "looper.track1",
+                                                                                           "looper.track2",
+                                                                                           "looper.stop1",
+                                                                                           "looper.stop2",
+                                                                                           "looper.undo1",
+                                                                                           "looper.undo2",
+                                                                                           "looper.playStop",
+                                                                                           "looper.clearAll",
+                                                                                           "recorder.playStop",
+                                                                                           "recorder.record",
+                                                                                           "recorder.stop",
+                                                                                           "recorder.rewind",
+                                                                                           "preset.browse",
+                                                                                           "preset.browse.offset",
+                                                                                           "preset.browse.sign"};
 
 // The recorder's part.
 bool recorderCommand(std::uint8_t code, recorder::Recorder::Command& out) noexcept
@@ -25,11 +40,20 @@ bool recorderCommand(std::uint8_t code, recorder::Recorder::Command& out) noexce
     using Op = recorder::Recorder::Op;
     switch (static_cast<C>(code))
     {
-    case C::RecorderPlayStop: out = {Op::PlayStop, 0}; return true;
-    case C::RecorderRecord: out = {Op::Record, 0}; return true;
-    case C::RecorderStop: out = {Op::Stop, 0}; return true;
-    case C::RecorderRewind: out = {Op::Rewind, 0}; return true;
-    default: return false;
+    case C::RecorderPlayStop:
+        out = {Op::PlayStop, 0};
+        return true;
+    case C::RecorderRecord:
+        out = {Op::Record, 0};
+        return true;
+    case C::RecorderStop:
+        out = {Op::Stop, 0};
+        return true;
+    case C::RecorderRewind:
+        out = {Op::Rewind, 0};
+        return true;
+    default:
+        return false;
     }
 }
 
@@ -87,8 +111,13 @@ int midiEncoderDirection(MidiCommand command, int value) noexcept
 
 json toJson(const MidiBinding& b)
 {
-    json j{{"target", midiTargetName(b.target)}, {"cc", b.cc},     {"channel", b.channel}, {"min", b.min},
-           {"max", b.max},                       {"curve", b.curve}, {"latch", b.latch}};
+    json j{{"target", midiTargetName(b.target)},
+           {"cc", b.cc},
+           {"channel", b.channel},
+           {"min", b.min},
+           {"max", b.max},
+           {"curve", b.curve},
+           {"latch", b.latch}};
     if (b.target == MidiTarget::Param || b.target == MidiTarget::Bypass)
         j["node"] = b.node;
     if (!b.id.empty())
@@ -169,7 +198,10 @@ json MidiSetup::toJson() const
     for (std::size_t i = 0; i < programs.size(); ++i)
         if (!programs[i].empty())
             table[std::to_string(i)] = programs[i];
-    return {{"global", engine::toJson(global)}, {"programs", table}, {"programChannel", programChannel}, {"live", live.toJson()}};
+    return {{"global", engine::toJson(global)},
+            {"programs", table},
+            {"programChannel", programChannel},
+            {"live", live.toJson()}};
 }
 
 MidiSetup MidiSetup::fromJson(const json& j)
@@ -251,10 +283,10 @@ std::unique_ptr<MidiRouter::Map> MidiRouter::compile(const Rig& rig, const std::
         }
         case MidiTarget::Bypass:
         case MidiTarget::Slot:
-            block = b.target == MidiTarget::Bypass
-                        ? rig.find(b.node)
-                        : (b.slot >= 1 && b.slot <= static_cast<int>(stomps.size()) ? stomps[static_cast<std::size_t>(b.slot - 1)]
-                                                                                    : nullptr);
+            block = b.target == MidiTarget::Bypass ? rig.find(b.node)
+                                                   : (b.slot >= 1 && b.slot <= static_cast<int>(stomps.size())
+                                                          ? stomps[static_cast<std::size_t>(b.slot - 1)]
+                                                          : nullptr);
             if (block == nullptr || block->nodeId == MixerBlock::fixedNodeId)
                 return;
             t.kind = Target::Kind::Bypass;

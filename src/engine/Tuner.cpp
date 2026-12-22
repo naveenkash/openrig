@@ -132,7 +132,8 @@ void Tuner::analyse(double dt)
 
     const auto start = end - static_cast<std::uint64_t>(windowLength);
     for (int i = 0; i < windowLength; ++i)
-        window[static_cast<std::size_t>(i)] = ring[static_cast<std::size_t>(start + static_cast<std::uint64_t>(i)) & mask];
+        window[static_cast<std::size_t>(i)] =
+            ring[static_cast<std::size_t>(start + static_cast<std::uint64_t>(i)) & mask];
     // The audio thread may have lapped the copy (only if this thread
     // stalled for most of the ring's length); skip a torn window.
     if (written.load(std::memory_order_acquire) - start > ring.size())

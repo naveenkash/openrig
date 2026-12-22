@@ -13,8 +13,7 @@ public:
 
     // Audio thread. Returns false if the bin is full: the caller must keep the
     // object and try again on a later block.
-    template <typename T>
-    [[nodiscard]] bool retire(T* object) noexcept
+    template <typename T> [[nodiscard]] bool retire(T* object) noexcept
     {
         if (object == nullptr)
             return true;

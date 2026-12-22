@@ -16,8 +16,7 @@ namespace openrig::presets {
 
 struct ImportLine
 {
-    enum class Kind
-    {
+    enum class Kind {
         Carried,     // taken from the file as it is (an embedded IR, mixer levels)
         Substituted, // replaced by OpenRig's nearest gear
         Skipped,     // OpenRig has nothing like it, or no room for it
@@ -37,7 +36,9 @@ struct ImportLine
     bool off = false;                 // switched off in the file, and so here
 
     ImportLine() = default;
-    ImportLine(Kind k, std::string from, std::string sentence) : kind(k), source(std::move(from)), text(std::move(sentence)) {}
+    ImportLine(Kind k, std::string from, std::string sentence)
+        : kind(k), source(std::move(from)), text(std::move(sentence))
+    {}
 
     ImportLine& to(std::string gear, std::string note = {})
     {
@@ -74,8 +75,15 @@ struct ImportReport
                                : l.kind == ImportLine::Kind::Substituted ? "substituted"
                                : l.kind == ImportLine::Kind::Skipped     ? "skipped"
                                                                          : "note";
-            j["lines"].push_back({{"kind", kind},     {"source", l.source},   {"text", l.text},     {"target", l.target}, {"where", l.where},
-                                  {"detail", l.detail}, {"carried", l.carried}, {"missed", l.missed}, {"off", l.off}});
+            j["lines"].push_back({{"kind", kind},
+                                  {"source", l.source},
+                                  {"text", l.text},
+                                  {"target", l.target},
+                                  {"where", l.where},
+                                  {"detail", l.detail},
+                                  {"carried", l.carried},
+                                  {"missed", l.missed},
+                                  {"off", l.off}});
         }
         return j;
     }

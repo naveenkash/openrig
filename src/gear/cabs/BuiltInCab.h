@@ -60,7 +60,7 @@ struct CabRoomParts
 {
     struct Mic
     {
-        juce::AudioBuffer<float> ir; // mono, as synthesised
+        juce::AudioBuffer<float> ir;     // mono, as synthesised
         float left = 0.0f, right = 0.0f; // its level, polarity and pan
         bool on = false;
     };
@@ -68,7 +68,10 @@ struct CabRoomParts
     juce::AudioBuffer<float> room; // stereo, with its level, width and pre-delay; empty when off
     int length = 0;
 
-    int channelsOn() const noexcept { return (mics[0].on ? 1 : 0) + (mics[1].on ? 1 : 0) + (room.getNumSamples() > 0 ? 1 : 0); }
+    int channelsOn() const noexcept
+    {
+        return (mics[0].on ? 1 : 0) + (mics[1].on ? 1 : 0) + (room.getNumSamples() > 0 ? 1 : 0);
+    }
     juce::AudioBuffer<float> mix() const;
 };
 CabRoomParts buildCabRoomParts(const CabRoomSetup& setup, RoomCache& roomCache);
@@ -134,7 +137,7 @@ private:
     int tapWarmUp = 0, tapWarmUpSamples = 4800;
     double meterRate = 48000.0;
     std::atomic<int> watchSamples{0}; // how much longer to keep measuring
-    int firstParam = 0; // index of mic1.model
+    int firstParam = 0;               // index of mic1.model
     std::shared_ptr<RoomCache> roomCache;
     std::vector<float> built;
     double lastBuildMs = 0.0;

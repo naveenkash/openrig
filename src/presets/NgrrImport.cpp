@@ -46,8 +46,7 @@ std::string key(const juce::String& s)
     return out;
 }
 
-enum class Role
-{
+enum class Role {
     Amp,
     Cab,
     Effect,
@@ -251,14 +250,20 @@ const std::vector<Carry>& carriesFor(const std::string& type)
         {"master", {"master", "mastervolume", "postgain", "volume"}},
     };
     static const std::map<std::string, std::vector<Carry>> byType = {
-        {"overdrive", {{"drive", {"drive", "gain", "distortion", "fuzz", "sustain", "boost", "overdrive", "harmonics"}}, {"tone", {"tone", "filter"}}, {"level", {"volume", "level", "output"}}}},
+        {"overdrive",
+         {{"drive", {"drive", "gain", "distortion", "fuzz", "sustain", "boost", "overdrive", "harmonics"}},
+          {"tone", {"tone", "filter"}},
+          {"level", {"volume", "level", "output"}}}},
         {"compressor", {{"sustain", {"sustain", "compression", "compress"}}}},
         {"rack.opto", {{"peakReduction", {"peakred"}}}},
         {"wah", {{"pedal", {"pedal", "wah"}}}},
         {"volume", {{"position", {"volume", "pedal"}}}},
         {"chorus", {{"depth", {"depth", "intensity"}}, {"mix", {"mix", "drywet"}}}},
         {"rack.ensemble", {{"depth", {"depth", "intensity", "amount"}}, {"mix", {"mix", "drywet"}}}},
-        {"rack.phaser", {{"depth", {"depth", "intensity", "amount"}}, {"feedback", {"feedback", "resonance"}}, {"mix", {"mix", "drywet"}}}},
+        {"rack.phaser",
+         {{"depth", {"depth", "intensity", "amount"}},
+          {"feedback", {"feedback", "resonance"}},
+          {"mix", {"mix", "drywet"}}}},
         {"rack.flanger", {{"depth", {"depth", "intensity", "amount"}}, {"mix", {"mix", "drywet"}}}},
         {"rack.rotary", {{"mix", {"mix", "drywet"}}}},
         {"rack.autopan", {{"depth", {"depth", "intensity"}}}},
@@ -274,7 +279,10 @@ const std::vector<Carry>& carriesFor(const std::string& type)
         {"rack.pitch", {{"mix", {"mix", "drywet"}}}},
         {"rack.filter", {{"resonance", {"resonance", "res"}}, {"mix", {"mix", "drywet"}}}},
         {"delay", {{"feedback", {"feedback"}}, {"mix", {"mix", "wet", "drywet"}}}},
-        {"rack.stereodelay", {{"feedback", {"feedback", "feedbackl", "feedbackleft"}}, {"cross", {"crossfeedback", "xfb"}}, {"mix", {"wet", "mix", "drywet"}}}},
+        {"rack.stereodelay",
+         {{"feedback", {"feedback", "feedbackl", "feedbackleft"}},
+          {"cross", {"crossfeedback", "xfb"}},
+          {"mix", {"wet", "mix", "drywet"}}}},
         {"rack.tapeecho", {{"feedback", {"feedback"}}, {"wow", {"warble"}}, {"mix", {"echovolume", "mix", "drywet"}}}},
         {"reverb", {{"mix", {"mix", "wet", "drywet"}}}},
         {"rack.hall", {{"mix", {"mix", "wet", "drywet"}}}},
@@ -341,11 +349,15 @@ std::string gearName(const std::string& type)
 // Phaser Nine: one sweep takes 30 - 230x seconds below 0.1, 8.9667 - 19.6667x
 // below 0.4, 1.765 - 1.6625x above.
 // Vintage Vibrato: rate 6 Hz * 2^(5 * position - 3).
-std::string hzText(double hz) { return hz >= 1000.0 ? juce::String(hz / 1000.0, 1).toStdString() + " kHz" : juce::String(juce::roundToInt(hz)).toStdString() + " Hz"; }
+std::string hzText(double hz)
+{
+    return hz >= 1000.0 ? juce::String(hz / 1000.0, 1).toStdString() + " kHz"
+                        : juce::String(juce::roundToInt(hz)).toStdString() + " Hz";
+}
 
 // `handled` gets the OpenRig knobs that must not then be set by position.
-void carryMeasured(const Component& c, const std::string& type, json& params, std::vector<std::string>& carried, std::vector<std::string>& missed,
-                   std::vector<std::string>& handled)
+void carryMeasured(const Component& c, const std::string& type, json& params, std::vector<std::string>& carried,
+                   std::vector<std::string>& missed, std::vector<std::string>& handled)
 {
     // A rate in Hz onto OpenRig's Rate knob, if it goes that fast or slow.
     const auto rate = [&](double hz, double lo, double hi) {
@@ -356,7 +368,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
             carried.push_back("Rate " + juce::String(hz, 2).toStdString() + " Hz");
         }
         else
-            missed.push_back("its rate of " + juce::String(hz, 2).toStdString() + " Hz (" + (hz > hi ? "faster" : "slower") + " than this one goes)");
+            missed.push_back("its rate of " + juce::String(hz, 2).toStdString() + " Hz (" +
+                             (hz > hi ? "faster" : "slower") + " than this one goes)");
     };
     const bool synced = param(c, "sync", param(c, "temposync", 0.0)) >= 0.5; // then the knob is a note length
     const auto position = [&](const std::string& name, double& v) {
@@ -385,7 +398,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
             double lo, hi;
             bool taken;
         };
-        std::array<Slot, 2> slots{{{"mid1Freq", "mid1Gain", "Lo-Mid", 100.0, 2000.0, false}, {"mid2Freq", "mid2Gain", "Hi-Mid", 500.0, 8000.0, false}}};
+        std::array<Slot, 2> slots{{{"mid1Freq", "mid1Gain", "Lo-Mid", 100.0, 2000.0, false},
+                                   {"mid2Freq", "mid2Gain", "Hi-Mid", 500.0, 8000.0, false}}};
         for (const auto& b : bands)
         {
             // Bands come lowest first: each takes the lowest free slot it fits in.
@@ -393,10 +407,12 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
             for (auto& candidate : slots)
                 if (slot == nullptr && !candidate.taken && b.hz >= candidate.lo && b.hz <= candidate.hi)
                     slot = &candidate;
-            const std::string what = juce::String(b.db > 0.0 ? "+" : "").toStdString() + juce::String(b.db, 1).toStdString() + " dB at " + hzText(b.hz);
+            const std::string what = juce::String(b.db > 0.0 ? "+" : "").toStdString() +
+                                     juce::String(b.db, 1).toStdString() + " dB at " + hzText(b.hz);
             if (slot == nullptr || std::abs(b.db) > 15.0)
             {
-                missed.push_back(what + (slot == nullptr ? " (outside this EQ's two bands)" : " (more than this EQ's 15 dB)"));
+                missed.push_back(what +
+                                 (slot == nullptr ? " (outside this EQ's two bands)" : " (more than this EQ's 15 dB)"));
                 continue;
             }
             slot->taken = true;
@@ -457,7 +473,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
                 carried.push_back("Release " + juce::String(juce::roundToInt(ms)).toStdString() + " ms");
             }
             else
-                missed.push_back("its release of " + juce::String(juce::roundToInt(ms)).toStdString() + " ms (" + (ms > 1000.0 ? "longer" : "shorter") + " than this one goes)");
+                missed.push_back("its release of " + juce::String(juce::roundToInt(ms)).toStdString() + " ms (" +
+                                 (ms > 1000.0 ? "longer" : "shorter") + " than this one goes)");
         }
     }
 }
@@ -465,7 +482,8 @@ void carryMeasured(const Component& c, const std::string& type, json& params, st
 // One OpenRig block with the knobs that carry over. `carried` gets their
 // names as OpenRig shows them, `missed` what was in the file and has no
 // place here.
-json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried, std::vector<std::string>& missed)
+json makeBlock(const Component& c, const std::string& type, std::vector<std::string>& carried,
+               std::vector<std::string>& missed)
 {
     json block{{"type", type}, {"bypass", !c.on}, {"params", json::object()}};
     std::vector<std::string> handled;
@@ -483,8 +501,9 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
     static const std::map<std::string, std::pair<const char*, const char*>> switched = {
         {"hotsolo", {"normal", "overdrive"}}, {"superfast100", {"normal", "overdrive"}}, {"van51", {"rhythm", "lead"}}};
     static const std::map<std::string, std::pair<const char*, const char*>> blended = {
-        {"acbox", {"nvolume", "bvolume"}},     {"coolplex", {"brightvolume", "warmvolume"}}, {"highwhite", {"normal", "brilliant"}},
-        {"hotplex", {"volumei", "volumeii"}},  {"plex", {"volumei", "volumeii"}},            {"tweeddelight", {"bright", "normal"}},
+        {"acbox", {"nvolume", "bvolume"}},      {"coolplex", {"brightvolume", "warmvolume"}},
+        {"highwhite", {"normal", "brilliant"}}, {"hotplex", {"volumei", "volumeii"}},
+        {"plex", {"volumei", "volumeii"}},      {"tweeddelight", {"bright", "normal"}},
         {"tweedman", {"bright", "normal"}}};
     std::vector<std::string> used; // a knob in the file sets one knob here
     for (const auto& carry : carries)
@@ -503,12 +522,14 @@ json makeBlock(const Component& c, const std::string& type, std::vector<std::str
                     from.push_back(lead ? "leadpregain" : "rhythmpregain");
             }
             else if (const auto bl = blended.find(c.id); bl != blended.end())
-                from = {param(c, bl->second.first, 0.0) >= param(c, bl->second.second, 0.0) ? bl->second.first : bl->second.second};
+                from = {param(c, bl->second.first, 0.0) >= param(c, bl->second.second, 0.0) ? bl->second.first
+                                                                                            : bl->second.second};
         }
         for (const auto* name : from)
         {
             const auto it = c.params.find(name);
-            if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0) || std::find(used.begin(), used.end(), name) != used.end())
+            if (it == c.params.end() || !(it->second >= 0.0 && it->second <= 1.0) ||
+                std::find(used.begin(), used.end(), name) != used.end())
                 continue;
             used.emplace_back(name);
             for (int i = 0; i < set.size(); ++i)
@@ -610,7 +631,8 @@ juce::File saveEmbeddedIr(const Component& c, const juce::File& folder, double& 
         if (file.existsAsFile())
         {
             juce::MemoryBlock existing;
-            if (file.getSize() == static_cast<juce::int64>(wav.getSize()) && file.loadFileAsData(existing) && existing == wav)
+            if (file.getSize() == static_cast<juce::int64>(wav.getSize()) && file.loadFileAsData(existing) &&
+                existing == wav)
                 return file; // the same IR, from an earlier import
             continue;
         }
@@ -706,7 +728,8 @@ struct Builder
             {
                 if (hasAmp || stage == AfterCab)
                 {
-                    line(K::Skipped, *c, label, hasAmp ? "OpenRig has one amp on each path" : "OpenRig's amp comes before its cab");
+                    line(K::Skipped, *c, label,
+                         hasAmp ? "OpenRig has one amp on each path" : "OpenRig's amp comes before its cab");
                     continue;
                 }
                 std::vector<std::string> carried, missed;
@@ -740,12 +763,16 @@ struct Builder
                         line(K::Skipped, *c, label, reason);
                         continue;
                     }
-                    json block{{"type", "ircab"}, {"bypass", !c->on}, {"params", json::object()}, {"ir", file.getFullPathName().toStdString()}};
+                    json block{{"type", "ircab"},
+                               {"bypass", !c->on},
+                               {"params", json::object()},
+                               {"ir", file.getFullPathName().toStdString()}};
                     if (const auto sha = engine::sha256Of(file); !sha.empty())
                         block["irSha256"] = sha;
                     add(branch + ".cab", std::move(block));
                     line(K::Carried, *c, label,
-                         "its own impulse response is loaded in the IR Loader, saved as " + file.getFileName().toStdString() +
+                         "its own impulse response is loaded in the IR Loader, saved as " +
+                             file.getFileName().toStdString() +
                              (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""))
                         .to("IR Loader", "its own impulse response, saved as " + file.getFileName().toStdString() +
                                              (seconds > 0.5 ? " (OpenRig uses its first 500 ms)" : ""));
@@ -763,10 +790,12 @@ struct Builder
                         }
                     add(branch + ".cab", json{{"type", cab}, {"bypass", !c->on}, {"params", json::object()}});
                     line(K::Substituted, *c, label,
-                         "became OpenRig's " + gearName(cab) + (hasAmp ? ", the cab it pairs with " + gearName(ampType) : "") +
+                         "became OpenRig's " + gearName(cab) +
+                             (hasAmp ? ", the cab it pairs with " + gearName(ampType) : "") +
                              "; its cabinets and microphones don't exist here")
-                        .to(gearName(cab), (hasAmp ? "the cab that pairs with " + gearName(ampType) + "; " : std::string()) +
-                                               "the file's cabinets and microphones don't exist here");
+                        .to(gearName(cab),
+                            (hasAmp ? "the cab that pairs with " + gearName(ampType) + "; " : std::string()) +
+                                "the file's cabinets and microphones don't exist here");
                 }
                 hasCab = true;
                 stage = AfterCab;
@@ -800,7 +829,8 @@ bool rackText(const char* block, std::size_t available, juce::String& xml)
     const char* end = start + length;
     while (end > start && (end[-1] == '\0' || end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' '))
         --end;
-    if (end - start < 5 || std::memcmp(start, "<?xml", 5) != 0 || !juce::CharPointer_UTF8::isValidString(start, static_cast<int>(end - start)))
+    if (end - start < 5 || std::memcmp(start, "<?xml", 5) != 0 ||
+        !juce::CharPointer_UTF8::isValidString(start, static_cast<int>(end - start)))
         return false;
     auto text = juce::String::fromUTF8(start, static_cast<int>(end - start));
     // The file holds two documents; the rack is this one. No document types
@@ -860,7 +890,8 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
 {
     using K = ImportLine::Kind;
     const auto root = juce::parseXML(xml);
-    const auto* rack = root != nullptr && root->hasTagName("gr-instrument-chunk") ? root->getChildByName("gr-rack") : nullptr;
+    const auto* rack =
+        root != nullptr && root->hasTagName("gr-instrument-chunk") ? root->getChildByName("gr-rack") : nullptr;
     const auto* list = rack != nullptr ? rack->getChildByName("non-fix-components") : nullptr;
     if (list == nullptr)
     {
@@ -918,14 +949,17 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             if (const auto* complete = part->getChildByName("complete"))
                 read(*complete, 0);
         }
-    std::vector<Component> global(std::make_move_iterator(all.begin() + static_cast<std::ptrdiff_t>(rackCount)), std::make_move_iterator(all.end()));
+    std::vector<Component> global(std::make_move_iterator(all.begin() + static_cast<std::ptrdiff_t>(rackCount)),
+                                  std::make_move_iterator(all.end()));
     all.resize(rackCount);
 
     // The three kinds of split (plain, by frequency, mid/side) are written the
     // same way; OpenRig has the plain one.
     const auto opens = [](const std::string& id) { return id == "split" || id == "crossover" || id == "splitms"; };
     const auto second = [](const std::string& id) { return id == "splitb" || id == "crossoverb" || id == "splitmsb"; };
-    const auto closes = [](const std::string& id) { return id == "splitmix" || id == "crossovermix" || id == "splitmsmix"; };
+    const auto closes = [](const std::string& id) {
+        return id == "splitmix" || id == "crossovermix" || id == "splitmsmix";
+    };
     std::vector<const Component*> before, a, b, after;
     const Component* mix = nullptr;
     bool split = false, nested = false, special = false;
@@ -974,23 +1008,29 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
         // OpenRig's split has an amp and a cab on each path. An amp above
         // the split, or a cab below it, goes on both paths: that's the same
         // signal flow.
-        const auto firstAmp = std::find_if(before.begin(), before.end(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
+        const auto firstAmp =
+            std::find_if(before.begin(), before.end(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
         if (firstAmp != before.end())
         {
             const std::vector<const Component*> shared(firstAmp, before.end());
             before.erase(firstAmp, before.end());
             a.insert(a.begin(), shared.begin(), shared.end());
             b.insert(b.begin(), shared.begin(), shared.end());
-            report.lines.push_back({K::Note, "", "The amp section above the split is on both paths, as OpenRig's split comes before its amps."});
+            report.lines.push_back(
+                {K::Note, "",
+                 "The amp section above the split is on both paths, as OpenRig's split comes before its amps."});
         }
-        const auto lastCab = std::find_if(after.rbegin(), after.rend(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
+        const auto lastCab =
+            std::find_if(after.rbegin(), after.rend(), [](const Component* c) { return isAmp(*c) || isCabLike(*c); });
         if (lastCab != after.rend())
         {
             const std::vector<const Component*> shared(after.begin(), lastCab.base());
             after.erase(after.begin(), lastCab.base());
             a.insert(a.end(), shared.begin(), shared.end());
             b.insert(b.end(), shared.begin(), shared.end());
-            report.lines.push_back({K::Note, "", "The amp section below the split is on both paths, as OpenRig's paths meet after their cabs."});
+            report.lines.push_back(
+                {K::Note, "",
+                 "The amp section below the split is on both paths, as OpenRig's paths meet after their cabs."});
         }
         for (const auto* c : before)
             build.effect(*c, {"pre"}, "");
@@ -1008,10 +1048,13 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             if (mix->id == "splitmix")
                 rig["mixer"] = {{"params", {{"a.pan", pan("pana", 0.5)}, {"b.pan", pan("panb", 0.5)}}}};
             if (std::abs(param(*mix, "crossfade", param(*mix, "xfade", 0.5)) - 0.5) > 0.005)
-                report.lines.push_back({K::Note, "", "The split's A/B balance wasn't carried over: set the two levels in the mixer."});
+                report.lines.push_back(
+                    {K::Note, "", "The split's A/B balance wasn't carried over: set the two levels in the mixer."});
         }
         if (special)
-            report.lines.push_back({K::Note, "", "The rack splits the signal by frequency or into mid and side. OpenRig's split sends the whole signal down both paths."});
+            report.lines.push_back({K::Note, "",
+                                    "The rack splits the signal by frequency or into mid and side. OpenRig's split "
+                                    "sends the whole signal down both paths."});
         if (nested)
             report.lines.push_back({K::Note, "", "A split inside a split was flattened into the path it sat on."});
     }
@@ -1027,16 +1070,23 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             build.effect(c, {"master"}, "");
     }
 
-    const bool anything = std::any_of(report.lines.begin(), report.lines.end(),
-                                      [](const ImportLine& l) { return l.kind == K::Carried || l.kind == K::Substituted; });
+    const bool anything = std::any_of(report.lines.begin(), report.lines.end(), [](const ImportLine& l) {
+        return l.kind == K::Carried || l.kind == K::Substituted;
+    });
     if (!anything)
     {
         error = "Nothing in this preset could be translated to OpenRig's gear.";
         return false;
     }
-    report.lines.push_back({K::Note, "", "Knobs are carried over by position. Most times, frequencies and thresholds are left at OpenRig's defaults: the file doesn't say what they are."});
-    report.lines.push_back({K::Note, "", "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear."});
-    report.lines.push_back({K::Note, "", "Check the output level before playing loud: the same knob positions can be much louder here than in the original."});
+    report.lines.push_back({K::Note, "",
+                            "Knobs are carried over by position. Most times, frequencies and thresholds are left at "
+                            "OpenRig's defaults: the file doesn't say what they are."});
+    report.lines.push_back({K::Note, "",
+                            "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't "
+                            "sound the same as the original: adjust it by ear."});
+    report.lines.push_back({K::Note, "",
+                            "Check the output level before playing loud: the same knob positions can be much louder "
+                            "here than in the original."});
 
     rig["zones"] = std::move(build.zones);
     out.rig = std::move(rig);
@@ -1052,14 +1102,16 @@ bool ngrrToRig(const juce::String& xml, const juce::File& irFolder, ImportedPres
             if (const auto* preset = part->getChildByName("preset-part"))
                 if (const auto* metronome = preset->getChildByName("metronom-preset-part"))
                     for (const auto* p : metronome->getChildWithTagNameIterator("parameter"))
-                        if (const double bpm = p->getDoubleAttribute("value"); p->getStringAttribute("name") == "Tempo" && bpm >= 20.0 && bpm <= 400.0)
+                        if (const double bpm = p->getDoubleAttribute("value");
+                            p->getStringAttribute("name") == "Tempo" && bpm >= 20.0 && bpm <= 400.0)
                             out.info.tempo = std::round(bpm * 100.0) / 100.0;
     out.info.description = "Imported from a Guitar Rig preset and rebuilt from OpenRig's gear.";
     out.info.tags = {"Imported"};
     out.report = std::move(report);
     if (out.info.tempo > 0.0)
     {
-        const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(), [](const ImportLine& l) { return l.kind == K::Note; });
+        const auto firstNote = std::find_if(out.report.lines.begin(), out.report.lines.end(),
+                                            [](const ImportLine& l) { return l.kind == K::Note; });
         ImportLine tempo(K::Carried, "Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM, as in the file");
         tempo.to("Tempo", juce::String(out.info.tempo, 2).toStdString() + " BPM");
         out.report.lines.insert(firstNote, std::move(tempo));

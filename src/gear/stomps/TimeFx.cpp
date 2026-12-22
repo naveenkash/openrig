@@ -14,11 +14,10 @@ constexpr double twoPi = 2.0 * std::numbers::pi;
 // ------------------------------------------------------------------ chorus
 
 ChorusBlock::ChorusBlock()
-    : Block(typeName, {continuous("rate", "Rate", 0.05f, 8.0f, 0.8f, "Hz", 1.0f),
-                       continuous("depth", "Depth", 0.0f, 10.0f, 5.0f),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("rate", "Rate", 0.05f, 8.0f, 0.8f, "Hz", 1.0f), continuous("depth", "Depth", 0.0f, 10.0f, 5.0f),
+             continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
+{}
 
 void ChorusBlock::prepare(const PrepareSpec& spec)
 {
@@ -74,15 +73,12 @@ const std::vector<std::string> divisions{"1/1", "1/2", "1/4.", "1/4", "1/4T", "1
 }
 
 DelayBlock::DelayBlock()
-    : Block(typeName, {continuous("time", "Time", 10.0f, 2000.0f, 400.0f, "ms", 400.0f),
-                       toggle("sync", "Sync", false),
-                       choice("division", "Note", divisions, 3),
-                       continuous("feedback", "Feedback", 0.0f, 95.0f, 35.0f, "%"),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%"),
-                       continuous("tone", "Tone", 0.0f, 10.0f, 6.0f),
-                       toggle("pingPong", "Ping-Pong", false)})
-{
-}
+    : Block(typeName,
+            {continuous("time", "Time", 10.0f, 2000.0f, 400.0f, "ms", 400.0f), toggle("sync", "Sync", false),
+             choice("division", "Note", divisions, 3), continuous("feedback", "Feedback", 0.0f, 95.0f, 35.0f, "%"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%"), continuous("tone", "Tone", 0.0f, 10.0f, 6.0f),
+             toggle("pingPong", "Ping-Pong", false)})
+{}
 
 double DelayBlock::beatsFor(int division) noexcept
 {
@@ -197,18 +193,14 @@ float sizeScaleFor(float size) noexcept { return 0.4f + 0.1f * size; }
 } // namespace
 
 ReverbBlock::ReverbBlock()
-    : Block(typeName, {continuous("size", "Size", 0.0f, 10.0f, 5.0f),
-                       continuous("decay", "Decay", 0.2f, 12.0f, 2.0f, "s", 2.0f),
-                       continuous("damping", "Damping", 0.0f, 10.0f, 5.0f),
-                       continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 10.0f, "ms"),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("size", "Size", 0.0f, 10.0f, 5.0f), continuous("decay", "Decay", 0.2f, 12.0f, 2.0f, "s", 2.0f),
+             continuous("damping", "Damping", 0.0f, 10.0f, 5.0f),
+             continuous("preDelay", "Pre-Delay", 0.0f, 250.0f, 10.0f, "ms"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
+{}
 
-double ReverbBlock::tailSeconds() const noexcept
-{
-    return params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1;
-}
+double ReverbBlock::tailSeconds() const noexcept { return params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1; }
 
 void ReverbBlock::prepare(const PrepareSpec& spec)
 {

@@ -35,8 +35,7 @@ struct PrepareSpec
 };
 
 // How a block treats the channel count of the signal running through it.
-enum class ChannelMode
-{
+enum class ChannelMode {
     Mono,         // processes one channel; a stereo input is summed to mono first
     MonoToStereo, // takes one channel and writes two (stereo IR, ping-pong delay...)
     Stereo,       // needs two channels; a mono input is copied to both first
@@ -60,8 +59,7 @@ class Block
 public:
     Block(std::string typeIdentifier, std::vector<ParamSpec> specs)
         : type(std::move(typeIdentifier)), parameters(std::move(specs))
-    {
-    }
+    {}
     virtual ~Block() = default;
 
     Block(const Block&) = delete;

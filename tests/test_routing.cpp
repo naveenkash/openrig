@@ -721,7 +721,7 @@ TEST_CASE("The mixer meters each strip after its fader", "[routing][mixer]")
     m.takePeak(0);
     r.playMono(x);
     CHECK(m.takePeak(0) == Catch::Approx(0.5f * 0.501f).margin(0.002));
-    CHECK(m.takePeak(0) == 0.0f); // reading clears it
+    CHECK(m.takePeak(0) == 0.0f);                             // reading clears it
     CHECK(m.takePeak(engine::MixerBlock::diChannel) == 0.0f); // the DI is muted
 
     setMixer(r, "di.mute", 0.0f);
@@ -734,7 +734,9 @@ TEST_CASE("The mixer meters each strip after its fader", "[routing][mixer]")
 // A block that takes `late` samples to answer, like an oversampled amp.
 struct LateBlock final : engine::Block
 {
-    explicit LateBlock(int samples) : Block("test.late", {}), late(samples), line(static_cast<std::size_t>(samples), 0.0f) {}
+    explicit LateBlock(int samples)
+        : Block("test.late", {}), late(samples), line(static_cast<std::size_t>(samples), 0.0f)
+    {}
     void prepare(const engine::PrepareSpec&) override {}
     void reset() noexcept override { std::fill(line.begin(), line.end(), 0.0f); }
     engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Mono; }

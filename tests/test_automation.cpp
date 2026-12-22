@@ -355,7 +355,8 @@ TEST_CASE("The window edits automation assignments", "[automation][ui]")
     UiController ui(s.proc);
     auto amp = s.amp();
     REQUIRE(amp != nullptr);
-    const auto set = ui.handle("setMidi", {{"automation", json::array({{{"slot", 0}, {"node", amp->nodeId}, {"id", "gain"}}})}});
+    const auto set =
+        ui.handle("setMidi", {{"automation", json::array({{{"slot", 0}, {"node", amp->nodeId}, {"id", "gain"}}})}});
     REQUIRE(set.value("ok", false));
     REQUIRE(set["midi"]["automation"].size() == 1);
     CHECK(set["midi"]["automation"][0]["id"] == "gain");

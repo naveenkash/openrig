@@ -6,10 +6,10 @@
 
 #include "engine/Block.h"
 #include "engine/Live.h"
-#include "engine/Looper.h"
-#include "recorder/Recorder.h"
 #include "engine/LockFree.h"
+#include "engine/Looper.h"
 #include "engine/RetireBin.h"
+#include "recorder/Recorder.h"
 
 #include <nlohmann/json.hpp>
 
@@ -25,14 +25,13 @@ namespace openrig::engine {
 class Rig;
 
 // What a binding drives.
-enum class MidiTarget
-{
-    Param,  // a block's parameter: node + id
-    Bypass, // a block's on/off: node
-    Global, // an app-wide control: id is a global parameter id ("global.outputLevel")
+enum class MidiTarget {
+    Param,   // a block's parameter: node + id
+    Bypass,  // a block's on/off: node
+    Global,  // an app-wide control: id is a global parameter id ("global.outputLevel")
     Command, // id: "preset.next", "preset.prev", "ab.toggle"
-    Slot,   // the on/off of stomp slot `slot` (1-12), whatever sits there
-    Pedal   // id: "wah" or "volume", the first such pedal in the rig
+    Slot,    // the on/off of stomp slot `slot` (1-12), whatever sits there
+    Pedal    // id: "wah" or "volume", the first such pedal in the rig
 };
 
 const char* midiTargetName(MidiTarget t) noexcept;
@@ -86,8 +85,7 @@ struct MidiSetup
 // What the audio thread hands to the message thread.
 struct MidiEvent
 {
-    enum class Type : std::uint8_t
-    {
+    enum class Type : std::uint8_t {
         Learned,       // a CC arrived while learning: number, channel
         ProgramChange, // number, channel
         Global,        // code = global control, normalised value
@@ -106,17 +104,9 @@ struct MidiEvent
 };
 
 // The global controls and commands, as event codes.
-enum class MidiGlobal : std::uint8_t
-{
-    InputTrim,
-    OutputLevel,
-    Tuner,
-    TunerMute,
-    Count
-};
+enum class MidiGlobal : std::uint8_t { InputTrim, OutputLevel, Tuner, TunerMute, Count };
 const char* midiGlobalId(MidiGlobal g) noexcept;
-enum class MidiCommand : std::uint8_t
-{
+enum class MidiCommand : std::uint8_t {
     PresetNext,
     PresetPrev,
     AbToggle,
@@ -157,13 +147,7 @@ class MidiRouter
 public:
     struct Target
     {
-        enum class Kind : std::uint8_t
-        {
-            Param,
-            Bypass,
-            Event,
-            Looper
-        };
+        enum class Kind : std::uint8_t { Param, Bypass, Event, Looper };
         Kind kind = Kind::Param;
         ParamSet* params = nullptr;
         int index = -1;
@@ -180,8 +164,7 @@ public:
 
     MidiRouter(RetireBin& bin, Looper& looperToDrive, recorder::Recorder& recorderToDrive)
         : retireBin(bin), looper(looperToDrive), recorderEngine(recorderToDrive)
-    {
-    }
+    {}
     ~MidiRouter();
 
     // Message thread: builds the map for these bindings and this rig. With

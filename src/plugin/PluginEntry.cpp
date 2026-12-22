@@ -12,10 +12,7 @@
 #include <juce_audio_plugin_client/Standalone/juce_StandaloneFilterWindow.h>
 #endif
 
-juce::AudioProcessorEditor* openrig::OpenRigProcessor::createEditor()
-{
-    return new OpenRigEditor(*this);
-}
+juce::AudioProcessorEditor* openrig::OpenRigProcessor::createEditor() { return new OpenRigEditor(*this); }
 
 #if JucePlugin_Build_Standalone
 namespace {
@@ -37,8 +34,9 @@ private:
             return;
         // Once, the first time the app runs: OpenRig's own defaults in
         // place of JUCE's (both inputs, and the input muted).
-        if (audio != nullptr && holder->settings != nullptr && holder->deviceManager.getCurrentAudioDevice() != nullptr
-            && !holder->settings->getBoolValue("openrigAudioDefaults", false))
+        if (audio != nullptr && holder->settings != nullptr &&
+            holder->deviceManager.getCurrentAudioDevice() != nullptr &&
+            !holder->settings->getBoolValue("openrigAudioDefaults", false))
         {
             holder->settings->setValue("openrigAudioDefaults", true);
             audio->applyFirstRunDefaults();
@@ -67,8 +65,8 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
         // The holder is making this processor, and outlives it.
         if (auto* holder = juce::StandalonePluginHolder::getInstance())
         {
-            processor->attachAudioSetup(std::make_unique<openrig::AudioSetup>(holder->deviceManager, holder->getMuteInputValue(),
-                                                                              [holder] { holder->saveAudioDeviceState(); }));
+            processor->attachAudioSetup(std::make_unique<openrig::AudioSetup>(
+                holder->deviceManager, holder->getMuteInputValue(), [holder] { holder->saveAudioDeviceState(); }));
             helper->audio = processor->audioSetup();
         }
         processor->attachWrapperHelper(std::move(helper));

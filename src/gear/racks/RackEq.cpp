@@ -49,8 +49,7 @@ ParametricEq::ParametricEq()
                        continuous("highGain", "High", -15.0f, 15.0f, 0.0f, "dB"),
                        continuous("highCut", "High Cut", 2000.0f, 20000.0f, 20000.0f, "Hz", 8000.0f),
                        continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
-{
-}
+{}
 
 void ParametricEq::prepare(const PrepareSpec& spec)
 {
@@ -150,18 +149,17 @@ void GraphicEq10::process(float* const* io, int numChannels, int numSamples) noe
 // ---------------------------------------------------------- program EQ
 
 ProgramEq::ProgramEq()
-    : Block(typeName, {choice("lowFreq", "Low Freq", {"20 Hz", "30 Hz", "60 Hz", "100 Hz"}, 2),
-                       continuous("lowBoost", "Low Boost", 0.0f, 10.0f, 0.0f),
-                       continuous("lowAtten", "Low Atten", 0.0f, 10.0f, 0.0f),
-                       choice("highFreq", "High Freq", {"3k", "4k", "5k", "8k", "10k", "12k", "16k"}, 3),
-                       continuous("highBoost", "High Boost", 0.0f, 10.0f, 0.0f),
-                       continuous("bandwidth", "Bandwidth", 0.0f, 10.0f, 5.0f),
-                       choice("attenFreq", "Atten Sel", {"5k", "10k", "20k"}, 1),
-                       continuous("highAtten", "High Atten", 0.0f, 10.0f, 0.0f),
-                       continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB"),
-                       continuous("drive", "Tube", 0.0f, 10.0f, 0.0f)})
-{
-}
+    : Block(typeName,
+            {choice("lowFreq", "Low Freq", {"20 Hz", "30 Hz", "60 Hz", "100 Hz"}, 2),
+             continuous("lowBoost", "Low Boost", 0.0f, 10.0f, 0.0f),
+             continuous("lowAtten", "Low Atten", 0.0f, 10.0f, 0.0f),
+             choice("highFreq", "High Freq", {"3k", "4k", "5k", "8k", "10k", "12k", "16k"}, 3),
+             continuous("highBoost", "High Boost", 0.0f, 10.0f, 0.0f),
+             continuous("bandwidth", "Bandwidth", 0.0f, 10.0f, 5.0f),
+             choice("attenFreq", "Atten Sel", {"5k", "10k", "20k"}, 1),
+             continuous("highAtten", "High Atten", 0.0f, 10.0f, 0.0f),
+             continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB"), continuous("drive", "Tube", 0.0f, 10.0f, 0.0f)})
+{}
 
 void ProgramEq::prepare(const PrepareSpec& spec)
 {
@@ -194,8 +192,9 @@ void ProgramEq::process(float* const* io, int numChannels, int numSamples) noexc
         last = now;
         const float fl = lowHz[static_cast<std::size_t>(std::clamp(params().getInt(LowFreq), 0, 3))];
         const float fh = highHz[static_cast<std::size_t>(std::clamp(params().getInt(HighFreq), 0, 6))];
-        const float fa = std::min<float>(attenHz[static_cast<std::size_t>(std::clamp(params().getInt(AttenFreq), 0, 2))],
-                                         static_cast<float>(sampleRate * 0.45));
+        const float fa =
+            std::min<float>(attenHz[static_cast<std::size_t>(std::clamp(params().getInt(AttenFreq), 0, 2))],
+                            static_cast<float>(sampleRate * 0.45));
         const auto set = [&](int stage, Type type, float hz, float q, float gain) {
             active[static_cast<std::size_t>(stage)] = std::abs(gain) > 0.01f;
             for (auto& b : filters[static_cast<std::size_t>(stage)])
@@ -231,8 +230,7 @@ MultiFilter::MultiFilter()
                        continuous("rate", "Rate", 0.05f, 10.0f, 0.8f, "Hz", 1.0f),
                        continuous("depth", "Depth", 0.0f, 100.0f, 50.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void MultiFilter::prepare(const PrepareSpec& spec)
 {

@@ -13,7 +13,9 @@ namespace openrig::bench {
 namespace {
 juce::File exampleModel(const char* name)
 {
-    return juce::File(OPENRIG_SOURCE_DIR).getChildFile("external/NeuralAmpModelerCore/example_models").getChildFile(name);
+    return juce::File(OPENRIG_SOURCE_DIR)
+        .getChildFile("external/NeuralAmpModelerCore/example_models")
+        .getChildFile(name);
 }
 
 // A 200 ms synthetic cabinet IR: a decaying band-limited burst.
@@ -44,8 +46,7 @@ void waitForRig(juce::AudioProcessor& p)
 std::vector<Rig> rigs()
 {
     std::vector<Rig> list;
-    list.push_back({"pass-through", 15.0,
-                    [] {
+    list.push_back({"pass-through", 15.0, [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         p->setChain({});
                         return p;
@@ -69,8 +70,8 @@ std::vector<Rig> rigs()
                     [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         std::vector<std::shared_ptr<engine::Block>> chain;
-                        for (const char* type : {"gate", "compressor", "overdrive", "eq5", "wah", "chorus", "delay",
-                                                 "reverb", "volume"})
+                        for (const char* type :
+                             {"gate", "compressor", "overdrive", "eq5", "wah", "chorus", "delay", "reverb", "volume"})
                             chain.push_back(p->createBlock(type));
                         chain[3]->params().set("band3", 4.0f); // EQ not flat, so it runs
                         p->setChain(chain);
@@ -83,8 +84,8 @@ std::vector<Rig> rigs()
                     [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         std::vector<std::shared_ptr<engine::Block>> chain;
-                        for (const char* type : {"gate", "compressor", "overdrive", "eq5", "nam", "ircab", "chorus",
-                                                 "delay", "reverb"})
+                        for (const char* type :
+                             {"gate", "compressor", "overdrive", "eq5", "nam", "ircab", "chorus", "delay", "reverb"})
                             chain.push_back(p->createBlock(type));
                         chain[3]->params().set("band3", 4.0f);
                         p->setChain(chain);
@@ -107,7 +108,8 @@ std::vector<Rig> rigs()
                     [] {
                         auto p = std::make_unique<OpenRigProcessor>();
                         std::vector<std::shared_ptr<engine::Block>> chain;
-                        for (const char* type : {"gate", "overdrive", "amp.ironclad", "cab.modern412", "delay", "reverb"})
+                        for (const char* type :
+                             {"gate", "overdrive", "amp.ironclad", "cab.modern412", "delay", "reverb"})
                             chain.push_back(p->createBlock(type));
                         p->setChain(chain);
                         return p;
@@ -157,8 +159,8 @@ std::vector<Rig> rigs()
                         auto& rig = p->rig();
                         const auto& types = gear::racks::rackTypes();
                         std::size_t next = 0;
-                        for (const char* zone :
-                             {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop", "b2.loop", "split", "di", "b0.pre", "b1.pre", "b2.pre"})
+                        for (const char* zone : {"master", "b0.post", "b1.post", "b2.post", "b0.loop", "b1.loop",
+                                                 "b2.loop", "split", "di", "b0.pre", "b1.pre", "b2.pre"})
                             while (next < types.size() && rig.insert(zone, -1, p->createBlock(types[next])))
                                 ++next;
                         // The name says all of them: say so if that stops being true.
@@ -190,8 +192,8 @@ std::vector<Rig> rigs()
                         p->setChain({});
                         p->setChainType(engine::ChainType::Split3);
                         auto& rig = p->rig();
-                        const char* stomps[] = {"gate", "compressor", "overdrive", "eq5", "chorus",
-                                                "delay", "reverb", "volume", "wah"};
+                        const char* stomps[] = {"gate",  "compressor", "overdrive", "eq5", "chorus",
+                                                "delay", "reverb",     "volume",    "wah"};
                         const char* amps[] = {"amp.amberline", "amp.redline", "amp.ironclad"};
                         const char* cabs[] = {"cab.vintage412", "cab.modern412", "cab.studio212"};
                         int next = 0;

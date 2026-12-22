@@ -69,7 +69,9 @@ int main(int argc, char** argv)
         const bool pass = percent <= rig.budgetPercent;
         ok = ok && (pass || reportOnly);
         std::printf("%-28s %6.2f%% of one core (budget %.0f%%) %s\n", rig.name.c_str(), percent, rig.budgetPercent,
-                    pass ? "PASS" : reportOnly ? "over (not enforced here)" : "FAIL");
+                    pass         ? "PASS"
+                    : reportOnly ? "over (not enforced here)"
+                                 : "FAIL");
         proc->releaseResources();
     }
     return ok ? 0 : 1;

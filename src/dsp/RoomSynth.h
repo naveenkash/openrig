@@ -14,7 +14,7 @@ struct RoomInfo
 {
     std::string name;
     std::string description;
-    double width = 6.0, length = 8.0, height = 3.0; // metres
+    double width = 6.0, length = 8.0, height = 3.0;       // metres
     double rt60Low = 0.6, rt60Mid = 0.5, rt60High = 0.35; // seconds, below 250 Hz / 250 Hz-3 kHz / above
 };
 const std::vector<RoomInfo>& rooms();

@@ -12,10 +12,7 @@ namespace {
 constexpr const char* kFactory = "factory/";
 constexpr const char* kUser = "user/";
 
-bool startsWith(const std::string& s, const char* prefix)
-{
-    return s.rfind(prefix, 0) == 0;
-}
+bool startsWith(const std::string& s, const char* prefix) { return s.rfind(prefix, 0) == 0; }
 
 // Names of the gear in a rig, for searching presets by gear.
 std::vector<std::string> gearNames(const nlohmann::json& rig)
@@ -51,8 +48,8 @@ const std::vector<Factory>& factoryPresets()
             auto json = nlohmann::json::parse(data, data + size, nullptr, false);
             if (json.is_discarded())
                 continue;
-            const juce::String file(OpenRigPresetData::getNamedResourceOriginalFilename(
-                OpenRigPresetData::namedResourceList[i]));
+            const juce::String file(
+                OpenRigPresetData::getNamedResourceOriginalFilename(OpenRigPresetData::namedResourceList[i]));
             out.push_back({kFactory + file.upToLastOccurrenceOf(".", false, false).toStdString(), std::move(json)});
         }
         return out;

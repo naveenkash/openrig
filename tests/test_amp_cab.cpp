@@ -22,8 +22,7 @@ namespace {
 
 // Processes silence until the background work is done and every crossfade
 // has finished, so a test can measure the steady state.
-template <typename Ready>
-void settle(OpenRigProcessor& proc, test::TestHost& host, Ready&& ready)
+template <typename Ready> void settle(OpenRigProcessor& proc, test::TestHost& host, Ready&& ready)
 {
     for (int attempt = 0; attempt < 400; ++attempt)
     {
@@ -238,7 +237,8 @@ TEST_CASE("Model swaps crossfade without clicks", "[nam]")
 
     amp->clearModel(); // fades to the dry signal
     const float toDry = maxStep(200);
-    CHECK(toDry <= std::max(steady, 2.0f * static_cast<float>(std::numbers::pi) * 110.0f / 48000.0f * 0.3f) * 2.0f + 1.0e-3f);
+    CHECK(toDry <=
+          std::max(steady, 2.0f * static_cast<float>(std::numbers::pi) * 110.0f / 48000.0f * 0.3f) * 2.0f + 1.0e-3f);
 }
 
 TEST_CASE("Loudness normalisation brings captures to the target level", "[nam]")
@@ -380,8 +380,8 @@ TEST_CASE("Stereo IRs give a stereo cab", "[cab]")
     // A stereo IR runs in two convolvers that each take it in their own time. The length alone is read from the
     // left one, so it can be right while the right channel is still on its way: wait for the block to say both are.
     settle(proc, host, [&] { return cab->isSettled() && cab->activeIrLength() == 256 && cab->isStereoIr(); });
-    INFO("status " << static_cast<int>(cab->status()) << ", settled " << cab->isSettled() << ", active length " << cab->activeIrLength() << ", loaded length "
-                   << cab->loadedIrLength());
+    INFO("status " << static_cast<int>(cab->status()) << ", settled " << cab->isSettled() << ", active length "
+                   << cab->activeIrLength() << ", loaded length " << cab->loadedIrLength());
     REQUIRE(cab->isStereoIr());
     REQUIRE(cab->isSettled());
 
@@ -404,7 +404,8 @@ TEST_CASE("A cab removed while its IR loads is safe", "[cab]")
     juce::AudioBuffer<float> ir(2, 24000);
     for (int i = 0; i < ir.getNumSamples(); ++i)
         for (int ch = 0; ch < 2; ++ch)
-            ir.setSample(ch, i, std::exp(-static_cast<float>(i) / 3000.0f) * std::sin(static_cast<float>(i * (ch + 1))));
+            ir.setSample(ch, i,
+                         std::exp(-static_cast<float>(i) / 3000.0f) * std::sin(static_cast<float>(i * (ch + 1))));
     {
         std::vector<std::shared_ptr<gear::IrCabBlock>> cabs;
         for (int i = 0; i < 6; ++i)
@@ -557,7 +558,7 @@ TEST_CASE("A cab room reports a level for each mic and the room", "[cab][ui]")
         }
         REQUIRE(ready);
         host.runNoise(256, 60); // the new response's fade-in, and the meters' own
-        ui.poll(); // clear what was held
+        ui.poll();              // clear what was held
         host.runNoise(256, 20);
         const auto events = ui.poll();
         for (const auto& e : events)
@@ -644,7 +645,7 @@ TEST_CASE("The cab room's meters measure each channel's own signal", "[cab][cabr
         }
         REQUIRE(cab->isSettled());
         std::this_thread::sleep_for(std::chrono::milliseconds(100)); // the meters' own convolvers
-        silence(800); // crossfades, and the longest room's tail
+        silence(800);                                                // crossfades, and the longest room's tail
         cab->takeChannelPeaks();
         juce::Random random(1234);
         heard = 0.0f;

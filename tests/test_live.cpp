@@ -168,8 +168,12 @@ TEST_CASE("The Live controller profile round-trips and is kept in range", "[live
     CHECK(engine::LiveProfile::fromJson(nlohmann::json::parse(p.toJson().dump())) == p);
     CHECK_FALSE(p.gestures());
 
-    const auto odd = engine::LiveProfile::fromJson(
-        {{"holdMs", 5}, {"channel", 40}, {"expressionTarget", "amp"}, {"expressionMin", 100}, {"expressionMax", 20}, {"switches", {{{"number", 300}}}}});
+    const auto odd = engine::LiveProfile::fromJson({{"holdMs", 5},
+                                                    {"channel", 40},
+                                                    {"expressionTarget", "amp"},
+                                                    {"expressionMin", 100},
+                                                    {"expressionMax", 20},
+                                                    {"switches", {{{"number", 300}}}}});
     CHECK(odd.holdMs == 250);
     CHECK(odd.channel == 16);
     CHECK(odd.expressionTarget == "auto");
@@ -265,8 +269,8 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
     Stage s;
     // The set list: two banks.
     auto setup = s.proc.midiSetup();
-    const char* set[] = {"factory/glass-clean", "factory/funk-machine", "factory/amber-crunch", "factory/arena-lead",
-                         "factory/molten-solo", "factory/night-swells"};
+    const char* set[] = {"factory/glass-clean", "factory/funk-machine", "factory/amber-crunch",
+                         "factory/arena-lead",  "factory/molten-solo",  "factory/night-swells"};
     for (int i = 0; i < 6; ++i)
         setup.programs[static_cast<std::size_t>(i)] = set[i];
     // A pedal binding on switch 1's CC, for outside Live Mode.

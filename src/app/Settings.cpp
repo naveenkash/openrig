@@ -7,9 +7,10 @@ Settings::Settings(juce::File f) : file(std::move(f)) {}
 juce::File Settings::defaultFile()
 {
     const auto overrideDir = juce::SystemStats::getEnvironmentVariable("OPENRIG_SETTINGS_DIR", {});
-    const auto dir = overrideDir.isNotEmpty()
-                         ? juce::File(overrideDir)
-                         : juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("OpenRig");
+    const auto dir =
+        overrideDir.isNotEmpty()
+            ? juce::File(overrideDir)
+            : juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("OpenRig");
     return dir.getChildFile("settings.json");
 }
 

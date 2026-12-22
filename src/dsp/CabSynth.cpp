@@ -162,8 +162,8 @@ double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double f)
 
 const std::vector<std::string>& micNames()
 {
-    static const std::vector<std::string> names{"Dynamic",          "Condenser",        "Ribbon",
-                                                "Broad Dynamic",    "Small Condenser",  "Vintage Ribbon"};
+    static const std::vector<std::string> names{"Dynamic",       "Condenser",       "Ribbon",
+                                                "Broad Dynamic", "Small Condenser", "Vintage Ribbon"};
     return names;
 }
 
@@ -176,8 +176,8 @@ const std::vector<SpeakerInfo>& speakers()
          -0.5, 101},
         {"Heavy 30", "A 60 W ceramic with an aggressive upper-mid peak that cuts through.", 0.95, 2700, 6.5, 2200, 4.0,
          5200, -1.5, 103},
-        {"Alnico 15", "A low-power alnico: chimey and bright, and it breaks up early.", 1.1, 3300, 4.0, 2600, 2.5,
-         6400, -1.0, 107},
+        {"Alnico 15", "A low-power alnico: chimey and bright, and it breaks up early.", 1.1, 3300, 4.0, 2600, 2.5, 6400,
+         -1.0, 107},
         {"American 12", "Scooped mids and a sparkling top, for clean tones.", 1.05, 3000, 3.0, 2800, 2.0, 6800, -3.0,
          109},
         {"Smooth 65", "A high-power ceramic: tight lows and a smooth top.", 0.9, 2200, 3.0, 2400, 1.5, 5000, -1.0, 113},
@@ -269,16 +269,14 @@ std::vector<double> coneGains(const CabDesign& cab, const MicPlacement& m)
     return gains;
 }
 
-juce::AudioBuffer<float> synthesiseMic(const CabDesign& cab, const std::vector<int>& coneSpeakers, const MicPlacement& m,
-                                       double sampleRate)
+juce::AudioBuffer<float> synthesiseMic(const CabDesign& cab, const std::vector<int>& coneSpeakers,
+                                       const MicPlacement& m, double sampleRate)
 {
     constexpr double speedOfSound = 343.0;
     const int length = static_cast<int>(std::lround(0.09 * sampleRate));
     const auto paths = pathsFor(cab, m);
     const auto gains = coneGains(cab, m);
-    const auto speakerOf = [&](std::size_t cone) {
-        return cone < coneSpeakers.size() ? coneSpeakers[cone] : 0;
-    };
+    const auto speakerOf = [&](std::size_t cone) { return cone < coneSpeakers.size() ? coneSpeakers[cone] : 0; };
     const auto own = static_cast<std::size_t>(paths.own);
 
     MicSetup setup;

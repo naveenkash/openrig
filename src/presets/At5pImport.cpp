@@ -318,23 +318,26 @@ std::string ampCharacter(const std::string& model)
 {
     const auto name = lower(model);
     const auto has = [&](std::initializer_list<const char*> words) {
-        return std::any_of(words.begin(), words.end(), [&](const char* w) { return name.find(w) != std::string::npos; });
+        return std::any_of(words.begin(), words.end(),
+                           [&](const char* w) { return name.find(w) != std::string::npos; });
     };
-    if (has({"bassman300", "ampeg", "svt", "svx", "b15", "ba500", "v4b", "360bass", "sunn", "b750", "solidstatebass", "ad200", "combo150mb", "newyork"}))
+    if (has({"bassman300", "ampeg", "svt", "svx", "b15", "ba500", "v4b", "360bass", "sunn", "b750", "solidstatebass",
+             "ad200", "combo150mb", "newyork"}))
         return "amp.deepwell";
     if (has({"clean"}))
         return "amp.clearwater";
-    if (has({"rectifier", "5150", "engl", "metal", "diezel", "vhandcraft", "darrell", "dime", "triplecrown", "carvin", "archon", "silverplate", "moderntube",
-             "thunderverb", "rockerverb"}))
+    if (has({"rectifier", "5150", "engl", "metal", "diezel", "vhandcraft", "darrell", "dime", "triplecrown", "carvin",
+             "archon", "silverplate", "moderntube", "thunderverb", "rockerverb"}))
         return "amp.ironclad";
-    if (has({"soldano", "slo100", "mark", "americanlead", "friedman", "jvm", "afd", "slash", "jubilee", "britsilver", "jcm900", "ecstasy", "german34",
-             "rockman", "jetcity", "supersonic"}))
+    if (has({"soldano", "slo100", "mark", "americanlead", "friedman", "jvm", "afd", "slash", "jubilee", "britsilver",
+             "jcm900", "ecstasy", "german34", "rockman", "jetcity", "supersonic"}))
         return "amp.redline";
-    if (has({"jcm800", "marshall", "jtm", "jmp", "brit", "vox", "ac30", "copper", "tb30", "orange", "or120", "or50", "ad30", "terror", "hiamp", "redpig",
-             "major", "deacy", "drz", "maz", "zwreck", "thd", "silvertone", "ta30", "vintagecombo"}))
+    if (has({"jcm800", "marshall", "jtm",    "jmp",  "brit",       "vox",   "ac30",        "copper", "tb30",
+             "orange", "or120",    "or50",   "ad30", "terror",     "hiamp", "redpig",      "major",  "deacy",
+             "drz",    "maz",      "zwreck", "thd",  "silvertone", "ta30",  "vintagecombo"}))
         return "amp.amberline";
-    if (has({"fender", "twin", "deluxe", "champ", "princeton", "bassman", "bandmaster", "showman", "vibro", "tweed", "jazz", "roland", "superreverb",
-             "leslie", "vintageb", "flexi"}))
+    if (has({"fender", "twin", "deluxe", "champ", "princeton", "bassman", "bandmaster", "showman", "vibro", "tweed",
+             "jazz", "roland", "superreverb", "leslie", "vintageb", "flexi"}))
         return "amp.clearwater";
     return {};
 }
@@ -342,13 +345,19 @@ std::string ampCharacter(const std::string& model)
 // "MesaDualRectifier" as words.
 std::string spaced(const std::string& model)
 {
-    std::string in = model.rfind("Amp", 0) == 0 && model.size() > 3 && std::isupper(static_cast<unsigned char>(model[3])) ? model.substr(3) : model;
+    std::string in =
+        model.rfind("Amp", 0) == 0 && model.size() > 3 && std::isupper(static_cast<unsigned char>(model[3]))
+            ? model.substr(3)
+            : model;
     std::string out;
     for (std::size_t i = 0; i < in.size(); ++i)
     {
-        const auto at = [&](std::size_t n) { return n < in.size() ? static_cast<unsigned char>(in[n]) : static_cast<unsigned char>(' '); };
+        const auto at = [&](std::size_t n) {
+            return n < in.size() ? static_cast<unsigned char>(in[n]) : static_cast<unsigned char>(' ');
+        };
         // A new word starts at a capital after a small letter, and at a capitalised word after a number.
-        if (i > 0 && std::isupper(at(i)) != 0 && (std::islower(at(i - 1)) != 0 || (std::isdigit(at(i - 1)) != 0 && std::islower(at(i + 1)) != 0)))
+        if (i > 0 && std::isupper(at(i)) != 0 &&
+            (std::islower(at(i - 1)) != 0 || (std::isdigit(at(i - 1)) != 0 && std::islower(at(i + 1)) != 0)))
             out += ' ';
         out += in[i];
     }
@@ -368,11 +377,10 @@ bool number(const juce::XmlElement& e, const juce::String& name, double& value)
 }
 
 // Settings carried across where the two controls are the same thing.
-enum class As
-{
-    Knob,      // a 0-10 knob to a 0-10 knob: out of range means it isn't one, so it is left
-    Unit,      // the same unit on both sides (ms, Hz, dB, %, semitones): clamped to OpenRig's range
-    GainToDb   // a gain factor there, decibels here
+enum class As {
+    Knob,    // a 0-10 knob to a 0-10 knob: out of range means it isn't one, so it is left
+    Unit,    // the same unit on both sides (ms, Hz, dB, %, semitones): clamped to OpenRig's range
+    GainToDb // a gain factor there, decibels here
 };
 
 struct Carry
@@ -391,13 +399,18 @@ const std::vector<Carry>& carriesFor(const std::string& type)
     static const std::map<std::string, std::vector<Carry>> byType = {
         // A clean boost's Gain is not a drive amount, so those two are left alone.
         {"overdrive",
-         {{"drive", {"Drive", "Gain", "Dist", "Distortion", "Fuzz", "Sustain"}, As::Knob,
-           "58dbec22,5e65abef,510f6d25,1910832b,e5c8acd3,fd627f5e,fa1de2e2,9b672f82,c8b142b0,7c499158,67f25e2b,fc48618d,be3bb897,d36a32bf,dbeca376,8a96f6a6,"
+         {{"drive",
+           {"Drive", "Gain", "Dist", "Distortion", "Fuzz", "Sustain"},
+           As::Knob,
+           "58dbec22,5e65abef,510f6d25,1910832b,e5c8acd3,fd627f5e,fa1de2e2,9b672f82,c8b142b0,7c499158,67f25e2b,"
+           "fc48618d,be3bb897,d36a32bf,dbeca376,8a96f6a6,"
            "8beec4ce,6c3ff0bf,09ac5b94,aa74a915,64e7c1cd,a58d91b0,01648ef1,84de10c4"},
           {"tone", {"Tone"}}}},
         {"compressor", {{"sustain", {"Sensitivity", "Sustain"}}}},
         {"gate",
-         {{"threshold", {"Threshold"}, As::GainToDb, "0455f997"}, {"release", {"Release"}, As::Unit, "0455f997"}, {"range", {"Depth"}, As::Unit, "0455f997"}}},
+         {{"threshold", {"Threshold"}, As::GainToDb, "0455f997"},
+          {"release", {"Release"}, As::Unit, "0455f997"},
+          {"range", {"Depth"}, As::Unit, "0455f997"}}},
         {"wah", {{"pedal", {"Wah"}, As::Unit}}},
         {"chorus", {{"depth", {"Depth"}}}},
         {"rack.ensemble", {{"depth", {"Depth"}, As::Unit, "1edbb450"}, {"mix", {"Mix"}, As::Unit, "1edbb450"}}},
@@ -408,11 +421,16 @@ const std::vector<Carry>& carriesFor(const std::string& type)
           {"mix", {"Mix"}, As::Unit, "1189979a"}}},
         {"rack.tapeecho", {{"time", {"Time", "Delay"}, As::Unit, "a8a839aa,8bbfc5b9,28bb2c33,907ecdf1"}}},
         {"rack.graphic10",
-         {{"band1", {"Band31", "Gain31Hz"}, As::Unit, graphics},     {"band2", {"Band62", "Gain63Hz"}, As::Unit, graphics},
-          {"band3", {"Band125", "Gain125Hz"}, As::Unit, graphics},   {"band4", {"Band250", "Gain250Hz"}, As::Unit, graphics},
-          {"band5", {"Band500", "Gain500Hz"}, As::Unit, graphics},   {"band6", {"Band1000", "Gain1kHz"}, As::Unit, graphics},
-          {"band7", {"Band2000", "Gain2kHz"}, As::Unit, graphics},   {"band8", {"Band4000", "Gain4kHz"}, As::Unit, graphics},
-          {"band9", {"Band8000", "Gain8kHz"}, As::Unit, graphics},   {"band10", {"Band16000", "Gain16kHz"}, As::Unit, graphics}}},
+         {{"band1", {"Band31", "Gain31Hz"}, As::Unit, graphics},
+          {"band2", {"Band62", "Gain63Hz"}, As::Unit, graphics},
+          {"band3", {"Band125", "Gain125Hz"}, As::Unit, graphics},
+          {"band4", {"Band250", "Gain250Hz"}, As::Unit, graphics},
+          {"band5", {"Band500", "Gain500Hz"}, As::Unit, graphics},
+          {"band6", {"Band1000", "Gain1kHz"}, As::Unit, graphics},
+          {"band7", {"Band2000", "Gain2kHz"}, As::Unit, graphics},
+          {"band8", {"Band4000", "Gain4kHz"}, As::Unit, graphics},
+          {"band9", {"Band8000", "Gain8kHz"}, As::Unit, graphics},
+          {"band10", {"Band16000", "Gain16kHz"}, As::Unit, graphics}}},
         {"reverb", reverb},
         {"rack.hall", reverb},
         {"rack.plate", reverb},
@@ -466,7 +484,9 @@ void carryEqBands(const Unit& u, json& params, std::vector<std::string>& carried
         const char *freq, *gain, *q;
         bool gainIsFactor;
     };
-    static const Band three[] = {{"BassFreq", "BassGain", "BassQ", true}, {"MidFreq", "MidGain", "MidQ", true}, {"HighFreq", "HighGain", "HighQ", true}};
+    static const Band three[] = {{"BassFreq", "BassGain", "BassQ", true},
+                                 {"MidFreq", "MidGain", "MidQ", true},
+                                 {"HighFreq", "HighGain", "HighQ", true}};
     static const Band two[] = {{"Freq1", "Gain1", "Q1", false}, {"Freq2", "Gain2", "Q2", false}};
     const bool isThree = u.guid.rfind("9f1147a6", 0) == 0;
     if (!isThree && u.guid.rfind("7511f3f3", 0) != 0)
@@ -622,7 +642,8 @@ Amp readAmp(const juce::XmlElement& section)
     for (int i = 0; i < settings->getNumAttributes(); ++i)
     {
         auto name = lower(settings->getAttributeName(i).toStdString());
-        if (!suffix.empty() && name.size() > ending.size() && name.compare(name.size() - ending.size(), ending.size(), ending) == 0)
+        if (!suffix.empty() && name.size() > ending.size() &&
+            name.compare(name.size() - ending.size(), ending.size(), ending) == 0)
             name.erase(name.size() - ending.size());
         if (name.rfind("ampflexi", 0) == 0)
             name.erase(0, 8);
@@ -707,29 +728,66 @@ bool layoutFor(const std::string& chain, Layout& out)
 {
     using T = engine::ChainType;
     if (chain == "Chain11")
-        out = {T::Single, 1, {{"StompA1", "pre"}, {"StompB1", "pre"}, {"RackDI", "di"}, {"LoopFxA", "b0.loop"}, {"RackA", "b0.post"}, {"RackMaster", "master"}}};
+        out = {T::Single,
+               1,
+               {{"StompA1", "pre"},
+                {"StompB1", "pre"},
+                {"RackDI", "di"},
+                {"LoopFxA", "b0.loop"},
+                {"RackA", "b0.post"},
+                {"RackMaster", "master"}}};
     // One amp into two cabs, each with its own rack: here, one cab and both racks after it.
     else if (chain == "Chain11Split")
         out = {T::Single,
                1,
-               {{"StompA1", "pre"}, {"StompB1", "pre"}, {"RackDI", "di"}, {"LoopFxA", "b0.loop"}, {"RackA", "b0.post"}, {"RackB", "b0.post"},
+               {{"StompA1", "pre"},
+                {"StompB1", "pre"},
+                {"RackDI", "di"},
+                {"LoopFxA", "b0.loop"},
+                {"RackA", "b0.post"},
+                {"RackB", "b0.post"},
                 {"RackMaster", "master"}}};
     else if (chain == "Chain12")
         out = {T::Split2,
                2,
-               {{"StompA1", "pre"}, {"RackDI", "di"}, {"StompStereo", "split"}, {"StompB1", "b0.pre"}, {"LoopFxA", "b0.loop"}, {"RackA", "b0.post"},
-                {"StompB2", "b1.pre"}, {"LoopFxB", "b1.loop"}, {"RackB", "b1.post"}, {"RackMaster", "master"}}};
+               {{"StompA1", "pre"},
+                {"RackDI", "di"},
+                {"StompStereo", "split"},
+                {"StompB1", "b0.pre"},
+                {"LoopFxA", "b0.loop"},
+                {"RackA", "b0.post"},
+                {"StompB2", "b1.pre"},
+                {"LoopFxB", "b1.loop"},
+                {"RackB", "b1.post"},
+                {"RackMaster", "master"}}};
     else if (chain == "Chain13")
         out = {T::Split3,
                3,
-               {{"StompA1", "pre"}, {"StompStereo", "split"}, {"StompB1", "b0.pre"}, {"LoopFxA", "b0.loop"}, {"RackA", "b0.post"},
-                {"StompB2", "b1.pre"}, {"LoopFxB", "b1.loop"}, {"RackB", "b1.post"}, {"StompB3", "b2.pre"}, {"LoopFxC", "b2.loop"},
-                {"RackC", "b2.post"}, {"RackMaster", "master"}}};
+               {{"StompA1", "pre"},
+                {"StompStereo", "split"},
+                {"StompB1", "b0.pre"},
+                {"LoopFxA", "b0.loop"},
+                {"RackA", "b0.post"},
+                {"StompB2", "b1.pre"},
+                {"LoopFxB", "b1.loop"},
+                {"RackB", "b1.post"},
+                {"StompB3", "b2.pre"},
+                {"LoopFxC", "b2.loop"},
+                {"RackC", "b2.post"},
+                {"RackMaster", "master"}}};
     else if (chain == "Chain22")
         out = {T::Parallel,
                2,
-               {{"StompA1", "inL"}, {"StompA2", "inR"}, {"StompStereo", "split"}, {"StompB1", "b0.pre"}, {"LoopFxA", "b0.loop"}, {"RackA", "b0.post"},
-                {"StompB2", "b1.pre"}, {"LoopFxB", "b1.loop"}, {"RackB", "b1.post"}, {"RackMaster", "master"}}};
+               {{"StompA1", "inL"},
+                {"StompA2", "inR"},
+                {"StompStereo", "split"},
+                {"StompB1", "b0.pre"},
+                {"LoopFxA", "b0.loop"},
+                {"RackA", "b0.post"},
+                {"StompB2", "b1.pre"},
+                {"LoopFxB", "b1.loop"},
+                {"RackB", "b1.post"},
+                {"RackMaster", "master"}}};
     else
         return false;
     return true;
@@ -739,7 +797,8 @@ bool layoutFor(const std::string& chain, Layout& out)
 std::vector<Unit> unitsOf(const juce::XmlElement& section)
 {
     std::vector<Unit> units;
-    const bool sectionOn = section.getDoubleAttribute("Bypass", 0.0) < 0.5 && section.getDoubleAttribute("Mute", 0.0) < 0.5;
+    const bool sectionOn =
+        section.getDoubleAttribute("Bypass", 0.0) < 0.5 && section.getDoubleAttribute("Mute", 0.0) < 0.5;
     for (int i = 0; i < 16; ++i)
     {
         const auto key = "Stomp" + juce::String(i);
@@ -807,8 +866,12 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
             zones[zone] = json::array();
         zones[zone].push_back(std::move(block));
     };
-    const auto label = [&](int path) { return layout.paths > 1 ? "Path " + std::string(1, static_cast<char>('A' + path)) + ": " : std::string(); };
-    const auto pathOf = [](const std::string& zone) { return zone.size() > 2 && zone[0] == 'b' && zone[2] == '.' ? zone[1] - '0' : -1; };
+    const auto label = [&](int path) {
+        return layout.paths > 1 ? "Path " + std::string(1, static_cast<char>('A' + path)) + ": " : std::string();
+    };
+    const auto pathOf = [](const std::string& zone) {
+        return zone.size() > 2 && zone[0] == 'b' && zone[2] == '.' ? zone[1] - '0' : -1;
+    };
 
     // The effects, section by section.
     std::vector<std::string> usedSections;
@@ -841,8 +904,9 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                 bool synced = false;
                 int dropped = 0;
                 add(zone, makeBlock(u, u.map->type, carried, synced, dropped));
-                std::string text = where + "became OpenRig's " + gearName(u.map->type) +
-                                   (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried));
+                std::string text =
+                    where + "became OpenRig's " + gearName(u.map->type) +
+                    (carried.empty() ? ", at OpenRig's default settings" : "; carried over: " + joined(carried));
                 std::vector<std::string> missed;
                 if (synced)
                 {
@@ -851,7 +915,8 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                 }
                 if (dropped > 0)
                 {
-                    const auto bands = std::to_string(dropped) + (dropped == 1 ? " band is" : " bands are") + " outside what OpenRig's EQ reaches";
+                    const auto bands = std::to_string(dropped) + (dropped == 1 ? " band is" : " bands are") +
+                                       " outside what OpenRig's EQ reaches";
                     text += "; " + bands;
                     missed.push_back(bands);
                 }
@@ -886,10 +951,12 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
                  label(p) +
                      (amp.known ? "became OpenRig's " + gearName(ampType) + ", its nearest kind of amp"
                                 : "OpenRig doesn't know this amp, so " + gearName(ampType) + " stands in for it") +
-                     (amp.carried.empty() ? ", at its default settings" : "; carried over: " + joined(amp.carried)) + (on ? "" : " (off, as in the file)")});
+                     (amp.carried.empty() ? ", at its default settings" : "; carried over: " + joined(amp.carried)) +
+                     (on ? "" : " (off, as in the file)")});
             report.lines.back()
                 .on(label(p), !on)
-                .to(gearName(ampType), amp.known ? "the nearest kind of amp" : "OpenRig doesn't know this amp, so this one stands in for it")
+                .to(gearName(ampType), amp.known ? "the nearest kind of amp"
+                                                 : "OpenRig doesn't know this amp, so this one stands in for it")
                 .settings(amp.carried);
         }
         if (cabSection != nullptr && cabSection->hasAttribute("CabModel"))
@@ -899,12 +966,15 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
             muted = muted || cabSection->getDoubleAttribute("Mute", 0.0) >= 0.5;
             add(branch + ".cab", json{{"type", cab}, {"bypass", !on}, {"params", json::object()}});
             report.lines.push_back({K::Substituted, "Cab " + letter,
-                                    label(p) + "became OpenRig's " + gearName(cab) + (ampType.empty() ? "" : ", the cab it pairs with " + gearName(ampType)) +
-                                        "; its cabinets, speakers and microphones don't exist here" + (on ? "" : " (off, as in the file)")});
+                                    label(p) + "became OpenRig's " + gearName(cab) +
+                                        (ampType.empty() ? "" : ", the cab it pairs with " + gearName(ampType)) +
+                                        "; its cabinets, speakers and microphones don't exist here" +
+                                        (on ? "" : " (off, as in the file)")});
             report.lines.back()
                 .on(label(p), !on)
-                .to(gearName(cab), (ampType.empty() ? std::string() : "the cab that pairs with " + gearName(ampType) + "; ") +
-                                       "the file's cabinets, speakers and microphones don't exist here");
+                .to(gearName(cab),
+                    (ampType.empty() ? std::string() : "the cab that pairs with " + gearName(ampType) + "; ") +
+                        "the file's cabinets, speakers and microphones don't exist here");
         }
         // Each path's fader in the other program's mixer: decibels, a pan
         // from 0 (left) to 1 (right), and a mute.
@@ -944,28 +1014,37 @@ bool at5pToRig(const juce::String& xml, ImportedPreset& out, std::string& error)
     }
     if (stray > 0)
         report.lines.push_back({K::Note, "",
-                                std::to_string(stray) + (stray == 1 ? " unit sits" : " units sit") + " in a part of the chain this layout doesn't use (" +
-                                    strayIn + ") and " + (stray == 1 ? "was" : "were") + " left out."});
+                                std::to_string(stray) + (stray == 1 ? " unit sits" : " units sit") +
+                                    " in a part of the chain this layout doesn't use (" + strayIn + ") and " +
+                                    (stray == 1 ? "was" : "were") + " left out."});
     if (chainName == "Chain11Split")
-        report.lines.push_back({K::Note, "", "The file runs its amp into two cabs. OpenRig rebuilt it with the first."});
+        report.lines.push_back(
+            {K::Note, "", "The file runs its amp into two cabs. OpenRig rebuilt it with the first."});
     double di = 1.0;
     if (studio != nullptr && number(*studio, "DI_Mute", di) && di < 0.5)
-        report.lines.push_back({K::Note, "", "The file also mixes in the guitar's direct signal. Switch on the DI channel in OpenRig's mixer for that."});
+        report.lines.push_back({K::Note, "",
+                                "The file also mixes in the guitar's direct signal. Switch on the DI channel in "
+                                "OpenRig's mixer for that."});
 
-    const bool anything = std::any_of(report.lines.begin(), report.lines.end(), [](const ImportLine& l) { return l.kind == K::Substituted; });
+    const bool anything = std::any_of(report.lines.begin(), report.lines.end(),
+                                      [](const ImportLine& l) { return l.kind == K::Substituted; });
     if (!anything)
     {
         error = "Nothing in this preset could be translated to OpenRig's gear.";
         return false;
     }
     report.lines.push_back({K::Note, "",
-                            "A setting is carried over where the control is the same thing in the same unit (a time, a level in dB, a 0-10 knob). The rest "
+                            "A setting is carried over where the control is the same thing in the same unit (a time, a "
+                            "level in dB, a 0-10 knob). The rest "
                             "are at OpenRig's defaults."});
     // Rendered, three in ten of 586 real presets came out over full scale: an amp's gain and master at the file's
     // positions are louder here than there.
-    report.lines.push_back({K::Note, "", "Check the output level before playing loud: the same knob positions can be much louder here than in the original."});
-    report.lines.push_back(
-        {K::Note, "", "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't sound the same as the original: adjust it by ear."});
+    report.lines.push_back({K::Note, "",
+                            "Check the output level before playing loud: the same knob positions can be much louder "
+                            "here than in the original."});
+    report.lines.push_back({K::Note, "",
+                            "This is the same kind of rig in the same order, built from OpenRig's own gear. It won't "
+                            "sound the same as the original: adjust it by ear."});
 
     json rig{{"chainType", engine::chainTypeName(layout.type)}, {"zones", std::move(zones)}};
     if (!mixer.empty())
@@ -987,12 +1066,14 @@ bool importAt5p(const juce::File& file, ImportedPreset& out, std::string& error)
         return false;
     }
     juce::MemoryBlock bytes;
-    if (!file.loadFileAsData(bytes) || !juce::CharPointer_UTF8::isValidString(static_cast<const char*>(bytes.getData()), static_cast<int>(bytes.getSize())))
+    if (!file.loadFileAsData(bytes) || !juce::CharPointer_UTF8::isValidString(static_cast<const char*>(bytes.getData()),
+                                                                              static_cast<int>(bytes.getSize())))
     {
         error = "This isn't an AmpliTube 5 preset OpenRig can read.";
         return false;
     }
-    if (!at5pToRig(juce::String::fromUTF8(static_cast<const char*>(bytes.getData()), static_cast<int>(bytes.getSize())), out, error))
+    if (!at5pToRig(juce::String::fromUTF8(static_cast<const char*>(bytes.getData()), static_cast<int>(bytes.getSize())),
+                   out, error))
         return false;
     out.info.name = file.getFileNameWithoutExtension().toStdString();
     out.report.name = out.info.name;

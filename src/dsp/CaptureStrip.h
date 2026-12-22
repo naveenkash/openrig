@@ -74,10 +74,7 @@ public:
         lastAttack = -1.0f;
         reset();
     }
-    void reset() noexcept
-    {
-        detector.reset();
-    }
+    void reset() noexcept { detector.reset(); }
     void set(float thresholdDb, float gainDb, float attackMs) noexcept
     {
         threshold = thresholdDb;
@@ -115,7 +112,8 @@ class CaptureEq
 public:
     struct Settings
     {
-        float bass = 0, bassHz = 150, mid = 0, midHz = 800, midQ = 0.7f, treble = 0, trebleHz = 2500, presence = 0, depth = 0;
+        float bass = 0, bassHz = 150, mid = 0, midHz = 800, midQ = 0.7f, treble = 0, trebleHz = 2500, presence = 0,
+              depth = 0;
         bool operator==(const Settings&) const = default;
     };
 
@@ -203,8 +201,8 @@ public:
             std::array<float, maxSprings> ms;
         };
         static constexpr std::array<Tank, 3> tanks{{{2, 6, 0.58f, 1.0f, {31.3f, 37.9f, 0.0f}},
-                                                   {3, 10, 0.64f, 1.0f, {33.1f, 40.7f, 46.3f}},
-                                                   {3, 14, 0.70f, 1.35f, {37.3f, 44.9f, 52.1f}}}};
+                                                    {3, 10, 0.64f, 1.0f, {33.1f, 40.7f, 46.3f}},
+                                                    {3, 14, 0.70f, 1.35f, {37.3f, 44.9f, 52.1f}}}};
         const auto& t = tanks[static_cast<std::size_t>(std::clamp(type, 0, 2))];
         count = t.count;
         stages = t.stages;
@@ -271,15 +269,7 @@ private:
 class CaptureReverb
 {
 public:
-    enum Type
-    {
-        Off,
-        Spring1,
-        Spring2,
-        Spring3,
-        Room,
-        Plate
-    };
+    enum Type { Off, Spring1, Spring2, Spring3, Room, Plate };
     static constexpr double maxPreDelayMs = 200.0;
 
     void prepare(double rate)

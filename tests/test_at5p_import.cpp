@@ -40,37 +40,45 @@ struct Slot
 };
 
 // An effect section with `size` slots, the first ones filled.
-std::string section(const std::string& tag, const std::vector<Slot>& slots, int size = 6, const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
+std::string section(const std::string& tag, const std::vector<Slot>& slots, int size = 6,
+                    const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
 {
     std::string s = "<" + tag + " " + attributes + " OutputVolume=\"1\"";
     for (int i = 0; i < size; ++i)
-        s += " Stomp" + std::to_string(i) + "=\"" + (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].model : kEmpty) + "\"";
+        s += " Stomp" + std::to_string(i) + "=\"" +
+             (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].model : kEmpty) + "\"";
     s += ">";
     for (int i = 0; i < size; ++i)
-        s += "<Slot" + std::to_string(i) + " " + (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].settings : "") + "/>";
+        s += "<Slot" + std::to_string(i) + " " +
+             (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].settings : "") + "/>";
     return s + "</" + tag + ">";
 }
 
-std::string amp(char path, const std::string& model, const std::string& settings, const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
+std::string amp(char path, const std::string& model, const std::string& settings,
+                const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
 {
     const std::string tag = std::string("Amp") + path;
-    return "<" + tag + " " + attributes + " OutputVolume=\"1\" Model=\"" + model + "\"><Amp " + settings + "/></" + tag + ">";
+    return "<" + tag + " " + attributes + " OutputVolume=\"1\" Model=\"" + model + "\"><Amp " + settings + "/></" +
+           tag + ">";
 }
 
 std::string cab(char path, const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
 {
     const std::string tag = std::string("Cab") + path;
-    return "<" + tag + " " + attributes + " CabModel=\"72b72d5c-a977-4921-8ed9-d342ddfe964d\"><Cab Mic0Distance=\"0.1\"/></" + tag + ">";
+    return "<" + tag + " " + attributes +
+           " CabModel=\"72b72d5c-a977-4921-8ed9-d342ddfe964d\"><Cab Mic0Distance=\"0.1\"/></" + tag + ">";
 }
 
 std::string preset(const std::string& chain, const std::string& body, const std::string& format = "at5p")
 {
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Preset Version=\"2\" Format=\"" + format + "\" PresetBPM=\"120\"><Chain Preset=\"" + chain +
-           "\" DIBeforeAmp=\"0\"/><Input Input=\"1\"/>" + body + "<Output Output=\"1\"/><MetaInfo SoundCharacter=\"None\"/></Preset>\n";
+    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Preset Version=\"2\" Format=\"" + format +
+           "\" PresetBPM=\"120\"><Chain Preset=\"" + chain + "\" DIBeforeAmp=\"0\"/><Input Input=\"1\"/>" + body +
+           "<Output Output=\"1\"/><MetaInfo SoundCharacter=\"None\"/></Preset>\n";
 }
 
 const std::string kLeadAmp = amp('A', "8fe96936-5178-4950-9b80-d89c32534bad",
-                                 "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
+                                 "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" "
+                                 "Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
                                  "Master_JCM800AT4=\"2.5\" Sensitivity_JCM800AT4=\"1\"");
 
 struct Scratch
@@ -165,7 +173,8 @@ TEST_CASE("Anything that isn't an .at5p preset is refused", "[presets][at5p]")
     CHECK(error.find("Nothing") != std::string::npos);
 
     // Cut short or damaged anywhere: refused or read, never a crash.
-    const auto whole = preset("Chain12", section("StompA1", {{kOverScream, "Drive=\"7\""}}) + kLeadAmp + cab('A') + section("RackA", {{kParametric3, ""}}, 2));
+    const auto whole = preset("Chain12", section("StompA1", {{kOverScream, "Drive=\"7\""}}) + kLeadAmp + cab('A') +
+                                             section("RackA", {{kParametric3, ""}}, 2));
     for (std::size_t n = 0; n < whole.size(); n += 7)
         presets::at5pToRig(juce::String(whole.substr(0, n)), out, error);
     for (std::size_t i = 0; i < whole.size(); i += 5)
@@ -176,7 +185,8 @@ TEST_CASE("Anything that isn't an .at5p preset is refused", "[presets][at5p]")
     }
 }
 
-TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the same units carried over", "[presets][at5p]")
+TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the same units carried over",
+          "[presets][at5p]")
 {
     test::ScopedJuce juce;
     presets::ImportedPreset out;
@@ -189,18 +199,26 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
                             {kCrusher, "Bypass=\"0\""}}) +
             // A section the single chain doesn't use.
             section("StompA2", {{kOverScream, "Drive=\"1\""}}) +
-            section("StompB1", {{kGraphic10, "Band31=\"-15\" Band62=\"-3\" Band125=\"0\" Band250=\"1.5\" Band500=\"2\" Band1000=\"-4\" Band2000=\"3\" "
+            section("StompB1", {{kGraphic10, "Band31=\"-15\" Band62=\"-3\" Band125=\"0\" Band250=\"1.5\" Band500=\"2\" "
+                                             "Band1000=\"-4\" Band2000=\"3\" "
                                              "Band4000=\"4.5\" Band8000=\"6\" Band16000=\"-10\" Level=\"-2\""}}) +
             kLeadAmp +
-            section("LoopFxA", {{kDigitalDelay, "Bypass=\"0\" Mode=\"ST\" DelayTime=\"375\" Feedback=\"30\" Mix=\"25\" BPMSync=\"0\" BPMMeter=\"1/4\""},
-                                {kDigitalDelay, "Bypass=\"0\" DelayTime=\"750\" Feedback=\"40\" Mix=\"100\" BPMSync=\"1\" BPMMeter=\"1/8d\""}},
+            section("LoopFxA",
+                    {{kDigitalDelay, "Bypass=\"0\" Mode=\"ST\" DelayTime=\"375\" Feedback=\"30\" Mix=\"25\" "
+                                     "BPMSync=\"0\" BPMMeter=\"1/4\""},
+                     {kDigitalDelay,
+                      "Bypass=\"0\" DelayTime=\"750\" Feedback=\"40\" Mix=\"100\" BPMSync=\"1\" BPMMeter=\"1/8d\""}},
                     4) +
             cab('A') +
-            // Gains are factors: 2 is +6.02 dB, 0.5 is -6.02 dB, 1 is flat. 60 Hz is below both of OpenRig's bell bands.
-            section("RackA", {{kParametric3, "BassGain=\"0.5\" BassFreq=\"60\" BassQ=\"1\" MidGain=\"2\" MidFreq=\"800\" MidQ=\"1.5\" HighGain=\"1\" "
-                                             "HighFreq=\"5000\" HighQ=\"0.7\" Mode_ParametricEQ=\"Mid\""}},
+            // Gains are factors: 2 is +6.02 dB, 0.5 is -6.02 dB, 1 is flat. 60 Hz is below both of OpenRig's bell
+            // bands.
+            section("RackA",
+                    {{kParametric3, "BassGain=\"0.5\" BassFreq=\"60\" BassQ=\"1\" MidGain=\"2\" MidFreq=\"800\" "
+                                    "MidQ=\"1.5\" HighGain=\"1\" "
+                                    "HighFreq=\"5000\" HighQ=\"0.7\" Mode_ParametricEQ=\"Mid\""}},
                     2) +
-            section("RackMaster", {{kDigitalReverb, "Bypass=\"0\" DecayTime=\"3\" Mix=\"20\""}}, 6, "Bypass=\"1\" Mute=\"0\""));
+            section("RackMaster", {{kDigitalReverb, "Bypass=\"0\" DecayTime=\"3\" Mix=\"20\""}}, 6,
+                    "Bypass=\"1\" Mute=\"0\""));
     REQUIRE(presets::at5pToRig(xml, out, error));
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "single");
@@ -253,7 +271,8 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     REQUIRE(lineFor(out.report, "Digital Delay", 1) != nullptr);
     CHECK(lineFor(out.report, "Digital Delay", 1)->text.find("tempo") != std::string::npos);
 
-    // The parametric EQ: the mid band lands in a bell band here, the 60 Hz one has nowhere to go, the flat one is nothing.
+    // The parametric EQ: the mid band lands in a bell band here, the 60 Hz one has nowhere to go, the flat one is
+    // nothing.
     const auto& para = rig["zones"]["b0.post"][0]["params"];
     CHECK(para["mid1Freq"].get<double>() == Approx(800.0));
     CHECK(para["mid1Gain"].get<double>() == Approx(6.0206).margin(0.001));
@@ -274,7 +293,8 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     REQUIRE(lineFor(out.report, "Crusher") != nullptr);
     CHECK(lineFor(out.report, "Crusher")->kind == K::Skipped);
     REQUIRE(lineFor(out.report, "JCM800AT4") != nullptr);
-    CHECK(lineFor(out.report, "JCM800AT4")->text.find("Gain, Bass, Middle, Treble, Presence, Master") != std::string::npos);
+    CHECK(lineFor(out.report, "JCM800AT4")->text.find("Gain, Bass, Middle, Treble, Presence, Master") !=
+          std::string::npos);
     REQUIRE(lineFor(out.report, "Cab A") != nullptr);
     CHECK(noted(out.report, "1 unit sits in a part of the chain this layout doesn't use (StompA2)"));
     CHECK(out.info.tags == std::vector<std::string>{"Imported"});
@@ -302,22 +322,30 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
         }
 }
 
-TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each amp its nearest kind", "[presets][at5p]")
+TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each amp its nearest kind",
+          "[presets][at5p]")
 {
     test::ScopedJuce juce;
     presets::ImportedPreset out;
     std::string error;
-    const std::string studio = "<Studio DI_Level=\"-201\" DI_Pan=\"0.5\" DI_Mute=\"0\" Cab1_Bus_Level=\"0.65\" Cab1_Bus_Pan=\"0.5\" Cab1_Bus_Mute=\"0\" "
-                               "Cab2_Bus_Level=\"-201\" Cab2_Bus_Pan=\"1\" Cab2_Bus_Mute=\"0\" Cab3_Bus_Level=\"-3\" Cab3_Bus_Pan=\"0\" Cab3_Bus_Mute=\"1\"/>";
+    const std::string studio = "<Studio DI_Level=\"-201\" DI_Pan=\"0.5\" DI_Mute=\"0\" Cab1_Bus_Level=\"0.65\" "
+                               "Cab1_Bus_Pan=\"0.5\" Cab1_Bus_Mute=\"0\" "
+                               "Cab2_Bus_Level=\"-201\" Cab2_Bus_Pan=\"1\" Cab2_Bus_Mute=\"0\" Cab3_Bus_Level=\"-3\" "
+                               "Cab3_Bus_Pan=\"0\" Cab3_Bus_Mute=\"1\"/>";
     const auto xml = preset(
         "Chain13",
-        section("StompA1", {{kOverScream, "Drive=\"11\" Tone=\"5\""}}) + section("StompStereo", {{kDigitalDelay, "DelayTime=\"5000\" Mix=\"50\""}}, 3) +
+        section("StompA1", {{kOverScream, "Drive=\"11\" Tone=\"5\""}}) +
+            section("StompStereo", {{kDigitalDelay, "DelayTime=\"5000\" Mix=\"50\""}}, 3) +
             section("StompB3", {{kNoiseGate, "Threshold=\"0\""}}) +
             // An amp the table doesn't list, named by its own settings; one with only a volume; one nobody could place.
-            amp('A', "0000aaaa-0000-0000-0000-000000000001", "Gain_AmpegSomethingNew=\"3\" Bass_AmpegSomethingNew=\"6\" Volume_AmpegSomethingNew=\"8\"") +
-            amp('B', "e3d7fcaa-742f-421c-902e-5f04c0290b96", "Volume_AmpVoxAC30BrianMay=\"10\"", "Bypass=\"1\" Mute=\"0\"") +
-            amp('C', "0000aaaa-0000-0000-0000-000000000002", "Loudness=\"4\" Bass=\"12\" Treble=\"-6 dB\"") + cab('A') + cab('B', "Bypass=\"1\" Mute=\"0\"") +
-            cab('C') + studio + section("RackC", {{kDigitalReverb, "Mix=\"35\""}}, 2) + section("RackDI", {{kDigitalReverb, "Mix=\"35\""}}, 2));
+            amp('A', "0000aaaa-0000-0000-0000-000000000001",
+                "Gain_AmpegSomethingNew=\"3\" Bass_AmpegSomethingNew=\"6\" Volume_AmpegSomethingNew=\"8\"") +
+            amp('B', "e3d7fcaa-742f-421c-902e-5f04c0290b96", "Volume_AmpVoxAC30BrianMay=\"10\"",
+                "Bypass=\"1\" Mute=\"0\"") +
+            amp('C', "0000aaaa-0000-0000-0000-000000000002", "Loudness=\"4\" Bass=\"12\" Treble=\"-6 dB\"") + cab('A') +
+            cab('B', "Bypass=\"1\" Mute=\"0\"") + cab('C') + studio +
+            section("RackC", {{kDigitalReverb, "Mix=\"35\""}}, 2) +
+            section("RackDI", {{kDigitalReverb, "Mix=\"35\""}}, 2));
     REQUIRE(presets::at5pToRig(xml, out, error));
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "split3");
@@ -331,7 +359,8 @@ TEST_CASE("A three-way .at5p becomes three paths with the file's mixer, and each
     for (const char* zone : {"b0.cab", "b1.cab", "b2.cab"})
         CHECK(types(rig, zone).size() == 1);
 
-    // A knob past 10 isn't a 0-10 knob, so it is left; a time past OpenRig's longest is its longest; a gate at zero is at the bottom.
+    // A knob past 10 isn't a 0-10 knob, so it is left; a time past OpenRig's longest is its longest; a gate at zero is
+    // at the bottom.
     CHECK_FALSE(rig["zones"]["pre"][0]["params"].contains("drive"));
     CHECK(rig["zones"]["pre"][0]["params"]["tone"].get<double>() == Approx(5.0));
     CHECK(rig["zones"]["split"][0]["params"]["time"].get<double>() == Approx(2000.0));
@@ -380,10 +409,11 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     const auto second = amp('B', "52f28b23-0000-0000-0000-000000000000", "Gain_AmpegSVTClassic=\"5\"");
 
     presets::ImportedPreset parallel;
-    REQUIRE(presets::at5pToRig(preset("Chain22", section("StompA1", {{kOverScream, ""}}) + section("StompA2", {{kNoiseGate, ""}}) +
-                                                     section("StompB2", {{kGraphic10, ""}}) + kLeadAmp + second + cab('A') + cab('B') +
-                                                     section("RackB", {{kDigitalReverb, ""}}, 2) + amp('C', "8fe96936-0", "") + cab('C')),
-                               parallel, error));
+    REQUIRE(presets::at5pToRig(
+        preset("Chain22", section("StompA1", {{kOverScream, ""}}) + section("StompA2", {{kNoiseGate, ""}}) +
+                              section("StompB2", {{kGraphic10, ""}}) + kLeadAmp + second + cab('A') + cab('B') +
+                              section("RackB", {{kDigitalReverb, ""}}, 2) + amp('C', "8fe96936-0", "") + cab('C')),
+        parallel, error));
     CHECK(parallel.rig["chainType"] == "parallel");
     CHECK(types(parallel.rig, "inL") == std::vector<std::string>{"overdrive"});
     CHECK(types(parallel.rig, "inR") == std::vector<std::string>{"gate"});
@@ -392,10 +422,12 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(types(parallel.rig, "b1.amp") == std::vector<std::string>{"amp.deepwell"});
     // The table knows the model by one spelling and the file's settings use another: the knobs still come across.
     presets::ImportedPreset respelled;
-    REQUIRE(presets::at5pToRig(preset("Chain11", amp('A', "5d235e0d-9fd7-429e-b483-6f815281f3d7",
-                                                     "NormalVol_VOXCopperAC30=\"8\" Bass_VOXCopperAC30=\"3\" VibTrem_VOXCopperAC30=\"Vibrato\"") +
-                                                     cab('A')),
-                               respelled, error));
+    REQUIRE(presets::at5pToRig(
+        preset("Chain11",
+               amp('A', "5d235e0d-9fd7-429e-b483-6f815281f3d7",
+                   "NormalVol_VOXCopperAC30=\"8\" Bass_VOXCopperAC30=\"3\" VibTrem_VOXCopperAC30=\"Vibrato\"") +
+                   cab('A')),
+        respelled, error));
     CHECK(respelled.rig["zones"]["b0.amp"][0]["params"]["gain"].get<double>() == Approx(8.0));
     CHECK(respelled.rig["zones"]["b0.amp"][0]["params"]["bass"].get<double>() == Approx(3.0));
     CHECK(types(parallel.rig, "b1.post") == std::vector<std::string>{"rack.hall"});
@@ -405,8 +437,9 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(lineFor(parallel.report, "OverScream")->text.find("default settings") != std::string::npos);
 
     presets::ImportedPreset twoCabs;
-    REQUIRE(presets::at5pToRig(preset("Chain11Split", section("StompB1", {{kOverScream, ""}}) + kLeadAmp + cab('A') + cab('B') +
-                                                          section("RackA", {{kDigitalReverb, ""}}, 2) + section("RackB", {{kDigitalDelay, ""}}, 2)),
+    REQUIRE(presets::at5pToRig(preset("Chain11Split", section("StompB1", {{kOverScream, ""}}) + kLeadAmp + cab('A') +
+                                                          cab('B') + section("RackA", {{kDigitalReverb, ""}}, 2) +
+                                                          section("RackB", {{kDigitalDelay, ""}}, 2)),
                                twoCabs, error));
     CHECK(twoCabs.rig["chainType"] == "single");
     CHECK(types(twoCabs.rig, "pre") == std::vector<std::string>{"overdrive"});
@@ -417,7 +450,9 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     // More units than a zone holds: the rest are reported, not dropped silently.
     presets::ImportedPreset full;
     const std::vector<Slot> six(6, Slot{kOverScream, ""});
-    REQUIRE(presets::at5pToRig(preset("Chain12", section("StompA1", six) + section("StompStereo", six, 6) + kLeadAmp + cab('A')), full, error));
+    REQUIRE(presets::at5pToRig(
+        preset("Chain12", section("StompA1", six) + section("StompStereo", six, 6) + kLeadAmp + cab('A')), full,
+        error));
     CHECK(types(full.rig, "pre").size() == 6);
     CHECK(types(full.rig, "split").size() == 3);
     CHECK(noted(full.report, "chain is full"));
@@ -429,13 +464,16 @@ TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[preset
     Scratch scratch;
     test::setEnv("OPENRIG_PRESETS_DIR", scratch.dir.getChildFile("Presets").getFullPathName().toRawUTF8());
     {
-        const std::string studio = "<Studio DI_Mute=\"1\" Cab1_Bus_Level=\"0\" Cab1_Bus_Pan=\"0\" Cab1_Bus_Mute=\"0\" Cab2_Bus_Level=\"0\" Cab2_Bus_Pan=\"1\" "
+        const std::string studio = "<Studio DI_Mute=\"1\" Cab1_Bus_Level=\"0\" Cab1_Bus_Pan=\"0\" Cab1_Bus_Mute=\"0\" "
+                                   "Cab2_Bus_Level=\"0\" Cab2_Bus_Pan=\"1\" "
                                    "Cab2_Bus_Mute=\"0\"/>";
         const auto source = scratch.dir.getChildFile("My Tone.at5p");
         REQUIRE(source.replaceWithText(preset(
             "Chain12", section("StompA1", {{kOverScream, "Drive=\"2\" Tone=\"5\""}}) + kLeadAmp +
-                           amp('B', "e3d7fcaa-742f-421c-902e-5f04c0290b96", "Volume_AmpVoxAC30BrianMay=\"10\"") + cab('A') + cab('B') + studio +
-                           section("RackMaster", {{kDigitalDelay, "DelayTime=\"300\" Feedback=\"20\" Mix=\"15\" BPMSync=\"0\""}}))));
+                           amp('B', "e3d7fcaa-742f-421c-902e-5f04c0290b96", "Volume_AmpVoxAC30BrianMay=\"10\"") +
+                           cab('A') + cab('B') + studio +
+                           section("RackMaster",
+                                   {{kDigitalDelay, "DelayTime=\"300\" Feedback=\"20\" Mix=\"15\" BPMSync=\"0\""}}))));
 
         OpenRigProcessor proc;
         test::TestHost host(proc);
@@ -485,7 +523,8 @@ TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[preset
             for (int i = 0; i < 256; ++i)
             {
                 const int n = block * 256 + i;
-                const float s = 0.2f * std::sin(static_cast<float>(n) * 2.0f * juce::MathConstants<float>::pi * 196.0f / 48000.0f);
+                const float s =
+                    0.2f * std::sin(static_cast<float>(n) * 2.0f * juce::MathConstants<float>::pi * 196.0f / 48000.0f);
                 buffer.setSample(0, i, s);
                 buffer.setSample(1, i, s);
             }
@@ -524,7 +563,9 @@ TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[preset
 
         const auto junk = scratch.dir.getChildFile("junk.at5p");
         junk.replaceWithText("not a preset");
-        ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) { done(junk.getFullPathName().toStdString()); });
+        ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) {
+            done(junk.getFullPathName().toStdString());
+        });
         REQUIRE(ui.handle("importPreset", {})["ok"] == true);
         CHECK(proc.currentPreset().id == "user/My Tone 2");
         CHECK(ui.snapshot()["session"]["error"].get<std::string>().find("AmpliTube") != std::string::npos);
@@ -558,16 +599,22 @@ TEST_CASE("Real .at5p files import", "[.at5p-files]")
         }
         ++read;
         if (saveTo.isNotEmpty())
-            CHECK_FALSE(presets::PresetLibrary(juce::File(saveTo).getChildFile("Presets")).importFile(entry.getFile(), error).empty());
+            CHECK_FALSE(presets::PresetLibrary(juce::File(saveTo).getChildFile("Presets"))
+                            .importFile(entry.getFile(), error)
+                            .empty());
         if (!quiet)
             std::cout << "\n== " << entry.getFile().getFileName() << "\n";
         for (const auto& l : out.report.lines)
         {
-            ++kinds[l.kind == presets::ImportLine::Kind::Substituted ? "became" : l.kind == presets::ImportLine::Kind::Skipped ? "left out" : "other"];
+            ++kinds[l.kind == presets::ImportLine::Kind::Substituted ? "became"
+                    : l.kind == presets::ImportLine::Kind::Skipped   ? "left out"
+                                                                     : "other"];
             if (l.kind == presets::ImportLine::Kind::Skipped)
-                ++leftOut[l.source + ": " + l.text.substr(l.text.rfind(": ") == std::string::npos ? 0 : l.text.rfind(": ") + 2)];
+                ++leftOut[l.source + ": " +
+                          l.text.substr(l.text.rfind(": ") == std::string::npos ? 0 : l.text.rfind(": ") + 2)];
             if (!quiet)
-                std::cout << "  [" << static_cast<int>(l.kind) << "] " << l.source << (l.source.empty() ? "" : ": ") << l.text << "\n";
+                std::cout << "  [" << static_cast<int>(l.kind) << "] " << l.source << (l.source.empty() ? "" : ": ")
+                          << l.text << "\n";
         }
     }
     std::cout << "\n" << files << " files, " << read << " read\n";

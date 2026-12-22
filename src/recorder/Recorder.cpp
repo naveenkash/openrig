@@ -26,9 +26,12 @@ const char* transportName(Recorder::Transport t) noexcept
 {
     switch (t)
     {
-    case Recorder::Transport::Stopped: return "stopped";
-    case Recorder::Transport::CountIn: return "countIn";
-    case Recorder::Transport::Playing: return "playing";
+    case Recorder::Transport::Stopped:
+        return "stopped";
+    case Recorder::Transport::CountIn:
+        return "countIn";
+    case Recorder::Transport::Playing:
+        return "playing";
     }
     return "stopped";
 }
@@ -328,8 +331,8 @@ void Recorder::apply(Command c) noexcept
     case Op::Rewind:
     {
         const auto loopStart = config.loopStart.load(std::memory_order_relaxed);
-        const bool loop = config.loopOn.load(std::memory_order_relaxed) &&
-                          config.loopEnd.load(std::memory_order_relaxed) > loopStart;
+        const bool loop =
+            config.loopOn.load(std::memory_order_relaxed) && config.loopEnd.load(std::memory_order_relaxed) > loopStart;
         position = loop && position != loopStart ? loopStart : 0;
         stretchReset = true;
         break;
@@ -349,8 +352,10 @@ void Recorder::startTake() noexcept
         if (mixes[static_cast<std::size_t>(k)].arm.load(std::memory_order_relaxed))
         {
             armedMask = static_cast<std::uint16_t>(armedMask | (1u << k));
-            armedInputs |= (static_cast<std::uint32_t>(mixes[static_cast<std::size_t>(k)].input.load(std::memory_order_relaxed)) & 3u)
-                           << (2 * k);
+            armedInputs |=
+                (static_cast<std::uint32_t>(mixes[static_cast<std::size_t>(k)].input.load(std::memory_order_relaxed)) &
+                 3u)
+                << (2 * k);
         }
     if (armedMask == 0)
         return; // nothing armed: just play
@@ -621,7 +626,8 @@ void Recorder::renderPieces(float* l, float* r, int outOffset, bool inPractice, 
             const bool replaced = !inPractice && piece.capture && (armedMask & (1u << k)) != 0;
             const bool audible = !mix.mute.load(std::memory_order_relaxed) &&
                                  (!solo || mix.solo.load(std::memory_order_relaxed)) && !replaced;
-            const float peak = strips[static_cast<std::size_t>(k)].process(scratchL.data(), scratchR.data(), piece.length, mix, audible);
+            const float peak = strips[static_cast<std::size_t>(k)].process(scratchL.data(), scratchR.data(),
+                                                                           piece.length, mix, audible);
             peakOut[k] = std::max(peakOut[k], peak);
             float* dl = l + outOffset + piece.offset;
             float* dr = r + outOffset + piece.offset;
@@ -636,7 +642,8 @@ void Recorder::renderPieces(float* l, float* r, int outOffset, bool inPractice, 
 
 void Recorder::endBlock(float* const* out, int numChannels, int n) noexcept
 {
-    const bool running = isEnabled.load(std::memory_order_relaxed) && config.active.load(std::memory_order_relaxed) && n <= capacity;
+    const bool running =
+        isEnabled.load(std::memory_order_relaxed) && config.active.load(std::memory_order_relaxed) && n <= capacity;
     if (running)
     {
         // Mix into our own stereo buffers, then onto the output.

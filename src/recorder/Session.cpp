@@ -47,19 +47,15 @@ std::unique_ptr<Playback> build(const Project& doc, const std::function<Audio(co
 }
 } // namespace
 
-Session::Session(OpenRigProcessor& p, Recorder& e) : processor(p), engine(e)
-{
-    newProject();
-}
+Session::Session(OpenRigProcessor& p, Recorder& e) : processor(p), engine(e) { newProject(); }
 
-Session::~Session()
-{
-    freezer.reset();
-}
+Session::~Session() { freezer.reset(); }
 
 juce::File Session::defaultFolder()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OpenRig").getChildFile("Projects");
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
+        .getChildFile("OpenRig")
+        .getChildFile("Projects");
 }
 
 std::size_t Session::rigHash(const Track& t)
@@ -548,7 +544,8 @@ juce::AudioBuffer<float> Session::bounce(std::string& error)
     for (int k = 0; k < numTracks; ++k)
         if (frozen(k) < 1.0f)
         {
-            error = doc.tracks[static_cast<std::size_t>(k)].name + " is still being rendered with its rig. Try again in a moment.";
+            error = doc.tracks[static_cast<std::size_t>(k)].name +
+                    " is still being rendered with its rig. Try again in a moment.";
             return {};
         }
     std::int64_t from = 0, to = doc.length();

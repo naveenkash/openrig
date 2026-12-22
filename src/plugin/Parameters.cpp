@@ -16,12 +16,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
 
     layout.add(std::make_unique<AudioParameterFloat>(
-        ParameterID{inputTrim, firstVersion}, "Input Trim", NormalisableRange<float>(-24.0f, 24.0f, 0.1f),
-        0.0f, AudioParameterFloatAttributes().withLabel("dB").withStringFromValueFunction(formatDecibels)));
+        ParameterID{inputTrim, firstVersion}, "Input Trim", NormalisableRange<float>(-24.0f, 24.0f, 0.1f), 0.0f,
+        AudioParameterFloatAttributes().withLabel("dB").withStringFromValueFunction(formatDecibels)));
 
     layout.add(std::make_unique<AudioParameterFloat>(
-        ParameterID{outputLevel, firstVersion}, "Output Level", NormalisableRange<float>(-60.0f, 12.0f, 0.1f),
-        0.0f, AudioParameterFloatAttributes().withLabel("dB").withStringFromValueFunction(formatDecibels)));
+        ParameterID{outputLevel, firstVersion}, "Output Level", NormalisableRange<float>(-60.0f, 12.0f, 0.1f), 0.0f,
+        AudioParameterFloatAttributes().withLabel("dB").withStringFromValueFunction(formatDecibels)));
 
     // The tuner, and whether it mutes the output while it's on.
     layout.add(std::make_unique<juce::AudioParameterBool>(ParameterID{tuner, tunerVersion}, "Tuner", false));

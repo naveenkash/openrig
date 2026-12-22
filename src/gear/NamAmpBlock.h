@@ -12,13 +12,7 @@
 
 namespace openrig::gear {
 
-enum class LoadStatus
-{
-    Empty,
-    Loading,
-    Ready,
-    Failed
-};
+enum class LoadStatus { Empty, Loading, Ready, Failed };
 
 const char* statusName(LoadStatus s) noexcept;
 

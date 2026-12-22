@@ -29,8 +29,7 @@ public:
 
     // Output voltage for 1 V in at complex frequency s (no load on the
     // output), pots at l (bass), m (mid), t (treble) in [0, 1].
-    template <typename S>
-    static S solve(const Components& c, double l, double m, double t, S s) noexcept
+    template <typename S> static S solve(const Components& c, double l, double m, double t, S s) noexcept
     {
         // A pot never reaches zero ohms, and the bass pot mustn't here: with
         // it shorted the network is only second order, the third-order fit
@@ -125,8 +124,8 @@ public:
     static bool stable(const std::array<double, 4>& a) noexcept
     {
         const double a1 = a[1], a2 = a[2], a3 = a[3];
-        return std::isfinite(a1) && std::isfinite(a2) && std::isfinite(a3) && std::abs(a3) < 1.0 && 1.0 + a1 + a2 + a3 > 0.0 &&
-               1.0 - a1 + a2 - a3 > 0.0 && 1.0 - a3 * a3 > std::abs(a2 - a1 * a3);
+        return std::isfinite(a1) && std::isfinite(a2) && std::isfinite(a3) && std::abs(a3) < 1.0 &&
+               1.0 + a1 + a2 + a3 > 0.0 && 1.0 - a1 + a2 - a3 > 0.0 && 1.0 - a3 * a3 > std::abs(a2 - a1 * a3);
     }
 
     void reset() noexcept { s1 = s2 = s3 = 0.0; }

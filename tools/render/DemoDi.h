@@ -10,8 +10,7 @@ namespace openrig::demo {
 // Karplus-Strong string with pick and pickup position, palm muting, bends
 // and vibrato), recorded as a DI at about -18 dBFS RMS. They are for
 // demonstrating presets without a recording; a real DI sounds better.
-enum class Style
-{
+enum class Style {
     Rock,  // palm-muted power chords
     Clean, // open-chord arpeggios
     Lead,  // a pentatonic phrase with bends and vibrato

@@ -26,8 +26,7 @@ BitCrusher::BitCrusher()
                        continuous("bits", "Bits", 2.0f, 16.0f, 12.0f, "bit"),
                        continuous("smooth", "Smooth", 0.0f, 100.0f, 0.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void BitCrusher::prepare(const PrepareSpec& spec)
 {
@@ -84,8 +83,7 @@ TransientShaper::TransientShaper()
     : Block(typeName, {continuous("attack", "Attack", -100.0f, 100.0f, 0.0f, "%"),
                        continuous("sustain", "Sustain", -100.0f, 100.0f, 0.0f, "%"),
                        continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
-{
-}
+{}
 
 void TransientShaper::prepare(const PrepareSpec& spec)
 {
@@ -150,8 +148,7 @@ RhythmGate::RhythmGate()
                        continuous("gate", "Gate", 5.0f, 95.0f, 50.0f, "%"),
                        continuous("shape", "Soften", 0.0f, 100.0f, 10.0f, "%"),
                        continuous("depth", "Depth", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void RhythmGate::prepare(const PrepareSpec& spec)
 {
@@ -172,7 +169,8 @@ void RhythmGate::process(float* const* io, int numChannels, int numSamples) noex
     // Beats per step for each sync choice.
     static constexpr std::array<double, 7> beats{0.0, 1.0, 0.5, 1.0 / 3.0, 0.25, 1.0 / 6.0, 0.125};
     const int sync = std::clamp(params().getInt(Sync), 0, 6);
-    const double hz = sync == 0 ? params().get(Rate) : std::max(1.0, bpm) / 60.0 / beats[static_cast<std::size_t>(sync)];
+    const double hz =
+        sync == 0 ? params().get(Rate) : std::max(1.0, bpm) / 60.0 / beats[static_cast<std::size_t>(sync)];
     const double increment = hz / sampleRate;
     const double open = params().get(Gate) * 0.01;
     // Each edge takes up to a quarter of a step. Never less than a
@@ -220,9 +218,9 @@ float NoiseFloor::Voice::next(int colour, float coef) noexcept
 NoiseFloor::NoiseFloor()
     : Block(typeName, {toggle("hissOn", "Hiss", true), continuous("hiss", "Hiss Level", -90.0f, -30.0f, -60.0f, "dB"),
                        choice("colour", "Colour", {"White", "Pink", "Dark"}, 1), toggle("humOn", "Hum", false),
-                       continuous("hum", "Hum Level", -90.0f, -30.0f, -60.0f, "dB"), choice("mains", "Mains", {"50 Hz", "60 Hz"}, 0)})
-{
-}
+                       continuous("hum", "Hum Level", -90.0f, -30.0f, -60.0f, "dB"),
+                       choice("mains", "Mains", {"50 Hz", "60 Hz"}, 0)})
+{}
 
 void NoiseFloor::prepare(const PrepareSpec& spec)
 {
@@ -277,7 +275,8 @@ void NoiseFloor::process(float* const* io, int numChannels, int numSamples) noex
         const float h = hiss.next(), m = hum.next();
         const float tone = m == 0.0f ? 0.0f
                                      : m * humScale *
-                                           static_cast<float>(std::sin(humPhase) + 0.5 * std::sin(2.0 * humPhase) + 0.25 * std::sin(3.0 * humPhase));
+                                           static_cast<float>(std::sin(humPhase) + 0.5 * std::sin(2.0 * humPhase) +
+                                                              0.25 * std::sin(3.0 * humPhase));
         humPhase += increment;
         if (humPhase >= twoPi)
             humPhase -= twoPi;
@@ -296,29 +295,32 @@ double Resonator::voiceHz(int key, int octave, int chord, int voice) noexcept
 {
     // Semitones above the root for each of the six voices.
     static constexpr std::array<std::array<int, voiceCount>, 8> chords{{
-        {0, 12, 24, 0, 12, 24},  // Octaves
-        {0, 7, 12, 19, 24, 31},  // Fifths
-        {0, 4, 7, 12, 16, 19},   // Major
-        {0, 3, 7, 12, 15, 19},   // Minor
-        {0, 5, 7, 12, 17, 19},   // Sus4
-        {0, 4, 7, 11, 12, 16},   // Maj7
-        {0, 3, 7, 10, 12, 15},   // Min7
-        {0, 4, 7, 10, 12, 16},   // Dom7
+        {0, 12, 24, 0, 12, 24}, // Octaves
+        {0, 7, 12, 19, 24, 31}, // Fifths
+        {0, 4, 7, 12, 16, 19},  // Major
+        {0, 3, 7, 12, 15, 19},  // Minor
+        {0, 5, 7, 12, 17, 19},  // Sus4
+        {0, 4, 7, 11, 12, 16},  // Maj7
+        {0, 3, 7, 10, 12, 15},  // Min7
+        {0, 4, 7, 10, 12, 16},  // Dom7
     }};
     const auto& notes = chords[static_cast<std::size_t>(std::clamp(chord, 0, 7))];
     // Octave 0 starts at C2 (MIDI note 36).
-    const int note = 36 + 12 * std::clamp(octave, 0, 2) + std::clamp(key, 0, 11) + notes[static_cast<std::size_t>(std::clamp(voice, 0, voiceCount - 1))];
+    const int note = 36 + 12 * std::clamp(octave, 0, 2) + std::clamp(key, 0, 11) +
+                     notes[static_cast<std::size_t>(std::clamp(voice, 0, voiceCount - 1))];
     return 440.0 * std::exp2((note - 69) / 12.0);
 }
 
 Resonator::Resonator()
-    : Block(typeName, {choice("key", "Key", {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}, 4),
-                       choice("octave", "Octave", {"Low", "Mid", "High"}, 1),
-                       choice("chord", "Chord", {"Octaves", "Fifths", "Major", "Minor", "Sus4", "Maj7", "Min7", "Dom7"}, 1),
-                       continuous("decay", "Decay", 0.05f, 8.0f, 1.5f, "s", 1.0f), continuous("bright", "Bright", 500.0f, 16000.0f, 6000.0f, "Hz", 3000.0f),
-                       continuous("spread", "Spread", 0.0f, 100.0f, 70.0f, "%"), continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
-{
-}
+    : Block(typeName,
+            {choice("key", "Key", {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}, 4),
+             choice("octave", "Octave", {"Low", "Mid", "High"}, 1),
+             choice("chord", "Chord", {"Octaves", "Fifths", "Major", "Minor", "Sus4", "Maj7", "Min7", "Dom7"}, 1),
+             continuous("decay", "Decay", 0.05f, 8.0f, 1.5f, "s", 1.0f),
+             continuous("bright", "Bright", 500.0f, 16000.0f, 6000.0f, "Hz", 3000.0f),
+             continuous("spread", "Spread", 0.0f, 100.0f, 70.0f, "%"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
+{}
 
 void Resonator::prepare(const PrepareSpec& spec)
 {
@@ -345,7 +347,8 @@ void Resonator::process(float* const* io, int numChannels, int numSamples) noexc
         return;
     const int key = params().getInt(Key), octave = params().getInt(Octave), chord = params().getInt(Chord);
     const double decay = params().get(Decay);
-    const float dampCoef = static_cast<float>(1.0 - std::exp(-twoPi * std::min<double>(params().get(Bright), sampleRate * 0.45) / sampleRate));
+    const float dampCoef = static_cast<float>(
+        1.0 - std::exp(-twoPi * std::min<double>(params().get(Bright), sampleRate * 0.45) / sampleRate));
     const float spread = params().get(Spread) * 0.01f;
     const float blockCoef = static_cast<float>(std::exp(-twoPi * 20.0 / sampleRate));
     std::array<float, voiceCount> delay{}, feedback{}, drive{}, left{}, right{};
@@ -445,12 +448,13 @@ int beatSamples(double beats, double bpm, double sampleRate, double longestSecon
 // ----------------------------------------------------------- grain delay
 
 GrainDelay::GrainDelay()
-    : Block(typeName, {continuous("time", "Time", 20.0f, 1000.0f, 250.0f, "ms", 250.0f), continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
-                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"), continuous("spray", "Spray", 0.0f, 500.0f, 0.0f, "ms"),
+    : Block(typeName, {continuous("time", "Time", 20.0f, 1000.0f, 250.0f, "ms", 250.0f),
+                       continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
+                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"),
+                       continuous("spray", "Spray", 0.0f, 500.0f, 0.0f, "ms"),
                        continuous("feedback", "Feedback", 0.0f, 90.0f, 30.0f, "%"), toggle("reverse", "Reverse", false),
                        toggle("freeze", "Freeze", false), continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%")})
-{
-}
+{}
 
 void GrainDelay::prepare(const PrepareSpec& spec)
 {
@@ -478,7 +482,8 @@ void GrainDelay::process(float* const* io, int numChannels, int numSamples) noex
     if (numChannels < 2)
         return;
     const double time = params().get(Time) * 0.001 * sampleRate, spray = params().get(Spray) * 0.001 * sampleRate;
-    const int size = std::max(16, 2 * static_cast<int>(params().get(Size) * 0.0005 * sampleRate)); // an even number of samples
+    const int size =
+        std::max(16, 2 * static_cast<int>(params().get(Size) * 0.0005 * sampleRate)); // an even number of samples
     const double ratio = std::exp2(params().get(Pitch) / 12.0);
     const bool reverse = params().get(Reverse) >= 0.5f, frozen = params().get(Freeze) >= 0.5f;
     mix.setTarget(params().get(Mix) * 0.01f);
@@ -530,10 +535,11 @@ void GrainDelay::process(float* const* io, int numChannels, int numSamples) noex
 
 GrainScrub::GrainScrub()
     : Block(typeName, {toggle("hold", "Hold", false), continuous("length", "Length", 0.1f, 2.0f, 1.0f, "s"),
-                       continuous("speed", "Speed", -200.0f, 200.0f, -100.0f, "%"), continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
-                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"), continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+                       continuous("speed", "Speed", -200.0f, 200.0f, -100.0f, "%"),
+                       continuous("size", "Grain", 10.0f, 250.0f, 80.0f, "ms"),
+                       continuous("pitch", "Pitch", -12.0f, 12.0f, 0.0f, "st"),
+                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 void GrainScrub::prepare(const PrepareSpec& spec)
 {
@@ -644,7 +650,8 @@ int Slicer::source(int pattern, int step) noexcept
         {0, 1, 2, 3, 4, 4, 4, 4}, // Roll
         {0, 0, 3, 2, 6, 4, 4, 1}, // Scatter
     }};
-    return patterns[static_cast<std::size_t>(std::clamp(pattern, 0, patternCount - 1))][static_cast<std::size_t>(std::clamp(step, 0, steps - 1))];
+    return patterns[static_cast<std::size_t>(std::clamp(pattern, 0, patternCount - 1))]
+                   [static_cast<std::size_t>(std::clamp(step, 0, steps - 1))];
 }
 
 int Slicer::stepSamples(int choice, double bpm, double sampleRate) noexcept
@@ -655,11 +662,12 @@ int Slicer::stepSamples(int choice, double bpm, double sampleRate) noexcept
 }
 
 Slicer::Slicer()
-    : Block(typeName, {choice("pattern", "Pattern", {"Straight", "Stutter", "Repeat", "Step Back", "Shuffle", "Roll", "Scatter"}, 1),
-                       choice("step", "Step", {"1/8", "1/8T", "1/16", "1/16T", "1/32"}, 0), continuous("gate", "Gate", 10.0f, 100.0f, 100.0f, "%"),
+    : Block(typeName, {choice("pattern", "Pattern",
+                              {"Straight", "Stutter", "Repeat", "Step Back", "Shuffle", "Roll", "Scatter"}, 1),
+                       choice("step", "Step", {"1/8", "1/8T", "1/16", "1/16T", "1/32"}, 0),
+                       continuous("gate", "Gate", 10.0f, 100.0f, 100.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void Slicer::prepare(const PrepareSpec& spec)
 {
@@ -741,11 +749,11 @@ int Stutter::repeatSamples(int choice, double bpm, double sampleRate) noexcept
 }
 
 Stutter::Stutter()
-    : Block(typeName, {toggle("on", "Catch", false), choice("length", "Length", {"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/64"}, 1),
+    : Block(typeName, {toggle("on", "Catch", false),
+                       choice("length", "Length", {"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32", "1/64"}, 1),
                        continuous("gate", "Gate", 10.0f, 100.0f, 100.0f, "%"), toggle("reverse", "Reverse", false),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void Stutter::prepare(const PrepareSpec& spec)
 {
@@ -801,7 +809,8 @@ void Stutter::process(float* const* io, int numChannels, int numSamples) noexcep
         // Each repeat fades in and out over 2 ms, and is silent after its Gate share.
         const int edge = std::max(1, std::min(static_cast<int>(sampleRate * 0.002), length / 8));
         const int open = std::max(2 * edge, static_cast<int>(std::lround(gate * static_cast<float>(length))));
-        float level = position >= open ? 0.0f : std::min(1.0f, static_cast<float>(open - position) / static_cast<float>(edge));
+        float level =
+            position >= open ? 0.0f : std::min(1.0f, static_cast<float>(open - position) / static_cast<float>(edge));
         if (caught) // the first one starts from the playing, so has nothing to fade in from
             level = std::min(level, static_cast<float>(position + 1) / static_cast<float>(edge));
         if (++position >= length)

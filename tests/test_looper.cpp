@@ -46,8 +46,7 @@ struct Rig
         outR.clear();
     }
 
-    template <typename Signal>
-    void run(std::int64_t samples, Signal signal, double bpm = 120.0)
+    template <typename Signal> void run(std::int64_t samples, Signal signal, double bpm = 120.0)
     {
         std::vector<float> l(block), r(block);
         while (samples > 0)
@@ -71,11 +70,17 @@ struct Rig
         }
         bin.collect();
     }
-    void silence(std::int64_t samples) { run(samples, [](std::int64_t) { return 0.0f; }); }
+    void silence(std::int64_t samples)
+    {
+        run(samples, [](std::int64_t) { return 0.0f; });
+    }
     // Posts a command; it applies at the start of the next block.
     void command(Op op, int track = 0) { REQUIRE(looper.post({op, static_cast<std::int8_t>(track)})); }
     Looper::TrackStatus track(int k) const { return looper.status().tracks[static_cast<std::size_t>(k)]; }
-    void setMode(int k, Looper::Mode m) { looper.settings().mode[static_cast<std::size_t>(k)] = static_cast<std::uint8_t>(m); }
+    void setMode(int k, Looper::Mode m)
+    {
+        looper.settings().mode[static_cast<std::size_t>(k)] = static_cast<std::uint8_t>(m);
+    }
 };
 
 float ramp(std::int64_t t) { return static_cast<float>((t % 97) + 1) * 0.001f; }
@@ -141,7 +146,8 @@ TEST_CASE("Overdubs layer up, and undo and redo the latest layer", "[looper]")
     // Position i of the loop got the ramp from the first pass and the tone
     // from the overdub, 800 samples later.
     for (int i = 0; i < 800; ++i)
-        REQUIRE(loop[static_cast<std::size_t>(i)] == Catch::Approx(ramp(start + i) + tone(start + 800 + i)).margin(1e-6));
+        REQUIRE(loop[static_cast<std::size_t>(i)] ==
+                Catch::Approx(ramp(start + i) + tone(start + 800 + i)).margin(1e-6));
 
     REQUIRE(r.track(0).canUndo);
     r.command(Op::Undo);
@@ -154,7 +160,8 @@ TEST_CASE("Overdubs layer up, and undo and redo the latest layer", "[looper]")
     r.silence(block);
     loop = loopOf(r, 0);
     for (int i = 0; i < 800; ++i)
-        REQUIRE(loop[static_cast<std::size_t>(i)] == Catch::Approx(ramp(start + i) + tone(start + 800 + i)).margin(1e-6));
+        REQUIRE(loop[static_cast<std::size_t>(i)] ==
+                Catch::Approx(ramp(start + i) + tone(start + 800 + i)).margin(1e-6));
 
     // A short second overdub (a quarter of the loop), undone: only that
     // layer goes, the first overdub stays.
@@ -434,7 +441,9 @@ TEST_CASE("The UI drives the looper and the tempo, and exports loops", "[looper]
         // Commands before the looper is on fail cleanly.
         CHECK(ui.handle("looper", {{"op", "press"}})["ok"] == false);
         // Settings made in one session apply when it's next enabled.
-        CHECK(ui.handle("setLooper", {{"stopMode", "sudden"}, {"modes", {"recPlayOd", "recOdPlay"}}, {"maxSeconds", 20}})["ok"] == true);
+        CHECK(ui.handle("setLooper",
+                        {{"stopMode", "sudden"}, {"modes", {"recPlayOd", "recOdPlay"}}, {"maxSeconds", 20}})["ok"] ==
+              true);
         const auto on = ui.handle("looperEnable", nlohmann::json::object());
         REQUIRE(on["ok"] == true);
         CHECK(on["looper"]["stopMode"] == "sudden");

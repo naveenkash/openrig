@@ -11,10 +11,7 @@ constexpr double bypassFadeSeconds = 0.01;
 
 Engine::Engine(Services s) : services(s) {}
 
-Engine::~Engine()
-{
-    std::unique_ptr<Holder> a(active), b(retiring);
-}
+Engine::~Engine() { std::unique_ptr<Holder> a(active), b(retiring); }
 
 void Engine::prepare(const PrepareSpec& spec)
 {
@@ -383,8 +380,8 @@ void Engine::runDiDelayOp(Schedule& s, const Op& op, int n) noexcept
     const auto size = static_cast<int>(dl.buffer[0].size());
     if (size == 0)
         return;
-    const auto target = static_cast<float>(
-        std::clamp(static_cast<double>(mixer.diDelayMs()) * 0.001 * dl.sampleRate, 0.0, static_cast<double>(size - n - 2)));
+    const auto target = static_cast<float>(std::clamp(static_cast<double>(mixer.diDelayMs()) * 0.001 * dl.sampleRate,
+                                                      0.0, static_cast<double>(size - n - 2)));
     if (dl.current < 0.0f)
         dl.current = target;
     Bus& b = s.bus(op.bus);

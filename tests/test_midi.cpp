@@ -43,7 +43,10 @@ struct Rig
     // Lets a newly compiled map reach the audio thread.
     void settle() { send({}); }
 
-    void cc(int number, int value, int channel = 1) { send({juce::MidiMessage::controllerEvent(channel, number, value)}); }
+    void cc(int number, int value, int channel = 1)
+    {
+        send({juce::MidiMessage::controllerEvent(channel, number, value)});
+    }
     void program(int number, int channel = 1) { send({juce::MidiMessage::programChange(channel, number)}); }
 
     std::shared_ptr<engine::Block> zoneBlock(const char* zone, int index)
@@ -122,8 +125,9 @@ TEST_CASE("Bindings and the MIDI setup round-trip through JSON", "[midi]")
     CHECK(back.programChannel == 16);
 
     // Unknown targets are dropped; out-of-range values are clamped.
-    const auto list = engine::bindingsFromJson(json::array({{{"target", "laser"}, {"cc", 1}},
-                                                            {{"target", "command"}, {"id", "preset.next"}, {"cc", 300}, {"channel", 40}}}));
+    const auto list = engine::bindingsFromJson(
+        json::array({{{"target", "laser"}, {"cc", 1}},
+                     {{"target", "command"}, {"id", "preset.next"}, {"cc", 300}, {"channel", 40}}}));
     REQUIRE(list.size() == 1);
     CHECK(list[0].cc == 127);
     CHECK(list[0].channel == 16);
@@ -312,7 +316,8 @@ TEST_CASE("MIDI learn binds the next CC, from the UI", "[midi][ui]")
     REQUIRE(drive != nullptr);
 
     // Learn the drive's on/off in the preset map.
-    REQUIRE(ui.handle("midiLearn", {{"scope", "preset"}, {"binding", {{"target", "bypass"}, {"node", drive->nodeId}}}})["ok"] == true);
+    REQUIRE(ui.handle("midiLearn", {{"scope", "preset"},
+                                    {"binding", {{"target", "bypass"}, {"node", drive->nodeId}}}})["ok"] == true);
     CHECK(midiEvent()["learning"] == true);
     const bool was = drive->isBypassed();
     r.cc(20, 127, 5); // learned, not applied

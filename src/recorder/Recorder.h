@@ -98,14 +98,13 @@ public:
     static constexpr int numStreams = numTracks + 1; // each track's input, and the rig's output
     static constexpr int wetStream = numTracks;
 
-    enum class Op : std::uint8_t
-    {
+    enum class Op : std::uint8_t {
         Play,
-        Stop,     // stopped already: back to the start
-        Record,   // stopped: record (after the count-in); playing: punch in or out
+        Stop,   // stopped already: back to the start
+        Record, // stopped: record (after the count-in); playing: punch in or out
         PlayStop,
-        Rewind,   // to the loop's start, or the start
-        Locate    // to position
+        Rewind, // to the loop's start, or the start
+        Locate  // to position
     };
     struct Command
     {
@@ -113,12 +112,7 @@ public:
         std::int64_t position = 0;
     };
 
-    enum class Transport : std::uint8_t
-    {
-        Stopped,
-        CountIn,
-        Playing
-    };
+    enum class Transport : std::uint8_t { Stopped, CountIn, Playing };
 
     struct Chunk
     {
@@ -127,14 +121,13 @@ public:
     };
     // What recording sends the message thread, in order, in one queue (so a
     // take's last chunk always arrives before its end).
-    enum class EventType : std::uint8_t
-    {
+    enum class EventType : std::uint8_t {
         TakeStart,    // armed: the tracks recording; inputs: 2 bits each
         SegmentStart, // recording into the timeline from here (frame: the take's frame)
         SegmentEnd,
-        TakeEnd,      // frame: the take's length
-        Chunk,        // a stream's chunk, full (or the take's last, part full)
-        Lost          // the pool ran dry: a stream lost this many frames (silence)
+        TakeEnd, // frame: the take's length
+        Chunk,   // a stream's chunk, full (or the take's last, part full)
+        Lost     // the pool ran dry: a stream lost this many frames (silence)
     };
     struct Event
     {
@@ -172,8 +165,8 @@ public:
         bool recording = false;
         bool practice = false;
         std::int64_t position = 0;
-        int countIn = 0;           // beats left
-        int beat = -1;             // the latest click's beat in the bar
+        int countIn = 0; // beats left
+        int beat = -1;   // the latest click's beat in the bar
         std::uint32_t beatCount = 0;
         std::uint32_t dropouts = 0; // recording chunks the pool couldn't supply
     };
@@ -200,7 +193,10 @@ public:
 
     // ---- Audio thread.
     void apply(Command c) noexcept;
-    bool monitorDry() const noexcept { return isEnabled.load(std::memory_order_relaxed) && config.monitorDry.load(std::memory_order_relaxed); }
+    bool monitorDry() const noexcept
+    {
+        return isEnabled.load(std::memory_order_relaxed) && config.monitorDry.load(std::memory_order_relaxed);
+    }
     void beginBlock(const float* const* in, int numIn, int n) noexcept;
     void afterRig(const float* const* out, int numChannels, int n) noexcept;
     void endBlock(float* const* out, int numChannels, int n) noexcept;

@@ -14,7 +14,7 @@ namespace {
 
 struct Note
 {
-    double start;  // seconds
+    double start; // seconds
     int midi;
     double length; // seconds held before the string is damped
     float velocity = 0.8f;
@@ -258,10 +258,14 @@ const char* nameOf(Style style)
 {
     switch (style)
     {
-    case Style::Rock: return "rock";
-    case Style::Clean: return "clean";
-    case Style::Lead: return "lead";
-    case Style::Bass: return "bass";
+    case Style::Rock:
+        return "rock";
+    case Style::Clean:
+        return "clean";
+    case Style::Lead:
+        return "lead";
+    case Style::Bass:
+        return "bass";
     }
     return "rock";
 }
@@ -286,7 +290,9 @@ juce::AudioBuffer<float> performance(Style style, double sr)
     Instrument ins{4.0, 0.14, 0.09, 0.8}; // bridge pickup, picked near the bridge
     switch (style)
     {
-    case Style::Rock: score = rock(); break;
+    case Style::Rock:
+        score = rock();
+        break;
     case Style::Clean:
         score = clean();
         ins = {4.5, 0.18, 0.22, 0.6}; // neck pickup, softer pick

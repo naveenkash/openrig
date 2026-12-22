@@ -202,7 +202,8 @@ std::int64_t Looper::beatLength() const noexcept
     if (cycle > 0 && loopBeats > 0)
         return cycle / loopBeats;
     const double sr = active != nullptr ? active->sampleRate : 48000.0;
-    return std::max<std::int64_t>(1, static_cast<std::int64_t>(std::llround(60.0 / std::clamp(bpmNow, 20.0, 400.0) * sr)));
+    return std::max<std::int64_t>(1,
+                                  static_cast<std::int64_t>(std::llround(60.0 / std::clamp(bpmNow, 20.0, 400.0) * sr)));
 }
 
 void Looper::apply(Command c) noexcept
@@ -257,7 +258,8 @@ void Looper::apply(Command c) noexcept
     {
         bool running = countInTrack >= 0;
         for (const auto& t : tracks)
-            running = running || t.state == State::Playing || t.state == State::Overdubbing || t.state == State::Recording;
+            running =
+                running || t.state == State::Playing || t.state == State::Overdubbing || t.state == State::Recording;
         apply({running ? Op::StopAll : Op::PlayAll, 0});
         break;
     }

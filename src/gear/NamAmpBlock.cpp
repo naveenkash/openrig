@@ -12,8 +12,7 @@ namespace openrig::gear {
 using engine::ParamSpec;
 
 namespace {
-enum Param
-{
+enum Param {
     InputGain,
     OutputLevel,
     Normalise,
@@ -112,13 +111,9 @@ struct NamAmpBlock::Shared
 
 NamAmpBlock::NamAmpBlock(engine::Services s, std::string type)
     : Block(std::move(type), namParams()), services(s), shared(std::make_shared<Shared>())
-{
-}
+{}
 
-NamAmpBlock::~NamAmpBlock()
-{
-    std::unique_ptr<Slot> a(current), b(incoming), c(retiring);
-}
+NamAmpBlock::~NamAmpBlock() { std::unique_ptr<Slot> a(current), b(incoming), c(retiring); }
 
 void NamAmpBlock::prepare(const engine::PrepareSpec& spec)
 {
@@ -199,8 +194,8 @@ void NamAmpBlock::runCompressor(float* data, int n) noexcept
 void NamAmpBlock::runEq(float* data, int n) noexcept
 {
     const auto& p = params();
-    const bool on = eq.set({p.get(Bass), p.get(BassFreq), p.get(Mid), p.get(MidFreq), p.get(MidQ), p.get(Treble), p.get(TrebleFreq),
-                            p.get(Presence), p.get(Depth)});
+    const bool on = eq.set({p.get(Bass), p.get(BassFreq), p.get(Mid), p.get(MidFreq), p.get(MidQ), p.get(Treble),
+                            p.get(TrebleFreq), p.get(Presence), p.get(Depth)});
     if (on && !eqWasOn)
         eq.reset();
     eqWasOn = on;
@@ -328,7 +323,8 @@ void NamAmpBlock::describe(nlohmann::json& j) const
                       {"loudness", i.hasLoudness ? nlohmann::json(i.loudnessDb) : nlohmann::json()}};
     }
     else
-        j["model"] = nullptr; // said, not left out: the window merges updates, so a missing key would keep the old capture's name
+        j["model"] = nullptr; // said, not left out: the window merges updates, so a missing key would keep the old
+                              // capture's name
 
     j["latency"] = latencySamples();
 }
@@ -405,7 +401,8 @@ void NamAmpBlock::process(float* const* io, int, int numSamples) noexcept
     blendWasOn = blend;
     if (blend)
     {
-        const auto delay = static_cast<float>(std::min(currentLatency.load(std::memory_order_relaxed), maxDryDelay - 8));
+        const auto delay =
+            static_cast<float>(std::min(currentLatency.load(std::memory_order_relaxed), maxDryDelay - 8));
         for (int i = 0; i < numSamples; ++i)
         {
             dryDelay.push(x[i]);
@@ -465,7 +462,8 @@ void NamAmpBlock::process(float* const* io, int, int numSamples) noexcept
     if (compAfter)
         runCompressor(x, numSamples);
 
-    reverb.set(static_cast<int>(std::lround(p.get(ReverbType))), p.get(ReverbTime), p.get(ReverbPreDelay), p.get(ReverbColour));
+    reverb.set(static_cast<int>(std::lround(p.get(ReverbType))), p.get(ReverbTime), p.get(ReverbPreDelay),
+               p.get(ReverbColour));
     reverbMix.setTarget(p.get(ReverbMix) * 0.01f);
     if (reverb.isOn())
         for (int i = 0; i < numSamples; ++i)

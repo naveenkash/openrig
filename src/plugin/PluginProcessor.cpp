@@ -1,12 +1,12 @@
 #include "plugin/PluginProcessor.h"
 #include "recorder/Session.h"
 
+#include "app/Settings.h"
 #include "dsp/Util.h"
 #include "engine/FileRef.h"
 #include "gear/IrCabBlock.h"
 #include "gear/NamAmpBlock.h"
 #include "gear/Registry.h"
-#include "app/Settings.h"
 #include "plugin/Parameters.h"
 #include "presets/RigState.h"
 
@@ -244,8 +244,7 @@ void OpenRigProcessor::setChain(std::vector<std::shared_ptr<engine::Block>> bloc
         const auto* info = gear::Registry::instance().find(b->typeId());
         const auto category = info != nullptr ? info->category : gear::Category::Stomp;
         std::string zone = "pre";
-        if ((category == gear::Category::Amp || category == gear::Category::Capture) &&
-            rigDoc.zone("b0.amp").empty())
+        if ((category == gear::Category::Amp || category == gear::Category::Capture) && rigDoc.zone("b0.amp").empty())
             zone = "b0.amp";
         else if (category == gear::Category::Cab)
             zone = "b0.cab";
@@ -398,8 +397,11 @@ void OpenRigProcessor::getStateInformation(juce::MemoryBlock& destData)
     state.setProperty("rig", juce::String(presets::saveRig(rigDoc).dump()), nullptr);
     state.setProperty("uiWidth", uiSize.x, nullptr);
     state.setProperty("uiHeight", uiSize.y, nullptr);
-    nlohmann::json meta{{"id", preset.id}, {"info", presets::infoToJson(preset.info)}, {"modified", preset.modified},
-                        {"abActive", abActive}, {"abOther", abSlots[static_cast<std::size_t>(1 - abActive)]}};
+    nlohmann::json meta{{"id", preset.id},
+                        {"info", presets::infoToJson(preset.info)},
+                        {"modified", preset.modified},
+                        {"abActive", abActive},
+                        {"abOther", abSlots[static_cast<std::size_t>(1 - abActive)]}};
     state.setProperty("preset", juce::String(meta.dump()), nullptr);
     state.setProperty("midi", juce::String(midi.toJson().dump()), nullptr);
     state.setProperty("tunerSettings", juce::String(tunerEngine.settings().toJson().dump()), nullptr);
@@ -426,7 +428,8 @@ void OpenRigProcessor::setStateInformation(const void* data, int sizeInBytes)
     // The session's MIDI map and tuner settings, if it saved them.
     if (tree.hasProperty("midi"))
     {
-        midi = engine::MidiSetup::fromJson(nlohmann::json::parse(tree.getProperty("midi").toString().toStdString(), nullptr, false));
+        midi = engine::MidiSetup::fromJson(
+            nlohmann::json::parse(tree.getProperty("midi").toString().toStdString(), nullptr, false));
         ++midiRev;
     }
     if (tree.hasProperty("tunerSettings"))
@@ -469,10 +472,7 @@ void OpenRigProcessor::setStateInformation(const void* data, int sizeInBytes)
 
 // ------------------------------------------------------------ presets, undo
 
-nlohmann::json OpenRigProcessor::captureRig() const
-{
-    return presets::saveRig(rigDoc);
-}
+nlohmann::json OpenRigProcessor::captureRig() const { return presets::saveRig(rigDoc); }
 
 bool OpenRigProcessor::restoreRig(const nlohmann::json& json)
 {
@@ -650,10 +650,7 @@ void OpenRigProcessor::selectAb(int slot)
     abActive = slot;
 }
 
-void OpenRigProcessor::copyAb()
-{
-    abSlots[static_cast<std::size_t>(1 - abActive)] = captureRig();
-}
+void OpenRigProcessor::copyAb() { abSlots[static_cast<std::size_t>(1 - abActive)] = captureRig(); }
 
 // ------------------------------------------------------------ MIDI, tuner
 
@@ -844,7 +841,8 @@ void OpenRigProcessor::refreshMidiMap()
     compiledGlobalMidi = midi.global;
     compiledLive = liveNow;
     live.configure(midi.live.gestures(), midi.live.holdMs);
-    midiRouter.publish(engine::MidiRouter::compile(rigDoc, midi.global, rigDoc.midiBindings(), liveNow ? &*liveNow : nullptr));
+    midiRouter.publish(
+        engine::MidiRouter::compile(rigDoc, midi.global, rigDoc.midiBindings(), liveNow ? &*liveNow : nullptr));
 }
 
 // ---------------------------------------------------------------- Live Mode
@@ -957,14 +955,16 @@ void OpenRigProcessor::liveApply(const std::vector<engine::LiveAction>& actions)
         {
             const auto stomps = liveStomps();
             if (a.arg < static_cast<int>(stomps.size()))
-                stomps[static_cast<std::size_t>(a.arg)]->setBypassed(!stomps[static_cast<std::size_t>(a.arg)]->isBypassed());
+                stomps[static_cast<std::size_t>(a.arg)]->setBypassed(
+                    !stomps[static_cast<std::size_t>(a.arg)]->isBypassed());
             break;
         }
         case K::Mode:
         {
             const auto m = static_cast<engine::LiveMode>(a.arg);
             // The tuner is up only in Tuner mode.
-            if (auto* p = parameters.getParameter("global.tuner"); p != nullptr && (p->getValue() >= 0.5f) != (m == engine::LiveMode::Tuner))
+            if (auto* p = parameters.getParameter("global.tuner");
+                p != nullptr && (p->getValue() >= 0.5f) != (m == engine::LiveMode::Tuner))
             {
                 p->beginChangeGesture();
                 p->setValueNotifyingHost(m == engine::LiveMode::Tuner ? 1.0f : 0.0f);
@@ -1041,7 +1041,8 @@ void OpenRigProcessor::handleMidiEvents()
                 if (liveLearnTarget == engine::liveSwitches)
                     setup.live.expressionCc = e.number;
                 else
-                    setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Cc, e.number};
+                    setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Cc,
+                                                                                      e.number};
                 liveLearnTarget = -1;
                 ++liveRev;
                 setMidiSetup(std::move(setup));
@@ -1079,7 +1080,8 @@ void OpenRigProcessor::handleMidiEvents()
             if (liveLearnTarget >= 0 && liveLearnTarget < engine::liveSwitches)
             {
                 auto setup = midi;
-                setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Program, e.number};
+                setup.live.switches[static_cast<std::size_t>(liveLearnTarget)] = {engine::LiveProfile::Kind::Program,
+                                                                                  e.number};
                 liveLearnTarget = -1;
                 midiRouter.armLearn(false);
                 ++liveRev;
@@ -1163,7 +1165,8 @@ void OpenRigProcessor::handleMidiEvents()
         case MidiEvent::Type::LiveExpression:
             liveExpressionValue = e.value;
             if (liveCalibration)
-                liveCalibration = std::pair{std::min<int>(liveCalibration->first, e.value), std::max<int>(liveCalibration->second, e.value)};
+                liveCalibration = std::pair{std::min<int>(liveCalibration->first, e.value),
+                                            std::max<int>(liveCalibration->second, e.value)};
             break;
         }
     }

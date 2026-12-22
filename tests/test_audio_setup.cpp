@@ -24,8 +24,7 @@ struct FakeDevice final : juce::AudioIODevice
     FakeDevice(const juce::String& outName, const juce::String& inName, int ins, int outs)
         : AudioIODevice(outName.isNotEmpty() ? outName : inName, "Fake"), inputs(inName.isNotEmpty() ? ins : 0),
           outputs(outName.isNotEmpty() ? outs : 0)
-    {
-    }
+    {}
     ~FakeDevice() override { close(); }
 
     juce::StringArray getOutputChannelNames() override
@@ -45,7 +44,8 @@ struct FakeDevice final : juce::AudioIODevice
     juce::Array<double> getAvailableSampleRates() override { return {44100.0, 48000.0, 88200.0, 96000.0}; }
     juce::Array<int> getAvailableBufferSizes() override { return {32, 64, 128, 256, 512, 1024}; }
     int getDefaultBufferSize() override { return 256; }
-    juce::String open(const juce::BigInteger& in, const juce::BigInteger& out, double sampleRate, int bufferSize) override
+    juce::String open(const juce::BigInteger& in, const juce::BigInteger& out, double sampleRate,
+                      int bufferSize) override
     {
         close();
         if (!getAvailableSampleRates().contains(sampleRate))
@@ -98,7 +98,8 @@ struct FakeDevice final : juce::AudioIODevice
             for (int i = 0; i < buffer; ++i)
                 in.setSample(0, i, signal[static_cast<std::size_t>(i) % signal.size()]);
         if (callback != nullptr)
-            callback->audioDeviceIOCallbackWithContext(in.getArrayOfReadPointers(), numIn, out.getArrayOfWritePointers(), numOut, buffer, {});
+            callback->audioDeviceIOCallbackWithContext(in.getArrayOfReadPointers(), numIn,
+                                                       out.getArrayOfWritePointers(), numOut, buffer, {});
         std::vector<float> peaks;
         for (int ch = 0; ch < numOut; ++ch)
             peaks.push_back(out.getMagnitude(ch, 0, buffer));
@@ -119,7 +120,8 @@ struct FakeType final : juce::AudioIODeviceType
     void scanForDevices() override {}
     juce::StringArray getDeviceNames(bool wantInputNames) const override
     {
-        return wantInputNames ? juce::StringArray{"Interface", "Laptop Microphone"} : juce::StringArray{"Interface", "Laptop Speakers"};
+        return wantInputNames ? juce::StringArray{"Interface", "Laptop Microphone"}
+                              : juce::StringArray{"Interface", "Laptop Speakers"};
     }
     int getDefaultDeviceIndex(bool) const override { return 0; }
     int getIndexOfDevice(juce::AudioIODevice* d, bool asInput) const override

@@ -14,9 +14,9 @@
 
 #include <juce_dsp/juce_dsp.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
-#include <algorithm>
 #include <memory>
 #include <vector>
 
@@ -113,7 +113,21 @@ class ParametricEq final : public engine::Block
 {
 public:
     static constexpr const char* typeName = "rack.parametric";
-    enum Param { LowCut, LowFreq, LowGain, Mid1Freq, Mid1Gain, Mid1Q, Mid2Freq, Mid2Gain, Mid2Q, HighFreq, HighGain, HighCut, Output };
+    enum Param {
+        LowCut,
+        LowFreq,
+        LowGain,
+        Mid1Freq,
+        Mid1Gain,
+        Mid1Q,
+        Mid2Freq,
+        Mid2Gain,
+        Mid2Q,
+        HighFreq,
+        HighGain,
+        HighCut,
+        Output
+    };
     ParametricEq();
     void prepare(const engine::PrepareSpec& spec) override;
     void reset() noexcept override;
@@ -132,7 +146,8 @@ class GraphicEq10 final : public engine::Block
 {
 public:
     static constexpr const char* typeName = "rack.graphic10";
-    static constexpr std::array<float, 10> bandHz{31.0f, 62.0f, 125.0f, 250.0f, 500.0f, 1000.0f, 2000.0f, 4000.0f, 8000.0f, 16000.0f};
+    static constexpr std::array<float, 10> bandHz{31.0f,   62.0f,   125.0f,  250.0f,  500.0f,
+                                                  1000.0f, 2000.0f, 4000.0f, 8000.0f, 16000.0f};
     GraphicEq10();
     void prepare(const engine::PrepareSpec& spec) override;
     void reset() noexcept override;
@@ -650,7 +665,8 @@ public:
     // The sample `ago` samples before the newest one (0 is the newest).
     float at(int channel, int ago) const noexcept
     {
-        return data[static_cast<std::size_t>(channel)][static_cast<std::size_t>((written - 1 - std::clamp(ago, 0, capacity())) & mask)];
+        return data[static_cast<std::size_t>(channel)]
+                   [static_cast<std::size_t>((written - 1 - std::clamp(ago, 0, capacity())) & mask)];
     }
     // The same between samples, by a straight line from one to the next.
     float at(int channel, double ago) const noexcept

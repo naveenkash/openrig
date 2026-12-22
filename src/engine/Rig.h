@@ -14,20 +14,13 @@
 namespace openrig::engine {
 
 // Reference-style chain types (features doc §3.1, decision D2).
-enum class ChainType
-{
-    Single,
-    Split2,
-    Split3,
-    Parallel
-};
+enum class ChainType { Single, Split2, Split3, Parallel };
 
 const char* chainTypeName(ChainType t) noexcept;
 ChainType chainTypeFromName(const std::string& name) noexcept;
 
 // What a zone accepts. A gear's category decides where it may go.
-enum class ZoneRole
-{
+enum class ZoneRole {
     Stomps, // stomps, racks and pedal captures
     Amp,    // one amp or amp capture
     Cab,    // one cabinet
@@ -35,8 +28,7 @@ enum class ZoneRole
 };
 
 // Where a zone sits in the chain, for drawing it.
-enum class ZoneStage
-{
+enum class ZoneStage {
     Pre,    // before the split (Parallel: one lane per input side)
     Split,  // the stereo effects right after the splitter
     Branch, // one amp branch
@@ -46,13 +38,13 @@ enum class ZoneStage
 
 struct ZoneSpec
 {
-    std::string id;     // "pre", "b0.amp", "b0.loop", "master"...
-    std::string label;  // shown in the UI
+    std::string id;    // "pre", "b0.amp", "b0.loop", "master"...
+    std::string label; // shown in the UI
     ZoneRole role = ZoneRole::Stomps;
     int capacity = 1;
-    int branch = -1;    // the amp branch (0..2), or -1 for a shared zone
+    int branch = -1; // the amp branch (0..2), or -1 for a shared zone
     ZoneStage stage = ZoneStage::Pre;
-    int lane = 0;       // Pre in Parallel: 0 = left, 1 = right; Branch: the branch
+    int lane = 0; // Pre in Parallel: 0 = left, 1 = right; Branch: the branch
 };
 
 const char* zoneStageName(ZoneStage s) noexcept;

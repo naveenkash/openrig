@@ -1,14 +1,14 @@
 #include "app/UiController.h"
 
+#include "app/AudioFiles.h"
 #include "gear/IrCabBlock.h"
-#include "gear/amps/AmpBlock.h"
-#include "gear/cabs/BuiltInCab.h"
 #include "gear/NamAmpBlock.h"
 #include "gear/Registry.h"
+#include "gear/amps/AmpBlock.h"
+#include "gear/cabs/BuiltInCab.h"
 #include "plugin/PluginProcessor.h"
 #include "presets/Preset.h"
 #include "presets/RigState.h"
-#include "app/AudioFiles.h"
 #include "recorder/Session.h"
 
 #include <set>
@@ -81,8 +81,8 @@ std::string stringArg(const json& args, const char* key)
 // signal beside the amp's.
 bool accepts(engine::ZoneRole role, engine::ZoneStage stage, gear::Category category)
 {
-    const bool effect = category == gear::Category::Stomp || category == gear::Category::Rack ||
-                        category == gear::Category::Utility;
+    const bool effect =
+        category == gear::Category::Stomp || category == gear::Category::Rack || category == gear::Category::Utility;
     switch (role)
     {
     case engine::ZoneRole::Amp:
@@ -144,9 +144,14 @@ json UiController::describeGear(const gear::GearInfo& g, engine::Services servic
             block->describe(traits);
             for (const auto& s : block->params().allSpecs())
             {
-                json p{{"id", s.id},     {"name", s.name},     {"min", s.min},
-                       {"max", s.max},   {"default", s.defaultValue}, {"unit", s.unit},
-                       {"kind", kindName(s.kind)}, {"skew", s.skewCentre}};
+                json p{{"id", s.id},
+                       {"name", s.name},
+                       {"min", s.min},
+                       {"max", s.max},
+                       {"default", s.defaultValue},
+                       {"unit", s.unit},
+                       {"kind", kindName(s.kind)},
+                       {"skew", s.skewCentre}};
                 if (!s.choices.empty())
                     p["choices"] = s.choices;
                 params.push_back(std::move(p));
@@ -181,9 +186,15 @@ json UiController::nodeJson(int nodeId) const
     for (int i = 0; i < set.size(); ++i)
     {
         const auto& s = set.spec(i);
-        json p{{"id", s.id},       {"name", s.name},     {"min", s.min},
-               {"max", s.max},     {"default", s.defaultValue}, {"value", set.get(i)},
-               {"unit", s.unit},   {"kind", kindName(s.kind)}, {"skew", s.skewCentre}};
+        json p{{"id", s.id},
+               {"name", s.name},
+               {"min", s.min},
+               {"max", s.max},
+               {"default", s.defaultValue},
+               {"value", set.get(i)},
+               {"unit", s.unit},
+               {"kind", kindName(s.kind)},
+               {"skew", s.skewCentre}};
         if (!s.choices.empty())
             p["choices"] = s.choices;
         params.push_back(std::move(p));
@@ -294,7 +305,8 @@ void UiController::diff(const json& before, const json& after, json& out)
 void UiController::linkCab(const std::string& zone, const std::string& ampType)
 {
     static const std::string suffix = ".amp";
-    if (!processor.cabLink() || zone.size() <= suffix.size() || zone.compare(zone.size() - suffix.size(), suffix.size(), suffix) != 0)
+    if (!processor.cabLink() || zone.size() <= suffix.size() ||
+        zone.compare(zone.size() - suffix.size(), suffix.size(), suffix) != 0)
         return;
     std::string wanted;
     for (const auto& amp : gear::ampModels())
@@ -401,7 +413,8 @@ std::vector<UiController::Event> UiController::poll()
     if (processor.liveActive())
     {
         auto& c = processor.liveController();
-        meters["live"] = {{"down", {c.isDown(0), c.isDown(1), c.isDown(2), c.isDown(3)}}, {"expression", processor.liveExpression()}};
+        meters["live"] = {{"down", {c.isDown(0), c.isDown(1), c.isDown(2), c.isDown(3)}},
+                          {"expression", processor.liveExpression()}};
         // The whole Live state when anything in it changed.
         if (auto now = liveJson(); now != sentLive)
         {
@@ -501,7 +514,7 @@ void UiController::applyLooperSettings(const json& j)
         for (std::size_t k = 0; k < std::min<std::size_t>(m->size(), engine::Looper::numTracks); ++k)
             if ((*m)[k].is_string())
                 cfg.mode[k] = static_cast<std::uint8_t>((*m)[k] == "recPlayOd" ? engine::Looper::Mode::RecPlayOd
-                                                                                : engine::Looper::Mode::RecOdPlay);
+                                                                               : engine::Looper::Mode::RecOdPlay);
     if (auto s = j.find("stopMode"); s != j.end() && s->is_string())
         cfg.stopMode = static_cast<std::uint8_t>(*s == "sudden" ? 1 : 0);
     if (auto v = num("master"))
@@ -533,7 +546,8 @@ json UiController::handleModel(const std::string& command, const json& args)
     static const char* const extension = ".openrigmodel";
     const auto names = [&](const std::string& type) {
         juce::StringArray found;
-        for (const auto& f : modelPresetDir(type).findChildFiles(juce::File::findFiles, false, juce::String("*") + extension))
+        for (const auto& f :
+             modelPresetDir(type).findChildFiles(juce::File::findFiles, false, juce::String("*") + extension))
             found.add(f.getFileNameWithoutExtension());
         found.sortNatural();
         auto list = json::array();
@@ -578,17 +592,20 @@ json UiController::handleModel(const std::string& command, const json& args)
     }
     if (command == "modelPresetSave")
     {
-        const auto name = juce::File::createLegalFileName(juce::String(stringArg(args, "name")).trim()).substring(0, 60);
+        const auto name =
+            juce::File::createLegalFileName(juce::String(stringArg(args, "name")).trim()).substring(0, 60);
         if (name.isEmpty())
             return fail("Give the preset a name");
         const auto dir = modelPresetDir(type);
-        if (!dir.createDirectory() || !dir.getChildFile(name + extension).replaceWithText(juce::String(settingsOf(*block).dump(2))))
+        if (!dir.createDirectory() ||
+            !dir.getChildFile(name + extension).replaceWithText(juce::String(settingsOf(*block).dump(2))))
             return fail("Can't write to " + dir.getFullPathName().toStdString());
         return ok({{"presets", names(type)}});
     }
     if (command == "modelPresetLoad")
     {
-        const auto file = modelPresetDir(type).getChildFile(juce::File::createLegalFileName(juce::String(stringArg(args, "name"))) + extension);
+        const auto file = modelPresetDir(type).getChildFile(
+            juce::File::createLegalFileName(juce::String(stringArg(args, "name"))) + extension);
         auto saved = json::parse(file.loadFileAsString().toStdString(), nullptr, false);
         if (!saved.is_object() || saved.value("type", std::string()) != type)
             return fail("That preset can't be read");
@@ -618,7 +635,9 @@ json UiController::liveJson()
         const auto name = names.find(id);
         slots.push_back({{"program", program},
                          {"id", id},
-                         {"name", id.empty() ? "" : name != names.end() ? name->second : "(missing preset)"},
+                         {"name", id.empty()            ? ""
+                                  : name != names.end() ? name->second
+                                                        : "(missing preset)"},
                          {"missing", !id.empty() && name == names.end()},
                          {"current", !id.empty() && id == current.id}});
     }
@@ -760,7 +779,9 @@ json UiController::recorderJson()
 {
     auto& session = *processor.recorderSession();
     const auto& doc = session.project();
-    const auto region = [](const recorder::Region& r) { return json{{"start", r.start}, {"end", r.end}, {"on", r.on}}; };
+    const auto region = [](const recorder::Region& r) {
+        return json{{"start", r.start}, {"end", r.end}, {"on", r.on}};
+    };
     auto tracks = json::array();
     std::set<std::string> used;
     for (const auto& t : doc.tracks)
@@ -771,7 +792,10 @@ json UiController::recorderJson()
             clips.push_back(recorder::Project::clipJson(c));
             used.insert(c.source);
         }
-        const auto rigName = t.rig.is_object() ? t.rig.value("preset", json::object()).value("info", json::object()).value("name", std::string()) : std::string();
+        const auto rigName =
+            t.rig.is_object()
+                ? t.rig.value("preset", json::object()).value("info", json::object()).value("name", std::string())
+                : std::string();
         tracks.push_back({{"name", t.name},
                           {"volumeDb", t.volumeDb},
                           {"pan", t.pan},
@@ -876,7 +900,9 @@ json UiController::handleRecorder(const std::string& command, const json& args)
         return fail("The recorder isn't on");
     auto& doc = session->project();
     auto& engine = processor.recorderEngine();
-    const auto trackArg = [&](const char* key) { return std::clamp(args.value(key, doc.selected), 0, recorder::numTracks - 1); };
+    const auto trackArg = [&](const char* key) {
+        return std::clamp(args.value(key, doc.selected), 0, recorder::numTracks - 1);
+    };
     const auto clipArg = [&]() { return args.value("clip", 0u); };
     const auto pos = [&](const char* key) { return std::max<std::int64_t>(0, args.value(key, std::int64_t{0})); };
 
@@ -888,9 +914,9 @@ json UiController::handleRecorder(const std::string& command, const json& args)
     if (command == "recorder")
     {
         static const std::map<std::string, recorder::Recorder::Op> ops{
-            {"play", recorder::Recorder::Op::Play},         {"stop", recorder::Recorder::Op::Stop},
-            {"record", recorder::Recorder::Op::Record},     {"playStop", recorder::Recorder::Op::PlayStop},
-            {"rewind", recorder::Recorder::Op::Rewind},     {"locate", recorder::Recorder::Op::Locate}};
+            {"play", recorder::Recorder::Op::Play},     {"stop", recorder::Recorder::Op::Stop},
+            {"record", recorder::Recorder::Op::Record}, {"playStop", recorder::Recorder::Op::PlayStop},
+            {"rewind", recorder::Recorder::Op::Rewind}, {"locate", recorder::Recorder::Op::Locate}};
         const auto op = ops.find(stringArg(args, "op"));
         if (op == ops.end())
             return fail("Unknown transport command");
@@ -974,9 +1000,9 @@ json UiController::handleRecorder(const std::string& command, const json& args)
         if (op == "copy")
             return doc.copy(ids) ? ok() : fail("Nothing selected to copy");
         static const std::map<std::string, std::string> labels{
-            {"move", "Move Clip"},     {"trim", "Trim Clip"},       {"split", "Split Clip"},
-            {"delete", "Delete"},      {"gain", "Clip Gain"},       {"fades", "Fades"},
-            {"duplicate", "Duplicate"}, {"cut", "Cut"},             {"paste", "Paste"}};
+            {"move", "Move Clip"},      {"trim", "Trim Clip"}, {"split", "Split Clip"},
+            {"delete", "Delete"},       {"gain", "Clip Gain"}, {"fades", "Fades"},
+            {"duplicate", "Duplicate"}, {"cut", "Cut"},        {"paste", "Paste"}};
         const auto label = labels.find(op);
         if (label == labels.end())
             return fail("Unknown edit");
@@ -1081,7 +1107,8 @@ json UiController::handleRecorder(const std::string& command, const json& args)
         if (!fileChooser)
             return fail("No file dialog");
         recorder::Session::defaultFolder().createDirectory();
-        const auto suggested = recorder::Session::defaultFolder().getChildFile(juce::String(doc.name)).getFullPathName();
+        const auto suggested =
+            recorder::Session::defaultFolder().getChildFile(juce::String(doc.name)).getFullPathName();
         fileChooser("Save the project as", "*", suggested.toStdString(), [this](const std::string& path) {
             auto* s = processor.recorderSession();
             if (path.empty() || s == nullptr)
@@ -1103,12 +1130,14 @@ json UiController::handleRecorder(const std::string& command, const json& args)
             return fail("No file dialog");
         const int track = trackArg("track");
         const auto at = pos("at");
-        fileChooser("Import audio", "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", {}, [this, track, at](const std::string& path) {
-            auto* s = processor.recorderSession();
-            std::string error;
-            if (!path.empty() && s != nullptr && !s->import(juce::File(juce::String(path)), track, at, error))
-                pendingError = error;
-        });
+        fileChooser("Import audio", "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", {},
+                    [this, track, at](const std::string& path) {
+                        auto* s = processor.recorderSession();
+                        std::string error;
+                        if (!path.empty() && s != nullptr &&
+                            !s->import(juce::File(juce::String(path)), track, at, error))
+                            pendingError = error;
+                    });
         return ok();
     }
     // A file dropped on the timeline, sent in base64 pieces.
@@ -1247,14 +1276,16 @@ json UiController::handle(const std::string& command, const json& args)
         if (v == args.end() || !v->is_number() || index < 0)
             return fail("No such parameter");
         const auto& spec = block->params().spec(index);
-        processor.beginEdit("param:" + std::to_string(block->nodeId) + ":" + (spec.editGroup.empty() ? param : spec.editGroup),
+        processor.beginEdit("param:" + std::to_string(block->nodeId) + ":" +
+                                (spec.editGroup.empty() ? param : spec.editGroup),
                             spec.editGroup.empty() ? spec.name : spec.editGroupName);
         block->params().set(param, v->get<float>());
         // The window already shows this value. Sending it back on the next poll would pull a control that is still
         // being dragged back to where it was a moment ago. A value the block changed (clamped, stepped) still goes.
         if (const float stored = block->params().get(index); stored == v->get<float>())
             if (auto nodes = lastValues.find("nodes"); nodes != lastValues.end())
-                if (auto node = nodes->find(std::to_string(block->nodeId)); node != nodes->end() && node->contains("params"))
+                if (auto node = nodes->find(std::to_string(block->nodeId));
+                    node != nodes->end() && node->contains("params"))
                     (*node)["params"][param] = stored;
         return ok();
     }
@@ -1487,7 +1518,7 @@ json UiController::handle(const std::string& command, const json& args)
         // Export what's playing, including unsaved changes.
         const auto doc = presets::makePreset(processor.currentPreset().info, processor.captureRig());
         const auto name = processor.currentPreset().info.name.empty() ? std::string("OpenRig Preset")
-                                                                       : processor.currentPreset().info.name;
+                                                                      : processor.currentPreset().info.name;
         fileChooser("Export preset", "*.openrig", name + presets::PresetLibrary::kExtension,
                     [this, doc](const std::string& path) {
                         if (path.empty())
@@ -1535,7 +1566,8 @@ json UiController::handle(const std::string& command, const json& args)
     // of them), and/or the preset's bindings.
     if (command == "setMidi")
     {
-        if (args.contains("global") || args.contains("programs") || args.contains("programChannel") || args.contains("live"))
+        if (args.contains("global") || args.contains("programs") || args.contains("programChannel") ||
+            args.contains("live"))
         {
             auto current = processor.midiSetup().toJson();
             for (const char* key : {"global", "programs", "programChannel", "live"})
@@ -1600,7 +1632,8 @@ json UiController::handle(const std::string& command, const json& args)
     {
         // The settings the user left it with; the buffers on first use.
         const auto saved = settings.all().value("looper", json::object());
-        if (auto max = saved.find("maxSeconds"); max != saved.end() && max->is_number() && !processor.looperEngine().hasStorage())
+        if (auto max = saved.find("maxSeconds");
+            max != saved.end() && max->is_number() && !processor.looperEngine().hasStorage())
             processor.setLooperMaxSeconds(max->get<double>());
         processor.enableLooper();
         applyLooperSettings(saved);
@@ -1609,10 +1642,10 @@ json UiController::handle(const std::string& command, const json& args)
     if (command == "looper")
     {
         static const std::map<std::string, engine::Looper::Op> ops{
-            {"press", engine::Looper::Op::Press},       {"stop", engine::Looper::Op::Stop},
-            {"undo", engine::Looper::Op::Undo},         {"redo", engine::Looper::Op::Redo},
-            {"clear", engine::Looper::Op::Clear},       {"clearAll", engine::Looper::Op::ClearAll},
-            {"playAll", engine::Looper::Op::PlayAll},   {"stopAll", engine::Looper::Op::StopAll},
+            {"press", engine::Looper::Op::Press},      {"stop", engine::Looper::Op::Stop},
+            {"undo", engine::Looper::Op::Undo},        {"redo", engine::Looper::Op::Redo},
+            {"clear", engine::Looper::Op::Clear},      {"clearAll", engine::Looper::Op::ClearAll},
+            {"playAll", engine::Looper::Op::PlayAll},  {"stopAll", engine::Looper::Op::StopAll},
             {"playStop", engine::Looper::Op::PlayStop}};
         const auto op = ops.find(stringArg(args, "op"));
         if (op == ops.end())
@@ -1690,7 +1723,8 @@ json UiController::sessionJson() const
 {
     const auto& p = processor.currentPreset();
     const auto& h = processor.history();
-    return {{"preset", {{"id", p.id}, {"name", p.info.name}, {"modified", p.modified}, {"info", presets::infoToJson(p.info)}}},
+    return {{"preset",
+             {{"id", p.id}, {"name", p.info.name}, {"modified", p.modified}, {"info", presets::infoToJson(p.info)}}},
             {"ab", processor.activeAbSlot()},
             {"undo", {{"can", h.canUndo()}, {"label", h.undoLabel()}}},
             {"redo", {{"can", h.canRedo()}, {"label", h.redoLabel()}}},

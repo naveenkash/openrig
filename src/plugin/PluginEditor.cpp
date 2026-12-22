@@ -21,15 +21,15 @@ std::vector<std::byte> toBytes(const char* data, int size)
 OpenRigEditor::OpenRigEditor(OpenRigProcessor& p)
     : AudioProcessorEditor(p), rigProcessor(p), controller(p), browser(browserOptions())
 {
-    controller.setFileChooser([this](const std::string& title, const std::string& patterns,
-                                     const std::string& saveAs, std::function<void(const std::string&)> done) {
+    controller.setFileChooser([this](const std::string& title, const std::string& patterns, const std::string& saveAs,
+                                     std::function<void(const std::string&)> done) {
         const bool save = !saveAs.empty();
         const auto start = save ? juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
                                       .getChildFile(juce::File::createLegalFileName(juce::String(saveAs)))
                                 : juce::File();
         chooser = std::make_unique<juce::FileChooser>(juce::String(title), start, juce::String(patterns));
         const int mode = save ? juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::warnAboutOverwriting
-                               : juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
+                              : juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles;
         chooser->launchAsync(mode, [done = std::move(done)](const juce::FileChooser& fc) {
             done(fc.getResult().getFullPathName().toStdString());
         });
@@ -216,7 +216,8 @@ void OpenRigEditor::runSelfTest()
         if (rigProcessor.rig().chainType() != engine::ChainType::Split3)
         {
             selfTestTicks = -1;
-            return finish(false, "routing: the chain type is still " + juce::String(engine::chainTypeName(rigProcessor.rig().chainType())));
+            return finish(false, "routing: the chain type is still " +
+                                     juce::String(engine::chainTypeName(rigProcessor.rig().chainType())));
         }
         const char* script = R"js((() => JSON.stringify({
             lanes: document.querySelectorAll('[data-tone=branch]').length,
@@ -414,8 +415,8 @@ void OpenRigEditor::runSelfTest()
     // The looper (M11): switch modes, record a loop on track 1 and close it.
     else if (step == 440)
     {
-        browser.evaluateJavascript(
-            "[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Looper').click()");
+        browser.evaluateJavascript("[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => "
+                                   "b.textContent === 'Looper').click()");
     }
     else if (step == 470)
     {
@@ -479,8 +480,8 @@ void OpenRigEditor::runSelfTest()
     // take on the timeline.
     else if (step == 550)
     {
-        browser.evaluateJavascript(
-            "[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Recorder').click()");
+        browser.evaluateJavascript("[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => "
+                                   "b.textContent === 'Recorder').click()");
     }
     else if (step == 590)
     {
@@ -552,7 +553,8 @@ void OpenRigEditor::runSelfTest()
             selfTestTicks = -1;
             return finish(false, "recorder: the take didn't land on track 1");
         }
-        const char* script = R"js((() => document.querySelectorAll('[data-lane]')[0]?.querySelectorAll('[data-clip]').length ?? -1)())js";
+        const char* script =
+            R"js((() => document.querySelectorAll('[data-lane]')[0]?.querySelectorAll('[data-clip]').length ?? -1)())js";
         browser.evaluateJavascript(script, [safe, finish](juce::WebBrowserComponent::EvaluationResult r) {
             if (safe == nullptr)
                 return;
@@ -592,7 +594,8 @@ void OpenRigEditor::runSelfTest()
         for (const int value : {127, 0})
         {
             juce::MidiBuffer midi;
-            midi.addEvent(juce::MidiMessage::controllerEvent(1, rigProcessor.midiSetup().live.switches[1].number, value), 0);
+            midi.addEvent(
+                juce::MidiMessage::controllerEvent(1, rigProcessor.midiSetup().live.switches[1].number, value), 0);
             buffer.clear();
             rigProcessor.processBlock(buffer, midi);
             rigProcessor.serviceMessageThread();
@@ -605,7 +608,8 @@ void OpenRigEditor::runSelfTest()
     }
     else if (step == 800)
     {
-        const char* script = R"js((() => document.querySelector('.is-current [data-pad-name]')?.textContent ?? '')())js";
+        const char* script =
+            R"js((() => document.querySelector('.is-current [data-pad-name]')?.textContent ?? '')())js";
         const auto expected = juce::String(rigProcessor.currentPreset().info.name);
         browser.evaluateJavascript(script, [safe, finish, expected](juce::WebBrowserComponent::EvaluationResult r) {
             if (safe == nullptr)

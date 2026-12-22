@@ -17,19 +17,18 @@ struct CabDesign
     bool openBack = false;
     double resonanceHz = 100.0; // speaker-in-box low resonance
     double resonanceQ = 1.4;
-    double midDipHz = 500.0;    // boxy lower-mid dip
+    double midDipHz = 500.0; // boxy lower-mid dip
     double midDipDb = -2.0;
     double presenceHz = 2500.0; // upper-mid peak of the cone
     double presenceDb = 4.0;
-    double breakupHz = 2000.0;  // cone breakup ripple starts here
+    double breakupHz = 2000.0; // cone breakup ripple starts here
     double rippleDb = 3.0;
-    double topHz = 5500.0;      // main high roll-off
-    unsigned seed = 1;          // shapes the breakup ripple; fixed per cabinet
+    double topHz = 5500.0; // main high roll-off
+    unsigned seed = 1;     // shapes the breakup ripple; fixed per cabinet
 };
 
 // Mic models. The first three keep their indices from v0.5 presets.
-enum class Mic
-{
+enum class Mic {
     Dynamic,        // the classic cab dynamic: tight, upper-mid bite
     Condenser,      // large diaphragm: full and even
     Ribbon,         // smooth, rolled-off top, big lows up close
@@ -92,8 +91,8 @@ std::vector<double> coneGains(const CabDesign& cab, const MicPlacement& m);
 // extra path), a floor reflection and a short ambience tail. The direct
 // sound arrives after the air gap, with fractional-sample accuracy, so two
 // mics at different distances comb-filter as real ones do. Not normalised.
-juce::AudioBuffer<float> synthesiseMic(const CabDesign& cab, const std::vector<int>& coneSpeakers, const MicPlacement& m,
-                                       double sampleRate = 48000.0);
+juce::AudioBuffer<float> synthesiseMic(const CabDesign& cab, const std::vector<int>& coneSpeakers,
+                                       const MicPlacement& m, double sampleRate = 48000.0);
 
 // Magnitude response in dB at a frequency (for tests and UI curves).
 double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double freq);

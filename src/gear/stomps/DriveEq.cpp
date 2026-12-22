@@ -19,11 +19,9 @@ float driveGainFor(float drive) noexcept { return dsp::dbToGain(6.0f + 4.2f * dr
 } // namespace
 
 OverdriveBlock::OverdriveBlock()
-    : Block(typeName, {continuous("drive", "Drive", 0.0f, 10.0f, 5.0f),
-                       continuous("tone", "Tone", 0.0f, 10.0f, 5.0f),
+    : Block(typeName, {continuous("drive", "Drive", 0.0f, 10.0f, 5.0f), continuous("tone", "Tone", 0.0f, 10.0f, 5.0f),
                        continuous("level", "Level", -24.0f, 12.0f, 0.0f, "dB")})
-{
-}
+{}
 
 OverdriveBlock::~OverdriveBlock() = default;
 
@@ -127,8 +125,7 @@ GraphicEqBlock::GraphicEqBlock()
                        continuous("band4", "2.5k", -12.0f, 12.0f, 0.0f, "dB"),
                        continuous("band5", "6.4k", -12.0f, 12.0f, 0.0f, "dB"),
                        continuous("level", "Level", -12.0f, 12.0f, 0.0f, "dB")})
-{
-}
+{}
 
 void GraphicEqBlock::prepare(const PrepareSpec& spec)
 {

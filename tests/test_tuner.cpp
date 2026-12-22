@@ -153,7 +153,7 @@ TEST_CASE("The tracker ignores a stray octave and holds the note briefly", "[tun
     REQUIRE(r.pitched);
     CHECK(r.hz == Catch::Approx(110.0));
     for (int i = 0; i < 20; ++i)
-        r = t.update(frame(110.0 * std::pow(2.0, 3.0 / 1200.0)), dt); // 3 cents sharp
+        r = t.update(frame(110.0 * std::pow(2.0, 3.0 / 1200.0)), dt);    // 3 cents sharp
     CHECK(centsBetween(r.hz, 110.0) == Catch::Approx(3.0).margin(0.05)); // settled
 
     // One frame an octave up: ignored.
@@ -217,8 +217,7 @@ float playSine(OpenRigProcessor& proc, test::TestHost& host, double hz, double s
 // Waits for the tuner thread to analyse what was played: until the reading
 // meets `done`, or two seconds pass on a loaded machine. Then waits 150 ms
 // more for the smoothing to finish.
-template <typename Done>
-engine::Tuner::Reading settle(OpenRigProcessor& proc, Done done)
+template <typename Done> engine::Tuner::Reading settle(OpenRigProcessor& proc, Done done)
 {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
     while (!done(proc.tuner().reading()) && std::chrono::steady_clock::now() < deadline)
@@ -361,7 +360,8 @@ TEST_CASE("Temperaments, reference pitch and transposition change the reading", 
     CHECK(r.cents == Catch::Approx(0.0).margin(0.01));
 
     // Settings are clamped.
-    const auto s = engine::TunerSettings::fromJson({{"reference", 300}, {"transpose", 40}, {"temperament", 99}, {"root", -3}});
+    const auto s =
+        engine::TunerSettings::fromJson({{"reference", 300}, {"transpose", 40}, {"temperament", 99}, {"root", -3}});
     CHECK(s.reference == 415.0);
     CHECK(s.transpose == 12);
     CHECK(s.temperament == dsp::temperamentCount - 1);
@@ -385,7 +385,8 @@ struct Sine
                 std::this_thread::sleep_for(std::chrono::milliseconds(30));
             for (int i = 0; i < block; ++i, ++n)
             {
-                const auto v = static_cast<float>(0.1 * std::sin(2.0 * std::numbers::pi * hz * static_cast<double>(n) / 48000.0));
+                const auto v =
+                    static_cast<float>(0.1 * std::sin(2.0 * std::numbers::pi * hz * static_cast<double>(n) / 48000.0));
                 host.buffer.setSample(0, i, v);
                 host.buffer.setSample(1, i, v);
             }

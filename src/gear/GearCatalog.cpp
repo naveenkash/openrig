@@ -1,27 +1,25 @@
 // The list of every gear model OpenRig ships, in browser order.
 #include "gear/IrCabBlock.h"
-#include "gear/amps/AmpBlock.h"
-#include "gear/cabs/BuiltInCab.h"
 #include "gear/NamAmpBlock.h"
 #include "gear/Registry.h"
+#include "gear/amps/AmpBlock.h"
+#include "gear/cabs/BuiltInCab.h"
 #include "gear/racks/Racks.h"
 #include "gear/stomps/Stomps.h"
 
 namespace openrig::gear {
 
 namespace {
-template <typename T>
-GearInfo stomp(std::string name, std::string group, std::string description)
+template <typename T> GearInfo stomp(std::string name, std::string group, std::string description)
 {
-    return {T::typeName, std::move(name), Category::Stomp, std::move(group), std::move(description),
-            [](engine::Services) { return std::make_shared<T>(); }};
+    return {T::typeName,      std::move(name),        Category::Stomp,
+            std::move(group), std::move(description), [](engine::Services) { return std::make_shared<T>(); }};
 }
 
-template <typename T>
-GearInfo rack(std::string name, std::string group, std::string description)
+template <typename T> GearInfo rack(std::string name, std::string group, std::string description)
 {
-    return {T::typeName, std::move(name), Category::Rack, std::move(group), std::move(description),
-            [](engine::Services) { return std::make_shared<T>(); }};
+    return {T::typeName,      std::move(name),        Category::Rack,
+            std::move(group), std::move(description), [](engine::Services) { return std::make_shared<T>(); }};
 }
 } // namespace
 
@@ -55,7 +53,8 @@ void registerAllGear(Registry& r)
 
     // Studio rack effects (F19), in browser order.
     using namespace racks;
-    r.add(rack<FetCompressor>("FET Compressor", "Dynamics", "Fast, punchy compressor with fixed threshold and an all-ratios mode."));
+    r.add(rack<FetCompressor>("FET Compressor", "Dynamics",
+                              "Fast, punchy compressor with fixed threshold and an all-ratios mode."));
     r.add(rack<OptoLeveler>("Opto Leveler", "Dynamics", "Smooth optical leveling with a program-dependent release."));
     r.add(rack<TubeCompressor>("Vari-Mu Compressor", "Dynamics", "Tube bus compressor whose ratio rises as it works."));
     r.add(rack<BusLimiter>("Bus Limiter", "Dynamics", "Look-ahead brickwall limiter for the master bus."));
@@ -64,7 +63,8 @@ void registerAllGear(Registry& r)
     r.add(rack<ProgramEq>("Program EQ", "EQ", "Passive tube program EQ: boost and cut the same lows at once."));
     r.add(rack<MultiFilter>("Multi Filter", "Filter", "Resonant multimode filter swept by an LFO or your playing."));
     r.add(rack<Phaser>("Studio Phaser", "Modulation", "Four to twelve stage stereo phaser with feedback."));
-    r.add(rack<Flanger>("Studio Flanger", "Modulation", "Stereo through-zero style flanger with positive or negative feedback."));
+    r.add(rack<Flanger>("Studio Flanger", "Modulation",
+                        "Stereo through-zero style flanger with positive or negative feedback."));
     r.add(rack<Ensemble>("Ensemble", "Modulation", "Multi-voice stereo chorus ensemble."));
     r.add(rack<Rotary>("Rotary Speaker", "Modulation", "Spinning horn and drum with slow, fast and brake."));
     r.add(rack<AutoPan>("Auto-Pan", "Modulation", "Auto-pan or tremolo, free or synced to tempo."));
@@ -79,15 +79,21 @@ void registerAllGear(Registry& r)
     r.add(rack<PitchShift>("Pitch Shifter", "Pitch", "Shift up or down two octaves, with feedback."));
     r.add(rack<TapeSaturator>("Tape Machine", "Colour", "Tape saturation, head bump and roll-off by tape speed."));
     r.add(rack<StereoEnhancer>("Stereo Enhancer", "Colour", "Width, mono lows and Haas widening."));
-    r.add(rack<BitCrusher>("Bit Crusher", "Colour", "Lowers the sample rate and the word length for a gritty, digital sound."));
-    r.add(rack<TransientShaper>("Transient Shaper", "Dynamics", "Louder or softer pick attack, longer or shorter tails, at any playing level."));
+    r.add(rack<BitCrusher>("Bit Crusher", "Colour",
+                           "Lowers the sample rate and the word length for a gritty, digital sound."));
+    r.add(rack<TransientShaper>("Transient Shaper", "Dynamics",
+                                "Louder or softer pick attack, longer or shorter tails, at any playing level."));
     r.add(rack<RhythmGate>("Rhythm Gate", "Modulation", "Chops the sound in time with the tempo."));
     r.add(rack<NoiseFloor>("Noise Floor", "Colour", "Adds hiss and mains hum at a level you set."));
     r.add(rack<Resonator>("Resonator", "Filter", "Six tuned resonators that ring at the notes of a chord."));
-    r.add(rack<GrainDelay>("Grain Delay", "Delay", "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen."));
-    r.add(rack<GrainScrub>("Grain Scrub", "Pitch", "Hold the last moment and play it over, backwards or forwards, at any speed and pitch."));
-    r.add(rack<Slicer>("Slicer", "Modulation", "Plays each bar's eight steps in another order, in time with the tempo."));
-    r.add(rack<Stutter>("Stutter", "Modulation", "Catches the next beat when switched on and repeats it until switched off."));
+    r.add(rack<GrainDelay>("Grain Delay", "Delay",
+                           "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen."));
+    r.add(rack<GrainScrub>("Grain Scrub", "Pitch",
+                           "Hold the last moment and play it over, backwards or forwards, at any speed and pitch."));
+    r.add(
+        rack<Slicer>("Slicer", "Modulation", "Plays each bar's eight steps in another order, in time with the tempo."));
+    r.add(rack<Stutter>("Stutter", "Modulation",
+                        "Catches the next beat when switched on and repeats it until switched off."));
 }
 
 } // namespace openrig::gear

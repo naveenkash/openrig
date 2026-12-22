@@ -41,16 +41,18 @@ inline float peak(const float* d, int n)
 
 inline juce::File writeWav(const juce::String& name, const juce::AudioBuffer<float>& buffer, double sampleRate)
 {
-    auto file = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("openrig-tests").getChildFile(name);
+    auto file =
+        juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("openrig-tests").getChildFile(name);
     file.getParentDirectory().createDirectory();
     file.deleteFile();
     juce::WavAudioFormat wav;
     std::unique_ptr<juce::OutputStream> stream = std::make_unique<juce::FileOutputStream>(file);
-    auto writer = wav.createWriterFor(stream, juce::AudioFormatWriterOptions{}
-                                                  .withSampleRate(sampleRate)
-                                                  .withNumChannels(buffer.getNumChannels())
-                                                  .withBitsPerSample(32)
-                                                  .withSampleFormat(juce::AudioFormatWriterOptions::SampleFormat::floatingPoint));
+    auto writer =
+        wav.createWriterFor(stream, juce::AudioFormatWriterOptions{}
+                                        .withSampleRate(sampleRate)
+                                        .withNumChannels(buffer.getNumChannels())
+                                        .withBitsPerSample(32)
+                                        .withSampleFormat(juce::AudioFormatWriterOptions::SampleFormat::floatingPoint));
     if (writer != nullptr)
         writer->writeFromAudioSampleBuffer(buffer, 0, buffer.getNumSamples());
     return file;
@@ -58,7 +60,9 @@ inline juce::File writeWav(const juce::String& name, const juce::AudioBuffer<flo
 
 inline juce::File exampleModel(const char* name)
 {
-    return juce::File(OPENRIG_SOURCE_DIR).getChildFile("external/NeuralAmpModelerCore/example_models").getChildFile(name);
+    return juce::File(OPENRIG_SOURCE_DIR)
+        .getChildFile("external/NeuralAmpModelerCore/example_models")
+        .getChildFile(name);
 }
 
 // A plucked string (Karplus-Strong), re-plucked every half second, at

@@ -21,7 +21,8 @@ float dbOf(float g) { return g > 0.0f ? 20.0f * std::log10(g) : -200.0f; }
 // larger than the prepared block size, denormals flushed.
 struct Runner
 {
-    explicit Runner(engine::Block& b, double sr = 48000.0, int blockSize = 256) : block(b), sampleRate(sr), maxBlock(blockSize)
+    explicit Runner(engine::Block& b, double sr = 48000.0, int blockSize = 256)
+        : block(b), sampleRate(sr), maxBlock(blockSize)
     {
         b.prepare({sr, blockSize});
     }
@@ -122,11 +123,7 @@ bool sameSamples(const juce::AudioBuffer<float>& a, const juce::AudioBuffer<floa
     return true;
 }
 
-template <typename T>
-std::shared_ptr<T> make()
-{
-    return std::make_shared<T>();
-}
+template <typename T> std::shared_ptr<T> make() { return std::make_shared<T>(); }
 
 void set(engine::Block& b, const char* id, float v) { REQUIRE(b.params().set(id, v)); }
 
@@ -214,8 +211,8 @@ TEST_CASE("Bypassing any stomp is bit-exact", "[stomps]")
 
 TEST_CASE("Graphic EQ and volume pedal at their defaults are bit-exact", "[stomps]")
 {
-    for (auto block : std::vector<std::shared_ptr<engine::Block>>{make<gear::GraphicEqBlock>(),
-                                                                  make<gear::VolumePedalBlock>()})
+    for (auto block :
+         std::vector<std::shared_ptr<engine::Block>>{make<gear::GraphicEqBlock>(), make<gear::VolumePedalBlock>()})
     {
         Runner r(*block);
         auto input = noise(48000.0, 0.1, 0.5f);
@@ -539,7 +536,8 @@ TEST_CASE("Stomps at their defaults stay near unity level", "[stomps]")
             pluck.setSample(0, i, out);
             pluck.setSample(1, i, out);
         }
-        const float scale = juce::Decibels::decibelsToGain(-18.0f) / test::rms(pluck.getReadPointer(0), pluck.getNumSamples());
+        const float scale =
+            juce::Decibels::decibelsToGain(-18.0f) / test::rms(pluck.getReadPointer(0), pluck.getNumSamples());
         pluck.applyGain(scale);
     }
     const float inDb = rmsDb(pluck, 0, 0, pluck.getNumSamples());

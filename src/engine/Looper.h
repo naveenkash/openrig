@@ -35,36 +35,19 @@ class Looper
 public:
     static constexpr int numTracks = 2;
 
-    enum class State : std::uint8_t
-    {
-        Empty,
-        CountIn,
-        Recording,
-        Playing,
-        Overdubbing,
-        Stopped
-    };
-    enum class Mode : std::uint8_t
-    {
-        RecOdPlay,
-        RecPlayOd
-    };
-    enum class StopMode : std::uint8_t
-    {
-        AtEnd,
-        Sudden
-    };
-    enum class Op : std::uint8_t
-    {
-        Press,    // the track's button
-        Stop,     // the track's stop button
+    enum class State : std::uint8_t { Empty, CountIn, Recording, Playing, Overdubbing, Stopped };
+    enum class Mode : std::uint8_t { RecOdPlay, RecPlayOd };
+    enum class StopMode : std::uint8_t { AtEnd, Sudden };
+    enum class Op : std::uint8_t {
+        Press, // the track's button
+        Stop,  // the track's stop button
         Undo,
         Redo,
         Clear,
         ClearAll,
-        PlayAll,  // start every stopped loop from the top
+        PlayAll, // start every stopped loop from the top
         StopAll,
-        PlayStop  // play all if all are stopped, else stop all
+        PlayStop // play all if all are stopped, else stop all
     };
     struct Command
     {
@@ -99,11 +82,11 @@ public:
         std::int64_t capacity = 0;
         std::int64_t cycle = 0; // the first loop's length, 0 if none
         std::array<TrackStatus, numTracks> tracks{};
-        int beat = -1;           // the metronome's latest beat in the bar, 0 = downbeat
+        int beat = -1;               // the metronome's latest beat in the bar, 0 = downbeat
         std::uint32_t beatCount = 0; // bumps on every click, for the UI's flash
-        int countInBeats = 0;    // beats left in the count-in
-        bool tempoLocked = false; // the metronome follows the loop, not the tempo
-        double loopBpm = 0.0;     // ...at this tempo
+        int countInBeats = 0;        // beats left in the count-in
+        bool tempoLocked = false;    // the metronome follows the loop, not the tempo
+        double loopBpm = 0.0;        // ...at this tempo
     };
 
     struct Settings
@@ -148,18 +131,13 @@ private:
         State state = State::Empty;
         std::array<float*, 2> cur{}, alt{}; // the loop and its undo snapshot
         std::int64_t length = 0;
-        std::int64_t start = 0;   // timeline time of the loop's first sample
+        std::int64_t start = 0;    // timeline time of the loop's first sample
         std::int64_t recorded = 0; // while recording
         std::int64_t closeAt = 0;  // while recording: close when this much is recorded
         // The overdub pass: where it began and how far it got. alt holds the
         // loop as it was before the pass; snapshot copies the untouched part.
         std::int64_t passStart = 0, passLength = 0, snapshot = 0;
-        enum class Last : std::uint8_t
-        {
-            None,
-            Record,
-            Overdub
-        } last = Last::None;
+        enum class Last : std::uint8_t { None, Record, Overdub } last = Last::None;
         bool undone = false;
         bool stopPending = false;
         float gain = 0.0f;
@@ -201,7 +179,7 @@ private:
     double bpmNow = 120.0;
     std::int64_t metronomeAnchor = 0;
     std::int64_t countInUntil = 0; // recording starts at this time
-    int countInTrack = -1;          // counting in for this track
+    int countInTrack = -1;         // counting in for this track
     bool metronomeWasOn = false;
     double clickPhase = 0.0, clickFreq = 0.0;
     float clickEnv = 0.0f;

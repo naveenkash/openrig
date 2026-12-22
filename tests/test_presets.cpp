@@ -17,10 +17,10 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include <thread>
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <thread>
 
 using namespace openrig;
 using nlohmann::json;
@@ -142,7 +142,8 @@ TEST_CASE("Preset documents parse, reject bad input and keep their tags", "[pres
     info.characters = {"Crunch"};
     info.tags = {"live"};
     info.tempo = 96.0;
-    const json rig{{"chainType", "single"}, {"zones", {{"b0.amp", {{{"type", "amp.amberline"}, {"params", json::object()}}}}}}};
+    const json rig{{"chainType", "single"},
+                   {"zones", {{"b0.amp", {{{"type", "amp.amberline"}, {"params", json::object()}}}}}}};
 
     const auto doc = presets::makePreset(info, rig);
     CHECK(doc["format"] == presets::kPresetFormat);
@@ -314,7 +315,8 @@ TEST_CASE("The user library saves, renames, avoids clobbering and deletes", "[pr
     userDir.dir.getChildFile("Live").createDirectory();
     presets::PresetInfo opener;
     opener.name = "Set Opener";
-    userDir.dir.getChildFile("Live/Set Opener.openrig").replaceWithText(juce::String(presets::makePreset(opener, rig).dump()));
+    userDir.dir.getChildFile("Live/Set Opener.openrig")
+        .replaceWithText(juce::String(presets::makePreset(opener, rig).dump()));
     // Junk is skipped.
     userDir.dir.getChildFile("broken.openrig").replaceWithText("{ nope");
 
@@ -616,7 +618,9 @@ TEST_CASE("A model's settings can be copied, pasted and saved as its own presets
     OpenRigProcessor proc;
     UiController ui(proc);
     ui.handle("getState", nlohmann::json::object());
-    const auto add = [&](const char* type) { return ui.handle("addGear", {{"zone", "pre"}, {"type", type}})["node"].get<int>(); };
+    const auto add = [&](const char* type) {
+        return ui.handle("addGear", {{"zone", "pre"}, {"type", type}})["node"].get<int>();
+    };
     const int a = add("overdrive"), b = add("overdrive"), c = add("chorus");
     const auto drive = [&](int node) {
         auto& p = proc.rig().find(node)->params();
@@ -667,7 +671,9 @@ TEST_CASE("Preferences: cab link, the global cab bypass and the preset tempo sou
     ui.handle("getState", nlohmann::json::object());
     const auto ampId = [&] { return proc.rig().zone("b0.amp").front()->nodeId; };
     const auto cabType = [&] { return proc.rig().zone("b0.cab").front()->typeId(); };
-    const auto set = [&](const char* key, nlohmann::json value) { REQUIRE(ui.handle("setSetting", {{"key", key}, {"value", value}})["ok"] == true); };
+    const auto set = [&](const char* key, nlohmann::json value) {
+        REQUIRE(ui.handle("setSetting", {{"key", key}, {"value", value}})["ok"] == true);
+    };
 
     SECTION("changing the amp brings its cab along")
     {
@@ -684,7 +690,8 @@ TEST_CASE("Preferences: cab link, the global cab bypass and the preset tempo sou
         REQUIRE(ui.handle("replaceGear", {{"node", ampId()}, {"type", "nam"}})["ok"] == true);
         CHECK(cabType() == "cab.vintage412");
         // A loaded IR is left alone.
-        REQUIRE(ui.handle("replaceGear", {{"node", proc.rig().zone("b0.cab").front()->nodeId}, {"type", "ircab"}})["ok"] == true);
+        REQUIRE(ui.handle("replaceGear",
+                          {{"node", proc.rig().zone("b0.cab").front()->nodeId}, {"type", "ircab"}})["ok"] == true);
         REQUIRE(ui.handle("replaceGear", {{"node", ampId()}, {"type", "amp.ironclad"}})["ok"] == true);
         CHECK(cabType() == "ircab");
         // An empty cab slot gets the amp's cab.
@@ -728,7 +735,8 @@ TEST_CASE("Preferences: cab link, the global cab bypass and the preset tempo sou
             CHECK(c->isSilenced());
         if (!proc.rig().zone("b0.cab").empty())
         {
-            REQUIRE(ui.handle("replaceGear", {{"node", proc.rig().zone("b0.cab").front()->nodeId}, {"type", "cab.studio212"}})["ok"] == true);
+            REQUIRE(ui.handle("replaceGear", {{"node", proc.rig().zone("b0.cab").front()->nodeId},
+                                              {"type", "cab.studio212"}})["ok"] == true);
             CHECK(proc.rig().zone("b0.cab").front()->isSilenced());
             CHECK_FALSE(proc.rig().zone("b0.cab").front()->isBypassed());
         }

@@ -22,15 +22,15 @@ const std::vector<std::string>& instrumentTags()
 
 const std::vector<std::string>& styleTags()
 {
-    static const std::vector<std::string> tags{"Rock", "Blues", "Metal", "Pop", "Funk", "Country",
+    static const std::vector<std::string> tags{"Rock", "Blues", "Metal",   "Pop",  "Funk",  "Country",
                                                "Jazz", "Indie", "Ambient", "Punk", "Fusion"};
     return tags;
 }
 
 const std::vector<std::string>& characterTags()
 {
-    static const std::vector<std::string> tags{"Clean", "Crunch", "Overdrive", "High Gain", "Lead",
-                                               "Rhythm", "Ambient", "Modulated", "Vintage", "Modern"};
+    static const std::vector<std::string> tags{"Clean",  "Crunch",  "Overdrive", "High Gain", "Lead",
+                                               "Rhythm", "Ambient", "Modulated", "Vintage",   "Modern"};
     return tags;
 }
 
@@ -40,10 +40,8 @@ nlohmann::json infoToJson(const PresetInfo& info)
     j["name"] = info.name;
     j["author"] = info.author;
     j["description"] = info.description;
-    j["tags"] = {{"instrument", info.instrument},
-                 {"style", info.styles},
-                 {"character", info.characters},
-                 {"other", info.tags}};
+    j["tags"] = {
+        {"instrument", info.instrument}, {"style", info.styles}, {"character", info.characters}, {"other", info.tags}};
     if (info.tempo > 0.0)
         j["tempo"] = info.tempo;
     return j;

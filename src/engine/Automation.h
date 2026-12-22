@@ -76,7 +76,10 @@ public:
     // Message thread: the value the audio thread last applied to a slot
     // from the host, or a negative number if it never has. Tells a change
     // the host made apart from one made in the window.
-    float applied(int slot) const noexcept { return lastApplied[static_cast<std::size_t>(slot)].load(std::memory_order_relaxed); }
+    float applied(int slot) const noexcept
+    {
+        return lastApplied[static_cast<std::size_t>(slot)].load(std::memory_order_relaxed);
+    }
 
     // The value a host parameter shows for a target: 0..1.
     static float valueOf(const Target& t) noexcept;

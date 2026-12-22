@@ -25,8 +25,7 @@ StereoDelay::StereoDelay()
                        continuous("highCut", "High Cut", 1000.0f, 20000.0f, 6000.0f, "Hz", 5000.0f),
                        continuous("modulation", "Mod", 0.0f, 100.0f, 10.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
-{
-}
+{}
 
 double StereoDelay::tailSeconds() const noexcept
 {
@@ -111,15 +110,14 @@ void StereoDelay::process(float* const* io, int numChannels, int numSamples) noe
 // ------------------------------------------------------------ tape echo
 
 TapeEcho::TapeEcho()
-    : Block(typeName, {choice("heads", "Heads", {"1", "2", "3", "1+2", "2+3", "1+3", "1+2+3"}, 3),
-                       continuous("time", "Repeat Rate", 60.0f, 700.0f, 330.0f, "ms", 300.0f),
-                       continuous("feedback", "Intensity", 0.0f, 110.0f, 45.0f, "%"),
-                       continuous("wow", "Wow/Flutter", 0.0f, 100.0f, 25.0f, "%"),
-                       continuous("tone", "Tone", 0.0f, 10.0f, 5.0f),
-                       continuous("drive", "Record Level", 0.0f, 10.0f, 4.0f),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%")})
-{
-}
+    : Block(typeName,
+            {choice("heads", "Heads", {"1", "2", "3", "1+2", "2+3", "1+3", "1+2+3"}, 3),
+             continuous("time", "Repeat Rate", 60.0f, 700.0f, 330.0f, "ms", 300.0f),
+             continuous("feedback", "Intensity", 0.0f, 110.0f, 45.0f, "%"),
+             continuous("wow", "Wow/Flutter", 0.0f, 100.0f, 25.0f, "%"), continuous("tone", "Tone", 0.0f, 10.0f, 5.0f),
+             continuous("drive", "Record Level", 0.0f, 10.0f, 4.0f),
+             continuous("mix", "Mix", 0.0f, 100.0f, 35.0f, "%")})
+{}
 
 void TapeEcho::prepare(const PrepareSpec& spec)
 {
@@ -150,12 +148,12 @@ void TapeEcho::process(float* const* io, int numChannels, int numSamples) noexce
         return;
     // Which heads play, for each Heads choice.
     static constexpr std::array<std::array<bool, 3>, 7> heads{{{true, false, false},
-                                                                {false, true, false},
-                                                                {false, false, true},
-                                                                {true, true, false},
-                                                                {false, true, true},
-                                                                {true, false, true},
-                                                                {true, true, true}}};
+                                                               {false, true, false},
+                                                               {false, false, true},
+                                                               {true, true, false},
+                                                               {false, true, true},
+                                                               {true, false, true},
+                                                               {true, true, true}}};
     const auto& on = heads[static_cast<std::size_t>(std::clamp(params().getInt(Heads), 0, 6))];
     int count = 0;
     for (bool b : on)

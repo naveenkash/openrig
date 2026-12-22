@@ -38,15 +38,12 @@ struct NamModel::Resampler
         : up(std::make_unique<Lanczos>(static_cast<float>(hostRate), static_cast<float>(modelRate))),
           down(std::make_unique<Lanczos>(static_cast<float>(modelRate), static_cast<float>(hostRate))),
           maxInner(static_cast<int>(std::ceil(resampleChunk * modelRate / hostRate)) + 16),
-          innerIn(static_cast<std::size_t>(maxInner)), innerOut(static_cast<std::size_t>(maxInner)),
-          zeros(4096, 0.0)
-    {
-    }
+          innerIn(static_cast<std::size_t>(maxInner)), innerOut(static_cast<std::size_t>(maxInner)), zeros(4096, 0.0)
+    {}
 
     // Primes the chain with silence so the first real block yields a full
     // output. Returns the resulting latency in host samples.
-    template <typename Fn>
-    int warmUp(Fn&& runModel)
+    template <typename Fn> int warmUp(Fn&& runModel)
     {
         const auto mid = down->GetNumSamplesRequiredFor(1);
         latency = static_cast<int>(up->GetNumSamplesRequiredFor(mid));
@@ -63,8 +60,7 @@ struct NamModel::Resampler
         return latency;
     }
 
-    template <typename Fn>
-    void drainUp(Fn&& runModel) noexcept
+    template <typename Fn> void drainUp(Fn&& runModel) noexcept
     {
         double* in = innerIn.data();
         double* out = innerOut.data();
@@ -78,8 +74,7 @@ struct NamModel::Resampler
         }
     }
 
-    template <typename Fn>
-    void process(double* io, int n, Fn&& runModel) noexcept
+    template <typename Fn> void process(double* io, int n, Fn&& runModel) noexcept
     {
         up->PushBlock(&io, static_cast<std::size_t>(n));
         drainUp(runModel);
@@ -160,8 +155,7 @@ std::unique_ptr<NamModel> NamModel::load(const std::filesystem::path& file)
         }
     }
     catch (...)
-    {
-    }
+    {}
     return result;
 }
 

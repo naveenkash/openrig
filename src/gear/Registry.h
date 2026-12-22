@@ -10,24 +10,16 @@
 namespace openrig::gear {
 
 // Gear categories, matching the browser tabs (features doc §4).
-enum class Category
-{
-    Stomp,
-    Amp,
-    Cab,
-    Rack,
-    Capture,
-    Utility
-};
+enum class Category { Stomp, Amp, Cab, Rack, Capture, Utility };
 
 const char* categoryName(Category c) noexcept;
 
 struct GearInfo
 {
-    std::string type;        // stable ID stored in presets
-    std::string name;        // shown in the UI
+    std::string type; // stable ID stored in presets
+    std::string name; // shown in the UI
     Category category = Category::Stomp;
-    std::string group;       // browser sub-group ("Drive", "Delay"...)
+    std::string group; // browser sub-group ("Drive", "Delay"...)
     std::string description;
     std::function<std::shared_ptr<engine::Block>(engine::Services)> make;
 };

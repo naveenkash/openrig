@@ -39,7 +39,8 @@ std::vector<HostBinding> hostBindingsFromJson(const json& j)
         b.node = item.value("node", 0);
         b.bypass = item.value("bypass", false);
         b.id = b.bypass ? std::string() : item.value("id", std::string());
-        if (b.slot < 0 || b.slot >= HostAutomation::numSlots || used[static_cast<std::size_t>(b.slot)] || (!b.bypass && b.id.empty()))
+        if (b.slot < 0 || b.slot >= HostAutomation::numSlots || used[static_cast<std::size_t>(b.slot)] ||
+            (!b.bypass && b.id.empty()))
             continue;
         used[static_cast<std::size_t>(b.slot)] = true;
         out.push_back(std::move(b));

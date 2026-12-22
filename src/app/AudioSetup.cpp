@@ -43,8 +43,7 @@ bool channelsFrom(const json& list, int available, juce::BigInteger& set)
 
 AudioSetup::AudioSetup(juce::AudioDeviceManager& m, juce::Value mute, std::function<void()> s)
     : manager(m), muteInput(std::move(mute)), save(std::move(s))
-{
-}
+{}
 
 bool AudioSetup::wouldFeedBack(const juce::String& inputDevice, const juce::String& outputDevice)
 {

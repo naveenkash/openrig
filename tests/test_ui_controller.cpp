@@ -126,7 +126,9 @@ TEST_CASE("Clearing a capture tells the window there is none", "[ui][nam]")
     const auto id = std::to_string(amp);
     ui.poll();
 
-    REQUIRE(ui.handle("loadFile", {{"node", amp}, {"path", test::exampleModel("wavenet.nam").getFullPathName().toStdString()}})["ok"] == true);
+    REQUIRE(ui.handle("loadFile",
+                      {{"node", amp},
+                       {"path", test::exampleModel("wavenet.nam").getFullPathName().toStdString()}})["ok"] == true);
     proc.waitForLoads();
     auto events = ui.poll();
     const auto* loaded = findEvent(events, "values");

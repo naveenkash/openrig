@@ -13,14 +13,14 @@ using Type = dsp::Biquad::Type;
 const std::vector<const char*>& rackTypes()
 {
     static const std::vector<const char*> types{
-        FetCompressor::typeName, OptoLeveler::typeName,  TubeCompressor::typeName, BusLimiter::typeName,
-        ParametricEq::typeName,  GraphicEq10::typeName,  ProgramEq::typeName,      MultiFilter::typeName,
-        Phaser::typeName,        Flanger::typeName,      Ensemble::typeName,       Rotary::typeName,
-        AutoPan::typeName,       RingModulator::typeName, StereoDelay::typeName,   TapeEcho::typeName,
-        PlateReverb::typeName,   HallReverb::typeName,   RoomReverb::typeName,     ShimmerReverb::typeName,
-        ReverseReverb::typeName, PitchShift::typeName,   TapeSaturator::typeName,  StereoEnhancer::typeName,
-        BitCrusher::typeName,    TransientShaper::typeName, RhythmGate::typeName,  NoiseFloor::typeName,
-        Resonator::typeName,     GrainDelay::typeName,      GrainScrub::typeName,  Slicer::typeName,
+        FetCompressor::typeName, OptoLeveler::typeName,     TubeCompressor::typeName, BusLimiter::typeName,
+        ParametricEq::typeName,  GraphicEq10::typeName,     ProgramEq::typeName,      MultiFilter::typeName,
+        Phaser::typeName,        Flanger::typeName,         Ensemble::typeName,       Rotary::typeName,
+        AutoPan::typeName,       RingModulator::typeName,   StereoDelay::typeName,    TapeEcho::typeName,
+        PlateReverb::typeName,   HallReverb::typeName,      RoomReverb::typeName,     ShimmerReverb::typeName,
+        ReverseReverb::typeName, PitchShift::typeName,      TapeSaturator::typeName,  StereoEnhancer::typeName,
+        BitCrusher::typeName,    TransientShaper::typeName, RhythmGate::typeName,     NoiseFloor::typeName,
+        Resonator::typeName,     GrainDelay::typeName,      GrainScrub::typeName,     Slicer::typeName,
         Stutter::typeName};
     return types;
 }
@@ -32,8 +32,7 @@ PitchShift::PitchShift()
                        continuous("fine", "Fine", -50.0f, 50.0f, 0.0f, "ct"),
                        continuous("feedback", "Feedback", 0.0f, 80.0f, 0.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
-{
-}
+{}
 
 void PitchShift::prepare(const PrepareSpec& spec)
 {
@@ -79,13 +78,12 @@ void PitchShift::process(float* const* io, int numChannels, int numSamples) noex
 // ---------------------------------------------------------- tape machine
 
 TapeSaturator::TapeSaturator()
-    : Block(typeName, {continuous("drive", "Drive", 0.0f, 10.0f, 4.0f),
-                       choice("speed", "Speed", {"7.5 ips", "15 ips", "30 ips"}, 1),
-                       continuous("bias", "Bias", -5.0f, 5.0f, 0.0f),
-                       continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB"),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("drive", "Drive", 0.0f, 10.0f, 4.0f),
+             choice("speed", "Speed", {"7.5 ips", "15 ips", "30 ips"}, 1),
+             continuous("bias", "Bias", -5.0f, 5.0f, 0.0f), continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 TapeSaturator::~TapeSaturator() = default;
 
@@ -140,9 +138,11 @@ void TapeSaturator::process(float* const* io, int numChannels, int numSamples) n
         static constexpr std::array<double, 3> bumpDb{3.0, 2.2, 1.5};
         static constexpr std::array<double, 3> rolloffHz{11000.0, 16000.0, 21000.0};
         for (auto& f : bump)
-            f.set(Type::Peak, sampleRate, bumpHz[static_cast<std::size_t>(speed)], 1.1, bumpDb[static_cast<std::size_t>(speed)]);
+            f.set(Type::Peak, sampleRate, bumpHz[static_cast<std::size_t>(speed)], 1.1,
+                  bumpDb[static_cast<std::size_t>(speed)]);
         for (auto& f : rolloff)
-            f.set(Type::LowPass, sampleRate, std::min(rolloffHz[static_cast<std::size_t>(speed)], sampleRate * 0.45), 0.6);
+            f.set(Type::LowPass, sampleRate, std::min(rolloffHz[static_cast<std::size_t>(speed)], sampleRate * 0.45),
+                  0.6);
     }
     // Keep the dry signal, to be read back aligned with the oversampler's latency.
     for (int ch = 0; ch < chans; ++ch)
@@ -200,8 +200,7 @@ StereoEnhancer::StereoEnhancer()
                        continuous("bassMono", "Mono Below", 20.0f, 400.0f, 120.0f, "Hz", 120.0f),
                        continuous("haas", "Haas", 0.0f, 30.0f, 0.0f, "ms"),
                        continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
-{
-}
+{}
 
 void StereoEnhancer::prepare(const PrepareSpec& spec)
 {

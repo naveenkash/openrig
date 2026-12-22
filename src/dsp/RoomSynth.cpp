@@ -75,7 +75,8 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
     const Vec3 source{room.width * 0.5, std::min(room.length * 0.3, 4.0), 0.5};
     const double ahead = std::min(2.2, room.length * 0.45);
     const double high = std::min(room.height - 0.3, 2.0);
-    const std::array<Vec3, 2> mics{Vec3{source.x - 0.35, source.y + ahead, high}, Vec3{source.x + 0.35, source.y + ahead, high}};
+    const std::array<Vec3, 2> mics{Vec3{source.x - 0.35, source.y + ahead, high},
+                                   Vec3{source.x + 0.35, source.y + ahead, high}};
 
     // Early reflections (image sources) up to the mixing time.
     const double alpha = std::clamp(0.161 * volume / (surface * room.rt60Mid), 0.02, 0.95);
@@ -94,12 +95,14 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
                     list.emplace_back((1 - 2 * q) * s + 2.0 * m * size, std::abs(m - q) + std::abs(m));
             return list;
         };
-        const auto xs = images(room.width, source.x), ys = images(room.length, source.y), zs = images(room.height, source.z);
+        const auto xs = images(room.width, source.x), ys = images(room.length, source.y),
+                   zs = images(room.height, source.z);
         for (const auto& [x, nx] : xs)
             for (const auto& [y, ny] : ys)
                 for (const auto& [z, nz] : zs)
                 {
-                    const double d = std::sqrt((x - mic.x) * (x - mic.x) + (y - mic.y) * (y - mic.y) + (z - mic.z) * (z - mic.z));
+                    const double d =
+                        std::sqrt((x - mic.x) * (x - mic.x) + (y - mic.y) * (y - mic.y) + (z - mic.z) * (z - mic.z));
                     if (d > reach)
                         continue;
                     addImpulse(out, length, d / c * sampleRate, std::pow(beta, nx + ny + nz) / std::max(d, 0.3));
@@ -126,7 +129,8 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
     for (int ch = 0; ch < 2; ++ch)
         for (std::size_t b = 0; b < bands.size(); ++b)
         {
-            Rng rng(1009u * static_cast<unsigned>(index + 1) + 97u * static_cast<unsigned>(ch) + 13u * static_cast<unsigned>(b));
+            Rng rng(1009u * static_cast<unsigned>(index + 1) + 97u * static_cast<unsigned>(ch) +
+                    13u * static_cast<unsigned>(b));
             for (auto& x : noise)
                 x = rng.next();
             Biquad filter;
@@ -148,8 +152,10 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
             {
                 if (i < fadeIn0)
                     continue;
-                const double ramp = i >= fadeIn1 ? 1.0
-                                                 : 0.5 - 0.5 * std::cos(std::numbers::pi * (i - fadeIn0) / std::max(1, fadeIn1 - fadeIn0));
+                const double ramp =
+                    i >= fadeIn1
+                        ? 1.0
+                        : 0.5 - 0.5 * std::cos(std::numbers::pi * (i - fadeIn0) / std::max(1, fadeIn1 - fadeIn0));
                 out[i] += static_cast<float>(env * ramp * noise[static_cast<std::size_t>(i)]);
             }
         }
@@ -157,7 +163,8 @@ juce::AudioBuffer<float> synthesiseRoom(int index, double sampleRate)
     const int fade = length / 10;
     for (int ch = 0; ch < 2; ++ch)
         for (int i = 0; i < fade; ++i)
-            ir.getWritePointer(ch)[length - fade + i] *= static_cast<float>(0.5 + 0.5 * std::cos(std::numbers::pi * i / fade));
+            ir.getWritePointer(ch)[length - fade + i] *=
+                static_cast<float>(0.5 + 0.5 * std::cos(std::numbers::pi * i / fade));
     return ir;
 }
 

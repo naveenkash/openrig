@@ -37,8 +37,7 @@ Phaser::Phaser()
                        continuous("feedback", "Feedback", 0.0f, 90.0f, 30.0f, "%"),
                        continuous("stereo", "Stereo", 0.0f, 180.0f, 90.0f, "deg"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
-{
-}
+{}
 
 void Phaser::prepare(const PrepareSpec& spec)
 {
@@ -106,8 +105,7 @@ Flanger::Flanger()
                        continuous("feedback", "Feedback", -95.0f, 95.0f, 50.0f, "%"),
                        continuous("stereo", "Stereo", 0.0f, 180.0f, 90.0f, "deg"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
-{
-}
+{}
 
 void Flanger::prepare(const PrepareSpec& spec)
 {
@@ -161,14 +159,13 @@ void Flanger::process(float* const* io, int numChannels, int numSamples) noexcep
 // --------------------------------------------------------------- rotary
 
 Rotary::Rotary()
-    : Block(typeName, {choice("speed", "Speed", {"Slow", "Fast", "Brake"}, 0),
-                       continuous("acceleration", "Accel", 0.2f, 5.0f, 1.2f, "s"),
-                       continuous("balance", "Horn/Drum", -100.0f, 100.0f, 0.0f),
-                       continuous("drive", "Drive", 0.0f, 10.0f, 2.0f),
-                       continuous("spread", "Mic Spread", 0.0f, 100.0f, 80.0f, "%"),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+    : Block(typeName,
+            {choice("speed", "Speed", {"Slow", "Fast", "Brake"}, 0),
+             continuous("acceleration", "Accel", 0.2f, 5.0f, 1.2f, "s"),
+             continuous("balance", "Horn/Drum", -100.0f, 100.0f, 0.0f), continuous("drive", "Drive", 0.0f, 10.0f, 2.0f),
+             continuous("spread", "Mic Spread", 0.0f, 100.0f, 80.0f, "%"),
+             continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 void Rotary::prepare(const PrepareSpec& spec)
 {
@@ -242,14 +239,13 @@ void Rotary::process(float* const* io, int numChannels, int numSamples) noexcept
 // -------------------------------------------------------------- autopan
 
 AutoPan::AutoPan()
-    : Block(typeName, {choice("mode", "Mode", {"Pan", "Tremolo"}, 0),
-                       continuous("rate", "Rate", 0.05f, 12.0f, 2.0f, "Hz", 2.0f),
-                       choice("sync", "Sync", {"Free", "1/1", "1/2", "1/4", "1/8", "1/8T", "1/16"}, 0),
-                       continuous("depth", "Depth", 0.0f, 100.0f, 70.0f, "%"),
-                       choice("shape", "Shape", {"Sine", "Triangle", "Square"}, 0),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+    : Block(typeName,
+            {choice("mode", "Mode", {"Pan", "Tremolo"}, 0), continuous("rate", "Rate", 0.05f, 12.0f, 2.0f, "Hz", 2.0f),
+             choice("sync", "Sync", {"Free", "1/1", "1/2", "1/4", "1/8", "1/8T", "1/16"}, 0),
+             continuous("depth", "Depth", 0.0f, 100.0f, 70.0f, "%"),
+             choice("shape", "Shape", {"Sine", "Triangle", "Square"}, 0),
+             continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 void AutoPan::prepare(const PrepareSpec& spec)
 {
@@ -273,7 +269,8 @@ void AutoPan::process(float* const* io, int numChannels, int numSamples) noexcep
     // Beats per cycle for each sync choice.
     static constexpr std::array<double, 7> beats{0.0, 4.0, 2.0, 1.0, 0.5, 1.0 / 3.0, 0.25};
     const int sync = std::clamp(params().getInt(Sync), 0, 6);
-    const double hz = sync == 0 ? params().get(Rate) : std::max(1.0, bpm) / 60.0 / beats[static_cast<std::size_t>(sync)];
+    const double hz =
+        sync == 0 ? params().get(Rate) : std::max(1.0, bpm) / 60.0 / beats[static_cast<std::size_t>(sync)];
     const double increment = twoPi * hz / sampleRate;
     const bool tremolo = params().getInt(Mode) == 1;
     const int shape = params().getInt(Shape);
@@ -314,8 +311,7 @@ Ensemble::Ensemble()
                        continuous("delay", "Delay", 5.0f, 30.0f, 12.0f, "ms"),
                        continuous("width", "Width", 0.0f, 100.0f, 100.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 50.0f, "%")})
-{
-}
+{}
 
 void Ensemble::prepare(const PrepareSpec& spec)
 {
@@ -354,7 +350,8 @@ void Ensemble::process(float* const* io, int numChannels, int numSamples) noexce
         {
             // Voices spread evenly in phase, with slightly different rates.
             const double ph = phase * (1.0 + 0.13 * v) + twoPi * v / voices;
-            const float tap = line.read(base * (1.0f + 0.07f * static_cast<float>(v)) + sweep * static_cast<float>(std::sin(ph)));
+            const float tap =
+                line.read(base * (1.0f + 0.07f * static_cast<float>(v)) + sweep * static_cast<float>(std::sin(ph)));
             // Alternate sides, scaled by width.
             const float pan = (v % 2 == 0 ? -1.0f : 1.0f) * width;
             wl += tap * (1.0f - pan) * 0.5f;
@@ -376,8 +373,7 @@ RingModulator::RingModulator()
                        continuous("lfoRate", "LFO Rate", 0.05f, 10.0f, 0.5f, "Hz", 1.0f),
                        continuous("lfoDepth", "LFO Depth", 0.0f, 100.0f, 0.0f, "%"),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void RingModulator::prepare(const PrepareSpec& spec)
 {

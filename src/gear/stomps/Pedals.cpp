@@ -11,8 +11,7 @@ VolumePedalBlock::VolumePedalBlock()
     : Block(typeName, {continuous("position", "Volume", 0.0f, 100.0f, 100.0f, "%"),
                        choice("taper", "Taper", {"Audio", "Linear"}, 0),
                        continuous("minLevel", "Min Level", -96.0f, 0.0f, -96.0f, "dB")})
-{
-}
+{}
 
 float VolumePedalBlock::targetGain() const noexcept
 {
@@ -52,13 +51,11 @@ void VolumePedalBlock::process(float* const* io, int numChannels, int numSamples
 // ------------------------------------------------------------------ wah
 
 WahBlock::WahBlock()
-    : Block(typeName, {continuous("pedal", "Pedal", 0.0f, 100.0f, 50.0f, "%"),
-                       choice("mode", "Mode", {"Manual", "Auto"}, 0),
-                       continuous("sensitivity", "Sens", 0.0f, 10.0f, 5.0f),
-                       continuous("resonance", "Q", 1.0f, 12.0f, 5.0f),
-                       continuous("level", "Level", -12.0f, 12.0f, 0.0f, "dB")})
-{
-}
+    : Block(typeName,
+            {continuous("pedal", "Pedal", 0.0f, 100.0f, 50.0f, "%"), choice("mode", "Mode", {"Manual", "Auto"}, 0),
+             continuous("sensitivity", "Sens", 0.0f, 10.0f, 5.0f), continuous("resonance", "Q", 1.0f, 12.0f, 5.0f),
+             continuous("level", "Level", -12.0f, 12.0f, 0.0f, "dB")})
+{}
 
 double WahBlock::frequencyFor(float pos) noexcept
 {

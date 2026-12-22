@@ -19,8 +19,7 @@ struct Bus
     bool stereo = false;
 };
 
-enum class OpKind
-{
+enum class OpKind {
     Block,       // run block on bus
     Clear,       // silence bus (mono)
     Copy,        // bus = src

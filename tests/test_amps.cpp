@@ -369,8 +369,9 @@ TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tone
                         for (int i = 0; i < 20000; ++i)
                             tail = stack.process(0.0f);
                         if (!(std::abs(tail) < 1.0e-3f))
-                            FAIL(model.name << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0 << ", treble " << ti / 10.0
-                                            << ": the impulse response doesn't decay (" << tail << ")");
+                            FAIL(model.name << " at " << rate << " Hz, bass " << knob << ", middle " << mi / 10.0
+                                            << ", treble " << ti / 10.0 << ": the impulse response doesn't decay ("
+                                            << tail << ")");
                     }
     SUCCEED();
 
@@ -392,9 +393,10 @@ TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tone
                 bool finite = true;
                 for (int i = 0; i < n; ++i)
                     finite = finite && std::isfinite(s.getSample(0, i));
-                INFO(model.name << ", bass/middle/treble " << (combo & 1 ? 10 : 0) << "/" << (combo & 2 ? 10 : 0) << "/" << (combo & 4 ? 10 : 0)
-                                << " at " << rate << " Hz");
+                INFO(model.name << ", bass/middle/treble " << (combo & 1 ? 10 : 0) << "/" << (combo & 2 ? 10 : 0) << "/"
+                                << (combo & 4 ? 10 : 0) << " at " << rate << " Hz");
                 REQUIRE(finite);
-                CHECK(s.getRMSLevel(0, n / 2, n / 2) > 1.0e-4f); // above -80 dBFS: both tone pots at zero is a real, very quiet, setting
+                CHECK(s.getRMSLevel(0, n / 2, n / 2) >
+                      1.0e-4f); // above -80 dBFS: both tone pots at zero is a real, very quiet, setting
             }
 }

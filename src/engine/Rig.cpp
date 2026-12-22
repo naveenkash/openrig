@@ -36,11 +36,16 @@ const char* zoneStageName(ZoneStage s) noexcept
 {
     switch (s)
     {
-    case ZoneStage::Pre: return "pre";
-    case ZoneStage::Split: return "split";
-    case ZoneStage::Branch: return "branch";
-    case ZoneStage::Di: return "di";
-    case ZoneStage::Master: return "master";
+    case ZoneStage::Pre:
+        return "pre";
+    case ZoneStage::Split:
+        return "split";
+    case ZoneStage::Branch:
+        return "branch";
+    case ZoneStage::Di:
+        return "di";
+    case ZoneStage::Master:
+        return "master";
     }
     return "pre";
 }
@@ -49,10 +54,13 @@ int Rig::branchesOf(ChainType t) noexcept
 {
     switch (t)
     {
-    case ChainType::Single: return 1;
-    case ChainType::Split3: return 3;
+    case ChainType::Single:
+        return 1;
+    case ChainType::Split3:
+        return 3;
     case ChainType::Split2:
-    case ChainType::Parallel: return 2;
+    case ChainType::Parallel:
+        return 2;
     }
     return 1;
 }

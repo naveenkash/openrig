@@ -15,10 +15,10 @@ struct FdnDesign
 {
     std::array<float, 8> lineMs{31.7f, 37.3f, 41.9f, 45.1f, 53.3f, 58.9f, 65.2f, 71.6f};
     std::array<std::array<float, 4>, 2> diffuserMs{{{4.1f, 5.9f, 8.3f, 11.7f}, {4.4f, 6.3f, 8.9f, 12.3f}}};
-    float diffusion = 0.6f;  // allpass gain of the input diffusers
+    float diffusion = 0.6f; // allpass gain of the input diffusers
     float modulationMs = 0.3f;
     float modulationHz = 0.37f;
-    float maxScale = 1.5f;   // the largest size the lines are allocated for
+    float maxScale = 1.5f; // the largest size the lines are allocated for
 };
 
 // Stereo FDN reverb core, wet only: pre-delay, input diffusion, 8 lines
@@ -74,7 +74,8 @@ public:
     // Once per block. sizeScale multiplies the line lengths; rt60 is the
     // mid-band decay; bassRatio multiplies it below 250 Hz; dampingHz sets
     // where the highs start decaying faster; modulation scales the design's.
-    void set(float sizeScale, double rt60, double bassRatio, double dampingHz, float preDelayMs, float modulation = 1.0f) noexcept
+    void set(float sizeScale, double rt60, double bassRatio, double dampingHz, float preDelayMs,
+             float modulation = 1.0f) noexcept
     {
         targetScale = std::clamp(sizeScale, 0.2f, design.maxScale);
         targetPreDelay = static_cast<float>(preDelayMs * 0.001 * sampleRate);

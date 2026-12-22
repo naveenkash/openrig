@@ -49,20 +49,7 @@ namespace {
 
 // Per mic: model, cone, x, y, distance, 45 degrees, level, pan, mute, invert, solo.
 constexpr int micParamCount = 11;
-enum MicParam
-{
-    Model,
-    Cone,
-    X,
-    Y,
-    Distance,
-    Angle,
-    Level,
-    Pan,
-    Mute,
-    Invert,
-    Solo
-};
+enum MicParam { Model, Cone, X, Y, Distance, Angle, Level, Pan, Mute, Invert, Solo };
 
 std::vector<engine::ParamSpec> cabRoomParams(const dsp::CabDesign& cab)
 {
@@ -95,7 +82,8 @@ std::vector<engine::ParamSpec> cabRoomParams(const dsp::CabDesign& cab)
     for (const auto& sp : dsp::speakers())
         speakerNames.push_back(sp.name);
     for (int i = 0; i < cab.cones; ++i)
-        p.push_back(engine::choice("speaker" + std::to_string(i + 1), "Speaker " + std::to_string(i + 1), speakerNames, 0));
+        p.push_back(
+            engine::choice("speaker" + std::to_string(i + 1), "Speaker " + std::to_string(i + 1), speakerNames, 0));
     std::vector<std::string> roomNames;
     for (const auto& r : dsp::rooms())
         roomNames.push_back(r.name);
@@ -155,7 +143,8 @@ CabRoomParts buildCabRoomParts(const CabRoomSetup& setup, RoomCache& cache)
         const double power = IrCabBlock::bandPower(ir, synthRate);
         if (power < 1.0e-12)
             continue;
-        const float gain = static_cast<float>(std::pow(10.0, mic.levelDb / 20.0) / std::sqrt(power)) * (mic.inverted ? -1.0f : 1.0f);
+        const float gain =
+            static_cast<float>(std::pow(10.0, mic.levelDb / 20.0) / std::sqrt(power)) * (mic.inverted ? -1.0f : 1.0f);
         auto& part = parts.mics[m];
         // Balance pan, as in the mixer: the centre is unity on both sides.
         part.left = gain * std::min(1.0f, 1.0f - mic.pan);
@@ -200,7 +189,10 @@ juce::AudioBuffer<float> CabRoomParts::mix() const
     return out;
 }
 
-juce::AudioBuffer<float> buildCabRoom(const CabRoomSetup& setup, RoomCache& cache) { return buildCabRoomParts(setup, cache).mix(); }
+juce::AudioBuffer<float> buildCabRoom(const CabRoomSetup& setup, RoomCache& cache)
+{
+    return buildCabRoomParts(setup, cache).mix();
+}
 
 // One convolution per channel of the cab room, fed the cab's input, so each
 // channel's meter is a measurement of that channel. They aren't heard.
@@ -211,11 +203,10 @@ struct BuiltInCabBlock::Taps
                       juce::dsp::Convolution(juce::dsp::Convolution::NonUniform{256}, queue),
                       juce::dsp::Convolution(juce::dsp::Convolution::NonUniform{256}, queue),
                       juce::dsp::Convolution(juce::dsp::Convolution::NonUniform{256}, queue)}}
-    {
-    }
+    {}
 
     std::array<juce::dsp::Convolution, 4> convolvers; // mic 1, mic 2, room left, room right
-    std::array<std::atomic<bool>, 3> on{}; // mic 1, mic 2, room
+    std::array<std::atomic<bool>, 3> on{};            // mic 1, mic 2, room
     std::array<std::atomic<float>, 2> micLeft{}, micRight{};
     std::atomic<int> count{0}; // channels on
     std::atomic<int> only{-1}; // the channel, when exactly one is on
@@ -234,7 +225,8 @@ struct BuiltInCabBlock::Taps
         const int channels = parts.channelsOn();
         // Only worked out when it is used: this runs on every step of a mic drag.
         const bool stretched = channels > 1 && std::abs(factor - 1.0) >= 1.0e-3;
-        const auto gain = stretched ? static_cast<float>(IrCabBlock::stretchGain(parts.mix(), factor, synthRate)) : 1.0f;
+        const auto gain =
+            stretched ? static_cast<float>(IrCabBlock::stretchGain(parts.mix(), factor, synthRate)) : 1.0f;
         loaded.fill(false);
         const auto load = [&](std::size_t tap, const juce::AudioBuffer<float>& ir, int channel) {
             auto& c = convolvers[tap];
@@ -244,8 +236,8 @@ struct BuiltInCabBlock::Taps
             shaped.applyGain(gain);
             shaped = stamps[tap].apply(shaped, synthRate);
             loaded[tap] = true;
-            c.loadImpulseResponse(std::move(shaped), synthRate, juce::dsp::Convolution::Stereo::no, juce::dsp::Convolution::Trim::no,
-                                  juce::dsp::Convolution::Normalise::no);
+            c.loadImpulseResponse(std::move(shaped), synthRate, juce::dsp::Convolution::Stereo::no,
+                                  juce::dsp::Convolution::Trim::no, juce::dsp::Convolution::Normalise::no);
         };
         int single = -1;
         for (std::size_t m = 0; m < 2; ++m)
@@ -274,7 +266,8 @@ struct BuiltInCabBlock::Taps
 };
 
 BuiltInCabBlock::BuiltInCabBlock(engine::Services services, std::string type, dsp::CabDesign design)
-    : IrCabBlock(services, std::move(type), cabRoomParams(design)), cab(design), roomCache(std::make_shared<RoomCache>())
+    : IrCabBlock(services, std::move(type), cabRoomParams(design)), cab(design),
+      roomCache(std::make_shared<RoomCache>())
 {
     firstParam = params().indexOf("mic1.model");
     if (services.convolutionQueue != nullptr)
@@ -515,7 +508,8 @@ void BuiltInCabBlock::regenerateIfChanged()
 void BuiltInCabBlock::migrateParams(nlohmann::json& params) const
 {
     // v0.5 cabs had one mic: "mic", "position" (centre to edge) and "distance".
-    for (const auto& [from, to] : {std::pair{"mic", "mic1.model"}, {"position", "mic1.x"}, {"distance", "mic1.distance"}})
+    for (const auto& [from, to] :
+         {std::pair{"mic", "mic1.model"}, {"position", "mic1.x"}, {"distance", "mic1.distance"}})
         if (auto it = params.find(from); it != params.end())
         {
             if (!params.contains(to))

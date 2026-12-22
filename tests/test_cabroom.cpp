@@ -1,10 +1,10 @@
 // The cab room (M8: F8, F8a, F8b): speakers, two placed mics with bleed,
 // rooms, the mix into one stereo IR, and smooth mic moves.
+#include "app/UiController.h"
 #include "dsp/Biquad.h"
 #include "dsp/CabSynth.h"
 #include "dsp/RoomSynth.h"
 #include "gear/cabs/BuiltInCab.h"
-#include "app/UiController.h"
 #include "plugin/PluginProcessor.h"
 #include "presets/RigState.h"
 #include "support/Realtime.h"
@@ -125,7 +125,7 @@ TEST_CASE("Cones sit on the baffle and bleed into a mic by distance", "[cabroom]
     CHECK(gClose[0] == 1.0);
     for (std::size_t j = 1; j < 4; ++j)
     {
-        CHECK(gClose[j] < 0.1);       // up close, the other cones barely leak in
+        CHECK(gClose[j] < 0.1);         // up close, the other cones barely leak in
         CHECK(gFar[j] > gClose[j] * 4); // further back, they all join in
     }
     CHECK(gClose[3] < gClose[1]); // the diagonal cone is the furthest
@@ -440,7 +440,8 @@ TEST_CASE("Moving a mic sweeps smoothly with no zipper noise", "[cabroom][realti
     // The measure does catch a click: the same tone with a phase jump.
     std::vector<float> clicked(out.size());
     for (std::size_t i = 0; i < clicked.size(); ++i)
-        clicked[i] = static_cast<float>(std::sin(2.0 * std::numbers::pi * 500.0 * i / rate + (i > clicked.size() / 2 ? 1.5 : 0.0)));
+        clicked[i] = static_cast<float>(
+            std::sin(2.0 * std::numbers::pi * 500.0 * i / rate + (i > clicked.size() / 2 ? 1.5 : 0.0)));
     CHECK(residualDb(clicked, sweepStart) > -40.0);
 }
 

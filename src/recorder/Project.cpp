@@ -25,7 +25,6 @@ void clampFades(Clip& c) noexcept
     }
 }
 
-
 json regionJson(const Region& r) { return {{"start", r.start}, {"end", r.end}, {"on", r.on}}; }
 Region regionFrom(const json& j)
 {
@@ -120,8 +119,7 @@ std::vector<std::string> Project::pruneMissing()
         t.clips.erase(std::remove_if(t.clips.begin(), t.clips.end(),
                                      [&](const Clip& c) {
                                          const auto* s = source(c.source);
-                                         if (s != nullptr && s->audio != nullptr &&
-                                             c.offset + c.length <= s->length())
+                                         if (s != nullptr && s->audio != nullptr && c.offset + c.length <= s->length())
                                              return false;
                                          if (std::find(missing.begin(), missing.end(), c.source) == missing.end())
                                              missing.push_back(c.source);
@@ -457,24 +455,31 @@ const char* Project::curveName(FadeCurve c) noexcept
 {
     switch (c)
     {
-    case FadeCurve::Linear: return "linear";
-    case FadeCurve::Smooth: return "smooth";
-    case FadeCurve::Fast: return "fast";
-    case FadeCurve::Slow: return "slow";
+    case FadeCurve::Linear:
+        return "linear";
+    case FadeCurve::Smooth:
+        return "smooth";
+    case FadeCurve::Fast:
+        return "fast";
+    case FadeCurve::Slow:
+        return "slow";
     }
     return "smooth";
 }
 
 FadeCurve Project::curveFromName(const std::string& s) noexcept
 {
-    return s == "linear" ? FadeCurve::Linear : s == "fast" ? FadeCurve::Fast : s == "slow" ? FadeCurve::Slow : FadeCurve::Smooth;
+    return s == "linear" ? FadeCurve::Linear
+           : s == "fast" ? FadeCurve::Fast
+           : s == "slow" ? FadeCurve::Slow
+                         : FadeCurve::Smooth;
 }
 
 json Project::clipJson(const Clip& c)
 {
-    return {{"id", c.id},         {"source", c.source},   {"start", c.start},     {"offset", c.offset},
-            {"length", c.length}, {"gainDb", c.gainDb},   {"fadeIn", c.fadeIn},   {"fadeOut", c.fadeOut},
-            {"curve", curveName(c.curve)}};
+    return {{"id", c.id},         {"source", c.source},   {"start", c.start},
+            {"offset", c.offset}, {"length", c.length},   {"gainDb", c.gainDb},
+            {"fadeIn", c.fadeIn}, {"fadeOut", c.fadeOut}, {"curve", curveName(c.curve)}};
 }
 
 json Project::toJson() const
@@ -489,10 +494,14 @@ json Project::toJson() const
     j["selected"] = selected;
     j["loop"] = regionJson(loop);
     j["punch"] = regionJson(punch);
-    j["settings"] = {{"metronome", settings.metronome},   {"metronomeVolume", settings.metronomeVolume},
-                     {"countInBars", settings.countInBars}, {"speed", settings.speed},
-                     {"pitch", settings.pitch},             {"masterDb", settings.masterDb},
-                     {"returnToStart", settings.returnToStart}, {"snap", settings.snap}};
+    j["settings"] = {{"metronome", settings.metronome},
+                     {"metronomeVolume", settings.metronomeVolume},
+                     {"countInBars", settings.countInBars},
+                     {"speed", settings.speed},
+                     {"pitch", settings.pitch},
+                     {"masterDb", settings.masterDb},
+                     {"returnToStart", settings.returnToStart},
+                     {"snap", settings.snap}};
     auto& ts = j["tracks"] = json::array();
     for (const auto& t : tracks)
     {

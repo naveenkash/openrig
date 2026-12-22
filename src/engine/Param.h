@@ -11,12 +11,7 @@
 
 namespace openrig::engine {
 
-enum class ParamKind
-{
-    Continuous,
-    Toggle,
-    Choice
-};
+enum class ParamKind { Continuous, Toggle, Choice };
 
 // Describes one control on a block. IDs are stable strings: never rename one
 // after a release, because presets store them.
@@ -29,8 +24,8 @@ struct ParamSpec
     float defaultValue = 0.0f;
     std::string unit;
     ParamKind kind = ParamKind::Continuous;
-    float skewCentre = 0.0f;           // value shown at the middle of a knob; outside min..max means linear
-    std::vector<std::string> choices;  // for ParamKind::Choice
+    float skewCentre = 0.0f;          // value shown at the middle of a knob; outside min..max means linear
+    std::vector<std::string> choices; // for ParamKind::Choice
     // Parameters moved together by one gesture (a mic's position) share a
     // group, so the undo history makes one step of the whole move.
     std::string editGroup, editGroupName;
@@ -128,14 +123,17 @@ public:
         return -1;
     }
 
-    float get(int index) const noexcept { return values[static_cast<std::size_t>(index)].load(std::memory_order_relaxed); }
+    float get(int index) const noexcept
+    {
+        return values[static_cast<std::size_t>(index)].load(std::memory_order_relaxed);
+    }
     bool getBool(int index) const noexcept { return get(index) >= 0.5f; }
     int getInt(int index) const noexcept { return static_cast<int>(std::lround(get(index))); }
 
     void set(int index, float v) noexcept
     {
         values[static_cast<std::size_t>(index)].store(specs[static_cast<std::size_t>(index)].clamp(v),
-                                                       std::memory_order_relaxed);
+                                                      std::memory_order_relaxed);
     }
 
     bool set(std::string_view id, float v) noexcept

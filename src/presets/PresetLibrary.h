@@ -14,7 +14,7 @@ namespace openrig::presets {
 
 struct PresetEntry
 {
-    std::string id;                // "factory/<name>" or "user/<relative path>"
+    std::string id; // "factory/<name>" or "user/<relative path>"
     PresetInfo info;
     bool factory = false;
     std::vector<std::string> gear; // gear names, so presets can be searched by gear

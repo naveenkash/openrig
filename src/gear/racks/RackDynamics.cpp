@@ -37,8 +37,7 @@ FetCompressor::FetCompressor()
                        continuous("release", "Release", 50.0f, 1100.0f, 250.0f, "ms", 300.0f),
                        choice("ratio", "Ratio", {"4:1", "8:1", "12:1", "20:1", "All"}, 0),
                        continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 void FetCompressor::prepare(const PrepareSpec& spec)
 {
@@ -94,12 +93,11 @@ void FetCompressor::process(float* const* io, int numChannels, int numSamples) n
 // ----------------------------------------------------------------- opto
 
 OptoLeveler::OptoLeveler()
-    : Block(typeName, {continuous("peakReduction", "Peak Reduction", 0.0f, 100.0f, 40.0f),
-                       continuous("gain", "Gain", -10.0f, 30.0f, 6.0f, "dB"),
-                       choice("mode", "Mode", {"Compress", "Limit"}, 0),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("peakReduction", "Peak Reduction", 0.0f, 100.0f, 40.0f),
+             continuous("gain", "Gain", -10.0f, 30.0f, 6.0f, "dB"), choice("mode", "Mode", {"Compress", "Limit"}, 0),
+             continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 void OptoLeveler::prepare(const PrepareSpec& spec)
 {
@@ -150,14 +148,13 @@ void OptoLeveler::process(float* const* io, int numChannels, int numSamples) noe
 // -------------------------------------------------------------- vari-mu
 
 TubeCompressor::TubeCompressor()
-    : Block(typeName, {continuous("threshold", "Threshold", -40.0f, 0.0f, -18.0f, "dB"),
-                       choice("attack", "Attack", {"Fast", "Medium", "Slow"}, 1),
-                       choice("release", "Release", {"0.3 s", "0.6 s", "1.2 s", "2.4 s"}, 1),
-                       continuous("output", "Output", -12.0f, 24.0f, 3.0f, "dB"),
-                       continuous("drive", "Tube", 0.0f, 10.0f, 3.0f),
-                       continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+    : Block(typeName,
+            {continuous("threshold", "Threshold", -40.0f, 0.0f, -18.0f, "dB"),
+             choice("attack", "Attack", {"Fast", "Medium", "Slow"}, 1),
+             choice("release", "Release", {"0.3 s", "0.6 s", "1.2 s", "2.4 s"}, 1),
+             continuous("output", "Output", -12.0f, 24.0f, 3.0f, "dB"), continuous("drive", "Tube", 0.0f, 10.0f, 3.0f),
+             continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
+{}
 
 void TubeCompressor::prepare(const PrepareSpec& spec)
 {
@@ -184,8 +181,10 @@ void TubeCompressor::process(float* const* io, int numChannels, int numSamples) 
     static constexpr std::array<double, 3> attackMs{2.0, 10.0, 30.0};
     static constexpr std::array<double, 4> releaseS{0.3, 0.6, 1.2, 2.4};
     const float threshold = params().get(Threshold);
-    const float attack = dsp::onePoleCoefficient(sampleRate, attackMs[static_cast<std::size_t>(std::clamp(params().getInt(Attack), 0, 2))] * 0.001);
-    const float release = dsp::onePoleCoefficient(sampleRate, releaseS[static_cast<std::size_t>(std::clamp(params().getInt(Release), 0, 3))]);
+    const float attack = dsp::onePoleCoefficient(
+        sampleRate, attackMs[static_cast<std::size_t>(std::clamp(params().getInt(Attack), 0, 2))] * 0.001);
+    const float release = dsp::onePoleCoefficient(
+        sampleRate, releaseS[static_cast<std::size_t>(std::clamp(params().getInt(Release), 0, 3))]);
     output.setTarget(dsp::dbToGain(params().get(Output)));
     mix.setTarget(params().get(Mix) * 0.01f);
     drive.setTarget(params().get(Drive));
@@ -223,8 +222,7 @@ BusLimiter::BusLimiter()
     : Block(typeName, {continuous("input", "Input", 0.0f, 24.0f, 0.0f, "dB"),
                        continuous("ceiling", "Ceiling", -12.0f, 0.0f, -0.3f, "dB"),
                        continuous("release", "Release", 10.0f, 1000.0f, 80.0f, "ms", 150.0f)})
-{
-}
+{}
 
 void BusLimiter::prepare(const PrepareSpec& spec)
 {

@@ -10,17 +10,7 @@ namespace openrig::dsp {
 class Biquad
 {
 public:
-    enum class Type
-    {
-        LowPass,
-        HighPass,
-        BandPass,
-        Peak,
-        LowShelf,
-        HighShelf,
-        Notch,
-        AllPass
-    };
+    enum class Type { LowPass, HighPass, BandPass, Peak, LowShelf, HighShelf, Notch, AllPass };
 
     void setBypass() noexcept
     {
@@ -40,20 +30,36 @@ public:
         switch (type)
         {
         case Type::LowPass:
-            nb0 = (1 - cw) / 2; nb1 = 1 - cw; nb2 = nb0;
-            na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            nb0 = (1 - cw) / 2;
+            nb1 = 1 - cw;
+            nb2 = nb0;
+            na0 = 1 + alpha;
+            na1 = -2 * cw;
+            na2 = 1 - alpha;
             break;
         case Type::HighPass:
-            nb0 = (1 + cw) / 2; nb1 = -(1 + cw); nb2 = nb0;
-            na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            nb0 = (1 + cw) / 2;
+            nb1 = -(1 + cw);
+            nb2 = nb0;
+            na0 = 1 + alpha;
+            na1 = -2 * cw;
+            na2 = 1 - alpha;
             break;
         case Type::BandPass:
-            nb0 = alpha; nb1 = 0; nb2 = -alpha;
-            na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            nb0 = alpha;
+            nb1 = 0;
+            nb2 = -alpha;
+            na0 = 1 + alpha;
+            na1 = -2 * cw;
+            na2 = 1 - alpha;
             break;
         case Type::Peak:
-            nb0 = 1 + alpha * A; nb1 = -2 * cw; nb2 = 1 - alpha * A;
-            na0 = 1 + alpha / A; na1 = -2 * cw; na2 = 1 - alpha / A;
+            nb0 = 1 + alpha * A;
+            nb1 = -2 * cw;
+            nb2 = 1 - alpha * A;
+            na0 = 1 + alpha / A;
+            na1 = -2 * cw;
+            na2 = 1 - alpha / A;
             break;
         case Type::LowShelf:
         {
@@ -78,12 +84,20 @@ public:
             break;
         }
         case Type::Notch:
-            nb0 = 1; nb1 = -2 * cw; nb2 = 1;
-            na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            nb0 = 1;
+            nb1 = -2 * cw;
+            nb2 = 1;
+            na0 = 1 + alpha;
+            na1 = -2 * cw;
+            na2 = 1 - alpha;
             break;
         case Type::AllPass:
-            nb0 = 1 - alpha; nb1 = -2 * cw; nb2 = 1 + alpha;
-            na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            nb0 = 1 - alpha;
+            nb1 = -2 * cw;
+            nb2 = 1 + alpha;
+            na0 = 1 + alpha;
+            na1 = -2 * cw;
+            na2 = 1 - alpha;
             break;
         }
         b0 = static_cast<float>(nb0 / na0);
@@ -98,8 +112,11 @@ public:
     // The same filter as another, keeping this one's own state.
     void copyCoefficients(const Biquad& other) noexcept
     {
-        b0 = other.b0; b1 = other.b1; b2 = other.b2;
-        a1 = other.a1; a2 = other.a2;
+        b0 = other.b0;
+        b1 = other.b1;
+        b2 = other.b2;
+        a1 = other.a1;
+        a2 = other.a2;
     }
 
     float process(float x) noexcept

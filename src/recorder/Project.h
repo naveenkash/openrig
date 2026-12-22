@@ -31,8 +31,7 @@ constexpr int numTracks = 8;
 
 using Audio = std::shared_ptr<const juce::AudioBuffer<float>>;
 
-enum class Input : std::uint8_t
-{
+enum class Input : std::uint8_t {
     Left,  // input 1, mono
     Right, // input 2, mono
     Stereo
@@ -40,21 +39,15 @@ enum class Input : std::uint8_t
 
 struct Source
 {
-    std::string id;   // "s1", "s2"...
-    std::string name; // "Take 3", or the imported file's name
-    Audio audio;      // 1 or 2 channels at the project's rate
-    std::string file; // in the project folder, once saved ("audio/s1.wav")
+    std::string id;            // "s1", "s2"...
+    std::string name;          // "Take 3", or the imported file's name
+    Audio audio;               // 1 or 2 channels at the project's rate
+    std::string file;          // in the project folder, once saved ("audio/s1.wav")
     Input input = Input::Left; // where a take came in (how its rig heard it)
     std::int64_t length() const noexcept { return audio != nullptr ? audio->getNumSamples() : 0; }
 };
 
-enum class FadeCurve : std::uint8_t
-{
-    Linear,
-    Smooth,
-    Fast,
-    Slow
-};
+enum class FadeCurve : std::uint8_t { Linear, Smooth, Fast, Slow };
 
 struct Clip
 {
@@ -162,7 +155,7 @@ public:
         std::uint32_t nextClip = 1;
     };
     void checkpoint(const std::string& label); // call before an edit
-    void discardCheckpoint();                   // the edit didn't happen
+    void discardCheckpoint();                  // the edit didn't happen
     bool undo();
     bool redo();
     bool canUndo() const noexcept { return !undoStack.empty(); }

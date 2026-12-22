@@ -13,7 +13,8 @@ std::vector<juce::File>& roots()
 {
     static std::vector<juce::File> r = [] {
         const auto docs = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("OpenRig");
-        const auto data = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("OpenRig");
+        const auto data =
+            juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("OpenRig");
         return std::vector<juce::File>{docs, data};
     }();
     return r;

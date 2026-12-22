@@ -1,9 +1,30 @@
 BasedOnStyle: LLVM
 IndentWidth: 4
 ColumnLimit: 120
-BreakBeforeBraces: Allman
-AllowShortFunctionsOnASingleLine: Inline
+AccessModifierOffset: -4
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterCaseLabel: true
+  AfterClass: true
+  AfterControlStatement: Always
+  AfterEnum: false
+  AfterFunction: true
+  AfterNamespace: false
+  AfterStruct: true
+  AfterUnion: true
+  AfterExternBlock: true
+  BeforeCatch: true
+  BeforeElse: true
+  BeforeLambdaBody: false
+  BeforeWhile: false
+  SplitEmptyFunction: false
+  SplitEmptyRecord: false
+AllowShortEnumsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: All
 AllowShortIfStatementsOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
 PointerAlignment: Left
 NamespaceIndentation: None
 SortIncludes: CaseSensitive
+IncludeBlocks: Preserve

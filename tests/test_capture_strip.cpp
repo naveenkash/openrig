@@ -54,7 +54,8 @@ std::vector<float> sine(double hz, float amplitude, double seconds)
 
 double rmsDb(const std::vector<float>& x, double fromSeconds, double toSeconds)
 {
-    const auto a = static_cast<std::size_t>(fromSeconds * rate), b = std::min(x.size(), static_cast<std::size_t>(toSeconds * rate));
+    const auto a = static_cast<std::size_t>(fromSeconds * rate),
+               b = std::min(x.size(), static_cast<std::size_t>(toSeconds * rate));
     double sum = 0.0;
     for (std::size_t i = a; i < b; ++i)
         sum += static_cast<double>(x[i]) * x[i];
@@ -146,10 +147,10 @@ TEST_CASE("The capture amp's reverbs ring and die away in about their time", "[n
         for (const float v : out)
             REQUIRE(std::isfinite(v));
         const double early = rmsDb(out, 0.05, 0.3), mid = rmsDb(out, 0.45, 0.7), late = rmsDb(out, 2.0, 2.25);
-        CHECK(early > -70.0);        // there is a tail
-        CHECK(mid < early - 8.0);    // it decays
-        CHECK(mid > early - 45.0);   // but not at once
-        CHECK(late < early - 55.0);  // and is gone well after its time
+        CHECK(early > -70.0);       // there is a tail
+        CHECK(mid < early - 8.0);   // it decays
+        CHECK(mid > early - 45.0);  // but not at once
+        CHECK(late < early - 55.0); // and is gone well after its time
     }
     // Off again: nothing is added.
     Strip s;

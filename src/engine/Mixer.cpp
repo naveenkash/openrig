@@ -35,10 +35,14 @@ const char* MixerBlock::channelKey(int channel) noexcept
 {
     switch (channel)
     {
-    case 0: return "a";
-    case 1: return "b";
-    case 2: return "c";
-    default: return "di";
+    case 0:
+        return "a";
+    case 1:
+        return "b";
+    case 2:
+        return "c";
+    default:
+        return "di";
     }
 }
 

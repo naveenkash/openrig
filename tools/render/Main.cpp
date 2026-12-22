@@ -26,10 +26,11 @@ namespace {
 
 int usage()
 {
-    std::fprintf(stderr,
-                 "usage: openrig_render --preset <id|file.openrig> (--input <di.wav> | --demo <auto|rock|clean|lead|bass>)\n"
-                 "                      --output <file.wav|.flac|.ogg> [--save-di <file.wav>]\n"
-                 "       openrig_render --list\n");
+    std::fprintf(
+        stderr,
+        "usage: openrig_render --preset <id|file.openrig> (--input <di.wav> | --demo <auto|rock|clean|lead|bass>)\n"
+        "                      --output <file.wav|.flac|.ogg> [--save-di <file.wav>]\n"
+        "       openrig_render --list\n");
     return 2;
 }
 
@@ -85,7 +86,8 @@ int main(int argc, char** argv)
             std::printf("%-32s %s\n", e.id.c_str(), e.info.name.c_str());
         return 0;
     }
-    if (!args.contains("--preset") || !args.contains("--output") || (args.contains("--input") == args.contains("--demo")))
+    if (!args.contains("--preset") || !args.contains("--output") ||
+        (args.contains("--input") == args.contains("--demo")))
         return usage();
 
     // The DI.

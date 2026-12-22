@@ -106,7 +106,8 @@ nlohmann::json saveRig(const engine::Rig& rig)
     // Bindings to blocks that are gone aren't saved.
     std::vector<engine::MidiBinding> midi;
     for (const auto& b : rig.midiBindings())
-        if ((b.target != engine::MidiTarget::Param && b.target != engine::MidiTarget::Bypass) || rig.find(b.node) != nullptr)
+        if ((b.target != engine::MidiTarget::Param && b.target != engine::MidiTarget::Bypass) ||
+            rig.find(b.node) != nullptr)
             midi.push_back(b);
     if (!midi.empty())
         j["midi"] = engine::toJson(midi);

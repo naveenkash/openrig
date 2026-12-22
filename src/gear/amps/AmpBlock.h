@@ -23,18 +23,18 @@ struct AmpModel
     const char* defaultCab;
 
     dsp::ToneStack::Components stack;
-    int stages;                          // preamp triode stages, 1..3
-    float gainMinDb, gainMaxDb;          // gain knob range before the first stage
-    std::array<float, 3> stageGainDb;    // fixed gain of each stage
-    std::array<float, 3> stageBias;      // operating point: sets asymmetry
-    float inputHighPassHz;               // tightens the lows into the preamp
-    float couplingHz;                    // high-pass between stages
-    float millerHz;                      // low-pass after each stage
-    float brightDb;                      // bright switch boost (0 = no bright switch effect)
-    float powerGainDb;                   // drive into the power stage at master 10
-    float sag;                           // supply sag, 0..1
+    int stages;                       // preamp triode stages, 1..3
+    float gainMinDb, gainMaxDb;       // gain knob range before the first stage
+    std::array<float, 3> stageGainDb; // fixed gain of each stage
+    std::array<float, 3> stageBias;   // operating point: sets asymmetry
+    float inputHighPassHz;            // tightens the lows into the preamp
+    float couplingHz;                 // high-pass between stages
+    float millerHz;                   // low-pass after each stage
+    float brightDb;                   // bright switch boost (0 = no bright switch effect)
+    float powerGainDb;                // drive into the power stage at master 10
+    float sag;                        // supply sag, 0..1
     float presenceHz, depthHz;
-    float outputDb;                      // level trim so every amp sits at a similar level
+    float outputDb; // level trim so every amp sits at a similar level
 };
 
 const std::vector<AmpModel>& ampModels();

@@ -21,8 +21,7 @@ NoiseGateBlock::NoiseGateBlock()
     : Block(typeName, {continuous("threshold", "Threshold", -96.0f, 0.0f, -60.0f, "dB"),
                        continuous("release", "Release", 5.0f, 1000.0f, 120.0f, "ms", 150.0f),
                        continuous("range", "Range", -96.0f, 0.0f, -80.0f, "dB")})
-{
-}
+{}
 
 void NoiseGateBlock::prepare(const PrepareSpec& spec)
 {
@@ -87,8 +86,7 @@ CompressorBlock::CompressorBlock()
                        continuous("attack", "Attack", 0.5f, 50.0f, 8.0f, "ms", 8.0f),
                        continuous("level", "Level", -20.0f, 12.0f, 0.0f, "dB"),
                        continuous("blend", "Blend", 0.0f, 100.0f, 100.0f, "%")})
-{
-}
+{}
 
 float CompressorBlock::gainReductionDb(float inputDb, float sustain) noexcept
 {

@@ -62,7 +62,8 @@ PitchDetector::Result PitchDetector::analyse(const float* samples)
             const double a = sample(tau - 1), b = sample(size - tau);
             m -= a * a + b * b;
         }
-        nsdf[static_cast<std::size_t>(tau)] = m > 1.0e-12 ? 2.0 * spectrum[static_cast<std::size_t>(tau)].real() / m : 0.0;
+        nsdf[static_cast<std::size_t>(tau)] =
+            m > 1.0e-12 ? 2.0 * spectrum[static_cast<std::size_t>(tau)].real() / m : 0.0;
     }
 
     // Key maxima: the highest point of each positive lobe after the first
@@ -179,8 +180,8 @@ PitchTracker::Reading PitchTracker::update(const PitchDetector::Result& r, doubl
 }
 
 namespace {
-constexpr const char* temperamentNames[temperamentCount] = {"Equal",          "Pythagorean",      "Just Major", "Meantone",
-                                                            "Kirnberger III", "Werckmeister III", "Young",      "Kellner"};
+constexpr const char* temperamentNames[temperamentCount] = {
+    "Equal", "Pythagorean", "Just Major", "Meantone", "Kirnberger III", "Werckmeister III", "Young", "Kellner"};
 // Cents from equal temperament, C to B, for a root of C.
 constexpr double temperamentTables[temperamentCount][12] = {
     {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
