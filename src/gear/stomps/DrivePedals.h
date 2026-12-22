@@ -24,14 +24,21 @@ enum class Clip {
     Octave  // folded over, so the note an octave up comes through
 };
 
-// The circuit traits of one drive pedal. All values are OpenRig's.
+// A tone circuit's fixed peak after the clipping; 0 dB = none.
+struct DrivePeak
+{
+    float hz = 1000.0f, db = 0.0f, q = 0.7f;
+};
+
+// The circuit traits of one drive pedal. SOURCES.md has the circuits, and
+// which numbers are estimates.
 struct DriveModel
 {
     const char* type;
     const char* name;
     const char* description;
     Clip clip;
-    float highPassHz;           // lows taken out before the clipping
+    float highPassHz;           // lows held back before the clipping, once Drive is up full
     float midHz, midDb;         // a push into the clipping
     float gainMinDb, gainMaxDb; // the Drive knob's range
     float secondStageDb;        // gain into a second clipper; 0 = one stage
@@ -41,6 +48,14 @@ struct DriveModel
     float fizzHz;               // the top end's limit
     float bodyHz;               // where the Body knob works
     float outputDb;             // trim that keeps the default near unity
+    // Most pedals don't cut the lows, they only amplify them less: this much
+    // of them (0..1 of the gain) comes through, and in some the cut starts
+    // as low as this and rises with Drive. 0 = it stays put.
+    float lowsKept = 0.0f;
+    float highPassAtZeroHz = 0.0f;
+    float darkHz = 20000.0f; // the top end's limit before the clipping
+    float thinHz = 0.0f;     // lows cut after it
+    DrivePeak low{}, high{};
 };
 
 const std::vector<DriveModel>& driveModels();
@@ -74,12 +89,12 @@ private:
 
     struct Channel
     {
-        dsp::OnePole highPass, between, tone, dcBlock;
-        dsp::Biquad push, scoop, body, fizz;
+        dsp::OnePole highPass, dark, between, tone, dcBlock;
+        dsp::Biquad push, scoop, low, high, body, fizz;
     };
     std::array<Channel, 2> channels;
     dsp::Ramp gainRamp, level;
-    float lastTone = -1.0f, lastBody = -1.0f;
+    float lastTone = -1.0f, lastBody = -1.0f, lastDrive = -1.0f;
 };
 
 } // namespace openrig::gear

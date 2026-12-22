@@ -1,6 +1,7 @@
 #include "app/RigView.h"
 
 #include "app/AppCore.h"
+#include "gear/BasedOn.h"
 #include "gear/Registry.h"
 #include "gear/Slots.h"
 #include "presets/Preset.h"
@@ -91,6 +92,7 @@ json describeGear(const gear::GearInfo& g, engine::Services services)
             {"category", gear::categoryName(g.category)},
             {"group", g.group},
             {"description", g.description},
+            {"basedOn", gear::basedOn(g.type)},
             {"params", std::move(params)},
             {"traits", std::move(traits)}};
 }

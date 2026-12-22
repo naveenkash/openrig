@@ -204,8 +204,8 @@ void ProgramEq::process(float* const* io, int numChannels, int numSamples) noexc
         // The boost is a broad shelf; the cut a wide dip a little above it,
         // so using both lifts the deep lows and scoops the low-mids.
         set(0, Type::LowShelf, fl * 1.5f, 0.5f, 1.35f * now[LowBoost]);
-        set(1, Type::Peak, fl * 3.5f, 0.8f, -1.4f * now[LowAtten]);
-        set(2, Type::Peak, fh, 0.5f + (10.0f - now[Bandwidth]) * 0.25f, 1.6f * now[HighBoost]);
+        set(1, Type::Peak, fl * 6.5f, 0.8f, -1.75f * now[LowAtten]);
+        set(2, Type::Peak, fh, 0.5f + (10.0f - now[Bandwidth]) * 0.25f, 1.8f * now[HighBoost]);
         set(3, Type::HighShelf, fa, 0.7f, -1.6f * now[HighAtten]);
     }
     runFilters(filters, active, io, numChannels, numSamples);

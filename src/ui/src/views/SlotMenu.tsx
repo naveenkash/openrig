@@ -1,6 +1,7 @@
 // The menu of a rack slot (the reference app's slot menu): every model the slot
 // can hold, by kind or by collection, each kind opening a list beside it.
 // The model in the slot is marked; Empty takes it out.
+import { aboutGear } from '../gear/about';
 import { menuClass, menuItemClass, slotMenuRuleClass } from '../ui/classes';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -146,7 +147,7 @@ export function SlotMenu({ x, y, zone, node, index, onClose }: SlotMenuProps) {
               key={g.type}
               type="button"
               role="menuitem"
-              title={g.description}
+              title={aboutGear(g)}
               className={`${menuItemClass} ${node?.type === g.type ? 'is-current' : ''}`}
               onClick={() => pick(g)}
             >

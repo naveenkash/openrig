@@ -5,6 +5,7 @@
 import { iconBtnClass, segBtnClass, segClass, selectorCaretClass, selectorSearchClass } from '../ui/classes';
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
+import { matchesSearch } from '../gear/about';
 import { zoneAccepts } from '../bridge/slots';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
@@ -58,7 +59,7 @@ export function GearSelector() {
     for (const g of rig.gear) {
       if (!current.categories.includes(g.category)) continue;
       if (onlyFavorites && !favorites.includes(g.type)) continue;
-      if (q && !`${g.name} ${g.group} ${g.description}`.toLowerCase().includes(q)) continue;
+      if (q && !matchesSearch(g, q)) continue;
       const key = sortBy === 'collection' ? collectionOf(g) : g.group;
       map.set(key, [...(map.get(key) ?? []), g]);
     }

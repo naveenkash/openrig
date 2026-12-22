@@ -136,6 +136,7 @@ export interface GearInfo {
   category: Category;
   group: string;
   description: string;
+  basedOn: string; // the real product its circuit follows; '' for our own designs
   params?: Omit<ParamInfo, 'value'>[];
   // A fresh block's status: fixed facts such as a cab's cone count.
   traits?: NodeStatus;

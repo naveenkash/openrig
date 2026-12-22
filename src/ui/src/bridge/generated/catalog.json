@@ -1,5 +1,6 @@
 [
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Silences hum and hiss between notes.",
     "group": "Dynamics",
@@ -40,6 +41,7 @@
     "type": "gate"
   },
   {
+    "basedOn": "MXR Dyna Comp",
     "category": "stomp",
     "description": "Evens out dynamics and adds sustain.",
     "group": "Dynamics",
@@ -90,6 +92,7 @@
     "type": "compressor"
   },
   {
+    "basedOn": "Ibanez TS808 Tube Screamer",
     "category": "stomp",
     "description": "Warm, mid-forward drive that stacks well into an amp.",
     "group": "Distortion",
@@ -130,6 +133,7 @@
     "type": "overdrive"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Louder without changing the sound: drives the amp, not itself.",
     "group": "Distortion",
@@ -180,6 +184,7 @@
     "type": "boost.clean"
   },
   {
+    "basedOn": "Dallas Rangemaster",
     "category": "stomp",
     "description": "Thins the lows and pushes the top, to wake up a dark amp.",
     "group": "Distortion",
@@ -230,6 +235,7 @@
     "type": "boost.treble"
   },
   {
+    "basedOn": "Maestro Echoplex EP-3 preamp",
     "category": "stomp",
     "description": "The front end of an old tape echo: a little fatter, a little brighter, never plain.",
     "group": "Distortion",
@@ -280,6 +286,7 @@
     "type": "boost.tape"
   },
   {
+    "basedOn": "Marshall Bluesbreaker pedal",
     "category": "stomp",
     "description": "Transparent overdrive: your own tone, with a little grit.",
     "group": "Distortion",
@@ -330,6 +337,7 @@
     "type": "drive.open"
   },
   {
+    "basedOn": "Marshall Guv'nor",
     "category": "stomp",
     "description": "A cranked rock amp in a pedal: open, loud mids and a hard edge.",
     "group": "Distortion",
@@ -380,6 +388,7 @@
     "type": "drive.stack"
   },
   {
+    "basedOn": "Klon Centaur",
     "category": "stomp",
     "description": "Smooth, sweet lead overdrive with a rounded top.",
     "group": "Distortion",
@@ -430,6 +439,7 @@
     "type": "drive.gold"
   },
   {
+    "basedOn": "Fulltone OCD",
     "category": "stomp",
     "description": "Big and open: hits like a loud combo and keeps all of your low end.",
     "group": "Distortion",
@@ -480,6 +490,7 @@
     "type": "drive.wide"
   },
   {
+    "basedOn": "Chandler Tube Driver",
     "category": "stomp",
     "description": "A real valve's worth of warmth: soft, creamy and uneven, for singing solos.",
     "group": "Distortion",
@@ -530,6 +541,7 @@
     "type": "drive.valve"
   },
   {
+    "basedOn": "Wampler Pinnacle",
     "category": "stomp",
     "description": "Hot-rodded eighties rock: saturated, springy and thick in the middle.",
     "group": "Distortion",
@@ -580,6 +592,7 @@
     "type": "drive.brown"
   },
   {
+    "basedOn": "MXR Distortion+",
     "category": "stomp",
     "description": "Two small diodes and not much else: a thin, dry, buzzing snarl.",
     "group": "Distortion",
@@ -630,6 +643,7 @@
     "type": "dist.raspy"
   },
   {
+    "basedOn": "Boss DS-1",
     "category": "stomp",
     "description": "Straight-ahead hard-clipped distortion with a sharp attack.",
     "group": "Distortion",
@@ -680,6 +694,7 @@
     "type": "dist.classic"
   },
   {
+    "basedOn": "ProCo RAT",
     "category": "stomp",
     "description": "Gnarly, compressed distortion that turns into a fuzz at the top.",
     "group": "Distortion",
@@ -730,6 +745,7 @@
     "type": "dist.grit"
   },
   {
+    "basedOn": "Boss MT-2 Metal Zone",
     "category": "stomp",
     "description": "Heavy, hollowed-out metal: big lows, no mids, cutting top.",
     "group": "Distortion",
@@ -780,6 +796,7 @@
     "type": "dist.scoop"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Precise high gain with trimmed lows, for fast palm mutes.",
     "group": "Distortion",
@@ -830,6 +847,7 @@
     "type": "dist.tight"
   },
   {
+    "basedOn": "Boss HM-2 Heavy Metal",
     "category": "stomp",
     "description": "Everything up full: the tearing, chainsaw grind of old-school death metal.",
     "group": "Distortion",
@@ -880,6 +898,7 @@
     "type": "dist.saw"
   },
   {
+    "basedOn": "Tech 21 SansAmp Bass Driver",
     "category": "stomp",
     "description": "Growl on top, with your clean low end kept underneath.",
     "group": "Distortion",
@@ -930,6 +949,7 @@
     "type": "dist.bass"
   },
   {
+    "basedOn": "Arbiter Fuzz Face",
     "category": "stomp",
     "description": "Sixties fuzz: warm, woolly, and it cleans up as you play softer.",
     "group": "Distortion",
@@ -980,6 +1000,7 @@
     "type": "fuzz.round"
   },
   {
+    "basedOn": "Sola Sound Tone Bender MkII",
     "category": "stomp",
     "description": "Three transistors in a tin: brighter, louder and longer than a round fuzz.",
     "group": "Distortion",
@@ -1030,6 +1051,7 @@
     "type": "fuzz.bite"
   },
   {
+    "basedOn": "Mosrite Fuzzrite",
     "category": "stomp",
     "description": "Thin, nasal and furious: sixties garage fuzz that cuts through anything.",
     "group": "Distortion",
@@ -1080,6 +1102,7 @@
     "type": "fuzz.wasp"
   },
   {
+    "basedOn": "Electro-Harmonix Big Muff Pi",
     "category": "stomp",
     "description": "Endless sustain behind a wide, scooped wall of fuzz.",
     "group": "Distortion",
@@ -1130,6 +1153,7 @@
     "type": "fuzz.wall"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "A dying battery: notes rip, splutter and cut off short.",
     "group": "Distortion",
@@ -1180,6 +1204,7 @@
     "type": "fuzz.torn"
   },
   {
+    "basedOn": "Roger Mayer Octavia",
     "category": "stomp",
     "description": "Fuzz with a ringing octave above; best on single high notes.",
     "group": "Distortion",
@@ -1230,6 +1255,7 @@
     "type": "fuzz.octave"
   },
   {
+    "basedOn": "Univox Super-Fuzz",
     "category": "stomp",
     "description": "Hollow, two-voiced fuzz: huge lows, a ghost octave and nothing in between.",
     "group": "Distortion",
@@ -1280,6 +1306,7 @@
     "type": "fuzz.canyon"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Five-band graphic EQ with level.",
     "group": "EQ",
@@ -1350,6 +1377,7 @@
     "type": "eq5"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Turns an electric guitar's pickup into a wooden body.",
     "group": "EQ",
@@ -1405,6 +1433,7 @@
     "type": "acoustic"
   },
   {
+    "basedOn": "Dunlop Cry Baby",
     "category": "stomp",
     "description": "Classic swept wah, played by pedal or by your picking (Auto).",
     "group": "Filter",
@@ -1469,6 +1498,7 @@
     "type": "wah"
   },
   {
+    "basedOn": "Musitronics Mu-Tron III",
     "category": "stomp",
     "description": "A filter that opens or closes with how hard you pick.",
     "group": "Filter",
@@ -1552,6 +1582,7 @@
     "type": "envfilter"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Lush stereo chorus.",
     "group": "Modulation",
@@ -1592,6 +1623,7 @@
     "type": "chorus"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Jet-plane sweeps, from a gentle shimmer to a metal ring.",
     "group": "Modulation",
@@ -1632,6 +1664,7 @@
     "type": "flanger"
   },
   {
+    "basedOn": "Boss CE-2",
     "category": "stomp",
     "description": "Warm, dark bucket-brigade chorus with a slow wobble.",
     "group": "Modulation",
@@ -1641,10 +1674,10 @@
         "default": 0.699999988079071,
         "id": "rate",
         "kind": "continuous",
-        "max": 6.0,
+        "max": 3.5,
         "min": 0.05000000074505806,
         "name": "Rate",
-        "skew": 1.2000000476837158,
+        "skew": 0.699999988079071,
         "unit": "Hz"
       },
       {
@@ -1662,6 +1695,7 @@
     "type": "chorus.analog"
   },
   {
+    "basedOn": "Electro-Harmonix Electric Mistress",
     "category": "stomp",
     "description": "A slow, glassy sweep with an airy top: more shimmer than jet.",
     "group": "Modulation",
@@ -1671,10 +1705,10 @@
         "default": 0.11999999731779099,
         "id": "rate",
         "kind": "continuous",
-        "max": 3.0,
+        "max": 10.0,
         "min": 0.05000000074505806,
         "name": "Rate",
-        "skew": 0.6000000238418579,
+        "skew": 2.0,
         "unit": "Hz"
       },
       {
@@ -1702,6 +1736,7 @@
     "type": "flanger.liquid"
   },
   {
+    "basedOn": "Electro-Harmonix Small Clone",
     "category": "stomp",
     "description": "Watery and wide: the big, wobbling chorus of nineties clean parts.",
     "group": "Modulation",
@@ -1711,10 +1746,10 @@
         "default": 1.100000023841858,
         "id": "rate",
         "kind": "continuous",
-        "max": 8.0,
+        "max": 9.399999618530273,
         "min": 0.05000000074505806,
         "name": "Rate",
-        "skew": 1.600000023841858,
+        "skew": 1.8799999952316284,
         "unit": "Hz"
       },
       {
@@ -1732,6 +1767,7 @@
     "type": "chorus.deep"
   },
   {
+    "basedOn": "Boss VB-2",
     "category": "stomp",
     "description": "Real pitch vibrato, from a gentle lilt to a seasick warp.",
     "group": "Modulation",
@@ -1741,10 +1777,10 @@
         "default": 4.5,
         "id": "rate",
         "kind": "continuous",
-        "max": 12.0,
+        "max": 15.0,
         "min": 0.05000000074505806,
         "name": "Rate",
-        "skew": 2.4000000953674316,
+        "skew": 3.0,
         "unit": "Hz"
       },
       {
@@ -1762,6 +1798,7 @@
     "type": "vibrato"
   },
   {
+    "basedOn": "MXR Phase 90",
     "category": "stomp",
     "description": "Four-stage phaser: a warm, chewy swirl.",
     "group": "Modulation",
@@ -1788,16 +1825,6 @@
         "unit": ""
       },
       {
-        "default": 2.5,
-        "id": "feedback",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Colour",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "choices": [
           "Phase",
           "Vibrato"
@@ -1810,12 +1837,23 @@
         "name": "Mode",
         "skew": 0.0,
         "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
       }
     ],
     "traits": {},
     "type": "phaser"
   },
   {
+    "basedOn": "Univox Uni-Vibe",
     "category": "stomp",
     "description": "A lopsided, throbbing swirl from four uneven stages.",
     "group": "Modulation",
@@ -1842,16 +1880,6 @@
         "unit": ""
       },
       {
-        "default": 2.5,
-        "id": "feedback",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Colour",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "choices": [
           "Phase",
           "Vibrato"
@@ -1864,12 +1892,23 @@
         "name": "Mode",
         "skew": 0.0,
         "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
       }
     ],
     "traits": {},
     "type": "vibe"
   },
   {
+    "basedOn": "MXR Phase 45",
     "category": "stomp",
     "description": "One gentle notch: a slow, subtle shimmer that leaves your tone alone.",
     "group": "Modulation",
@@ -1896,16 +1935,6 @@
         "unit": ""
       },
       {
-        "default": 2.5,
-        "id": "feedback",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Colour",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "choices": [
           "Phase",
           "Vibrato"
@@ -1924,6 +1953,7 @@
     "type": "phaser.two"
   },
   {
+    "basedOn": "Electro-Harmonix Small Stone",
     "category": "stomp",
     "description": "Liquid and vocal: a deep sweep that turns sharp and wet with Colour.",
     "group": "Modulation",
@@ -1950,16 +1980,6 @@
         "unit": ""
       },
       {
-        "default": 2.5,
-        "id": "feedback",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Colour",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "choices": [
           "Phase",
           "Vibrato"
@@ -1972,12 +1992,23 @@
         "name": "Mode",
         "skew": 0.0,
         "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
       }
     ],
     "traits": {},
     "type": "phaser.pebble"
   },
   {
+    "basedOn": "MXR Phase 100",
     "category": "stomp",
     "description": "Five notches at once: a thick, complex swirl for slow chords.",
     "group": "Modulation",
@@ -2004,16 +2035,6 @@
         "unit": ""
       },
       {
-        "default": 2.5,
-        "id": "feedback",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Colour",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "choices": [
           "Phase",
           "Vibrato"
@@ -2026,12 +2047,23 @@
         "name": "Mode",
         "skew": 0.0,
         "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
       }
     ],
     "traits": {},
     "type": "phaser.ten"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Smooth, lopsided or choppy tremolo, free or in time.",
     "group": "Modulation",
@@ -2105,6 +2137,7 @@
     "type": "tremolo"
   },
   {
+    "basedOn": "Boss OC-2",
     "category": "stomp",
     "description": "One and two octaves below, and a rough one above.",
     "group": "Pitch",
@@ -2155,6 +2188,7 @@
     "type": "octaver"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Two harmony voices that stay in your key.",
     "group": "Pitch",
@@ -2282,6 +2316,7 @@
     "type": "harmony"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Bends the pitch under your foot, up or down two octaves.",
     "group": "Pitch",
@@ -2334,6 +2369,7 @@
     "type": "bend"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Echo with tempo sync, tone and ping-pong.",
     "group": "Delay",
@@ -2425,6 +2461,7 @@
     "type": "delay"
   },
   {
+    "basedOn": "Boss DM-2",
     "category": "stomp",
     "description": "Dark, warm repeats that sink behind your playing.",
     "group": "Delay",
@@ -2493,19 +2530,20 @@
     "type": "echo.analog"
   },
   {
+    "basedOn": "Electro-Harmonix Deluxe Memory Man",
     "category": "stomp",
     "description": "Clearer analog repeats that drift in and out of tune, like a chorus behind you.",
     "group": "Delay",
     "name": "Drift Echo",
     "params": [
       {
-        "default": 440.0,
+        "default": 380.0,
         "id": "time",
         "kind": "continuous",
-        "max": 1000.0,
+        "max": 550.0,
         "min": 30.0,
         "name": "Time",
-        "skew": 350.0,
+        "skew": 192.5,
         "unit": "ms"
       },
       {
@@ -2561,6 +2599,7 @@
     "type": "echo.drift"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Worn tape: repeats that soften, flutter and thicken as they go.",
     "group": "Delay",
@@ -2629,6 +2668,7 @@
     "type": "echo.reel"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Murky, swimming repeats that smear into each other.",
     "group": "Delay",
@@ -2697,6 +2737,7 @@
     "type": "echo.oil"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Stereo room-to-hall reverb.",
     "group": "Reverb",
@@ -2757,6 +2798,7 @@
     "type": "reverb"
   },
   {
+    "basedOn": "Fender 6G15 reverb unit",
     "category": "stomp",
     "description": "The splash and boing of an amp's spring tank.",
     "group": "Reverb",
@@ -2807,6 +2849,7 @@
     "type": "spring"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Volume pedal with audio or linear taper.",
     "group": "Volume",
@@ -2851,6 +2894,7 @@
     "type": "volume"
   },
   {
+    "basedOn": "",
     "category": "stomp",
     "description": "Fades each note in, like a bow instead of a pick.",
     "group": "Volume",
@@ -2891,6 +2935,7 @@
     "type": "swell"
   },
   {
+    "basedOn": "",
     "category": "amp",
     "description": "Sparkling, open clean with lots of headroom.",
     "group": "Clean",
@@ -2985,6 +3030,7 @@
     "type": "amp.clearwater"
   },
   {
+    "basedOn": "Fender Twin Reverb",
     "category": "amp",
     "description": "Big, loud and glassy: a tall-headroom combo that stays clean on stage.",
     "group": "Clean",
@@ -3079,6 +3125,7 @@
     "type": "amp.silverbell"
   },
   {
+    "basedOn": "Roland JC-120",
     "category": "amp",
     "description": "Solid-state clean: fast, flat and very hard to push into breakup.",
     "group": "Clean",
@@ -3173,6 +3220,7 @@
     "type": "amp.glasswing"
   },
   {
+    "basedOn": "Fender Princeton 5F2-A",
     "category": "amp",
     "description": "Small, warm combo with soft edges that blooms when you dig in.",
     "group": "Clean",
@@ -3267,6 +3315,7 @@
     "type": "amp.hearthlight"
   },
   {
+    "basedOn": "Fender Deluxe Reverb",
     "category": "amp",
     "description": "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.",
     "group": "Clean",
@@ -3361,6 +3410,7 @@
     "type": "amp.porchlight"
   },
   {
+    "basedOn": "Hiwatt DR103",
     "category": "amp",
     "description": "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.",
     "group": "Clean",
@@ -3455,6 +3505,7 @@
     "type": "amp.highmoor"
   },
   {
+    "basedOn": "Marshall JTM45",
     "category": "amp",
     "description": "Mid-rich crunch that cleans up with your guitar's volume.",
     "group": "Crunch",
@@ -3549,6 +3600,7 @@
     "type": "amp.amberline"
   },
   {
+    "basedOn": "Vox AC30 Top Boost",
     "category": "amp",
     "description": "Chiming, ringing upper mids that compress sweetly when driven.",
     "group": "Crunch",
@@ -3643,6 +3695,7 @@
     "type": "amp.chimewood"
   },
   {
+    "basedOn": "Fender Bassman 5F6-A",
     "category": "amp",
     "description": "Raw, early breakup with a loose, woolly low end.",
     "group": "Crunch",
@@ -3737,6 +3790,7 @@
     "type": "amp.bramble"
   },
   {
+    "basedOn": "Marshall 1959 Super Lead",
     "category": "amp",
     "description": "Loud, open rock stack: thick lows, a sharp pick attack and a bark in the mids.",
     "group": "Crunch",
@@ -3831,6 +3885,7 @@
     "type": "amp.foxglove"
   },
   {
+    "basedOn": "Orange OR120",
     "category": "amp",
     "description": "Thick, fuzzy midrange for slow, heavy riffs.",
     "group": "Crunch",
@@ -3925,6 +3980,7 @@
     "type": "amp.rustwater"
   },
   {
+    "basedOn": "Fender Champ 5F1",
     "category": "amp",
     "description": "A tiny practice amp turned right up: boxy, rude and full of character.",
     "group": "Crunch",
@@ -4009,6 +4065,7 @@
     "type": "amp.littleember"
   },
   {
+    "basedOn": "Fender Deluxe 5E3",
     "category": "amp",
     "description": "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.",
     "group": "Crunch",
@@ -4093,6 +4150,7 @@
     "type": "amp.haystack"
   },
   {
+    "basedOn": "Marshall 18 Watt (1974)",
     "category": "amp",
     "description": "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.",
     "group": "Crunch",
@@ -4172,11 +4230,12 @@
     "traits": {
       "defaultCab": "cab.heavy212",
       "model": "Larkspur",
-      "stages": 2
+      "stages": 1
     },
     "type": "amp.larkspur"
   },
   {
+    "basedOn": "Trainwreck Express",
     "category": "amp",
     "description": "All in your hands: clean when you play softly, on fire when you dig in.",
     "group": "Crunch",
@@ -4271,6 +4330,7 @@
     "type": "amp.quickthorn"
   },
   {
+    "basedOn": "Supro combos of the 1950s and 60s",
     "category": "amp",
     "description": "A pawn-shop combo: raw, barking mids and a ragged edge for slide and garage rock.",
     "group": "Crunch",
@@ -4355,6 +4415,7 @@
     "type": "amp.dustbowl"
   },
   {
+    "basedOn": "Sunn Model T",
     "category": "amp",
     "description": "Slow, crushing doom: enormous lows and a thick, fuzzy roar.",
     "group": "Crunch",
@@ -4449,6 +4510,7 @@
     "type": "amp.tarpit"
   },
   {
+    "basedOn": "Marshall Silver Jubilee 2555",
     "category": "amp",
     "description": "Singing high-gain lead with plenty of sustain.",
     "group": "Lead",
@@ -4533,6 +4595,7 @@
     "type": "amp.redline"
   },
   {
+    "basedOn": "",
     "category": "amp",
     "description": "Tight, aggressive modern high gain for heavy riffs.",
     "group": "Lead",
@@ -4617,6 +4680,7 @@
     "type": "amp.ironclad"
   },
   {
+    "basedOn": "Marshall JCM800 2203",
     "category": "amp",
     "description": "A hot-rodded rock head: tighter and angrier, with a cutting upper-mid edge.",
     "group": "Lead",
@@ -4711,6 +4775,7 @@
     "type": "amp.nightjar"
   },
   {
+    "basedOn": "Mesa/Boogie Mark IIC+",
     "category": "amp",
     "description": "Liquid, vocal lead with long sustain and smooth highs.",
     "group": "Lead",
@@ -4790,11 +4855,12 @@
     "traits": {
       "defaultCab": "cab.closed112",
       "model": "Stormglass",
-      "stages": 3
+      "stages": 4
     },
     "type": "amp.stormglass"
   },
   {
+    "basedOn": "Mesa/Boogie Dual Rectifier",
     "category": "amp",
     "description": "Huge, scooped rectified wall: deep lows and saturated, grinding gain.",
     "group": "Lead",
@@ -4879,6 +4945,7 @@
     "type": "amp.blackthorn"
   },
   {
+    "basedOn": "ENGL Powerball",
     "category": "amp",
     "description": "Precise, dry high gain that keeps every note of a fast riff apart.",
     "group": "Lead",
@@ -4963,6 +5030,7 @@
     "type": "amp.sawtooth"
   },
   {
+    "basedOn": "",
     "category": "amp",
     "description": "Focused lead with a strong midrange push, from a sweet crunch to singing gain.",
     "group": "Lead",
@@ -5057,6 +5125,7 @@
     "type": "amp.evensong"
   },
   {
+    "basedOn": "Soldano SLO-100",
     "category": "amp",
     "description": "A smooth, soaring solo head: thick notes, a crisp edge and sustain for days.",
     "group": "Lead",
@@ -5151,6 +5220,7 @@
     "type": "amp.skylark"
   },
   {
+    "basedOn": "Peavey 5150",
     "category": "amp",
     "description": "Brown, saturated and percussive: a wall of gain with a snarling midrange.",
     "group": "Lead",
@@ -5230,11 +5300,12 @@
     "traits": {
       "defaultCab": "cab.bright412",
       "model": "Thornback",
-      "stages": 3
+      "stages": 4
     },
     "type": "amp.thornback"
   },
   {
+    "basedOn": "Dumble Overdrive Special",
     "category": "amp",
     "description": "Round, singing overdrive from a rare kind of boutique combo: warm, and never harsh.",
     "group": "Lead",
@@ -5329,6 +5400,7 @@
     "type": "amp.goldfinch"
   },
   {
+    "basedOn": "Randall RG100ES",
     "category": "amp",
     "description": "Transistor metal: a cold, dry buzz with a razor-sharp chug.",
     "group": "Lead",
@@ -5413,6 +5485,7 @@
     "type": "amp.cinderblock"
   },
   {
+    "basedOn": "",
     "category": "amp",
     "description": "Round, punchy bass amp that growls when pushed.",
     "group": "Bass",
@@ -5507,6 +5580,7 @@
     "type": "amp.deepwell"
   },
   {
+    "basedOn": "Ampeg B-15N",
     "category": "amp",
     "description": "Vintage flip-top warmth: round, soft and woody.",
     "group": "Bass",
@@ -5601,6 +5675,7 @@
     "type": "amp.undertow"
   },
   {
+    "basedOn": "Ampeg SVT",
     "category": "amp",
     "description": "Big tube rock bass: huge lows and a growl that fills the room.",
     "group": "Bass",
@@ -5695,6 +5770,7 @@
     "type": "amp.groundswell"
   },
   {
+    "basedOn": "SWR SM-400",
     "category": "amp",
     "description": "Modern, fast and clean bass with an extended, even range.",
     "group": "Bass",
@@ -5789,6 +5865,7 @@
     "type": "amp.longwave"
   },
   {
+    "basedOn": "Acoustic 360",
     "category": "amp",
     "description": "A seventies transistor giant: deep and hollow, with a rude fuzz as Gain comes up.",
     "group": "Bass",
@@ -5873,6 +5950,7 @@
     "type": "amp.foghorn"
   },
   {
+    "basedOn": "Gallien-Krueger 800RB",
     "category": "amp",
     "description": "Fast, punchy transistor bass: growling mids and a hard, clean edge.",
     "group": "Bass",
@@ -5967,6 +6045,7 @@
     "type": "amp.switchback"
   },
   {
+    "basedOn": "",
     "category": "capture",
     "description": "Plays any Neural Amp Modeler (.nam) capture of an amp or pedal.",
     "group": "Captures",
@@ -6271,6 +6350,7 @@
     "type": "nam"
   },
   {
+    "basedOn": "Fender Deluxe Reverb cabinet with a Jensen C12N",
     "category": "cab",
     "description": "Open-back combo cab: airy and loose, with a wide sound.",
     "group": "1x12",
@@ -6733,6 +6813,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -6770,82 +6908,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -6856,6 +7014,7 @@
     "type": "cab.open112"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Small sealed cab: tight, direct and thick in the mids.",
     "group": "1x12",
@@ -7318,6 +7477,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -7355,82 +7572,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -7441,6 +7678,7 @@
     "type": "cab.closed112"
   },
   {
+    "basedOn": "Fender tweed 1x12 combo with a Jensen speaker",
     "category": "cab",
     "description": "A thin old pine box: warm, woody and rattling along with you.",
     "group": "1x12",
@@ -7903,6 +8141,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -7940,82 +8236,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -8026,6 +8342,7 @@
     "type": "cab.tweed112"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "A six-inch speaker in a lunchbox: all midrange, for lo-fi parts.",
     "group": "Small Combos",
@@ -8488,6 +8805,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -8525,82 +8900,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -8611,6 +9006,7 @@
     "type": "cab.mini106"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Eight-inch practice amp cab: boxy, honky and close.",
     "group": "Small Combos",
@@ -9073,6 +9469,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -9110,82 +9564,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -9196,6 +9670,7 @@
     "type": "cab.practice108"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "One quick ten-inch speaker: snappy, with less low end.",
     "group": "Small Combos",
@@ -9658,6 +10133,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -9695,82 +10228,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -9781,6 +10334,7 @@
     "type": "cab.combo110"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Closed 2x12: balanced and focused, a studio favourite.",
     "group": "2x12",
@@ -10281,6 +10835,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -10318,82 +10930,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -10404,6 +11036,7 @@
     "type": "cab.studio212"
   },
   {
+    "basedOn": "Fender Twin Reverb cabinet with Jensen C12Ns",
     "category": "cab",
     "description": "Big open-back combo: wide, clear and bright for cleans.",
     "group": "2x12",
@@ -10904,6 +11537,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -10941,82 +11632,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -11027,6 +11738,7 @@
     "type": "cab.open212"
   },
   {
+    "basedOn": "Vox AC30 cabinet with Celestion Alnico Blues",
     "category": "cab",
     "description": "Open 2x12 with ringing upper mids and a sweet, airy top.",
     "group": "2x12",
@@ -11527,6 +12239,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -11564,82 +12334,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -11650,6 +12440,7 @@
     "type": "cab.chime212"
   },
   {
+    "basedOn": "a sealed 2x12 with Celestion Vintage 30s",
     "category": "cab",
     "description": "Sealed 2x12 with aggressive speakers: thick, forward and nearly as big as a 4x12.",
     "group": "2x12",
@@ -12150,6 +12941,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -12187,82 +13036,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -12273,6 +13142,7 @@
     "type": "cab.heavy212"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Two open tens: punchy and bright, quick under the fingers.",
     "group": "10-inch",
@@ -12773,6 +13643,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -12810,82 +13738,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -12896,6 +13844,7 @@
     "type": "cab.open210"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Three open tens: a full, textured sound with a silky top.",
     "group": "10-inch",
@@ -13434,6 +14383,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -13471,82 +14478,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -13557,6 +14584,7 @@
     "type": "cab.open310"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Four open tens: big, warm lows and a fast, clear attack.",
     "group": "10-inch",
@@ -14133,6 +15161,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -14170,82 +15256,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -14256,6 +15362,7 @@
     "type": "cab.open410"
   },
   {
+    "basedOn": "Marshall 1960 with Celestion Greenbacks",
     "category": "cab",
     "description": "Classic closed 4x12 with a warm, mid-forward voice.",
     "group": "4x12",
@@ -14832,6 +15939,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -14869,82 +16034,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -14955,6 +16140,7 @@
     "type": "cab.vintage412"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Tight low end and a scooped, cutting top for high gain.",
     "group": "4x12",
@@ -15531,6 +16717,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -15568,82 +16812,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -15654,6 +16918,7 @@
     "type": "cab.modern412"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "High-power speakers that never flinch: wide, clear and hard-hitting.",
     "group": "4x12",
@@ -16230,6 +17495,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -16267,82 +17590,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -16353,6 +17696,7 @@
     "type": "cab.stage412"
   },
   {
+    "basedOn": "Marshall 1960A with Celestion G12T-75s",
     "category": "cab",
     "description": "Hollow mids, big lows and a sizzling top: the eighties metal cab.",
     "group": "4x12",
@@ -16929,6 +18273,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -16966,82 +18368,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -17052,6 +18474,7 @@
     "type": "cab.bright412"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Angled front: more spread and a rougher, throatier midrange.",
     "group": "4x12",
@@ -17628,6 +19051,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -17665,82 +19146,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -17751,6 +19252,7 @@
     "type": "cab.slant412"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "An extra-deep 4x12: huge lows and a smooth, dark top.",
     "group": "4x12",
@@ -18327,6 +19829,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -18364,82 +19924,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -18450,6 +20030,7 @@
     "type": "cab.oversize412"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "One big open fifteen: round, woody and slow to break up.",
     "group": "15-inch",
@@ -18912,6 +20493,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": true,
       "rooms": [
         {
@@ -18949,82 +20588,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -19035,6 +20694,7 @@
     "type": "cab.open115"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Punchy bass cab with clear mids.",
     "group": "Bass",
@@ -19611,6 +21271,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -19648,82 +21366,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -19734,6 +21472,7 @@
     "type": "cab.bass410"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Two quick tens: tight, punchy and easy to hear.",
     "group": "Bass",
@@ -20234,6 +21973,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -20271,82 +22068,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -20357,6 +22174,7 @@
     "type": "cab.bass210"
   },
   {
+    "basedOn": "Ampeg SVT-810",
     "category": "cab",
     "description": "The big stage stack: eight sealed tens, thick and hard-hitting.",
     "group": "Bass",
@@ -21085,6 +22903,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -21122,82 +22998,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -21208,6 +23104,7 @@
     "type": "cab.bass810"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Modern 2x12: full and even, with room for slap.",
     "group": "Bass",
@@ -21708,6 +23605,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -21745,82 +23700,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -21831,6 +23806,7 @@
     "type": "cab.bass212"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Deep, round single 15-inch bass cab.",
     "group": "Bass",
@@ -22293,6 +24269,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -22330,82 +24364,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -22416,6 +24470,7 @@
     "type": "cab.bass115"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Two fifteens: a wide, soft low end that moves a lot of air.",
     "group": "Bass",
@@ -22916,6 +24971,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -22953,82 +25066,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -23039,6 +25172,7 @@
     "type": "cab.bass215"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "One eighteen: sub-heavy weight under everything else.",
     "group": "Bass",
@@ -23501,6 +25635,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -23538,82 +25730,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -23624,6 +25836,7 @@
     "type": "cab.bass118"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "An eighteen firing through a folded horn: a deep, hollow honk that carries.",
     "group": "Bass",
@@ -24086,6 +26299,64 @@
       "irLength": 0,
       "irName": "",
       "irSampleRate": 48000.0,
+      "mics": [
+        {
+          "basedOn": "Shure SM57",
+          "name": "Dynamic"
+        },
+        {
+          "basedOn": "Neumann U87",
+          "name": "Condenser"
+        },
+        {
+          "basedOn": "Royer R-121",
+          "name": "Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser MD 421",
+          "name": "Broad Dynamic"
+        },
+        {
+          "basedOn": "",
+          "name": "Small Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Vintage Ribbon"
+        },
+        {
+          "basedOn": "Sennheiser e 609",
+          "name": "Side Dynamic"
+        },
+        {
+          "basedOn": "AKG D112",
+          "name": "Kick Dynamic"
+        },
+        {
+          "basedOn": "Electro-Voice RE20",
+          "name": "Broadcast Dynamic"
+        },
+        {
+          "basedOn": "Neumann U67",
+          "name": "Warm Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Tube Condenser"
+        },
+        {
+          "basedOn": "",
+          "name": "Active Ribbon"
+        },
+        {
+          "basedOn": "Shure 520DX Green Bullet",
+          "name": "Bullet"
+        },
+        {
+          "basedOn": "",
+          "name": "Measurement"
+        }
+      ],
       "openBack": false,
       "rooms": [
         {
@@ -24123,82 +26394,102 @@
       ],
       "speakers": [
         {
+          "basedOn": "",
           "description": "The speakers the cabinet was designed around.",
           "name": "Cab Default"
         },
         {
+          "basedOn": "Celestion G12M Greenback",
           "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
           "name": "Warm 25"
         },
         {
-          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "basedOn": "Celestion Vintage 30",
+          "description": "A 60 W ceramic: strong, even mids and a firm push up top, so it cuts through.",
           "name": "Heavy 30"
         },
         {
+          "basedOn": "Celestion Alnico Blue",
           "description": "A low-power alnico: chimey and bright, and it breaks up early.",
           "name": "Alnico 15"
         },
         {
+          "basedOn": "Jensen C12N",
           "description": "Scooped mids and a sparkling top, for clean tones.",
           "name": "American 12"
         },
         {
-          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "basedOn": "Celestion G12-65",
+          "description": "A high-power ceramic: tight lows, hollow mids and a smooth top.",
           "name": "Smooth 65"
         },
         {
+          "basedOn": "",
           "description": "A neodymium bass driver: deep, even and clear.",
           "name": "Bass Neo"
         },
         {
+          "basedOn": "",
           "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
           "name": "Vintage 20"
         },
         {
+          "basedOn": "Celestion Alnico Gold",
           "description": "A stronger alnico: sweet and compressed, with a rounder top.",
           "name": "Alnico 50"
         },
         {
+          "basedOn": "Celestion G12T-75",
           "description": "Scooped mids and a sizzling edge, for modern rock.",
           "name": "Ceramic 75"
         },
         {
-          "description": "Flat and balanced, with nothing pushed forward.",
+          "basedOn": "Celestion Classic Lead 80",
+          "description": "Clear and punchy, with a firm low end and a quick attack.",
           "name": "Classic 80"
         },
         {
+          "basedOn": "",
           "description": "Thick, low-voiced mids and a soft attack.",
           "name": "Thick 65"
         },
         {
-          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "basedOn": "Electro-Voice EVM12L",
+          "description": "A heavy driver: level mids, one hard peak up top and a solid, controlled low end.",
           "name": "Dark 100"
         },
         {
+          "basedOn": "",
           "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
           "name": "Bright 120"
         },
         {
+          "basedOn": "",
           "description": "A light neodymium driver: open, quick and even.",
           "name": "Blend 40"
         },
         {
+          "basedOn": "",
           "description": "A rough upper midrange that makes distortion bite.",
           "name": "Growl 60"
         },
         {
+          "basedOn": "",
           "description": "A little speaker with a thin cone: nasal and lo-fi.",
           "name": "Paper 8"
         },
         {
+          "basedOn": "",
           "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
           "name": "Field Coil 12"
         },
         {
+          "basedOn": "",
           "description": "A classic bass driver: thick low mids and a growl on top.",
           "name": "Bass Ceramic"
         },
         {
+          "basedOn": "",
           "description": "A wide, nearly flat driver for synths and acoustic guitars.",
           "name": "Full Range"
         }
@@ -24209,6 +26500,7 @@
     "type": "cab.horn118"
   },
   {
+    "basedOn": "",
     "category": "cab",
     "description": "Loads your own cabinet impulse responses (.wav).",
     "group": "Custom IR",
@@ -24307,6 +26599,7 @@
     "type": "ircab"
   },
   {
+    "basedOn": "UREI 1176",
     "category": "rack",
     "description": "Fast, punchy compressor with fixed threshold and an all-ratios mode.",
     "group": "Dynamics",
@@ -24384,6 +26677,7 @@
     "type": "rack.fet"
   },
   {
+    "basedOn": "Teletronix LA-2A",
     "category": "rack",
     "description": "Smooth optical leveling with a program-dependent release.",
     "group": "Dynamics",
@@ -24438,6 +26732,7 @@
     "type": "rack.opto"
   },
   {
+    "basedOn": "Fairchild 670",
     "category": "rack",
     "description": "Tube bus compressor whose ratio rises as it works.",
     "group": "Dynamics",
@@ -24471,9 +26766,9 @@
       {
         "choices": [
           "0.3 s",
-          "0.6 s",
-          "1.2 s",
-          "2.4 s"
+          "0.8 s",
+          "2 s",
+          "5 s"
         ],
         "default": 1.0,
         "id": "release",
@@ -24519,6 +26814,7 @@
     "type": "rack.varimu"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Look-ahead brickwall limiter for the master bus.",
     "group": "Dynamics",
@@ -24559,6 +26855,7 @@
     "type": "rack.limiter"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Four bands plus low and high cut filters.",
     "group": "EQ",
@@ -24699,6 +26996,7 @@
     "type": "rack.parametric"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Ten-band octave graphic EQ.",
     "group": "EQ",
@@ -24819,6 +27117,7 @@
     "type": "rack.graphic10"
   },
   {
+    "basedOn": "Pultec EQP-1A",
     "category": "rack",
     "description": "Passive tube program EQ: boost and cut the same lows at once.",
     "group": "EQ",
@@ -24949,6 +27248,7 @@
     "type": "rack.programeq"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Resonant multimode filter swept by an LFO or your playing.",
     "group": "Filter",
@@ -25040,6 +27340,7 @@
     "type": "rack.filter"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Four to twelve stage stereo phaser with feedback.",
     "group": "Modulation",
@@ -25126,6 +27427,7 @@
     "type": "rack.phaser"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Stereo through-zero style flanger with positive or negative feedback.",
     "group": "Modulation",
@@ -25196,6 +27498,7 @@
     "type": "rack.flanger"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Multi-voice stereo chorus ensemble.",
     "group": "Modulation",
@@ -25272,6 +27575,7 @@
     "type": "rack.ensemble"
   },
   {
+    "basedOn": "Leslie 122",
     "category": "rack",
     "description": "Spinning horn and drum with slow, fast and brake.",
     "group": "Modulation",
@@ -25347,6 +27651,7 @@
     "type": "rack.rotary"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Auto-pan or tremolo, free or synced to tempo.",
     "group": "Modulation",
@@ -25435,6 +27740,7 @@
     "type": "rack.autopan"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Ring modulation with a swept carrier.",
     "group": "Modulation",
@@ -25499,6 +27805,7 @@
     "type": "rack.ringmod"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Independent left and right delays with cross-feedback.",
     "group": "Delay",
@@ -25589,6 +27896,7 @@
     "type": "rack.stereodelay"
   },
   {
+    "basedOn": "Roland RE-201 Space Echo",
     "category": "rack",
     "description": "Three-head tape echo with wow, flutter and saturation.",
     "group": "Delay",
@@ -25678,6 +27986,7 @@
     "type": "rack.tapeecho"
   },
   {
+    "basedOn": "EMT 140",
     "category": "rack",
     "description": "Dense, bright studio plate.",
     "group": "Reverb",
@@ -25748,6 +28057,7 @@
     "type": "rack.plate"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Large concert hall with bass multiplier and width.",
     "group": "Reverb",
@@ -25828,6 +28138,7 @@
     "type": "rack.hall"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Small to medium room with early reflections.",
     "group": "Reverb",
@@ -25898,6 +28209,7 @@
     "type": "rack.room"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Long reverb whose tail climbs in pitch.",
     "group": "Reverb",
@@ -25975,6 +28287,7 @@
     "type": "rack.shimmer"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "A swell of reflections that stops dead.",
     "group": "Reverb",
@@ -26025,6 +28338,7 @@
     "type": "rack.reverse"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Shift up or down two octaves, with feedback.",
     "group": "Pitch",
@@ -26075,6 +28389,7 @@
     "type": "rack.pitch"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Tape saturation, head bump and roll-off by tape speed.",
     "group": "Colour",
@@ -26140,6 +28455,7 @@
     "type": "rack.tape"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Width, mono lows and Haas widening.",
     "group": "Colour",
@@ -26190,6 +28506,7 @@
     "type": "rack.enhancer"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Lowers the sample rate and the word length for a gritty, digital sound.",
     "group": "Colour",
@@ -26240,6 +28557,7 @@
     "type": "rack.crusher"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Louder or softer pick attack, longer or shorter tails, at any playing level.",
     "group": "Dynamics",
@@ -26280,6 +28598,7 @@
     "type": "rack.transient"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Chops the sound in time with the tempo.",
     "group": "Modulation",
@@ -26349,6 +28668,7 @@
     "type": "rack.gater"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Adds hiss and mains hum at a level you set.",
     "group": "Colour",
@@ -26428,6 +28748,7 @@
     "type": "rack.noise"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Six tuned resonators that ring at the notes of a chord.",
     "group": "Filter",
@@ -26537,6 +28858,7 @@
     "type": "rack.resonator"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen.",
     "group": "Delay",
@@ -26627,6 +28949,7 @@
     "type": "rack.graindelay"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Hold the last moment and play it over, backwards or forwards, at any speed and pitch.",
     "group": "Pitch",
@@ -26697,6 +29020,7 @@
     "type": "rack.scrub"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Plays each bar's eight steps in another order, in time with the tempo.",
     "group": "Modulation",
@@ -26763,6 +29087,7 @@
     "type": "rack.slicer"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Catches the next beat when switched on and repeats it until switched off.",
     "group": "Modulation",
@@ -26832,6 +29157,7 @@
     "type": "rack.stutter"
   },
   {
+    "basedOn": "Neve 1073",
     "category": "rack",
     "description": "A mixing desk's channel: stepped, broad curves and a warm drive.",
     "group": "EQ",
@@ -26874,8 +29200,8 @@
         "default": 0.0,
         "id": "lowGain",
         "kind": "continuous",
-        "max": 15.0,
-        "min": -15.0,
+        "max": 16.0,
+        "min": -16.0,
         "name": "Low Gain",
         "skew": 0.0,
         "unit": "dB"
@@ -26901,8 +29227,8 @@
         "default": 0.0,
         "id": "lowMidGain",
         "kind": "continuous",
-        "max": 15.0,
-        "min": -15.0,
+        "max": 18.0,
+        "min": -18.0,
         "name": "Low Mid Gain",
         "skew": 0.0,
         "unit": "dB"
@@ -26928,8 +29254,8 @@
         "default": 0.0,
         "id": "highMidGain",
         "kind": "continuous",
-        "max": 15.0,
-        "min": -15.0,
+        "max": 18.0,
+        "min": -18.0,
         "name": "High Mid Gain",
         "skew": 0.0,
         "unit": "dB"
@@ -26938,8 +29264,8 @@
         "default": 0.0,
         "id": "highGain",
         "kind": "continuous",
-        "max": 15.0,
-        "min": -15.0,
+        "max": 16.0,
+        "min": -16.0,
         "name": "High Gain",
         "skew": 0.0,
         "unit": "dB"
@@ -26969,6 +29295,7 @@
     "type": "rack.console"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "A filter that jumps through eight cutoffs in time.",
     "group": "Filter",
@@ -27122,6 +29449,7 @@
     "type": "rack.stepfilter"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Makes the sound talk, from one vowel to another.",
     "group": "Filter",
@@ -27221,6 +29549,7 @@
     "type": "rack.formant"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Amplitude or frequency modulation at audio rates: bells, growls and robots.",
     "group": "Modulation",
@@ -27285,6 +29614,7 @@
     "type": "rack.modulator"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "Tube, transistor, transformer or folded harmonics.",
     "group": "Colour",
@@ -27351,6 +29681,7 @@
     "type": "rack.saturator"
   },
   {
+    "basedOn": "",
     "category": "rack",
     "description": "A worn tape deck: narrow, wavering, with hiss and dropouts.",
     "group": "Colour",

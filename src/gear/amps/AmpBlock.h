@@ -12,42 +12,65 @@
 
 namespace openrig::gear {
 
-// The circuit traits of one of OpenRig's own amps. All values are
-// OpenRig's: the tone stack uses common textbook component values.
+// Tone controls that aren't the classic passive stack: a shelf at each end
+// and a peak between, each up or down by so many dB from noon.
+struct ToneEq
+{
+    float lowHz, lowDb, midHz, midDb, highHz, highDb;
+    float midCentreDb = 0.0f; // where Middle sits at noon
+};
+
+// One gain stage of a preamp.
+struct PreampStage
+{
+    float gainDb = 0.0f;
+    float bias = 0.0f;       // operating point: sets asymmetry; well below 0 is a "cold" stage
+    float couplingHz = 0.0f; // high-pass after it
+    float darkHz = 20000.0f; // low-pass after it
+    // Lows it amplifies less, below this: a small cathode capacitor, or a
+    // bright capacitor across the resistor that feeds it.
+    float shelfHz = 1000.0f, shelfDb = 0.0f;
+    bool hard = false; // transistors or diodes: clips hard and evenly
+};
+
+// The circuit traits of one of OpenRig's amps.
 struct AmpModel
 {
+    static constexpr std::size_t maxStages = 4;
+
     const char* type;
     const char* name;
     const char* group;
     const char* description;
     const char* defaultCab;
 
-    dsp::ToneStack::Components stack;
-    int stages;                       // preamp triode stages, 1..3
-    float gainMinDb, gainMaxDb;       // gain knob range before the first stage
-    std::array<float, 3> stageGainDb; // fixed gain of each stage
-    std::array<float, 3> stageBias;   // operating point: sets asymmetry
-    float inputHighPassHz;            // tightens the lows into the preamp
-    float couplingHz;                 // high-pass between stages
-    float millerHz;                   // low-pass after each stage
-    float brightDb;                   // bright switch boost (0 = the amp has no bright switch)
-    float powerGainDb;                // drive into the power stage at master 10
-    float sag;                        // supply sag, 0..1
+    float gainMinDb, gainMaxDb; // gain knob range before the first stage
+    float inputHighPassHz;      // tightens the lows into the preamp
+    float brightDb;             // bright switch boost (0 = the amp has no bright switch)
+    int stages;                 // preamp stages after the gain knob, 1..maxStages
+    std::array<PreampStage, maxStages> preamp;
+    int stackAfter;                     // how many of them the tone controls follow; 0 = they come before the gain knob
+    dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
+    const ToneEq* eq = nullptr;
+    float powerGainDb; // drive into the power stage at master 10
+    float sag;         // supply sag, 0..1
     float presenceHz, depthHz;
-    float outputDb;          // level trim so every amp sits at a similar level
-    bool solidState = false; // transistors: the stages clip hard and evenly
+    bool singleEnded = false; // one power tube: it clips unevenly
+    float outputDb;           // level trim so every amp sits at a similar level
 
     bool hasBright() const noexcept { return brightDb > 0.0f; }
 };
 
 const std::vector<AmpModel>& ampModels(); // all of them, in browser order
+const std::vector<AmpModel>& cleanAmps();
+const std::vector<AmpModel>& crunchAmps();
 const std::vector<AmpModel>& leadAmps();
 const std::vector<AmpModel>& bassAmps();
 
-// A parametric amp: input filter and bright switch, 1-3 asymmetric triode
-// stages (or hard, even transistor ones) with coupling and Miller filtering, the passive
-// tone stack, presence/depth, and a push-pull power stage with sag. The
-// non-linear part runs at 4x oversampling.
+// A parametric amp: input filter and bright switch, 1-4 preamp stages (tubes, or
+// hard, even transistors), the tone controls wherever the circuit has them,
+// presence/depth, and a power stage with sag. The non-linear part runs at 4x
+// oversampling.
 class AmpBlock final : public engine::Block
 {
 public:
@@ -78,14 +101,15 @@ private:
     {
         dsp::OnePole inputHighPass;
         dsp::Biquad bright;
-        std::array<dsp::OnePole, 3> coupling, miller;
+        std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;
         dsp::ToneStack stack;
+        std::array<dsp::Biquad, 3> eq;
         dsp::Biquad presence, depth;
         dsp::OnePole outputDc;
         dsp::EnvelopeFollower sagEnvelope;
     };
     std::array<Channel, 2> channels;
-    std::array<float, 3> stageOffset{};
+    std::array<float, AmpModel::maxStages> stageGain{}, shelfCut{}, stageOffset{};
     dsp::Ramp preGain, powerGain, outputGain;
     float stackRecovery = 1.0f;
     std::array<float, 8> lastKnobs{};

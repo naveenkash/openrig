@@ -132,6 +132,8 @@ double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double f)
         db += -10.0 * std::log10(1.0 + std::pow(1.6 * cab.resonanceHz / f, 2.0));
     db += cab.midDipDb * bump(f, cab.midDipHz, 0.6);
     db += presence * bump(f, cab.presenceHz, 0.55);
+    if (cab.valleyHz > 0.0)
+        db += cab.valleyDb * bump(f, cab.valleyHz, 0.35);
     for (const auto& r : breakupRipples(cab))
         db += r.db * bump(f, r.centre, r.octaves) * (f > cab.breakupHz * 0.7 ? 1.0 : 0.0);
     db += lowPassButterDb(f, top, 4) + lowPassButterDb(f, top * 2.2, 2);
@@ -160,6 +162,8 @@ CabDesign withSpeaker(const CabDesign& cab, int speaker)
     d.breakupHz = s.breakupHz * sizeScale;
     d.rippleDb = s.rippleDb;
     d.topHz = s.topHz * sizeScale;
+    d.valleyHz = s.valleyHz * sizeScale;
+    d.valleyDb = s.valleyDb;
     d.midDipDb = cab.midDipDb + s.midDipDb;
     d.seed = cab.seed * 31u + s.seed;
     return d;

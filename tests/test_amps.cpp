@@ -3,6 +3,7 @@
 #include "dsp/ToneStack.h"
 
 #include <catch2/catch_approx.hpp>
+#include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <set>
@@ -25,6 +26,7 @@ cd solveCircuit(const dsp::ToneStack::Components& c, double l, double m, double 
 double db(double x) { return 20.0 * std::log10(x); }
 
 const dsp::ToneStack::Components american{250e3, 1e6, 25e3, 56e3, 250e-12, 20e-9, 20e-9};
+const dsp::ToneStack::Components british{220e3, 1e6, 22e3, 33e3, 470e-12, 22e-9, 22e-9, true};
 
 } // namespace
 
@@ -32,16 +34,17 @@ const dsp::ToneStack::Components american{250e3, 1e6, 25e3, 56e3, 250e-12, 20e-9
 // frequencies other than the six it was fitted at, for any knob setting.
 TEST_CASE("Tone stack transfer function matches the circuit", "[amps]")
 {
-    for (const double l : {0.0, 0.1, 0.5, 1.0})
-        for (const double m : {0.0, 0.1, 0.5, 1.0})
-            for (const double t : {0.0, 0.5, 1.0})
-                for (const double f : {30.0, 75.0, 120.0, 400.0, 1000.0, 3000.0, 8000.0, 15000.0})
-                {
-                    const double closed = db(std::abs(dsp::ToneStack::analogResponse(american, l, m, t, f)));
-                    const double circuit = db(std::abs(solveCircuit(american, l, m, t, f)));
-                    INFO("l " << l << " m " << m << " t " << t << " f " << f);
-                    CHECK(closed == Catch::Approx(circuit).margin(0.05));
-                }
+    for (const auto& c : {american, british})
+        for (const double l : {0.0, 0.1, 0.5, 1.0})
+            for (const double m : {0.0, 0.1, 0.5, 1.0})
+                for (const double t : {0.0, 0.5, 1.0})
+                    for (const double f : {30.0, 75.0, 120.0, 400.0, 1000.0, 3000.0, 8000.0, 15000.0})
+                    {
+                        const double closed = db(std::abs(dsp::ToneStack::analogResponse(c, l, m, t, f)));
+                        const double circuit = db(std::abs(solveCircuit(c, l, m, t, f)));
+                        INFO("l " << l << " m " << m << " t " << t << " f " << f);
+                        CHECK(closed == Catch::Approx(circuit).margin(0.05));
+                    }
 }
 
 TEST_CASE("Digital tone stack follows the analog one", "[amps]")
@@ -306,7 +309,8 @@ TEST_CASE("Built-in cab IRs follow their design and the mic settings", "[amps][c
             CHECK(measured == Catch::Approx(expected).margin(2.0));
         }
 
-        // Towards the cone's edge is darker; a ribbon is darker than a condenser.
+        // Towards the cone's edge is darker; a ribbon's top falls
+        // where a condenser's rises, above 6 kHz.
         dsp::MicSetup edge = close;
         edge.position = 1.0;
         dsp::MicSetup centre = close;
@@ -319,7 +323,11 @@ TEST_CASE("Built-in cab IRs follow their design and the mic settings", "[amps][c
         dsp::MicSetup ribbon = close, condenser = close;
         ribbon.mic = dsp::Mic::Ribbon;
         condenser.mic = dsp::Mic::Condenser;
-        CHECK(highs(condenser) > highs(ribbon) + 3.0);
+        auto air = [&](const dsp::MicSetup& m) {
+            const auto x = dsp::synthesiseCab(cab.design, m, sr);
+            return bandEnergyDb(x, sr, 6000.0, 12000.0) - bandEnergyDb(x, sr, 200.0, 800.0);
+        };
+        CHECK(air(condenser) > air(ribbon) + 2.0);
     }
 }
 
@@ -382,18 +390,22 @@ TEST_CASE("Built-in cabs load in the processor and rebuild when the mic moves", 
 
 // Found by importing a preset with Bass at 0: the tone stack's fitted filter
 // was unstable there and the amp put out nothing at all.
-TEST_CASE("Every amp's tone stack is stable over the whole range of its knobs", "[amps][tonestack]")
+// The amps are shared out so these two long tests run side by side.
+constexpr std::size_t shares = 8;
+
+TEMPLATE_TEST_CASE_SIG("Every amp's tone stack is stable over the whole range of its knobs", "[amps][tonestack]",
+                       ((std::size_t Share), Share), 0, 1, 2, 3, 4, 5, 6, 7)
 {
     // The filter itself, over the whole range of the three pots and the
     // sample rates the amps run it at: an impulse dies away. Amps that share
     // a stack are the same filter, so each stack is measured once.
     const auto parts = [](const dsp::ToneStack::Components& c) {
-        return std::tuple(c.R1, c.R2, c.R3, c.R4, c.C1, c.C2, c.C3);
+        return std::tuple(c.R1, c.R2, c.R3, c.R4, c.C1, c.C2, c.C3, c.midAtWiper);
     };
-    std::set<std::tuple<double, double, double, double, double, double, double>> measured;
+    std::set<std::tuple<double, double, double, double, double, double, double, bool>> measured;
     for (const auto& model : gear::ampModels())
     {
-        if (!measured.insert(parts(model.stack)).second)
+        if (model.eq != nullptr || !measured.insert(parts(model.stack)).second || measured.size() % shares != Share)
             continue;
         for (const double rate : {44100.0, 88200.0, 96000.0, 192000.0, 384000.0, 768000.0})
             for (int li = 0; li <= 40; ++li)
@@ -413,17 +425,19 @@ TEST_CASE("Every amp's tone stack is stable over the whole range of its knobs", 
                                  << ti / 10.0 << ": the impulse response doesn't decay (" << tail << ")");
                     }
     }
-    CHECK(measured.size() >= 4);
+    CHECK(measured.size() >= shares);
 }
 
-TEST_CASE("Every amp plays with its tone knobs at their end stops", "[amps][tonestack]")
+TEMPLATE_TEST_CASE_SIG("Every amp plays with its tone knobs at their end stops", "[amps][tonestack]",
+                       ((std::size_t Share), Share), 0, 1, 2, 3, 4, 5, 6, 7)
 {
     // The amp as a player meets it: a note in, with each combination of the
     // three knobs fully down or fully up, comes out finite and audible.
-    for (const auto& model : gear::ampModels())
+    for (std::size_t a = Share; a < gear::ampModels().size(); a += shares)
         for (int combo = 0; combo < 8; ++combo)
             for (const double rate : {44100.0, 48000.0, 96000.0})
             {
+                const auto& model = gear::ampModels()[a];
                 gear::AmpBlock amp(model);
                 amp.params().set("bass", combo & 1 ? 10.0f : 0.0f);
                 amp.params().set("middle", combo & 2 ? 10.0f : 0.0f);

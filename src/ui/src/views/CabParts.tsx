@@ -2,6 +2,7 @@
 // mics and rooms beside the cabinets): speakers drag onto cones or fit the
 // whole cab with a click, mics onto either
 // stand, and a room onto the cab; each has a click that does the same.
+import { aboutGear, matchesSearch, type Described } from '../gear/about';
 import { cabPartArtClass, cabPartClass, cabPartWhereClass, selectorDescClass, selectorItemClass, selectorNameClass, selectorRowClass } from '../ui/classes';
 import type { NodeInfo } from '../bridge/types';
 import { RoomArt, SpeakerArt } from '../gear/CabArt';
@@ -10,11 +11,6 @@ import { MicThumb } from '../gear/MicArt';
 import { useRig } from '../state/rig';
 
 export type CabPart = 'speakers' | 'mics' | 'rooms';
-interface Info {
-  name: string;
-  description?: string;
-}
-
 // The cab the parts go to: the selected one, or the rig's first cab room.
 function useTargetCab(): NodeInfo | undefined {
   const rig = useRig();
@@ -41,7 +37,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
   const value = (id: string) => cab.params.find((p) => p.id === id)?.value ?? 0;
   const set = (id: string, v: number) => rig.setParam(cab.id, id, v);
   const cones = Number(cab.status.cones ?? 1);
-  const matches = (i: Info) => !query || `${i.name} ${i.description ?? ''}`.toLowerCase().includes(query.toLowerCase());
+  const matches = (i: Described) => matchesSearch(i, query);
   const head = (text: string) => (
     <div className="mx-12 mt-8 mb-6 text-[11px] leading-[1.4] text-muted [&_strong]:text-ink [&_strong]:font-semibold">
       {text} <strong>{cab.name}</strong>
@@ -49,7 +45,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
   );
 
   if (part === 'speakers') {
-    const speakers = (cab.status.speakers as Info[]) ?? [];
+    const speakers = (cab.status.speakers as Described[]) ?? [];
     const fitted = Array.from({ length: cones }, (_, i) => Math.round(value(`speaker${i + 1}`)));
     return (
       <>
@@ -61,7 +57,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                 type="button"
                 draggable
                 className={`${selectorItemClass} ${cabPartClass} ${fitted.includes(i) ? 'is-on' : ''}`}
-                title={s.description}
+                title={aboutGear(s)}
                 onDragStart={(e) => partDrag.start(e, 'speaker', i)}
                 onDragEnd={partDrag.end}
                 onClick={() => {
@@ -89,17 +85,18 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
   }
 
   if (part === 'mics') {
-    const models = cab.params.find((p) => p.id === 'mic1.model')?.choices ?? [];
+    const models = (cab.status.mics as Described[]) ?? [];
     return (
       <>
         {head('Drag onto a mic, or pick stand 1 or 2 of')}
-        {models.map((name, i) =>
-          matches({ name }) ? (
+        {models.map((mic, i) => {
+          const { name } = mic;
+          return matches(mic) ? (
             <div
               key={name}
               className={`${selectorRowClass} ${cabPartClass} is-mic cursor-grab active:cursor-grabbing`}
               draggable
-              title={`${name}: drag onto either mic, or pick its stand`}
+              title={`${aboutGear(mic)} Drag onto either mic, or pick its stand.`}
               onDragStart={(e) => partDrag.start(e, 'mic', i)}
               onDragEnd={partDrag.end}
             >
@@ -124,13 +121,13 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                 );
               })}
             </div>
-          ) : null,
-        )}
+          ) : null;
+        })}
       </>
     );
   }
 
-  const rooms = (cab.status.rooms as Info[]) ?? [];
+  const rooms = (cab.status.rooms as Described[]) ?? [];
   const current = Math.round(value('room.type'));
   const roomOn = roomIsOn(cab);
   return (

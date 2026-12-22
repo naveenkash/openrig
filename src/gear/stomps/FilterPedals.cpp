@@ -20,7 +20,7 @@ EnvelopeFilterPedal::EnvelopeFilterPedal()
 void EnvelopeFilterPedal::prepare(const PrepareSpec& spec)
 {
     sampleRate = spec.sampleRate;
-    envelope.prepare(sampleRate, 0.004, 0.18);
+    envelope.prepare(sampleRate, 0.0016, 0.22);
     mix.prepare(sampleRate, 0.02);
     reset();
 }
@@ -37,11 +37,11 @@ void EnvelopeFilterPedal::process(float* const* io, int numChannels, int numSamp
 {
     const float sensitivity = dsp::dbToGain(-6.0f + 4.0f * params().get(Sensitivity));
     const float peak = params().get(Peak);
-    const double q = 0.8 * std::exp2(static_cast<double>(peak) * 0.32);
-    const double lowHz = params().getInt(Range) == 0 ? 110.0 : 280.0;
+    const double q = 1.8 * std::exp2(static_cast<double>(peak) * 0.33);
+    const double lowHz = params().getInt(Range) == 0 ? 181.0 : 402.0;
     const bool down = params().getInt(Direction) == 1;
     const int shape = params().getInt(Shape);
-    const float trim = 1.0f / (1.0f + 0.12f * peak); // a sharper peak is louder
+    const float trim = 1.0f / (1.0f + 0.2f * peak); // a sharper peak is louder
     mix.setTarget(params().get(Mix) * 0.01f);
     const int chans = std::min(numChannels, 2);
     constexpr int chunk = 8;

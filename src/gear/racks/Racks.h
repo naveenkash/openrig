@@ -60,7 +60,7 @@ public:
 
 private:
     double sampleRate = 48000.0;
-    float reduction = 0.0f, envelope = 0.0f, held = 0.0f;
+    float reduction = 0.0f, envelope = 0.0f, deepest = 0.0f, held = 0.0f;
     dsp::Ramp gain, mix;
 };
 

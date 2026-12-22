@@ -75,7 +75,10 @@ PlateReverb::PlateReverb()
                        continuous("mix", "Mix", 0.0f, 100.0f, 25.0f, "%")})
 {}
 
-double PlateReverb::tailSeconds() const noexcept { return params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1; }
+double PlateReverb::tailSeconds() const noexcept
+{
+    return 2.0 * params().get(Decay) + params().get(PreDelay) * 0.001 + 0.1;
+}
 
 void PlateReverb::prepare(const PrepareSpec& spec)
 {
@@ -99,8 +102,11 @@ void PlateReverb::process(float* const* io, int numChannels, int numSamples) noe
         return;
     for (auto& f : lowCut)
         f.setLowPass(sampleRate, params().get(LowCut));
-    // A plate's lows decay a little faster than its mids.
-    reverb.set(1.0f, params().get(Decay), 0.8, dampingHz(params().get(Damping)), params().get(PreDelay),
+    // Damped, a plate's lows die a little before its mids; let ring, they
+    // last twice as long.
+    const double decay = params().get(Decay);
+    const double lows = std::clamp(0.9 + (decay - 2.0) * 0.44, 0.9, 2.0);
+    reverb.set(1.0f, static_cast<float>(decay), lows, dampingHz(params().get(Damping)), params().get(PreDelay),
                params().get(Modulation) * 0.02f);
     mix.setTarget(params().get(Mix) * 0.01f);
     for (int i = 0; i < numSamples; ++i)

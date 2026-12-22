@@ -8,14 +8,10 @@ using namespace engine;
 // ------------------------------------------------------------------ overdrive
 
 namespace {
-// Asymmetric soft clipper: the negative half clips later and softer, which
-// adds even harmonics (the DC it creates is removed afterwards).
-inline float asymmetricClip(float v) noexcept
-{
-    return v >= 0.0f ? std::tanh(v) : std::tanh(0.7f * v) * (1.0f / 0.7f) * 0.85f;
-}
+// A pair of diodes in the feedback loop: soft, and the same on both sides.
+inline float diodes(float v) noexcept { return std::tanh(v); }
 
-float driveGainFor(float drive) noexcept { return dsp::dbToGain(6.0f + 4.2f * drive); }
+float driveGainFor(float drive) noexcept { return dsp::dbToGain(17.0f + 2.1f * drive); }
 } // namespace
 
 OverdriveBlock::OverdriveBlock()
@@ -90,7 +86,7 @@ void OverdriveBlock::process(float* const* io, int numChannels, int numSamples) 
         for (int i = 0; i < upSamples; ++i)
         {
             const float x = d[i];
-            const float clipped = asymmetricClip(ramp.next() * hp.highPass(x));
+            const float clipped = diodes(ramp.next() * hp.highPass(x));
             d[i] = 0.35f * x + 0.18f * clipped;
         }
         if (ch == numChannels - 1)

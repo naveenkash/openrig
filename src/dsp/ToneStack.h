@@ -14,6 +14,9 @@ namespace openrig::dsp {
 //   in -R4- N            B -(l)R2- M                   (bass pot)
 //   N -C2- B, N -C3- M   M -(m)R3- ground              (mid pot)
 //
+// In the British wiring C3 goes to the mid pot's wiper instead, and the whole
+// pot stays in the circuit: M -(1-m)R3- W -(m)R3- ground, N -C3- W.
+//
 // Three capacitors make it exactly third order. Its transfer function is
 // found from the circuit itself: nodal analysis at six values of s, then a
 // linear solve for the six coefficients. It is then discretised with the
@@ -25,6 +28,7 @@ public:
     {
         double R1, R2, R3, R4; // treble pot, bass pot, mid pot, slope resistor
         double C1, C2, C3;     // treble cap, bass cap, mid cap
+        bool midAtWiper = false;
     };
 
     // Output voltage for 1 V in at complex frequency s (no load on the
@@ -38,17 +42,20 @@ public:
         // at 0). 100 ohms of a megohm pot moves the response by 0.5 dB at
         // most, at the very bottom of the knob.
         const double rl = std::max(l * c.R2, minBassOhms), rm = std::max(m * c.R3, 1.0);
+        // The part of the mid pot between M and the wiper.
+        const double rw = c.midAtWiper ? std::max((1.0 - m) * c.R3, 1.0) : 1.0;
         const S y1 = s * c.C1, y2 = s * c.C2, y3 = s * c.C3;
-        const double g1 = 1.0 / c.R1, g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm;
-        // Unknowns T, N, B, M; the last column is the input's contribution.
-        std::array<std::array<S, 5>, 4> a{{
-            {y1 + g1, S(0), S(-g1), S(0), y1},
-            {S(0), g4 + y2 + y3, -y2, -y3, S(g4)},
-            {S(-g1), -y2, g1 + y2 + gl, S(-gl), S(0)},
-            {S(0), -y3, S(-gl), y3 + gl + gm, S(0)},
+        const double g1 = 1.0 / c.R1, g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm, gw = 1.0 / rw;
+        // Unknowns T, N, B, M, W; the last column is the input's contribution.
+        std::array<std::array<S, 6>, 5> a{{
+            {y1 + g1, S(0), S(-g1), S(0), S(0), y1},
+            {S(0), g4 + y2 + y3, -y2, S(0), -y3, S(g4)},
+            {S(-g1), -y2, g1 + y2 + gl, S(-gl), S(0), S(0)},
+            {S(0), S(0), S(-gl), S(gl + gw), S(-gw), S(0)},
+            {S(0), -y3, S(0), S(-gw), y3 + gw + gm, S(0)},
         }};
         gaussJordan(a);
-        const S T = a[0][4] / a[0][0], B = a[2][4] / a[2][2];
+        const S T = a[0][5] / a[0][0], B = a[2][5] / a[2][2];
         return t * T + (1.0 - t) * B;
     }
 

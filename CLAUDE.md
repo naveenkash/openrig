@@ -23,7 +23,7 @@ Read `ARCHITECTURE.md` for how the code fits together. The folders have their ow
 
 ## Rules
 
-- No real gear brand names, and nothing copied from the reference app but layout and workflow. The one exception is the name tables in `src/presets/NgrrImport.cpp` and `src/presets/At5pImport.cpp`, which have to name other programs' components to translate their preset files.
+- Gear has OpenRig's own name, type and artwork: no brand names or logos in them, and nothing copied from the reference app but layout and workflow. Which real product a circuit follows is said in one place, `src/gear/BasedOn.cpp`, and shown as "Based on ..." with the trademark notice (`TRADEMARKS.md`, and About in the app). List a product there only if the model was matched to its published circuit or data. Otherwise brands are named only in `src/presets/NgrrImport.cpp` and `src/presets/At5pImport.cpp`, which translate other programs' preset files.
 - Commit locally with `git -c user.name=naveenkash commit`, no AI credit lines. Don't push or create a remote without asking.
 - Don't launch the standalone app or open audio inputs from tests or scripts: it writes to the user's real settings and raises a microphone prompt on their screen.
 

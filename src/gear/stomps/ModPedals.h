@@ -42,14 +42,16 @@ struct PhaserModel
     std::array<float, maxPhaserStages> spread; // each stage's frequency against the sweep's
     float lowHz, highHz;                       // the sweep's ends at full depth
     float lean;                                // 1 = an even sweep; higher spends longer low, like a lamp and photocell
-    float feedback;                            // at most
+    float feedback;                            // at most; 0 = no Colour knob
+    bool triangle = false;                     // a straight-sided sweep instead of a round one
+    float fixedHz = 0.0f;                      // where the stages with a spread of 0 stand still
 };
 const std::vector<PhaserModel>& phaserModels();
 
 class PhaserPedal final : public engine::Block
 {
 public:
-    enum Param { Speed, Depth, Feedback, Mode };
+    enum Param { Speed, Depth, Mode, Feedback }; // Feedback last: not every phaser has it
 
     explicit PhaserPedal(const PhaserModel& model);
     void prepare(const engine::PrepareSpec& spec) override;
@@ -75,6 +77,8 @@ struct SweptDelayModel
     float dry;                  // dry signal beside the delayed one
     float feedback;             // the Regen knob's most; 0 = no such knob
     float topHz;                // a bucket-brigade line's lost highs
+    bool triangle = false;      // a straight-sided sweep instead of a round one
+    bool inverted = false;      // the delayed copy, and what is fed back, upside down
 };
 const std::vector<SweptDelayModel>& sweptDelayModels();
 

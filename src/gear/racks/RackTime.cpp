@@ -163,7 +163,7 @@ void TapeEcho::process(float* const* io, int numChannels, int numSamples) noexce
     const float headGain = 1.0f / std::sqrt(static_cast<float>(count));
     const float target = static_cast<float>(params().get(Time) * 0.001 * sampleRate);
     // The motor changes speed slowly: the repeats pitch-glide to the new time.
-    const float glide = dsp::onePoleCoefficient(sampleRate, 0.25);
+    const float glide = dsp::onePoleCoefficient(sampleRate, 0.6);
     toneFilter.setLowPass(sampleRate, 1500.0 * std::exp2(params().get(Tone) * 0.35));
     const float wow = params().get(Wow) * 0.01f;
     const float wowDepth = wow * static_cast<float>(0.0025 * sampleRate);

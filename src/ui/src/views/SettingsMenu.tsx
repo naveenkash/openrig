@@ -6,10 +6,11 @@ import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { GearIcon } from '../components/icons';
 import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
+import { GearSources } from './GearSources';
 import { MidiPanel, type MidiTab } from './MidiPanel';
 import { Preferences, type PrefsPage } from './Preferences';
 
-type Page = { kind: 'prefs'; page: PrefsPage } | { kind: 'midi'; tab: MidiTab } | { kind: 'about' };
+type Page = { kind: 'prefs'; page: PrefsPage } | { kind: 'midi'; tab: MidiTab } | { kind: 'sources' } | { kind: 'about' };
 
 export function SettingsMenu({ standalone }: { standalone: boolean }) {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -22,6 +23,7 @@ export function SettingsMenu({ standalone }: { standalone: boolean }) {
     { label: 'MIDI Control…', action: () => setPage({ kind: 'midi', tab: 'global' }) },
     { label: 'Program Change…', action: () => setPage({ kind: 'midi', tab: 'programs' }) },
     ...(standalone ? [] : [{ label: 'Automation…', action: () => setPage({ kind: 'midi', tab: 'automation' }) }]),
+    { label: 'Gear Sources & Trademarks…', action: () => setPage({ kind: 'sources' }) },
     { label: 'About OpenRig…', action: () => setPage({ kind: 'about' }) },
   ];
   return (
@@ -44,6 +46,7 @@ export function SettingsMenu({ standalone }: { standalone: boolean }) {
       {menu && <ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />}
       {page?.kind === 'prefs' && <Preferences initialPage={page.page} onClose={close} />}
       {page?.kind === 'midi' && <MidiPanel initialTab={page.tab} onClose={close} />}
+      {page?.kind === 'sources' && <GearSources onClose={close} />}
       {page?.kind === 'about' && <About onClose={close} />}
     </>
   );
@@ -71,6 +74,10 @@ function About({ onClose }: { onClose: () => void }) {
         <p className="m-0">
           Free to use, study, change and share under the AGPL-3.0 licence. It’s built with JUCE, React and other open-source projects, listed in
           THIRD_PARTY_NOTICES.md.
+        </p>
+        <p className="m-0">
+          Real products are named only to say what a model is based on. Those names are trademarks of their respective owners, who are not associated with
+          OpenRig and have not endorsed it.
         </p>
         <p className="m-0">
           Source, help and new versions:

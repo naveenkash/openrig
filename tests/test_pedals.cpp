@@ -158,7 +158,7 @@ TEST_CASE("The phasers sweep notches through the sound, and Vibrato removes the 
             PhaserPedal p(m);
             set(p, "speed", 1.0f);
             set(p, "depth", 10.0f);
-            set(p, "feedback", 0.0f);
+            p.params().set("feedback", 0.0f); // if it has one
             set(p, "mode", mode);
             Runner r(p);
             auto x = sine(600.0, 0.3f, 3.0);

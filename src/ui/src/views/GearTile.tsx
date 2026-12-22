@@ -1,6 +1,7 @@
 // One model in a list of gear: its picture over its name.
 import { gearTileClass, gearTileNameClass } from '../ui/classes';
 import type { GearInfo } from '../bridge/types';
+import { aboutGear } from '../gear/about';
 import { freshNode, GearPicture } from '../gear/GearPicture';
 import { endDrag, startDrag } from '../state/dnd';
 import { StillRig } from '../state/rig';
@@ -20,7 +21,7 @@ export function GearTile({ gear, current, onPick, onDoublePick, onKeyPick = onPi
       tabIndex={0}
       draggable
       className={`${gearTileClass} ${current ? 'is-current' : ''}`}
-      title={gear.description || gear.name}
+      title={aboutGear(gear)}
       aria-label={gear.name}
       aria-current={current || undefined}
       onClick={onPick}

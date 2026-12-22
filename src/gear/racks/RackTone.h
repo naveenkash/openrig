@@ -34,6 +34,7 @@ private:
     static constexpr std::size_t bands = 5, eqKnobs = 8;
     double sampleRate = 48000.0;
     std::array<std::array<dsp::Biquad, bands>, 2> filters;
+    std::array<dsp::OnePole, 2> steeper;
     std::array<bool, bands> active{};
     std::array<float, eqKnobs> lastKnobs{};
     dsp::Ramp drive, output;

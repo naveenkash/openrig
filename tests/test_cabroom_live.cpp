@@ -126,9 +126,12 @@ TEST_CASE("Moving a mic sweeps smoothly with no zipper noise", "[cabroom][realti
     const double sweepNoise = residualDb(out, sweepStart);
     INFO("high-frequency residual during the sweep: " << sweepNoise << " dB");
     // A release build finishes every rebuild the sweep asks for (25 a second)
-    // and measures about -54 dB; a debug build falls behind, crossfades less
-    // often and measures about -65 dB. A click measures above -40 dB.
-    CHECK(sweepNoise < -50.0);
+    // and measures about -48 dB; a debug build falls behind, crossfades less
+    // often and measures about -62 dB. A click measures above -40 dB. It
+    // grows with how much each step changes the sound: this cab measured -54
+    // until its speakers got the stronger peak real ones have. The fade itself
+    // is JUCE's, 50 ms and straight.
+    CHECK(sweepNoise < -46.0);
 
     // The measure does catch a click: the same tone with a phase jump.
     std::vector<float> clicked(out.size());

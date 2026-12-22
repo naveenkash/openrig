@@ -58,7 +58,7 @@ void FetCompressor::reset() noexcept
 void FetCompressor::process(float* const* io, int numChannels, int numSamples) noexcept
 {
     constexpr float threshold = -18.0f;
-    static constexpr std::array<float, 5> ratios{4.0f, 8.0f, 12.0f, 20.0f, 40.0f};
+    static constexpr std::array<float, 5> ratios{4.0f, 8.0f, 12.0f, 20.0f, 16.0f};
     const int r = params().getInt(Ratio);
     const bool all = r == 4;
     const float ratio = ratios[static_cast<std::size_t>(std::clamp(r, 0, 4))];
@@ -109,7 +109,7 @@ void OptoLeveler::prepare(const PrepareSpec& spec)
 
 void OptoLeveler::reset() noexcept
 {
-    reduction = envelope = held = 0.0f;
+    reduction = envelope = held = deepest = 0.0f;
     gain.reset(dsp::dbToGain(params().get(Gain)));
     mix.reset(params().get(Mix) * 0.01f);
 }
@@ -121,8 +121,10 @@ void OptoLeveler::process(float* const* io, int numChannels, int numSamples) noe
     const float ratio = limit ? 12.0f : 3.0f;
     const float detector = dsp::onePoleCoefficient(sampleRate, 0.01);
     const float attack = dsp::onePoleCoefficient(sampleRate, 0.01);
-    // The cell's memory: the longer it has been working, the slower it lets go.
-    const float release = dsp::onePoleCoefficient(sampleRate, 0.06 + 0.5 * std::min(held, 4.0f));
+    // The cell lets go of the first half in 60 ms. The rest takes longer the
+    // longer it has been working: half a second to five.
+    const float firstHalf = dsp::onePoleCoefficient(sampleRate, 0.087);
+    const float rest = dsp::onePoleCoefficient(sampleRate, 0.2 + 0.4 * std::min(held, 4.0f));
     gain.setTarget(dsp::dbToGain(params().get(Gain)));
     mix.setTarget(params().get(Mix) * 0.01f);
     float* l = io[0];
@@ -134,6 +136,9 @@ void OptoLeveler::process(float* const* io, int numChannels, int numSamples) noe
         envelope += detector * (power - envelope);
         const float levelDb = 10.0f * std::log10(std::max(envelope, 1.0e-12f)) + 3.0f; // RMS to about peak
         const float target = reductionDb(levelDb, threshold, ratio, 10.0f);
+        if (target > reduction)
+            deepest = reduction;
+        const float release = reduction > 0.5f * deepest ? firstHalf : rest;
         reduction += (target > reduction ? attack : release) * (target - reduction);
         const float g = dsp::dbToGain(-reduction) * gain.next();
         const float m = mix.next();
@@ -151,7 +156,7 @@ TubeCompressor::TubeCompressor()
     : Block(typeName,
             {continuous("threshold", "Threshold", -40.0f, 0.0f, -18.0f, "dB"),
              choice("attack", "Attack", {"Fast", "Medium", "Slow"}, 1),
-             choice("release", "Release", {"0.3 s", "0.6 s", "1.2 s", "2.4 s"}, 1),
+             choice("release", "Release", {"0.3 s", "0.8 s", "2 s", "5 s"}, 1),
              continuous("output", "Output", -12.0f, 24.0f, 3.0f, "dB"), continuous("drive", "Tube", 0.0f, 10.0f, 3.0f),
              continuous("mix", "Mix", 0.0f, 100.0f, 100.0f, "%")})
 {}
@@ -178,8 +183,8 @@ void TubeCompressor::reset() noexcept
 
 void TubeCompressor::process(float* const* io, int numChannels, int numSamples) noexcept
 {
-    static constexpr std::array<double, 3> attackMs{2.0, 10.0, 30.0};
-    static constexpr std::array<double, 4> releaseS{0.3, 0.6, 1.2, 2.4};
+    static constexpr std::array<double, 3> attackMs{0.2, 0.4, 0.8};
+    static constexpr std::array<double, 4> releaseS{0.3, 0.8, 2.0, 5.0};
     const float threshold = params().get(Threshold);
     const float attack = dsp::onePoleCoefficient(
         sampleRate, attackMs[static_cast<std::size_t>(std::clamp(params().getInt(Attack), 0, 2))] * 0.001);

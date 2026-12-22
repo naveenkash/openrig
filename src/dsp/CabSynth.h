@@ -25,6 +25,8 @@ struct CabDesign
     double rippleDb = 3.0;
     double topHz = 5500.0; // main high roll-off
     unsigned seed = 1;     // shapes the breakup ripple; fixed per cabinet
+    double valleyHz = 0.0; // a dip just under the presence peak; 0 = none
+    double valleyDb = 0.0;
 };
 
 // Mic models. Presets store the index, so new ones go at the end.
@@ -79,6 +81,7 @@ struct SpeakerInfo
     double breakupHz = 0.0, rippleDb = 0.0, topHz = 0.0;
     double midDipDb = 0.0; // added to the cab's own dip
     unsigned seed = 0;
+    double valleyHz = 0.0, valleyDb = 0.0;
 };
 const std::vector<SpeakerInfo>& speakers();
 // The cabinet with one of speakers() fitted (0 = as designed).

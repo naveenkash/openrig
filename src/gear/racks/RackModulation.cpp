@@ -196,9 +196,9 @@ void Rotary::process(float* const* io, int numChannels, int numSamples) noexcept
     const float drumTarget = speed == 0 ? 0.67f : speed == 1 ? 5.8f : 0.0f;
     const double seconds = numSamples / sampleRate;
     const double accel = params().get(Acceleration);
-    // The drum is heavier: it takes about three times longer to change speed.
+    // The drum is heavier: it takes about five times longer to change speed.
     hornSpeed += static_cast<float>((1.0 - std::exp(-seconds * 3.0 / accel))) * (hornTarget - hornSpeed);
-    drumSpeed += static_cast<float>((1.0 - std::exp(-seconds * 1.0 / accel))) * (drumTarget - drumSpeed);
+    drumSpeed += static_cast<float>((1.0 - std::exp(-seconds * 0.6 / accel))) * (drumTarget - drumSpeed);
     const double hornInc = twoPi * hornSpeed / sampleRate;
     const double drumInc = twoPi * drumSpeed / sampleRate;
     const float balance = params().get(Balance) * 0.01f;

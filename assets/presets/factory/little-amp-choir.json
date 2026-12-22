@@ -62,7 +62,7 @@
             "mic1.model": 2,
             "mic1.x": 2.5,
             "mic1.distance": 1,
-            "volume": -16.9,
+            "volume": -18.1,
             "lowCut": 160,
             "highCut": 5500
           }

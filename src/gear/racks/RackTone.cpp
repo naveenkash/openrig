@@ -19,12 +19,12 @@ ConsoleEq::ConsoleEq()
           typeName,
           {choice("lowCut", "Low Cut", {"Off", "50 Hz", "80 Hz", "160 Hz", "300 Hz"}, 0),
            choice("lowFreq", "Low", {"35 Hz", "60 Hz", "110 Hz", "220 Hz"}, 1),
-           continuous("lowGain", "Low Gain", -15.0f, 15.0f, 0.0f, "dB"),
+           continuous("lowGain", "Low Gain", -16.0f, 16.0f, 0.0f, "dB"),
            choice("lowMidFreq", "Low Mid", {"220 Hz", "360 Hz", "560 Hz", "820 Hz", "1.2 kHz"}, 1),
-           continuous("lowMidGain", "Low Mid Gain", -15.0f, 15.0f, 0.0f, "dB"),
+           continuous("lowMidGain", "Low Mid Gain", -18.0f, 18.0f, 0.0f, "dB"),
            choice("highMidFreq", "High Mid", {"1.5 kHz", "2.4 kHz", "3.3 kHz", "4.8 kHz", "7 kHz"}, 2),
-           continuous("highMidGain", "High Mid Gain", -15.0f, 15.0f, 0.0f, "dB"),
-           continuous("highGain", "High Gain", -15.0f, 15.0f, 0.0f, "dB"),
+           continuous("highMidGain", "High Mid Gain", -18.0f, 18.0f, 0.0f, "dB"),
+           continuous("highGain", "High Gain", -16.0f, 16.0f, 0.0f, "dB"),
            continuous("drive", "Drive", 0.0f, 10.0f, 0.0f), continuous("output", "Output", -12.0f, 12.0f, 0.0f, "dB")})
 {}
 
@@ -42,6 +42,8 @@ void ConsoleEq::reset() noexcept
     for (auto& set : filters)
         for (auto& f : set)
             f.reset();
+    for (auto& f : steeper)
+        f.reset();
     drive.reset(params().get(Drive) * 0.1f);
     output.reset(dsp::dbToGain(params().get(Output)));
 }
@@ -64,16 +66,18 @@ void ConsoleEq::updateFilters() noexcept
     const std::array<bool, bands> on{
         params().getInt(LowCut) > 0, params().get(LowGain) != 0.0f, params().get(LowMidGain) != 0.0f,
         params().get(HighMidGain) != 0.0f, params().get(HighGain) != 0.0f};
+    for (auto& f : steeper)
+        f.setLowPass(sampleRate, pick(cutHz, LowCut));
     for (auto& f : filters)
     {
         for (std::size_t b = 0; b < bands; ++b)
             if (on[b] && !active[b])
                 f[b].reset();
-        f[0].set(Filter::HighPass, sampleRate, pick(cutHz, LowCut), 0.75);
+        f[0].set(Filter::HighPass, sampleRate, pick(cutHz, LowCut), 1.0);
         f[1].set(Filter::LowShelf, sampleRate, pick(lowHz, LowFreq) * 1.6, 0.65, params().get(LowGain));
         f[2].set(Filter::Peak, sampleRate, pick(lowMidHz, LowMidFreq), 0.8, params().get(LowMidGain));
         f[3].set(Filter::Peak, sampleRate, pick(highMidHz, HighMidFreq), 0.8, params().get(HighMidGain));
-        f[4].set(Filter::HighShelf, sampleRate, 10000.0, 0.6, params().get(HighGain));
+        f[4].set(Filter::HighShelf, sampleRate, 12000.0, 0.6, params().get(HighGain));
     }
     active = on;
 }
@@ -91,6 +95,9 @@ void ConsoleEq::process(float* const* io, int numChannels, int numSamples) noexc
         for (std::size_t b = 0; b < bands; ++b)
             if (active[b])
                 filters[static_cast<std::size_t>(c)][b].process(io[c], numSamples);
+        if (active[0]) // the third 6 dB an octave of the cut
+            for (int i = 0; i < numSamples; ++i)
+                io[c][i] = steeper[static_cast<std::size_t>(c)].highPass(io[c][i]);
         for (int i = 0; i < numSamples; ++i)
         {
             const float d = drive.next(), x = io[c][i];

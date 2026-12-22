@@ -69,19 +69,11 @@ Fingerprint played(engine::Block& block, const char* knob)
     return all;
 }
 
-// Amps from the first release that are nearly the same into the same cab. They
-// come with different ones, and changing them would change people's presets.
-const std::vector<std::pair<std::string, std::string>> firstReleasePairs{
-    {"Glasswing", "Longwave"}, {"Clearwater", "Silverbell"}, {"Amberline", "Foxglove"}};
-
 void checkAllDiffer(const std::vector<std::pair<std::string, Fingerprint>>& sounds, double atLeastDb)
 {
     for (std::size_t i = 0; i < sounds.size(); ++i)
         for (std::size_t j = i + 1; j < sounds.size(); ++j)
         {
-            if (std::ranges::find(firstReleasePairs, std::pair(sounds[i].first, sounds[j].first)) !=
-                firstReleasePairs.end())
-                continue;
             const double d = distance(sounds[i].second, sounds[j].second);
             INFO(sounds[i].first << " and " << sounds[j].first << " are " << d << " dB apart");
             CHECK(d > atLeastDb);
@@ -141,8 +133,8 @@ TEST_CASE("A phaser has a notch for every two stages", "[stomps][modulation][cha
     {
         INFO(m.name);
         PhaserPedal p(m);
-        set(p, "depth", 0.0f); // the notches stand still
-        set(p, "feedback", 0.0f);
+        set(p, "depth", 0.0f);            // the notches stand still
+        p.params().set("feedback", 0.0f); // if it has one
         Runner r(p);
         juce::AudioBuffer<float> x(2, 65536);
         x.clear();

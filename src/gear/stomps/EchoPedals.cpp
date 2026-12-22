@@ -24,10 +24,12 @@ float wave(double phase) noexcept { return static_cast<float>(std::sin(2.0 * std
 const std::vector<EchoModel>& echoModels()
 {
     static const std::vector<EchoModel> models{
-        {"echo.analog", "Analog Echo", "Dark, warm repeats that sink behind your playing.", 800.0f, 320.0f, 2400.0f,
+        // Its sister pedal is filtered at 1.9 kHz on the way out.
+        {"echo.analog", "Analog Echo", "Dark, warm repeats that sink behind your playing.", 800.0f, 320.0f, 1900.0f,
          90.0f, 1.2f, 0.7f, 0.0f, 1.6f, 0.0f},
+        // 550 ms at most, 3 dB down at 3.2 kHz, and a clock that swings by a tenth just under once a second.
         {"echo.drift", "Drift Echo", "Clearer analog repeats that drift in and out of tune, like a chorus behind you.",
-         1000.0f, 440.0f, 3600.0f, 70.0f, 0.8f, 1.1f, 0.0f, 7.0f, 0.0f},
+         550.0f, 380.0f, 3200.0f, 70.0f, 0.8f, 0.95f, 0.0f, 10.0f, 0.0f},
         {"echo.reel", "Reel Echo", "Worn tape: repeats that soften, flutter and thicken as they go.", 1200.0f, 380.0f,
          4200.0f, 130.0f, 2.0f, 0.9f, 6.5f, 2.4f, 0.0f},
         {"echo.oil", "Oil Can Echo", "Murky, swimming repeats that smear into each other.", 600.0f, 240.0f, 1700.0f,
@@ -138,8 +140,10 @@ SpringReverbPedal::SpringReverbPedal()
             {continuous("dwell", "Dwell", 0.0f, 10.0f, 5.0f), continuous("decay", "Decay", 0.5f, 5.0f, 2.0f, "s"),
              continuous("tone", "Tone", 0.0f, 10.0f, 5.0f), continuous("mix", "Mix", 0.0f, 100.0f, 30.0f, "%")})
 {
-    springs[0].lengthMs = 37.0;
-    springs[1].lengthMs = 43.7;
+    // A two-spring tank: 33 and 41 ms a trip, part of it in the allpass chain.
+    constexpr double chainMs = static_cast<double>(stages) / 8.0;
+    springs[0].lengthMs = 33.0 - chainMs;
+    springs[1].lengthMs = 41.0 - chainMs;
 }
 
 double SpringReverbPedal::tailSeconds() const noexcept { return params().get(Decay); }
@@ -153,7 +157,7 @@ void SpringReverbPedal::prepare(const PrepareSpec& spec)
     for (auto& s : springs)
     {
         s.line.prepare(static_cast<int>(s.lengthMs * 0.0011 * sampleRate) + 16);
-        s.low.setLowPass(sampleRate, 110.0);
+        s.low.setLowPass(sampleRate, 200.0);
     }
     dwell.prepare(sampleRate, 0.02);
     mix.prepare(sampleRate, 0.02);

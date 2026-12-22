@@ -223,7 +223,7 @@ OpenRig stands on these open-source projects:
 | [Catch2](https://github.com/catchorg/Catch2) | Tests | BSL-1.0 |
 | [pluginval](https://github.com/Tracktion/pluginval) and [clap-validator](https://github.com/free-audio/clap-validator) | Checking the plugins against the formats | GPL-3.0, MIT |
 
-The full list, with licence texts, is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). All artwork, amp and cabinet models and effects in OpenRig are original.
+The full list, with licence texts, is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). All artwork and code for the amps, cabinets and effects is OpenRig's own. Many follow the published circuits of well-known gear: [SOURCES.md](SOURCES.md) says which, and what is an estimate. Those product names are trademarks of their owners, who have no connection with OpenRig ([TRADEMARKS.md](TRADEMARKS.md)).
 
 ## Contributing
 
@@ -232,7 +232,7 @@ Bug reports, presets and new gear are welcome.
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) first: it explains how the engine, the gear and the interface fit together.
 - New gear is a C++ block, one catalogue entry and one line describing how it is drawn. `src/gear/stomps/DriveEq.cpp` is a short, complete example.
 - Before sending a change, run `scripts/check.sh` (formatting, structure, lint, types and the interface's tests, in seconds; it needs `npm ci` once and clang-format 21), then `ctest --test-dir build` if you changed C++. Audio code needs a test showing it doesn't allocate on the audio thread.
-- No real gear brand names, and no code, models or artwork from commercial products.
+- No brand names in a model's name or artwork, and no code, models or artwork from commercial products. The product a circuit follows goes in `src/gear/BasedOn.cpp`, and its sources in [SOURCES.md](SOURCES.md); see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Licence
 

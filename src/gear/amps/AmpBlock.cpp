@@ -15,10 +15,11 @@ namespace {
 // softer. The asymmetry makes even harmonics.
 inline float triode(float v) noexcept { return v >= 0.0f ? std::tanh(v) : 1.6f * std::tanh(v * (1.0f / 1.6f)); }
 
-inline float stage(const AmpModel& amp, float v) noexcept { return amp.solidState ? dsp::hardClip(v) : triode(v); }
+inline float clip(const PreampStage& s, float v) noexcept { return s.hard ? dsp::hardClip(v) : triode(v); }
 
-// Push-pull power stage: symmetric, so mostly odd harmonics.
-inline float powerStage(float v) noexcept { return std::tanh(v); }
+// Push-pull is symmetric, so mostly odd harmonics. A single tube isn't: it
+// reaches one end of its swing before the other.
+inline float powerStage(float v, bool singleEnded) noexcept { return singleEnded ? triode(v) : std::tanh(v); }
 
 float knob01(const ParamSet& p, int i) noexcept { return p.get(i) / 10.0f; }
 
@@ -49,24 +50,33 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     oversampling->initProcessing(static_cast<std::size_t>(spec.maxBlockSize));
     latency = static_cast<int>(std::lround(oversampling->getLatencyInSamples()));
 
-    for (int s = 0; s < 3; ++s)
-        stageOffset[static_cast<std::size_t>(s)] = stage(amp, amp.stageBias[static_cast<std::size_t>(s)]);
+    for (std::size_t s = 0; s < AmpModel::maxStages; ++s)
+    {
+        stageGain[s] = dsp::dbToGain(amp.preamp[s].gainDb);
+        shelfCut[s] = 1.0f - dsp::dbToGain(-amp.preamp[s].shelfDb);
+        stageOffset[s] = clip(amp.preamp[s], amp.preamp[s].bias);
+    }
     for (auto& ch : channels)
     {
         ch.inputHighPass.setLowPass(sampleRate, amp.inputHighPassHz);
-        for (auto& f : ch.coupling)
-            f.setLowPass(osRate, amp.couplingHz);
-        for (auto& f : ch.miller)
-            f.setLowPass(osRate, amp.millerHz);
+        for (std::size_t s = 0; s < static_cast<std::size_t>(amp.stages); ++s)
+        {
+            ch.shelf[s].setLowPass(osRate, amp.preamp[s].shelfHz);
+            ch.coupling[s].setLowPass(osRate, amp.preamp[s].couplingHz);
+            ch.dark[s].setLowPass(osRate, amp.preamp[s].darkHz);
+        }
         ch.outputDc.setLowPass(sampleRate, 10.0);
         ch.sagEnvelope.prepare(osRate, 0.004, 0.12);
     }
 
     // The passive stack loses a lot of level; the next stage makes it up.
     // Normalise to the stack's 1 kHz gain at noon.
-    dsp::ToneStack probe;
-    probe.set(amp.stack, osRate, 0.25, 0.5, 0.5);
-    stackRecovery = static_cast<float>(1.0 / std::max(1.0e-3, probe.magnitudeAt(1000.0, osRate)));
+    if (amp.eq == nullptr)
+    {
+        dsp::ToneStack probe;
+        probe.set(amp.stack, osRate, 0.25, 0.5, 0.5);
+        stackRecovery = static_cast<float>(1.0 / std::max(1.0e-3, probe.magnitudeAt(1000.0, osRate)));
+    }
 
     preGain.prepare(sampleRate, 0.03);
     powerGain.prepare(osRate, 0.03);
@@ -83,11 +93,12 @@ void AmpBlock::reset() noexcept
     {
         ch.inputHighPass.reset();
         ch.bright.reset();
-        for (auto& f : ch.coupling)
-            f.reset();
-        for (auto& f : ch.miller)
-            f.reset();
+        for (auto* filters : {&ch.shelf, &ch.coupling, &ch.dark})
+            for (auto& f : *filters)
+                f.reset();
         ch.stack.reset();
+        for (auto& f : ch.eq)
+            f.reset();
         ch.presence.reset();
         ch.depth.reset();
         ch.outputDc.reset();
@@ -122,7 +133,15 @@ void AmpBlock::updateFilters() noexcept
     const float depthDb = 8.0f * knob01(params(), Depth);
     for (auto& ch : channels)
     {
-        if (toneChanged)
+        if (toneChanged && amp.eq != nullptr)
+        {
+            using Type = dsp::Biquad::Type;
+            const auto turn = [this](int knob) { return 2.0f * knob01(params(), knob) - 1.0f; };
+            ch.eq[0].set(Type::LowShelf, osRate, amp.eq->lowHz, 0.6, amp.eq->lowDb * turn(Bass));
+            ch.eq[1].set(Type::Peak, osRate, amp.eq->midHz, 0.6, amp.eq->midCentreDb + amp.eq->midDb * turn(Middle));
+            ch.eq[2].set(Type::HighShelf, osRate, amp.eq->highHz, 0.6, amp.eq->highDb * turn(Treble));
+        }
+        else if (toneChanged)
             ch.stack.set(amp.stack, osRate, l, m, t);
         if (brightDb > 0.05f)
             ch.bright.set(dsp::Biquad::Type::HighShelf, sampleRate, 1200.0, 0.6, brightDb);
@@ -135,7 +154,7 @@ void AmpBlock::updateFilters() noexcept
     // Master drives the power stage; past the point where it clips, the
     // output stops rising, as a real amp does.
     const float master = knob01(params(), Master);
-    powerGain.setTarget(stackRecovery * dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * master));
+    powerGain.setTarget(dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * master));
     outputGain.setTarget(dsp::dbToGain(amp.outputDb));
 }
 
@@ -160,9 +179,6 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
     juce::dsp::AudioBlock<float> block(io, static_cast<std::size_t>(numChannels), static_cast<std::size_t>(numSamples));
     auto up = oversampling->processSamplesUp(block);
     const int n = static_cast<int>(up.getNumSamples());
-    std::array<float, 3> stageGain{};
-    for (std::size_t s = 0; s < 3; ++s)
-        stageGain[s] = dsp::dbToGain(amp.stageGainDb[s]);
 
     const auto powerState = powerGain;
     for (int c = 0; c < numChannels; ++c)
@@ -173,19 +189,27 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
         for (int i = 0; i < n; ++i)
         {
             float x = d[i];
+            const auto toneControls = [&](float v) {
+                return amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
+                                         : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+            };
             for (int s = 0; s < amp.stages; ++s)
             {
+                if (s == amp.stackAfter)
+                    x = toneControls(x);
                 const auto k = static_cast<std::size_t>(s);
+                x -= shelfCut[k] * ch.shelf[k].lowPass(x);
                 // Each stage inverts the signal.
-                x = -(stage(amp, x * stageGain[k] + amp.stageBias[k]) - stageOffset[k]);
-                x = ch.miller[k].lowPass(ch.coupling[k].highPass(x));
+                x = -(clip(amp.preamp[k], x * stageGain[k] + amp.preamp[k].bias) - stageOffset[k]);
+                x = ch.dark[k].lowPass(ch.coupling[k].highPass(x));
             }
-            x = ch.stack.process(x);
+            if (amp.stackAfter == amp.stages)
+                x = toneControls(x);
             x = ch.depth.process(ch.presence.process(x));
             // Supply sag: heavy playing pulls the drive down a little.
             const float env = ch.sagEnvelope.process(x * ramp.value());
             const float drive = ramp.next() / (1.0f + amp.sag * env);
-            d[i] = powerStage(x * drive);
+            d[i] = powerStage(x * drive, amp.singleEnded);
         }
         if (c == numChannels - 1)
             powerGain = ramp;
