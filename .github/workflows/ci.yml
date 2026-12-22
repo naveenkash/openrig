@@ -1,9 +1,12 @@
 name: CI
 
+# A change to the landing page alone is checked by site.yml instead.
 on:
   push:
     branches: [main]
+    paths-ignore: ['site/**']
   pull_request:
+    paths-ignore: ['site/**']
   workflow_dispatch:
 
 concurrency:
@@ -74,7 +77,7 @@ jobs:
         run: |
           pipx install clang-format==21.1.8
           CLANG_FORMAT="$(pipx environment --value PIPX_BIN_DIR)/clang-format" scripts/check.sh
-          npm run build -w src/site
+          npm run build -w site
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

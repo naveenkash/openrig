@@ -11,4 +11,4 @@ else
 fi
 git ls-files -z --cached --others --exclude-standard 'src/*.cpp' 'src/*.h' 'tests/*.cpp' 'tests/*.h' 'bench/*.cpp' 'bench/*.h' 'tools/*.cpp' 'tools/*.h' |
   while IFS= read -r -d '' f; do [ -f "$f" ] && printf '%s\0' "$f"; done | xargs -0 "$CF" "${CPP[@]}"
-npx --no-install prettier "$TS" --log-level warn src scripts
+npx --no-install prettier "$TS" --log-level warn src site scripts

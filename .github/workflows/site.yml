@@ -1,0 +1,41 @@
+name: Site
+
+# The landing page on its own needs no app build. ci.yml checks it too, whenever
+# anything outside site/ changes.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**']
+  pull_request:
+    paths: ['site/**']
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Landing page
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install the npm workspace
+        run: npm ci --no-audit --no-fund
+
+      - name: Formatting, structure and lint
+        run: |
+          npx --no-install prettier --check site
+          node scripts/check-structure.mjs
+          npx --no-install oxlint --deny-warnings site
+
+      - name: Types and build
+        run: npm run build -w site
+
+      - name: Tests
+        run: npm test -w site

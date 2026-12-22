@@ -34,7 +34,7 @@ const UI_LAYERS = {
 const MAX_FILE = 500;
 const MAX_FUNCTION = { cpp: 80, ts: 150 }; // a component's markup counts, so TypeScript gets more
 
-const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'tests', 'bench', 'tools'], { encoding: 'utf8' })
+const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'src', 'site', 'tests', 'bench', 'tools'], { encoding: 'utf8' })
   .split('\n')
   .filter((f) => /\.(cpp|h|mm|ts|tsx|css)$/.test(f));
 const read = (f) => {
@@ -59,8 +59,8 @@ function checkLayers(file, text) {
       const target = posix.normalize(posix.join(posix.dirname(file), path)).match(/^src\/ui\/src\/(\w+)\//)?.[1];
       if (target && target !== ui[1] && UI_LAYERS[target] && !UI_LAYERS[ui[1]].includes(target)) found.layers.push(`${file} -> ${target}`);
     }
-  if (/^src\/(ui|site)\//.test(file) && !file.includes('.test.')) {
-    const other = file.startsWith('src/ui/') ? 'src/site/' : 'src/ui/';
+  if (/^(src\/ui|site)\//.test(file) && !file.includes('.test.')) {
+    const other = file.startsWith('src/ui/') ? 'site/' : 'src/ui/';
     for (const [, path] of text.matchAll(/from '(\.[^']*)'/g))
       if (posix.normalize(posix.join(posix.dirname(file), path)).startsWith(other)) found.layers.push(`${file} -> ${other}`);
   }
@@ -99,7 +99,7 @@ for (const [file, text] of texts) {
   const lines = text.replace(/\n$/, '').split('\n');
   checkLayers(file, text);
   if (!file.endsWith('.css') && lines.length > MAX_FILE) found.files[file] = lines.length;
-  if (file.startsWith('src/') && !file.includes('.test.')) checkFunctions(file, lines);
+  if (/^(src|site)\//.test(file) && !file.includes('.test.')) checkFunctions(file, lines);
   if (/^src\/ui\/.*\.css$/.test(file) && !/\/src\/(styles|tailwind)\.css$/.test(file)) found.css.push(`${file}: new stylesheet`);
 }
 

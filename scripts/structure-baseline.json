@@ -19,6 +19,9 @@
     "tests/test_stomps.cpp": 556
   },
   "functions": {
+    "site/src/engine/ride.ts: startRide": 434,
+    "site/src/engine/scenes.ts: SCENES": 203,
+    "site/src/sections/Listen.tsx: Listen": 168,
     "src/app/AudioSetup.cpp: AudioSetup::apply": 102,
     "src/dsp/CabSynth.cpp: synthesiseMic": 85,
     "src/dsp/PitchDetector.cpp: PitchDetector::analyse": 91,
@@ -40,9 +43,6 @@
     "src/recorder/Project.cpp: Project::fromJson": 102,
     "src/recorder/Recorder.cpp: Recorder::beginBlock": 89,
     "src/recorder/Recorder.cpp: Recorder::endBlock": 95,
-    "src/site/src/engine/ride.ts: startRide": 434,
-    "src/site/src/engine/scenes.ts: SCENES": 203,
-    "src/site/src/sections/Listen.tsx: Listen": 168,
     "src/ui/src/components/Dropdown.tsx: Dropdown": 151,
     "src/ui/src/components/KnobArt.tsx: KnobArt": 155,
     "src/ui/src/gear/MicArt.tsx: MicArt": 197,

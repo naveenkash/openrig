@@ -78,7 +78,7 @@ if(OPENRIG_NPM)
         COMMENT "Building the UI"
         VERBATIM)
 else()
-    message(WARNING "npm was not found, so the plugin shows a placeholder instead of the UI. Install Node 20+.")
+    message(WARNING "npm was not found, so the plugin shows a placeholder instead of the UI. Install Node 22.12+.")
     file(WRITE "${OPENRIG_UI_HTML}"
         "<!doctype html><body style='background:#111;color:#ddd;font:16px sans-serif;padding:40px'>"
         "OpenRig was built without its UI (npm not found).</body>")

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import catalog from '../../ui/src/bridge/generated/catalog.json';
+import catalog from '../../src/ui/src/bridge/generated/catalog.json';
 import gear from './data/gear.json';
 import { render } from './prerender';
 

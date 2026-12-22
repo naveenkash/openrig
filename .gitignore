@@ -14,7 +14,7 @@ node_modules/
 /src/ui/.vite/
 
 # Landing page
-/src/site/dist/
+/site/dist/
 
 # Editors and OS
 .DS_Store
