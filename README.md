@@ -147,7 +147,8 @@ ctest --test-dir build
 ```
 
 - Plugins are written to `build/src/OpenRig_artefacts/<Config>/`. To copy them into your user plugin folders after each build, configure with `-DOPENRIG_COPY_PLUGINS=ON`.
-- To work on the UI in a browser against a mock engine, run `cd ui && npm install && npm run dev`.
+- To work on the UI in a browser against a mock engine, run `cd src/ui && npm install && npm run dev`.
+- The landing page is in `src/site`: `cd src/site && npm install && npm run dev`.
 - To load the UI from that dev server inside the real plugin, set `OPENRIG_UI_DEV_URL=http://localhost:5173`.
 
 <details>

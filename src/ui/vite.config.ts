@@ -19,7 +19,7 @@ const woff2Only = {
 export default defineConfig({
   plugins: [woff2Only, react(), tailwindcss(), viteSingleFile()],
   build: { target: 'es2022', assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 4096 },
-  // The mock backend reads the factory presets from ../assets.
-  server: { port: 5173, strictPort: true, fs: { allow: ['..'] } },
+  // The mock backend reads the factory presets from ../../assets.
+  server: { port: 5173, strictPort: true, fs: { allow: ['../..'] } },
   test: { environment: 'node' },
 });

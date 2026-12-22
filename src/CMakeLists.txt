@@ -50,9 +50,9 @@ if(WIN32)
 endif()
 
 # ---- React UI -------------------------------------------------------------
-# Vite builds ui/ into a single self-contained index.html, which is compiled
+# Vite builds src/ui/ into a single self-contained index.html, which is compiled
 # into the plugin and served to the web view from memory.
-set(OPENRIG_UI_DIR "${CMAKE_SOURCE_DIR}/ui")
+set(OPENRIG_UI_DIR "${CMAKE_SOURCE_DIR}/src/ui")
 set(OPENRIG_UI_OUT_DIR "${CMAKE_BINARY_DIR}/ui")
 set(OPENRIG_UI_HTML "${OPENRIG_UI_OUT_DIR}/index.html")
 find_program(OPENRIG_NPM NAMES npm.cmd npm)

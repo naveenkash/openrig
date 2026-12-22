@@ -84,7 +84,7 @@ struct MicPlacement
 double distanceMetres(double distance) noexcept; // MicSetup distance -> metres
 // How loud each cone is in the mic relative to the cone it faces (1), from
 // the path lengths and the mic's cardioid pattern. The UI's bleed glow uses
-// the same formula (ui/src/gear/cabGeometry.ts).
+// the same formula (src/ui/src/gear/cabGeometry.ts).
 std::vector<double> coneGains(const CabDesign& cab, const MicPlacement& m);
 
 // One placed mic's impulse response at sampleRate, mono: the cone it faces,

@@ -5,7 +5,8 @@ Read `ARCHITECTURE.md` for how the code fits together. This file is the short li
 ## Commands
 
 - UI first, then C++ (the UI is baked into the binary):
-  `cd ui && npx tsc --noEmit -p . && npx vitest run && npx vite build`, then `cmake --build build`.
+  `cd src/ui && npx tsc --noEmit -p . && npx vitest run && npx vite build`, then `cmake --build build`.
+- Landing page (separate from the plugin): `cd src/site && npm test && npm run build`; `npm run dev` serves it on port 5188.
 - Tests: `ctest --test-dir build -j8`, or one tag: `./build/tests/openrig_tests "[cab]"`.
 - After changing any gear's parameters: `OPENRIG_UPDATE_CATALOG=1 ./build/tests/openrig_tests "The UI's mock gear catalog matches the engine"`.
 - Sanitizer: `cmake --build build-asan --target openrig_tests && ASAN_OPTIONS=detect_leaks=0 ./build-asan/tests/openrig_tests`.

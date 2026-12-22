@@ -35,7 +35,7 @@ interface PresetDoc extends Partial<PresetInfo> {
 }
 
 // The same factory presets the plugin compiles in.
-const factoryFiles = import.meta.glob<{ default: PresetDoc }>('../../../assets/presets/factory/*.json', { eager: true });
+const factoryFiles = import.meta.glob<{ default: PresetDoc }>('../../../../assets/presets/factory/*.json', { eager: true });
 const factory: Record<string, PresetDoc> = Object.fromEntries(
   Object.entries(factoryFiles).map(([path, mod]) => [
     `factory/${path

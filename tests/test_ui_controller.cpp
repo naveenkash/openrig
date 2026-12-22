@@ -204,9 +204,9 @@ TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
 
 TEST_CASE("The UI's mock gear catalog matches the engine", "[ui]")
 {
-    // ui/src/bridge/catalog.json lets the UI run in a plain browser. Set
+    // src/ui/src/bridge/catalog.json lets the UI run in a plain browser. Set
     // OPENRIG_UPDATE_CATALOG=1 to regenerate it after changing gear.
-    const auto file = juce::File(OPENRIG_SOURCE_DIR).getChildFile("ui/src/bridge/catalog.json");
+    const auto file = juce::File(OPENRIG_SOURCE_DIR).getChildFile("src/ui/src/bridge/catalog.json");
     const auto expected = UiController::gearCatalog().dump(2) + "\n";
     if (std::getenv("OPENRIG_UPDATE_CATALOG") != nullptr)
         file.replaceWithText(expected, false, false, "\n");

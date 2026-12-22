@@ -66,7 +66,7 @@ jobs:
           node-version: 24
 
       - name: UI typecheck and unit tests
-        working-directory: ui
+        working-directory: src/ui
         run: |
           npm ci --no-audit --no-fund
           npm run typecheck

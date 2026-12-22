@@ -9,9 +9,13 @@
 /tools/bin/
 
 # UI
-/ui/node_modules/
-/ui/dist/
-/ui/.vite/
+/src/ui/node_modules/
+/src/ui/dist/
+/src/ui/.vite/
+
+# Landing page
+/src/site/node_modules/
+/src/site/dist/
 
 # Editors and OS
 .DS_Store
@@ -21,4 +25,4 @@
 
 # Test artefacts
 /tests/output/
-/ui/tsconfig.tsbuildinfo
+/src/ui/tsconfig.tsbuildinfo
