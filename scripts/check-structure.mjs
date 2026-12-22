@@ -107,7 +107,11 @@ for (const [file, text] of texts) {
 // knobs, switches and faders on it, the tuner unit, and the stage they stand on.
 const css = texts.get('src/ui/src/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const drawings = [...texts]
-  .filter(([f]) => /^src\/ui\/src\/(gear\/|components\/(Knob|KnobArt|Controls|FitInside|Fader)\.tsx|views\/(TunerView|GearView|EditOverlay)\.tsx)/.test(f))
+  .filter(([f]) =>
+    /^src\/ui\/src\/(gear\/|components\/(Knob|KnobArt|Controls|FitInside|Fader)\.tsx|views\/(TunerView|TunerDisplay|GearView|GearHeader|GearStage|EditOverlay)\.tsx)/.test(
+      f,
+    ),
+  )
   .map(([, t]) => t)
   .join('\n');
 const classes = new Set([...css.matchAll(/([^{};]+)\{/g)].flatMap(([, s]) => [...s.matchAll(/\.([a-z][\w-]*)/g)].map((m) => m[1])));

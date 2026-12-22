@@ -10,7 +10,7 @@ import { MidiPanel } from './MidiPanel';
 import { useMeters } from '../state/meters';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
-import { IN_TUNE_CENTS } from './TunerView';
+import { IN_TUNE_CENTS } from './TunerDisplay';
 
 function toDb(x: number) {
   return x > 0 ? 20 * Math.log10(x) : -100;

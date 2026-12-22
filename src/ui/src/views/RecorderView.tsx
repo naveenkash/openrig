@@ -22,7 +22,8 @@ import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
 import { useMeters } from '../state/meters';
 import { clipAt, enableRecorder, formatPosition, onRecorderError, rec, recorderStore, report, update, useRecorder } from '../state/recorder';
-import { Timeline, TRACK_COLORS } from './RecTimeline';
+import { Timeline } from './RecTimeline';
+import { TRACK_COLORS } from './recView';
 import { Dropdown } from '../components/Dropdown';
 
 const param = (id: string, name: string, min: number, max: number, value: number, unit: string, def = 0, skew = 0): ParamInfo => ({

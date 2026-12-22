@@ -4,8 +4,8 @@
 // orange; the DI path leaves its blue box and runs underneath [M 3.7]. Click to show a block in the Gear View, drag gear in from the
 // browser, drag blocks to reorder or off the strip to remove them,
 // right-click for a menu.
-import { chainClass, chainIconClass, wireClass, zoneMarkerClass } from '../ui/classes';
-import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { chainClass, chainIconClass, zoneMarkerClass } from '../ui/classes';
+import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { lookFor } from '../gear/looks';
 import { GearPicture } from '../gear/GearPicture';
@@ -17,6 +17,8 @@ import { useSetting } from '../state/settings';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { midiMenuItems } from '../components/MidiLearn';
 import { useMidi } from '../state/midi';
+import { ChainTypeIcon, MixerIcon, SplitIcon, TunerIcon } from './ChainIcons';
+import { Wires, type Tone } from './ChainWires';
 
 const chainTypes: { id: ChainType; label: string }[] = [
   { id: 'single', label: 'Single chain' },
@@ -25,7 +27,6 @@ const chainTypes: { id: ChainType; label: string }[] = [
   { id: 'parallel', label: 'Parallel (stereo)' },
 ];
 
-type Tone = 'main' | 'branch' | 'di';
 type OpenMenu = (e: React.MouseEvent, items: MenuItem[]) => void;
 
 export function ChainView() {
@@ -233,217 +234,6 @@ function Lane({ tone, tag, off, children }: { tone: Tone; tag?: string; off?: bo
 
 // ------------------------------------------------------------------ wires
 
-interface Wire {
-  d: string;
-  tone: Tone;
-  off?: boolean;
-}
-
-// A path through points, turning each corner on a radius.
-function route(points: [number, number][], radius: number): string {
-  let d = `M${points[0]![0]} ${points[0]![1]}`;
-  for (let i = 1; i < points.length; i++) {
-    const [x, y] = points[i]!;
-    const next = points[i + 1];
-    if (!next) {
-      d += ` L${x} ${y}`;
-      break;
-    }
-    const [px, py] = points[i - 1]!;
-    const r = Math.min(radius, Math.hypot(x - px, y - py) / 2, Math.hypot(next[0] - x, next[1] - y) / 2);
-    const toward = (ax: number, ay: number) => {
-      const len = Math.hypot(ax - x, ay - y) || 1;
-      return [x + ((ax - x) / len) * r, y + ((ay - y) / len) * r];
-    };
-    const [ax, ay] = toward(px, py);
-    const [bx, by] = toward(next[0], next[1]);
-    d += ` L${ax} ${ay} Q${x} ${y} ${bx} ${by}`;
-  }
-  return d;
-}
-
-// Every line of the strip, drawn in one layer under the gear from where the
-// gear actually is: the main line from input to output, each extra lane
-// leaving it and coming back, the amp's effects loop dipping under the gear
-// in it, and the DI line from its box to the mixer.
-function Wires() {
-  const ref = useRef<SVGSVGElement>(null);
-  const [drawn, setDrawn] = useState<{ w: number; h: number; wires: Wire[]; heads: [number, number][] }>({ w: 0, h: 0, wires: [], heads: [] });
-  useLayoutEffect(() => {
-    const svg = ref.current;
-    const root = svg?.parentElement;
-    if (!svg || !root) return;
-    const measure = () => {
-      const origin = root.getBoundingClientRect();
-      const box = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        return {
-          left: r.left - origin.left,
-          right: r.right - origin.left,
-          top: r.top - origin.top,
-          bottom: r.bottom - origin.top,
-          cx: (r.left + r.right) / 2 - origin.left,
-          cy: (r.top + r.bottom) / 2 - origin.top,
-        };
-      };
-      const px = (n: number) => Math.round(n) + 0.5; // on the pixel grid, so straight runs are crisp
-      const cable = (lane: Element) => px(box(lane).top + parseFloat(getComputedStyle(lane).getPropertyValue('--cable-y') || '0'));
-      const jacks = root.querySelectorAll(':scope > .chain-icon--jack');
-      const first = jacks[0];
-      const last = jacks[jacks.length - 1];
-      if (!first || !last) return;
-      const input = box(first);
-      const output = box(last);
-      const mainY = px(input.cy);
-      const lineOf = (el: Element) => {
-        const lane = el.closest('.lane');
-        return lane ? cable(lane) : mainY;
-      };
-      const wires: Wire[] = [];
-
-      for (const lanes of root.querySelectorAll('.lanes')) {
-        const rows = [...lanes.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.classList.contains('lane'));
-        if (rows.length < 2) continue;
-        const span = box(lanes);
-        const from = cable(rows[0]!);
-        for (const row of rows.slice(1)) {
-          const y = cable(row);
-          const off = row.classList.contains('is-off');
-          if (row.dataset.tone === 'di') {
-            // Out of the bottom of the DI box, along under the gear, and into the mixer below the main line.
-            const chip = lanes.querySelector(':scope > .lane > .di-chip');
-            const mixer = root.querySelector(':scope > .chain-icon--mixer');
-            if (!chip || !mixer) continue;
-            const c = box(chip);
-            const m = box(mixer);
-            const turn = px(m.left - 15);
-            const entry = px(m.cy + 13);
-            wires.push({
-              tone: 'di',
-              off,
-              d: route(
-                [
-                  [px(c.cx), c.bottom - 2],
-                  [px(c.cx), y],
-                  [turn, y],
-                  [turn, entry],
-                  [m.left + 2, entry],
-                ],
-                11,
-              ),
-            });
-          } else {
-            const left = px(span.left + 4);
-            const right = px(span.right - 4);
-            wires.push({
-              tone: row.dataset.tone === 'branch' ? 'branch' : 'main',
-              off,
-              d: route(
-                [
-                  [left - 14, from],
-                  [left, from],
-                  [left, y],
-                  [right, y],
-                  [right, from],
-                  [right + 14, from],
-                ],
-                11,
-              ),
-            });
-          }
-        }
-      }
-
-      for (const loop of root.querySelectorAll('.zone[data-zone$=".loop"]')) {
-        const amp = loop.previousElementSibling?.querySelector('[data-thumb]');
-        if (!amp) continue;
-        const compact = loop.classList.contains('is-compact');
-        const y = lineOf(loop);
-        const under = px(y + (compact ? 31 : 51));
-        wires.push({
-          tone: loop.closest('[data-tone="branch"]') ? 'branch' : 'main',
-          d: route(
-            [
-              [px(box(amp).cx), y],
-              [px(box(amp).cx), under],
-              [px(box(loop).right + 3), under],
-              [px(box(loop).right + 3), y],
-            ],
-            compact ? 8 : 11,
-          ),
-        });
-      }
-
-      // The main line: out of the lead's plug, into the loudspeaker, an arrowhead at each end.
-      const start = px(input.right + 5);
-      const end = px(output.left - 15);
-      wires.push({ tone: 'main', d: `M${start + 6} ${mainY} L${end + 2} ${mainY}` });
-      const next = {
-        w: Math.ceil(root.scrollWidth),
-        h: Math.ceil(root.scrollHeight),
-        wires,
-        // An arrowhead in the middle of the gap after the input and of the one before the output.
-        heads: [
-          [start, mainY],
-          [end, mainY],
-        ] as [number, number][],
-      };
-      setDrawn((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
-    };
-    // Once per burst of changes, after they have all been made.
-    let queued = false;
-    let live = true;
-    const later = () => {
-      if (queued) return;
-      queued = true;
-      queueMicrotask(() => {
-        queued = false;
-        if (live) measure();
-      });
-    };
-    const sizes = new ResizeObserver(later);
-    sizes.observe(root);
-    if (root.parentElement) sizes.observe(root.parentElement);
-    // Gear swapped for gear of the same size moves nothing the observer sees.
-    const changes = new MutationObserver((list) => list.some((m) => !svg.contains(m.target)) && later());
-    changes.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-    measure();
-    return () => {
-      live = false;
-      sizes.disconnect();
-      changes.disconnect();
-    };
-  }, []);
-  return (
-    <svg ref={ref} className="wires absolute left-0 top-0 z-0 pointer-events-none overflow-visible" width={drawn.w} height={drawn.h} aria-hidden="true">
-      {drawn.wires.map((w, i) => (
-        <g key={i} className={`${wireClass} is-${w.tone} ${w.off ? 'is-off' : ''}`}>
-          <path
-            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--c)] [&&]:[stroke-width:8] opacity-16 group-[.is-off]/wire:hidden"
-            d={w.d}
-          />
-          <path
-            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--c)] [&&]:[stroke-width:2] [filter:drop-shadow(0_0_2.5px_var(--c))] group-[.is-off]/wire:[filter:none]"
-            d={w.d}
-          />
-          <path
-            className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--hi)] [&&]:[stroke-width:0.6] opacity-60 group-[.is-off]/wire:hidden"
-            d={w.d}
-          />
-        </g>
-      ))}
-      {drawn.heads.map(([x, y], i) => (
-        <g key={`h${i}`} className={`${wireClass} is-main`}>
-          <path
-            className="in-[.wire]:[fill:var(--hi)] in-[.wire]:[stroke:var(--c)] in-[.wire]:[stroke-width:1] in-[.wire]:[stroke-linejoin:round] in-[.wire]:[filter:drop-shadow(0_0_3px_var(--c))]"
-            d={`M${x} ${y - 5} L${x + 9} ${y} L${x} ${y + 5} Z`}
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onMenu: (e: React.MouseEvent, n: NodeInfo) => void }) {
   const rig = useRig();
   const drag = useDrag();
@@ -533,6 +323,7 @@ function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onM
 
 // The room a block's picture has on the chain strip. An amp head is long and low, so it gets more width.
 const THUMB = { width: 92, height: 58 };
+
 const AMP_THUMB = { width: 128, height: 58 };
 
 function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (e: React.MouseEvent, n: NodeInfo) => void }) {
@@ -608,57 +399,5 @@ function Endpoint({ label, selected, onClick }: { label: string; selected: boole
         )}
       </svg>
     </button>
-  );
-}
-
-// A tuning fork, ringing.
-function TunerIcon() {
-  return (
-    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeLinecap="round">
-        <path d="M11 6v7a3 3 0 0 0 6 0V6M14 16v7" strokeWidth="2" />
-        <path d="M7.4 7.5a7 7 0 0 0 0 7M20.6 7.5a7 7 0 0 1 0 7" strokeWidth="1.5" />
-        <path d="M4.3 5.8a11 11 0 0 0 0 10.4M23.7 5.8a11 11 0 0 1 0 10.4" strokeWidth="1.3" opacity="0.6" />
-      </g>
-    </svg>
-  );
-}
-
-function MixerIcon() {
-  return (
-    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-      <path d="M8 5v18M14 5v18M20 5v18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
-      <rect x="5.2" y="14" width="5.6" height="3.6" rx="1" fill="currentColor" />
-      <rect x="11.2" y="8" width="5.6" height="3.6" rx="1" fill="currentColor" />
-      <rect x="17.2" y="16.5" width="5.6" height="3.6" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-// One line becoming two.
-function SplitIcon() {
-  return (
-    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M4 14h5M9 14c3 0 2-5 5-5h7M9 14c3 0 2 5 5 5h7" />
-        <path d="M18.8 6.6 21.4 9l-2.6 2.4M18.8 16.6 21.4 19l-2.6 2.4" />
-      </g>
-    </svg>
-  );
-}
-
-// The four layouts, as arrows: one path, one that forks in two or in three, two side by side.
-function ChainTypeIcon({ type }: { type: ChainType }) {
-  const head = (x: number, y: number) => `M${x - 3} ${y - 3}L${x} ${y}L${x - 3} ${y + 3}`;
-  const paths: Record<ChainType, string> = {
-    single: `M4 14h20${head(24, 14)}`,
-    split2: `M4 14h5M9 14c3.5 0 2.5-5 6-5h9M9 14c3.5 0 2.5 5 6 5h9${head(24, 9)}${head(24, 19)}`,
-    split3: `M4 14h20M8 14c3.5 0 2.5-7 6-7h10M8 14c3.5 0 2.5 7 6 7h10${head(24, 7)}${head(24, 14)}${head(24, 21)}`,
-    parallel: `M4 9.5h20M4 18.5h20${head(24, 9.5)}${head(24, 18.5)}`,
-  };
-  return (
-    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-      <path d={paths[type]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
