@@ -45,7 +45,6 @@
     "src/recorder/Recorder.cpp: Recorder::endBlock": 95,
     "src/ui/src/components/Dropdown.tsx: Dropdown": 151,
     "src/ui/src/components/KnobArt.tsx: KnobArt": 155,
-    "src/ui/src/gear/MicArt.tsx: MicArt": 197,
     "src/ui/src/views/AudioSettings.tsx: AudioSettings": 154,
     "src/ui/src/views/ChainView.tsx: ChainView": 180,
     "src/ui/src/views/GearSelector.tsx: GearSelector": 199,
