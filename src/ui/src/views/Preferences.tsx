@@ -6,13 +6,15 @@ import { useRig } from '../state/rig';
 import { AudioSettings } from './AudioSettings';
 import { useSetting } from '../state/settings';
 
-export function Preferences({ onClose }: { onClose: () => void }) {
+export type PrefsPage = 'general' | 'audio';
+
+export function Preferences({ onClose, initialPage = 'general' }: { onClose: () => void; initialPage?: PrefsPage }) {
   const [tempoSource, setTempoSource] = useSetting<'global' | 'preset'>('tempoSource', 'global');
   const [cabLink, setCabLink] = useSetting('cabLink', true);
   const [cabBypass, setCabBypass] = useSetting('cabBypass', false);
   // A plugin's host owns the audio settings; the app has its own.
   const standalone = useRig().rig?.isStandalone ?? false;
-  const [page, setPage] = useState<'general' | 'audio'>('general');
+  const [page, setPage] = useState<PrefsPage>(initialPage);
   return (
     <Modal
       title="Preferences"

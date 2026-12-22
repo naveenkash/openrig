@@ -14,10 +14,10 @@ import { Dropdown } from '../components/Dropdown';
 import { AutomationPanes } from './AutomationPanes';
 import { CURVES, NumberField, Select, isSwitch, nearestCurve, targetOptions } from './MidiFields';
 
-type Tab = MidiScope | 'programs' | 'automation';
+export type MidiTab = MidiScope | 'programs' | 'automation';
 
-export function MidiPanel({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>('preset');
+export function MidiPanel({ onClose, initialTab = 'preset' }: { onClose: () => void; initialTab?: MidiTab }) {
+  const [tab, setTab] = useState<MidiTab>(initialTab);
   const { state, learning } = useMidi();
   return (
     <Modal
@@ -51,7 +51,7 @@ export function MidiPanel({ onClose }: { onClose: () => void }) {
               ['global', `All Presets (${state.global.length})`],
               ['programs', 'Program Change'],
               ...(state.hosted ? [['automation', `Automation (${state.automation?.length ?? 0})`]] : []),
-            ] as [Tab, string][]
+            ] as [MidiTab, string][]
           ).map(([id, label]) => (
             <button
               key={id}

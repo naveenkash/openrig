@@ -226,6 +226,7 @@ json RigView::snapshot() const
     j["tempo"] = core.session().tempo();
     j["sampleRate"] = core.sampleRate();
     j["isStandalone"] = core.isStandalone();
+    j["version"] = OPENRIG_VERSION;
     j["session"] = session();
     return j;
 }

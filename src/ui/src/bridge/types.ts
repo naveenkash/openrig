@@ -74,6 +74,7 @@ export interface RigSnapshot {
   tempo: number; // the app's BPM (the host's tempo wins in a plugin)
   sampleRate: number;
   isStandalone: boolean;
+  version: string; // the app's own, for About
   session: Session;
 }
 

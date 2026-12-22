@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PresetSummary } from '../bridge/types';
-import { filterPresets, folderOf, foldersOf, noTags, stepPreset, tagCounts, type PresetFilter } from './presets';
+import { filterPresets, folderOf, foldersOf, noTags, padNumber, programOf, stepPreset, tagCounts, type PresetFilter } from './presets';
 
 const preset = (id: string, name: string, extra: Partial<PresetSummary> = {}): PresetSummary => ({
   id,
@@ -91,5 +91,14 @@ describe('stepPreset', () => {
     expect(stepPreset(order, '', 1)).toBe('a');
     expect(stepPreset(order, '', -1)).toBe('c');
     expect(stepPreset([], '', 1)).toBeUndefined();
+  });
+});
+
+describe('preset numbers', () => {
+  it('finds the first place a preset has in the program table', () => {
+    const programs = { '12': 'factory/a', '3': 'factory/a', '4': 'factory/b' };
+    expect(programOf(programs, 'factory/a')).toBe(3);
+    expect(programOf(programs, 'user/none')).toBeNull();
+    expect(padNumber(3)).toBe('P004');
   });
 });

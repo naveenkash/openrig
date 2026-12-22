@@ -24,6 +24,9 @@ UiSelfTest::UiSelfTest(OpenRigProcessor& p, juce::WebBrowserComponent& b) : proc
     checkLooper();
     startRecording();
     checkTake();
+    checkRecorderBar();
+    checkMetronome();
+    checkSettingsMenu();
     checkLive();
 }
 
@@ -400,7 +403,7 @@ void UiSelfTest::startRecording()
         }
         if (!core.recorder().status().recording)
             return fail("recorder: pressing Record didn't start recording");
-        run("document.querySelector('[aria-label=Transport] [aria-label=Stop]').click()");
+        run("document.querySelector('[aria-label=Transport] [data-kind=play]').click()");
     });
 }
 
@@ -432,15 +435,15 @@ void UiSelfTest::checkTake()
 // pedalboard.
 void UiSelfTest::checkLive()
 {
-    at(700, [this] {
+    at(820, [this] {
         run("[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Live').click()");
     });
-    at(740, [this] {
+    at(860, [this] {
         if (!core.live().active())
             return fail("live: opening Live Mode didn't start it");
         run("document.querySelector('[data-use-all]')?.click()");
     });
-    at(770, [this] {
+    at(890, [this] {
         const auto& programs = core.midi().setup().programs;
         if (programs[1].empty())
             return fail("live: Use All Presets didn't fill the set list");
@@ -456,7 +459,7 @@ void UiSelfTest::checkLive()
         if (core.session().currentPreset().id != programs[1])
             return fail("live: footswitch 2 didn't load the bank's second preset");
     });
-    at(800, [this] {
+    at(920, [this] {
         const char* script =
             R"js((() => document.querySelector('.is-current [data-pad-name]')?.textContent ?? '')())js";
         const auto expected = juce::String(core.session().currentPreset().info.name);

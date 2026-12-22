@@ -1,6 +1,8 @@
 // Top bar (the reference app's Top Bar): the Preset Browser button, prev/next, the
-// preset menu and Save on the left; A/B compare and undo/redo (OpenRig
-// extras); mode buttons in the middle (standalone only).
+// preset menu, Save and Share on the left, with the preset's number in Looper
+// and Live; A/B compare and undo/redo (OpenRig
+// extras); mode buttons (standalone only) and
+// the settings menu on the right.
 //
 // Shortcuts: Cmd/Ctrl+Z undo, Shift+Cmd/Ctrl+Z or Ctrl+Y redo, Cmd/Ctrl+S
 // save (straight over a user preset, through the dialog otherwise).
@@ -10,7 +12,8 @@ import { createPortal } from 'react-dom';
 import type { PresetSummary } from '../bridge/types';
 import { Confirm } from '../components/Modal';
 import { setMode, useMode } from '../state/mode';
-import { folderOf, stepPreset } from '../state/presets';
+import { useMidi } from '../state/midi';
+import { folderOf, padNumber, programOf, stepPreset } from '../state/presets';
 import { useRig } from '../state/rig';
 import type { PresetList } from '../state/usePresetList';
 import {
@@ -18,7 +21,7 @@ import {
   ChevronIcon,
   CopyIcon,
   FolderIcon,
-  GearIcon,
+  ExportIcon,
   LiveIcon,
   LoopIcon,
   PencilIcon,
@@ -28,10 +31,12 @@ import {
   TrashIcon,
   UndoIcon,
 } from '../components/icons';
-import { Preferences } from './Preferences';
+import { SettingsMenu } from './SettingsMenu';
 import { SavePresetDialog } from './SavePresetDialog';
 
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
+
+const MODE_NAMES = { rig: 'Rig', looper: 'Looper', recorder: 'Recorder', live: 'Live' };
 
 const MODE_TIPS: Record<string, string> = {
   rig: 'Rig: build and adjust the signal chain',
@@ -43,12 +48,10 @@ const MODE_TIPS: Record<string, string> = {
 export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetList; browserOpen: boolean; onToggleBrowser: () => void }) {
   const rig = useRig();
   const standalone = rig.rig?.isStandalone ?? false;
-  const mode = useMode();
   const session = rig.rig?.session;
   const [dialog, setDialog] = useState<'save' | 'edit' | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
   const nameRef = useRef<HTMLButtonElement>(null);
 
   const presetId = session?.preset.id ?? '';
@@ -101,6 +104,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
       </div>
 
       <div className={topBarGroupClass}>
+        <PresetNumber presetId={presetId} />
         <button
           type="button"
           className={`${toolBtnClass} ${browserOpen ? 'is-on' : ''}`}
@@ -111,7 +115,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         >
           <FolderIcon />
         </button>
-        <div className="flex items-center gap-2 [background:linear-gradient(#08090a,#111215)] [border:1px_solid_#000] rounded-[6px] py-2 px-3 w-[clamp(240px,26vw,400px)] [box-shadow:var(--recess)] [@media_(max-width:_1180px)]:w-[clamp(200px,24vw,300px)]">
+        <div className="flex items-center gap-2 [background:linear-gradient(#08090a,#111215)] [border:1px_solid_#000] rounded-[6px] py-2 px-3 w-[clamp(240px,24vw,400px)] [box-shadow:var(--recess)] [@media_(max-width:_1180px)]:w-[clamp(200px,24vw,300px)]">
           <button
             type="button"
             className={iconBtnClass}
@@ -151,6 +155,15 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </div>
         <button type="button" className={toolBtnClass} aria-label="Save preset" title="Save preset (⌘S)" onClick={() => setDialog('save')}>
           <SaveIcon />
+        </button>
+        <button
+          type="button"
+          className={toolBtnClass}
+          aria-label="Share preset"
+          title="Share: save the rig as a preset file to send to someone"
+          onClick={rig.exportPreset}
+        >
+          <ExportIcon />
         </button>
       </div>
 
@@ -206,33 +219,8 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
       </div>
 
       <div className="flex-1" />
-      {standalone && (
-        <nav className="flex gap-2 [background:var(--well)] rounded-[6px] p-3 [box-shadow:var(--recess)]" aria-label="Mode">
-          {(['rig', 'looper', 'recorder', 'live'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className={`[background:none] border-0 py-5 px-13 rounded-[4px] cursor-pointer text-muted font-display font-semibold text-[14px] tracking-[0.06em] uppercase inline-flex items-center gap-6 [&_svg]:size-14 [&_svg]:flex-none [&_svg]:opacity-80 [&.is-on]:[&_svg]:text-path [&.is-on]:[&_svg]:opacity-100 [&.is-on]:[background:linear-gradient(#3a3d45,#2a2c32)] [&.is-on]:text-ink [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.6)] disabled:opacity-35 disabled:cursor-default [@media_(max-width:_1180px)]:py-5 [@media_(max-width:_1180px)]:px-8 [@media_(max-width:_1180px)]:text-[13px] ${mode === m ? 'is-on' : ''}`}
-              aria-pressed={mode === m}
-              title={MODE_TIPS[m]}
-              onClick={() => setMode(m)}
-            >
-              {m === 'rig' ? <AmpIcon /> : m === 'looper' ? <LoopIcon /> : m === 'recorder' ? <RecordIcon /> : <LiveIcon />}
-              {m === 'rig' ? 'Rig' : m === 'looper' ? 'Looper' : m === 'recorder' ? 'Recorder' : 'Live'}
-            </button>
-          ))}
-        </nav>
-      )}
-      <button
-        type="button"
-        className={toolBtnClass}
-        aria-label="Preferences"
-        title="Preferences: audio and MIDI devices, cab link, tempo"
-        onClick={() => setPrefsOpen(true)}
-      >
-        <GearIcon />
-      </button>
-      {prefsOpen && <Preferences onClose={() => setPrefsOpen(false)} />}
+      {standalone && <ModeButtons />}
+      <SettingsMenu standalone={standalone} />
       {rig.lastError && (
         <div className="truncate text-[#ffd0d0] bg-[#3f1414] [border:1px_solid_#7a2525] rounded-[5px] py-3 px-8 max-w-340" role="alert" title={rig.lastError}>
           {rig.lastError}
@@ -270,6 +258,46 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         />
       )}
     </header>
+  );
+}
+
+function ModeButtons() {
+  const mode = useMode();
+  return (
+    <nav className="flex gap-2 [background:var(--well)] rounded-[6px] p-3 [box-shadow:var(--recess)]" aria-label="Mode">
+      {(['rig', 'looper', 'recorder', 'live'] as const).map((m) => (
+        <button
+          key={m}
+          type="button"
+          className={`[background:none] border-0 py-5 px-13 rounded-[4px] cursor-pointer text-muted font-display font-semibold text-[14px] tracking-[0.06em] uppercase inline-flex items-center gap-6 [&_svg]:size-14 [&_svg]:flex-none [&_svg]:opacity-80 [&.is-on]:[&_svg]:text-path [&.is-on]:[&_svg]:opacity-100 [&.is-on]:[background:linear-gradient(#3a3d45,#2a2c32)] [&.is-on]:text-ink [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.6)] disabled:opacity-35 disabled:cursor-default [@media_(max-width:_1180px)]:py-5 [@media_(max-width:_1180px)]:px-8 [@media_(max-width:_1180px)]:text-[13px] ${mode === m ? 'is-on' : ''}`}
+          aria-label={MODE_NAMES[m]}
+          aria-pressed={mode === m}
+          title={MODE_TIPS[m]}
+          onClick={() => setMode(m)}
+        >
+          {m === 'rig' ? <AmpIcon /> : m === 'looper' ? <LoopIcon /> : m === 'recorder' ? <RecordIcon /> : <LiveIcon />}
+          <span className="[@media_(max-width:_1080px)]:not-in-[.is-on]:hidden">{MODE_NAMES[m]}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// The loaded preset's place in the Program Change table, which is what a foot
+// controller calls it by: shown where one is likely in use.
+function PresetNumber({ presetId }: { presetId: string }) {
+  const mode = useMode();
+  const { programs } = useMidi().state;
+  if (mode !== 'looper' && mode !== 'live') return null;
+  const program = programOf(programs, presetId);
+  return (
+    <span
+      className="grid place-items-center min-w-46 h-30 px-6 rounded-[6px] font-display text-[15px] font-bold tabular-nums text-[#ffc44d] [background:var(--well)] [box-shadow:var(--recess)]"
+      aria-label="Preset number"
+      title={program === null ? 'This preset has no number: give it one under Settings › Program Change' : 'The number a foot controller calls this preset by'}
+    >
+      {program === null ? '–' : padNumber(program)}
+    </span>
   );
 }
 

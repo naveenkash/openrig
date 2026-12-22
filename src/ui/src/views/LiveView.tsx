@@ -13,6 +13,7 @@ import type { LiveModeName, LiveState } from '../bridge/types';
 import { Led } from '../components/Controls';
 import { comboHint, live, useLive } from '../state/live';
 import { useMeters } from '../state/meters';
+import { padNumber } from '../state/presets';
 import { setMode as setAppMode } from '../state/mode';
 import { TunerDisplay } from './TunerDisplay';
 import { ControllerIcon } from '../components/icons';
@@ -90,7 +91,7 @@ export function LiveView() {
         <div className="flex-1 min-w-0 flex flex-col">
           <span className="font-display text-[13px] font-bold tracking-[0.2em] uppercase text-[#a3876a]">
             Bank {state.bank + 1}
-            {state.slots.find((s) => s.current) ? ` · P${String((state.slots.find((s) => s.current)?.program ?? 0) + 1).padStart(3, '0')}` : ''}
+            {state.slots.find((s) => s.current) ? ` · ${padNumber(state.slots.find((s) => s.current)?.program ?? 0)}` : ''}
           </span>
           <h1 className="truncate m-0 flex items-center gap-12 min-w-0 font-display text-[length:clamp(30px,4.4vw,54px)] font-bold leading-[1.02] tracking-[0.02em] text-[#f6efe2] [text-shadow:0_2px_18px_rgba(255,190,110,0.18),0_1px_0_rgba(0,0,0,0.8)]">
             {state.presetName || 'Unsaved Rig'}

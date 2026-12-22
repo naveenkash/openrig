@@ -106,3 +106,14 @@ export function stepPreset(order: string[], current: string, delta: 1 | -1): str
   if (i < 0) return delta > 0 ? order[0] : order[order.length - 1];
   return order[(i + delta + order.length) % order.length];
 }
+
+// A place in the Program Change table, as the Live pads and the Top Bar show it.
+export const padNumber = (program: number) => `P${String(program + 1).padStart(3, '0')}`;
+
+// The first place a preset has in the table, or null.
+export function programOf(programs: Record<string, string>, id: string): number | null {
+  const places = Object.keys(programs)
+    .filter((n) => programs[n] === id)
+    .map(Number);
+  return places.length ? Math.min(...places) : null;
+}

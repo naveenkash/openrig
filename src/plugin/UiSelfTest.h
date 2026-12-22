@@ -38,6 +38,10 @@ private:
     void checkLooper();
     void startRecording();
     void checkTake();
+    void checkRecorderBar();
+    void checkMetronome();
+    void checkSettingsMenu();
+    float playSilence(int blocks);
     void checkLive();
 
     OpenRigProcessor& processor;
@@ -46,6 +50,7 @@ private:
     std::map<int, std::function<void()>> steps;
     int ticks = 0;
     int connectedAt = -1;
+    float clickPeak = 0.0f;
     bool finished = false;
     juce::String pageDetail; // what the page check saw, printed with PASS
 };

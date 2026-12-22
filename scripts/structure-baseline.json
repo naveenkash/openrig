@@ -50,6 +50,6 @@
     "src/ui/src/views/GearView.tsx: Board": 177,
     "src/ui/src/views/PresetBrowser.tsx: PresetBrowser": 279,
     "src/ui/src/views/SavePresetDialog.tsx: SavePresetDialog": 159,
-    "src/ui/src/views/TopBar.tsx: TopBar": 232
+    "src/ui/src/views/TopBar.tsx: TopBar": 215
   }
 }

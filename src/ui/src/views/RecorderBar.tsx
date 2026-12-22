@@ -121,12 +121,7 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
       >
         <circle cx="8" cy="8" r="5" fill="currentColor" />
       </DeckButton>
-      <DeckButton
-        label={running ? 'Stop' : 'Play'}
-        on={running && !recording}
-        kind="play"
-        onClick={() => void rec.transport(running ? 'stop' : 'play').then(report)}
-      >
+      <DeckButton label={running ? 'Stop' : 'Play'} on={running && !recording} kind="play" onClick={() => void rec.transport('playStop').then(report)}>
         {running ? <rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor" /> : <path d="M4.5 2.5v11l9-5.5z" fill="currentColor" />}
       </DeckButton>
       <DeckButton label="Rewind" onClick={() => void rec.transport('rewind').then(report)}>

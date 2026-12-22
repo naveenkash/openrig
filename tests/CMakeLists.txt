@@ -34,7 +34,8 @@ juce_add_gui_app(openrig_uihost
 set(OPENRIG_UIHOST_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/uihost/Main.cpp"
     "${CMAKE_SOURCE_DIR}/src/plugin/PluginEditor.cpp"
-    "${CMAKE_SOURCE_DIR}/src/plugin/UiSelfTest.cpp")
+    "${CMAKE_SOURCE_DIR}/src/plugin/UiSelfTest.cpp"
+    "${CMAKE_SOURCE_DIR}/src/plugin/UiSelfTestBar.cpp")
 target_sources(openrig_uihost PRIVATE ${OPENRIG_UIHOST_SOURCES})
 openrig_strict_sources(${OPENRIG_UIHOST_SOURCES})
 target_link_libraries(openrig_uihost PRIVATE openrig_core OpenRigUiData juce::juce_gui_extra)

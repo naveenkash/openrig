@@ -20,6 +20,7 @@ import { Led } from '../components/Controls';
 import { Confirm, Modal } from '../components/Modal';
 import { live, switchRoles } from '../state/live';
 import { useMeters } from '../state/meters';
+import { padNumber } from '../state/presets';
 import { PlusIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
 
@@ -112,7 +113,7 @@ export function PresetRow({ state }: { state: LiveState }) {
             <span className="flex items-center gap-9">
               <span className={livePadSwitchClass}>{i + 1}</span>
               <span className="flex-1 font-display text-[13px] font-bold tracking-[0.16em] uppercase text-faint group-[.is-preset.is-current]/livePad:text-[#b88a40]">
-                P{String(s.program + 1).padStart(3, '0')}
+                {padNumber(s.program)}
               </span>
               <Led on={s.current} color="amber" size={10} />
             </span>
@@ -253,7 +254,7 @@ function ChoosePreset({ program, onClose }: { program: number; onClose: () => vo
   }, []);
   return (
     <Modal
-      title={`Pad P${String(program + 1).padStart(3, '0')}`}
+      title={`Pad ${padNumber(program)}`}
       onClose={onClose}
       footer={
         <>

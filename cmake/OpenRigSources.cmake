@@ -28,6 +28,7 @@ set_target_properties(OpenRigPresetData PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library(openrig_core INTERFACE)
 target_include_directories(openrig_core INTERFACE "${CMAKE_SOURCE_DIR}/src")
+target_compile_definitions(openrig_core INTERFACE OPENRIG_VERSION="${PROJECT_VERSION}")
 target_include_directories(openrig_core SYSTEM INTERFACE "${CMAKE_SOURCE_DIR}/external/json/single_include")
 # Signalsmith Stretch (MIT) for the recorder's speed and pitch, and the
 # Signalsmith Linear FFTs it uses (on Apple, through Accelerate).

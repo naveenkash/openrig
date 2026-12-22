@@ -66,6 +66,7 @@ export const snapshot = (): RigSnapshot => ({
   tempo,
   sampleRate: 48000,
   isStandalone: true,
+  version: 'preview',
   session: sessionJson(),
 });
 
