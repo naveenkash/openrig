@@ -229,6 +229,14 @@ export function RigProvider({ children }: { children: ReactNode }) {
   return <RigContext.Provider value={api}>{children}</RigContext.Provider>;
 }
 
+// Gives its children the rig as it was when they were first drawn. A picture
+// of gear that is not in the rig has nothing to follow, so it need not be
+// redrawn each time the rig changes.
+export function StillRig({ children }: { children: ReactNode }) {
+  const first = useRef(useRig());
+  return <RigContext.Provider value={first.current}>{children}</RigContext.Provider>;
+}
+
 export function useRig(): RigApi {
   const api = useContext(RigContext);
   if (!api) throw new Error('useRig outside RigProvider');

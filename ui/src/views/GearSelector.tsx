@@ -4,10 +4,9 @@
 // selected gear for it, or drag it onto the chain or the Gear View.
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
-import { conesFor } from '../gear/looks';
-import { MiniGear } from '../gear/Mini';
+import { freshNode, GearPicture } from '../gear/GearPicture';
 import { endDrag, startDrag, zoneAccepts } from '../state/dnd';
-import { useRig } from '../state/rig';
+import { StillRig, useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { CabParts, type CabPart } from './CabParts';
 import { AmpIcon, PedalIcon, RackIcon, SpeakerIcon } from './icons';
@@ -192,28 +191,27 @@ export function GearSelector() {
             {!collapsed.has(group) &&
               items.map((g) => (
                 <div key={g.type} className="selector__row">
-                  <button
-                    type="button"
+                  <div
+                    role="button"
+                    tabIndex={0}
                     draggable
                     className="selector__item"
                     title={g.description}
                     onClick={() => choose(g)}
+                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && choose(g)}
                     onDragStart={(e) => startDrag(e, { kind: 'gear', type: g.type, category: g.category })}
                     onDragEnd={() => endDrag()}
                   >
                     <span className="selector__thumb">
-                      <MiniGear
-                        type={g.type}
-                        category={g.category}
-                        knobs={g.params?.filter((p) => p.kind === 'continuous').length}
-                        cones={g.category === 'cab' ? conesFor(g.traits) : undefined}
-                      />
+                      <StillRig>
+                        <GearPicture node={freshNode(g)} width={62} height={50} />
+                      </StillRig>
                     </span>
                     <span className="selector__text">
                       <span className="selector__name">{g.name}</span>
                       <span className="selector__desc">{g.description}</span>
                     </span>
-                  </button>
+                  </div>
                   <button
                     type="button"
                     className={`selector__fav${favorites.includes(g.type) ? ' is-on' : ''}`}

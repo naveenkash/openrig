@@ -1352,9 +1352,12 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 4px #121315, 0 0 0 5px rgba(255, 255, 255, 0.1), 0 2px 0 5px rgba(0, 0, 0, 0.5);
 }
 .module__window:hover { box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 0 0 4px #121315, 0 0 0 5px var(--select); }
-.module__window { position: relative; overflow: hidden; }
-.module__gear { position: absolute; left: 50%; top: 50%; width: max-content; transform-origin: center; pointer-events: none; }
-.module__gear .is-selected { box-shadow: none; }
+.module__window { overflow: hidden; }
+/* Something drawn smaller than it is (FitInside): the box is the shrunk size, the content keeps its own layout. */
+.fit { position: relative; display: block; flex: none; }
+.fit__content { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; pointer-events: none; }
+/* A picture of gear has no leads in it: they would stand out of the frame. */
+.gear-picture .pedal__lead, .gear-picture .pedal-rocker__lead { display: none; }
 .module__keys { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; align-self: stretch; }
 .module__key-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8); }
 .module__key {
@@ -1594,7 +1597,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .thumb.is-selected .thumb__body { filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.65)); }
 .thumb.is-selected .thumb__name { color: #1c1503; background: var(--select); }
-.thumb.is-bypassed .thumb__body .mini { filter: brightness(0.42) saturate(0.4); }
+.thumb.is-bypassed .thumb__body .gear-picture { filter: brightness(0.42) saturate(0.4); }
 .thumb__off {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   font-family: var(--display); font-weight: 800; font-size: 10px; letter-spacing: 0.12em; color: #ddd;
@@ -1825,83 +1828,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: 0 8px 10px rgba(0, 0, 0, 0.7), 0 2px 2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px #111, 0 0 10px rgba(242, 193, 78, 0.35);
 }
 
-/* ------------------------------------------------------------- minis */
-
-.mini { display: block; position: relative; flex: none; }
-.mini--pedal {
-  width: 32px; height: 48px; border-radius: 5px; padding: 6px 4px;
-  background-color: var(--body);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.32), transparent 40%, rgba(0, 0, 0, 0.3));
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.65), inset 1px 1px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(0, 0, 0, 0.4);
-}
-/* A rocker pedal (wah, volume) in small: the cast body, its lamp, the ribbed treadle. */
-.mini--rocker {
-  width: 26px; height: 58px; border-radius: 7px 7px 4px 4px; background-color: #222326;
-  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.3));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 1px rgba(0, 0, 0, 0.6), 0 0 0 1px #000, 0 3px 5px rgba(0, 0, 0, 0.6);
-}
-.mini--rocker .mini__led { position: absolute; left: 5px; top: 5px; width: 4px; height: 4px; border-radius: 50%; background: #ff3526; box-shadow: 0 0 4px 1px rgba(255, 53, 38, 0.8); }
-.mini--rocker .mini__tread {
-  position: absolute; left: 3px; right: 3px; top: 13px; bottom: 7px; border-radius: 2.5px;
-  background: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.35)), repeating-linear-gradient(90deg, #050506 0 1px, #55585d 1px 1.8px, #2a2b2e 1.8px 4px);
-  box-shadow: inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-.mini--pedal.finish-metal { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.25)), var(--tex-brushed); background-blend-mode: normal, soft-light; }
-.mini--pedal.finish-sparkle { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25)), var(--tex-grain); background-size: auto, 40px; background-blend-mode: normal, screen; }
-.mini__knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 3px; }
-.mini__knob { width: 8px; height: 8px; display: block; flex: none; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
-.mini--pedal .mini__led { position: absolute; left: 50%; top: 26px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #ff3526; box-shadow: 0 0 4px 1px rgba(255, 53, 38, 0.8); }
-.mini__switch { position: absolute; left: 50%; bottom: 5px; width: 12px; height: 12px; margin-left: -6px; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
-.mini--amp {
-  width: 74px; height: 44px; border-radius: 5px; padding: 4px; display: flex; flex-direction: column; gap: 2px; margin-top: 4px;
-  background-color: var(--body);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.3)), var(--tex-tolex);
-  background-size: auto, 60px; background-blend-mode: normal, overlay;
-  box-shadow: 0 5px 7px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
-}
-.mini__handle { position: absolute; left: 50%; top: -4px; width: 26px; height: 5px; margin-left: -13px; border-radius: 3px 3px 0 0; background: linear-gradient(#3c3c3e, #111); }
-.mini__grille {
-  flex: 1; border-radius: 2px; background-color: var(--grille); background-image: var(--tex-grille); background-size: 24px; background-blend-mode: overlay;
-  box-shadow: 0 0 0 1px var(--piping), inset 0 2px 3px rgba(0, 0, 0, 0.5);
-}
-.mini__panel {
-  height: 13px; border-radius: 2px; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 3px;
-  box-shadow: 0 0 0 1px var(--piping), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-}
-.mini__panel .mini__knob { width: 7px; height: 7px; }
-.mini--cab {
-  border-radius: 5px; padding: 4px;
-  background-color: var(--body);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.3)), var(--tex-tolex);
-  background-size: auto, 60px; background-blend-mode: normal, overlay;
-  box-shadow: 0 5px 7px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
-}
-.mini--cab-4 { width: 52px; height: 52px; }
-.mini--cab-2 { width: 64px; height: 44px; }
-.mini--cab-1 { width: 46px; height: 50px; }
-.mini__cloth {
-  display: grid; height: 100%; gap: 3px; padding: 4px; border-radius: 2px;
-  background-color: var(--grille); background-image: var(--tex-grille); background-size: 24px; background-blend-mode: overlay;
-  box-shadow: 0 0 0 1px var(--piping), inset 0 2px 4px rgba(0, 0, 0, 0.55);
-}
-.mini--cab-4 .mini__cloth { grid-template-columns: 1fr 1fr; }
-.mini--cab-2 .mini__cloth { grid-template-columns: 1fr 1fr; }
-.mini__cone {
-  border-radius: 50%; aspect-ratio: 1; align-self: center; justify-self: center; width: 100%;
-  background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 0 18%, rgba(0, 0, 0, 0.18) 22% 58%, rgba(0, 0, 0, 0.5) 64%, transparent 70%);
-}
-.mini--rack {
-  width: 74px; height: 20px; border-radius: 2px; display: flex; align-items: center; gap: 4px; padding: 0 9px;
-  background-color: var(--body);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.3)), var(--tex-brushed);
-  background-blend-mode: normal, soft-light;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.mini--rack::before, .mini--rack::after { content: ''; position: absolute; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: #050505; }
-.mini--rack::before { left: 3px; }
-.mini--rack::after { right: 3px; }
-.mini--rack .mini__led { margin-left: auto; width: 4px; height: 4px; border-radius: 50%; background: #39b6ff; box-shadow: 0 0 4px 1px rgba(57, 182, 255, 0.8); }
-
 /* ------------------------------------------------------------- selector */
 
 .selector {
@@ -1961,7 +1887,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .selector__item:active { cursor: grabbing; }
 .selector__thumb { width: 62px; height: 50px; flex: none; display: grid; place-items: center; }
-.selector__thumb .mini { transform: scale(0.82); }
+
 .selector__text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .selector__name { font-weight: 600; font-size: 12.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .selector__desc {

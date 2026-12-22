@@ -6,8 +6,8 @@
 // right-click for a menu.
 import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
-import { lookFor, conesFor } from '../gear/looks';
-import { MiniGear } from '../gear/Mini';
+import { lookFor } from '../gear/looks';
+import { GearPicture } from '../gear/GearPicture';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag, zoneAccepts } from '../state/dnd';
 import { useRig } from '../state/rig';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
@@ -506,20 +506,26 @@ function Zone({ zone, compact, onMenu }: { zone: ZoneInfo; compact: boolean; onM
   );
 }
 
+// The room a block's picture has on the chain strip. An amp head is long and low, so it gets more width.
+const THUMB = { width: 92, height: 58 };
+const AMP_THUMB = { width: 128, height: 58 };
+
 function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (e: React.MouseEvent, n: NodeInfo) => void }) {
   const rig = useRig();
   const look = lookFor(node.type, node.category);
   const [cabsOff] = useSetting('cabBypass', false);
   const selected = rig.selection.kind === 'node' && rig.selection.id === node.id;
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       data-thumb
       draggable
       className={`thumb thumb--${look.shape}${selected ? ' is-selected' : ''}${node.bypass || (cabsOff && node.category === 'cab') ? ' is-bypassed' : ''}`}
       title={node.name}
       aria-label={`${node.name}${node.bypass ? ' (bypassed)' : ''}`}
       onClick={() => rig.select({ kind: 'node', id: node.id })}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && rig.select({ kind: 'node', id: node.id })}
       onContextMenu={(e) => onMenu(e, node)}
       onDragStart={(e) => startDrag(e, { kind: 'node', id: node.id, category: node.category, fromZone: zone })}
       onDragEnd={(e) => {
@@ -529,16 +535,11 @@ function Thumb({ node, zone, onMenu }: { node: NodeInfo; zone: string; onMenu: (
       }}
     >
       <span className="thumb__body">
-        <MiniGear
-          type={node.type}
-          category={node.category}
-          knobs={node.params.filter((p) => p.kind === 'continuous').length}
-          cones={look.shape === 'cab' ? conesFor(node.status) : undefined}
-        />
+        <GearPicture node={node} {...(look.shape === 'amp' ? AMP_THUMB : THUMB)} />
         {node.bypass && <span className="thumb__off">OFF</span>}
       </span>
       <span className="thumb__name">{node.name}</span>
-    </button>
+    </div>
   );
 }
 

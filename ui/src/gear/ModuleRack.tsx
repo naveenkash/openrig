@@ -2,10 +2,11 @@
 // the Gear View. Units stand side by side as vertical modules in a powered
 // frame; an empty slot is a vented blank panel; a pedal or capture put in
 // one of these slots rides in a carrier module and opens for editing.
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import type { NodeInfo, ParamInfo, ZoneInfo } from '../bridge/types';
 import { ChoiceSelector, Led, ParamControl, Rocker, ToggleSwitch } from '../components/Controls';
 import { Fader } from '../components/Fader';
+import { FitInside } from '../components/FitInside';
 import { formatValue } from '../components/paramMath';
 import { useRig } from '../state/rig';
 import { CaptureAmp, Pedal, styleFor, UnitName } from './Faceplates';
@@ -113,29 +114,6 @@ export function RackModule({ node, selected, onSelect, onMenu }: ModuleProps) {
   );
 }
 
-// The unit itself behind the carrier's window: the same drawing as on the
-// pedalboard, with its knobs where they are set, scaled to fit. It is only
-// a picture here (inert); Edit opens the real one.
-function GearInWindow({ node }: { node: NodeInfo }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // Layout size, before the transform: the room is the window less a margin.
-    const fit = () => setScale(Math.min(132 / el.offsetWidth, 156 / el.offsetHeight));
-    fit();
-    const seen = new ResizeObserver(fit);
-    seen.observe(el);
-    return () => seen.disconnect();
-  }, []);
-  return (
-    <div ref={ref} className="module__gear" inert style={{ transform: `translate(-50%, -50%) scale(${scale})`, visibility: scale ? 'visible' : 'hidden' }}>
-      {node.type === 'nam' ? <CaptureAmp node={node} /> : <Pedal node={node} />}
-    </div>
-  );
-}
-
 // A pedal or a capture in a rack slot: it rides in a carrier with a window
 // onto it. Edit opens its own controls; Power is its footswitch.
 export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: ModuleProps & { onEdit: () => void }) {
@@ -155,7 +133,10 @@ export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: Modu
         onClick={onEdit}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onEdit()}
       >
-        <GearInWindow node={node} />
+        {/* The unit itself, as on the pedalboard, with its knobs where they are set. Edit opens the real one. */}
+        <FitInside width={132} height={156}>
+          {node.type === 'nam' ? <CaptureAmp node={node} /> : <Pedal node={node} />}
+        </FitInside>
       </div>
       <div className="module__keys">
         <div className="module__key-cell">
