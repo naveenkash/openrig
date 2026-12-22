@@ -62,10 +62,22 @@ const rubber: [number, string][] = [
   [100, '#030303'],
 ];
 
-// One close mic on the end of its boom, as a group for the scene's svg. The
+// The looks in the order the engine lists its mic models (BuiltInCab.cpp).
+export const micLooks: MicLook[] = ['dynamic', 'condenser', 'ribbon', 'broad', 'pencil', 'vintage'];
+
+// A mic on its own, in its clip, for a list.
+export function MicThumb({ index }: { index: number }) {
+  return (
+    <svg viewBox="-34 -52 68 190" aria-hidden="true">
+      <MicArt look={micLooks[index] ?? 'dynamic'} />
+    </svg>
+  );
+}
+
+// One close mic on the end of its boom (with no `boom`, the mic alone), as a group for the scene's svg. The
 // capsule is at the origin and the boom runs down the page for `boom` units,
 // to the stand's clamp.
-export function MicArt({ look, boom }: { look: MicLook; boom: number }) {
+export function MicArt({ look, boom }: { look: MicLook; boom?: number }) {
   const id = useId().replace(/:/g, '');
   const u = (name: string) => `${id}-${name}`;
   const f = (name: string) => `url(#${u(name)})`;
@@ -214,27 +226,31 @@ export function MicArt({ look, boom }: { look: MicLook; boom: number }) {
         </pattern>
       </defs>
 
-      {/* The boom arm, from the mic's clip to the stand's clamp. */}
-      <rect x="-3.5" y={shape.tail - 14} width="7" height={Math.max(0, boom - shape.tail + 14)} fill={f('steel')} />
+      {boom !== undefined && (
+        <>
+          {/* The boom arm, from the mic's clip to the stand's clamp. */}
+          <rect x="-3.5" y={shape.tail - 14} width="7" height={Math.max(0, boom - shape.tail + 14)} fill={f('steel')} />
 
-      {/* The cable: out of the connector, looped once, then tied along the boom. */}
-      {[4.2, 1].map((width) => (
-        <path
-          key={width}
-          d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 44}, 16 ${shape.tail + 44}, 14 ${shape.tail + 62} S 6.5 ${shape.tail + 84}, 6.5 ${Math.min(boom - 6, shape.tail + 104)} L 6.5 ${boom - 6}`}
-          fill="none"
-          stroke={width > 2 ? '#060606' : 'rgba(255,255,255,0.14)'}
-          strokeWidth={width}
-          strokeLinecap="round"
-          transform={width > 2 ? undefined : 'translate(-0.9 0)'}
-        />
-      ))}
-      {[0.45, 0.8].map((at) => {
-        const y = shape.tail + 104 + (boom - shape.tail - 120) * at;
-        return y < boom - 14 && y > shape.tail + 100 ? (
-          <rect key={at} x="-5.5" y={y} width="15" height="4" rx="1.5" fill="#0c0c0d" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
-        ) : null;
-      })}
+          {/* The cable: out of the connector, looped once, then tied along the boom. */}
+          {[4.2, 1].map((width) => (
+            <path
+              key={width}
+              d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 44}, 16 ${shape.tail + 44}, 14 ${shape.tail + 62} S 6.5 ${shape.tail + 84}, 6.5 ${Math.min(boom - 6, shape.tail + 104)} L 6.5 ${boom - 6}`}
+              fill="none"
+              stroke={width > 2 ? '#060606' : 'rgba(255,255,255,0.14)'}
+              strokeWidth={width}
+              strokeLinecap="round"
+              transform={width > 2 ? undefined : 'translate(-0.9 0)'}
+            />
+          ))}
+          {[0.45, 0.8].map((at) => {
+            const y = shape.tail + 104 + (boom - shape.tail - 120) * at;
+            return y < boom - 14 && y > shape.tail + 100 ? (
+              <rect key={at} x="-5.5" y={y} width="15" height="4" rx="1.5" fill="#0c0c0d" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
+            ) : null;
+          })}
+        </>
+      )}
 
       {/* Connector and strain relief on the end of the mic. */}
       <rect x="-7.5" y={shape.tail - 1} width="15" height="17" rx="2" fill={f('charcoal')} />

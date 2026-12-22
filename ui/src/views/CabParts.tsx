@@ -3,7 +3,9 @@
 // whole cab with a click, mics go on either stand, and a room is picked
 // with a click.
 import type { NodeInfo } from '../bridge/types';
+import { RoomArt, SpeakerArt } from '../gear/CabArt';
 import { speakerDrag } from '../gear/cabParts';
+import { MicThumb } from '../gear/MicArt';
 import { useRig } from '../state/rig';
 
 export type CabPart = 'speakers' | 'mics' | 'rooms';
@@ -61,7 +63,9 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                   for (let c = 1; c <= cones; c++) set(`speaker${c}`, i);
                 }}
               >
-                <span className="cab-part__icon cab-part__icon--speaker" aria-hidden="true" />
+                <span className="cab-part__art cab-part__art--speaker">
+                  <SpeakerArt index={i} />
+                </span>
                 <span className="selector__text">
                   <span className="selector__name">{s.name}</span>
                   <span className="selector__desc">{s.description}</span>
@@ -87,7 +91,9 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
         {models.map((name, i) =>
           matches({ name }) ? (
             <div key={name} className="selector__row cab-part cab-part--mic">
-              <span className="cab-part__icon cab-part__icon--mic" aria-hidden="true" />
+              <span className="cab-part__art cab-part__art--mic">
+                <MicThumb index={i} />
+              </span>
               <span className="selector__name">{name}</span>
               {[1, 2].map((m) => {
                 const on = Math.round(value(`mic${m}.model`)) === i;
@@ -134,7 +140,9 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                 if (value('room.level') <= -59.9) set('room.level', -12);
               }}
             >
-              <span className="cab-part__icon cab-part__icon--room" aria-hidden="true" />
+              <span className="cab-part__art cab-part__art--room">
+                <RoomArt index={i} />
+              </span>
               <span className="selector__text">
                 <span className="selector__name">{r.name}</span>
                 <span className="selector__desc">{r.description}</span>

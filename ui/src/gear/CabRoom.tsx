@@ -11,7 +11,7 @@ import { CabBox } from './Faceplates';
 import { coneGains, geometryOf } from './cabGeometry';
 import { SPEAKER_MIME, speakerDrag } from './cabParts';
 import { RoomArt, SpeakerArt } from './CabArt';
-import { MicArt, OverheadArt, StandArt, type MicLook } from './MicArt';
+import { MicArt, micLooks, OverheadArt, StandArt } from './MicArt';
 import { Dropdown } from '../components/Dropdown';
 
 // How far to each side of the cab the stands' scene reaches, and how far below the cab's front the floor is.
@@ -26,7 +26,6 @@ const pages: { id: Page; label: string }[] = [
   { id: 'cab', label: 'Cab' },
 ];
 // The look of each mic model, by index (src/dsp/CabSynth.h, Mic).
-const micLooks: MicLook[] = ['dynamic', 'condenser', 'ribbon', 'broad', 'pencil', 'vintage'];
 const cabParams = ['lowCut', 'highCut', 'tilt', 'size', 'volume', 'delay'];
 
 interface Info {

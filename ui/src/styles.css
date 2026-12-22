@@ -2857,19 +2857,15 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .cab-part.selector__item { padding: 7px 8px; }
 .cab-part--mic { gap: 10px; padding: 6px 8px; }
 .cab-part--mic .selector__name { flex: 1; }
-.cab-part__icon {
-  flex: none; width: 34px; height: 34px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, #0c0d0e 0 16%, #3a3d42 17% 22%, #1b1c1f 23% 58%, #2c2e33 59% 66%, #121315 67%);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12), 0 2px 4px rgba(0, 0, 0, 0.6);
-}
-.cab-part__icon--mic {
-  width: 16px; height: 34px; margin: 0 9px; border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(#b9bdc3 0 38%, #2a2c30 39% 44%, #4a4d53 45%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.6);
-}
-.cab-part__icon--room {
-  border-radius: 5px; background: linear-gradient(160deg, #4b3a28, #241b12 60%), #241b12;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 -10px 12px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.6);
-}
+/* A part's picture: a speaker from the front, a mic in its clip, a room from its doorway. */
+.cab-part__art { flex: none; width: 62px; height: 50px; display: grid; place-items: center; }
+.cab-part__art svg { display: block; }
+.cab-part__art--speaker svg { width: 46px; height: 46px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
+.cab-part__art--mic { width: 34px; }
+.cab-part--mic { gap: 8px; }
+.cab-part--mic .selector__name { white-space: normal; line-height: 1.2; }
+.cab-part__art--mic svg { height: 56px; width: 20px; transform: rotate(-24deg); filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.6)); }
+.cab-part__art--room svg { width: 62px; height: 40px; border-radius: 4px; box-shadow: 0 0 0 1px #000, 0 2px 4px rgba(0, 0, 0, 0.6); }
 .cab-part__where {
   flex: none; margin-left: auto; padding: 2px 7px; border-radius: 9px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
   color: #1c1505; background: linear-gradient(#f7d27a, #d9a531);
