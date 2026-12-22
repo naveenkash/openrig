@@ -62,7 +62,7 @@ export function startRide() {
   const RIDE = rides(),
     quit = new AbortController(),
     { signal } = quit,
-    watchers: ResizeObserver[] = [];
+    watchers: (ResizeObserver | MutationObserver)[] = [];
   const watch = (el: Element, fn: () => void) => {
     const o = new ResizeObserver(fn);
     o.observe(el);
@@ -382,6 +382,10 @@ export function startRide() {
     cancelAnimationFrame(settle);
     settle = requestAnimationFrame(lay);
   });
+  // The amps' wall takes the colour of the amp showing, and the navbar has to follow.
+  const repaint = new MutationObserver(draw);
+  panels.forEach((p) => repaint.observe(p.el, { attributeFilter: ['data-wall'] }));
+  watchers.push(repaint);
   const loaded = () => {
     lay();
     if (location.hash) visit(location.hash, true);

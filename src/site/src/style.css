@@ -123,6 +123,17 @@
   [data-mode='dark'] .yellow :is(h2, h3) { color: var(--yellow); }
   [data-mode='dark'] .mint :is(h2, h3) { color: var(--mint); }
   .ride .panel { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; min-height: 100svh; padding: 84px var(--pad) 7svh; background: none; outline: none; will-change: transform; transform: translateX(130vw); }
+  /* Where two walls meet, each is half the other's colour, and is its own again a third of the way in. */
+  .melt::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to right, color-mix(in srgb, var(--prev) 50%, transparent) 0%, color-mix(in srgb, var(--prev) 28%, transparent) 5%, color-mix(in srgb, var(--prev) 15%, transparent) 10%, color-mix(in srgb, var(--prev) 6%, transparent) 17%, color-mix(in srgb, var(--prev) 1%, transparent) 25%, transparent 34%),
+      linear-gradient(to left, color-mix(in srgb, var(--next) 50%, transparent) 0%, color-mix(in srgb, var(--next) 28%, transparent) 5%, color-mix(in srgb, var(--next) 15%, transparent) 10%, color-mix(in srgb, var(--next) 6%, transparent) 17%, color-mix(in srgb, var(--next) 1%, transparent) 25%, transparent 34%);
+  }
+  /* The next amp's colour slides in with soft edges. */
+  .soft { background: var(--own); }
+  .soft::before, .soft::after { content: ''; position: absolute; inset-block: 0; width: 34%; }
+  .soft::before { right: 100%; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--own) 16%, transparent) 25%, color-mix(in srgb, var(--own) 50%, transparent) 50%, color-mix(in srgb, var(--own) 84%, transparent) 75%, var(--own)); }
+  .soft::after { left: 100%; background: linear-gradient(to left, transparent, color-mix(in srgb, var(--own) 16%, transparent) 25%, color-mix(in srgb, var(--own) 50%, transparent) 50%, color-mix(in srgb, var(--own) 84%, transparent) 75%, var(--own)); }
   /* Near things pass a little faster than the wall behind them. */
   .ride .panel > h2 { font-size: min(8.2vw, 13.4svh); transform: translate3d(calc(var(--d, 0) * 5vw), 0, 0); }
   @media (max-width: 700px) { .ride .panel > h2 { font-size: min(15vw, 12svh); } }

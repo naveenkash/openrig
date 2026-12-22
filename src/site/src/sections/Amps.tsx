@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { paint, rides, textOn } from '../engine/live';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { paint, rides, textOn, type Wall } from '../engine/live';
 import { chooseStep, steppers } from '../engine/ride';
 import { gearNamed, Picture, pictureOf, vars } from '../text';
 
-const AMPS = [
+const AMPS: { gear: string; wall: Wall }[] = [
   { gear: 'amp.clearwater', wall: 'blue' },
   { gear: 'amp.amberline', wall: 'violet' },
   { gear: 'amp.redline', wall: 'yellow' },
@@ -11,7 +11,7 @@ const AMPS = [
   { gear: 'amp.deepwell', wall: 'mint' },
 ];
 // A wall waits off to the right until ride.ts places it.
-export const WALL = 'absolute inset-0 -right-1 overflow-clip not-first:transform-[translateX(130vw)]';
+export const WALL = 'melt absolute inset-0 -right-1 overflow-clip not-first:transform-[translateX(130vw)]';
 const PAGE = 'grid [grid-template:minmax(0,1fr)/minmax(0,1fr)]'; // one cell, which the amp and its name share
 
 interface Slide {
@@ -23,6 +23,7 @@ interface AmpShow {
   slides: Slide[];
   stage: RefObject<HTMLDivElement | null>;
   wall: RefObject<HTMLDivElement | null>;
+  colour: Wall; // of the amp showing
 }
 
 /**
@@ -55,7 +56,7 @@ export function useAmps(): AmpShow {
       timing = { duration: 850, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'both' } as const;
     let current = true;
     old.animate({ transform: [getComputedStyle(old).transform, `translateX(${dir * -100}vw)`] }, timing);
-    wall.current!.lastElementChild!.animate({ transform: [`translateX(${dir * 100}%)`, 'none'] }, timing);
+    wall.current!.lastElementChild!.animate({ transform: [`translateX(${dir * 134}%)`, 'none'] }, timing);
     next.animate({ transform: [`translateX(${dir * 100}vw)`, 'none'] }, timing).finished.then(
       (done) => {
         if (!current) return;
@@ -68,13 +69,13 @@ export function useAmps(): AmpShow {
       current = false;
     };
   }, [slides]);
-  return { slides, stage, wall };
+  return { slides, stage, wall, colour: AMPS[slides.at(-1)!.amp].wall };
 }
 
-export const AmpWall = ({ show: { slides, wall } }: { show: AmpShow }) => (
-  <div ref={wall} className={WALL} style={{ background: paint(AMPS[slides[0].amp].wall) }}>
+export const AmpWall = ({ show: { slides, wall }, style }: { show: AmpShow; style: CSSProperties }) => (
+  <div ref={wall} className={WALL} style={{ ...style, background: paint(AMPS[slides[0].amp].wall) }}>
     {slides.slice(1).map((s) => (
-      <div key={s.key} className="absolute inset-0" style={{ background: paint(AMPS[s.amp].wall) }} />
+      <div key={s.key} className="soft absolute inset-0" style={vars({ '--own': paint(AMPS[s.amp].wall) })} />
     ))}
   </div>
 );

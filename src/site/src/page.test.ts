@@ -19,7 +19,7 @@ test('the numbers in the text are the numbers of things', () => {
 });
 
 test('every section has a wall of its own colour behind it', () => {
-  const walls = [...html.slice(html.indexOf('class="walls'), html.indexOf('<canvas')).matchAll(/var\(--wall-(\w+)\)/g)].map((m) => m[1]);
+  const walls = [...html.slice(html.indexOf('class="walls'), html.indexOf('<canvas')).matchAll(/background:var\(--wall-(\w+)\)/g)].map((m) => m[1]);
   const sections = [...html.matchAll(/<section[^>]*data-wall="(\w+)"/g)].map((m) => m[1]);
   expect(walls).toEqual(sections);
 });

@@ -86,14 +86,14 @@ void main() {
 const DRAW_GRAINS = `#version 300 es
 precision highp float;
 in vec2 grain; in vec4 seed; out vec4 tint;
-uniform float dpr, share, along; uniform vec2 plate; uniform vec3 leftA, leftB, rightA, rightB;
+uniform float dpr, share, along; uniform vec2 plate; uniform vec3 tints[8];
 void main() {
   vec2 at = grain / plate;
   gl_Position = seed.w > share ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 0.0, 1.0);
   gl_PointSize = dpr * (1.0 + 1.1 * seed.w * seed.w * seed.w);
-  bool onLeft = floor(at.x + along) <= floor(along);
-  float second = step(0.7, seed.z);
-  vec3 c = onLeft ? mix(leftA, leftB, second) : mix(rightA, rightB, second);
+  // Where two walls run into each other, so does their sand.
+  float wall = floor(fract(along) + at.x + (seed.x + seed.y - 1.0) * 0.26) + 1.0;
+  vec3 c = tints[int(clamp(wall, 0.0, 3.0)) * 2 + (seed.z > 0.7 ? 1 : 0)];
   float a = 0.65;
   tint = vec4(c * a, a);
 }`;
@@ -198,8 +198,8 @@ export function makeSand(sand: HTMLCanvasElement, stage: Stage) {
     const prog = drawProg,
       at = drawAt,
       { panels, along } = stage,
-      left = clamp(Math.floor(along), 0, panels.length - 1),
-      right = Math.min(left + 1, panels.length - 1);
+      first = Math.floor(along) - 1, // the walls on screen, and the ones beside them
+      tints: number[] = [];
     gl.viewport(0, 0, sand.width, sand.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -208,15 +208,16 @@ export function makeSand(sand: HTMLCanvasElement, stage: Stage) {
     gl.uniform1f(at.along, along);
     gl.uniform1f(at.share, plate.share);
     gl.uniform1f(at.dpr, sand.width / plate.w);
-    [left, right].forEach((i, n) => {
-      const goal = SAND[live.mode][panels[i].el.dataset.wall as Wall].flat(),
+    for (let n = 0; n < 4; n++) {
+      const i = clamp(first + n, 0, panels.length - 1),
+        goal = SAND[live.mode][panels[i].el.dataset.wall as Wall].flat(),
         now = (plate.tints[i] ??= goal.slice());
       now.forEach((v, c) => {
         now[c] += (goal[c] - v) * (atOnce ? 1 : 0.08);
       });
-      gl.uniform3f(at[n ? 'rightA' : 'leftA'], now[0] / 255, now[1] / 255, now[2] / 255);
-      gl.uniform3f(at[n ? 'rightB' : 'leftB'], now[3] / 255, now[4] / 255, now[5] / 255);
-    });
+      tints.push(...now.map((v) => v / 255));
+    }
+    gl.uniform3fv(at.tints, tints);
     gl.bindVertexArray(read[plate.side]);
     gl.drawArrays(gl.POINTS, 0, count);
   }

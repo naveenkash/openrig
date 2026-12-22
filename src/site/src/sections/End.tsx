@@ -27,7 +27,7 @@ export const Captures = () => (
         .nam<small className="mt-26 block font-body text-[15px]/[1] font-medium">My own amp</small>
       </div>
     </div>
-    <ul className="mt-[clamp(56px,7vw,100px)] grid grid-cols-[repeat(3,1fr)] gap-x-[clamp(28px,4vw,70px)] gap-y-28 max-md:grid-cols-[1fr] ride:order-1 ride:mt-[3svh]">
+    <ul className="mt-[clamp(56px,7vw,100px)] grid grid-cols-[repeat(3,1fr)] gap-x-[clamp(28px,4vw,70px)] gap-y-28 pr-[3vw] max-md:grid-cols-[1fr] ride:order-1 ride:mt-[3svh]">
       <li className="halo">
         <b className="mb-8 block font-display text-[38px]/[1] font-extrabold">.nam</b>Neural Amp Modeler captures of real amps.{' '}
         <a href="https://www.tone3000.com">TONE3000</a> has thousands of free ones, or{' '}
