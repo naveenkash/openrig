@@ -15,6 +15,8 @@ namespace {
 // softer. The asymmetry makes even harmonics.
 inline float triode(float v) noexcept { return v >= 0.0f ? std::tanh(v) : 1.6f * std::tanh(v * (1.0f / 1.6f)); }
 
+inline float stage(const AmpModel& amp, float v) noexcept { return amp.solidState ? dsp::hardClip(v) : triode(v); }
+
 // Push-pull power stage: symmetric, so mostly odd harmonics.
 inline float powerStage(float v) noexcept { return std::tanh(v); }
 
@@ -48,7 +50,7 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     latency = static_cast<int>(std::lround(oversampling->getLatencyInSamples()));
 
     for (int s = 0; s < 3; ++s)
-        stageOffset[static_cast<std::size_t>(s)] = triode(amp.stageBias[static_cast<std::size_t>(s)]);
+        stageOffset[static_cast<std::size_t>(s)] = stage(amp, amp.stageBias[static_cast<std::size_t>(s)]);
     for (auto& ch : channels)
     {
         ch.inputHighPass.setLowPass(sampleRate, amp.inputHighPassHz);
@@ -174,8 +176,8 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
             for (int s = 0; s < amp.stages; ++s)
             {
                 const auto k = static_cast<std::size_t>(s);
-                // Each triode stage inverts the signal.
-                x = -(triode(x * stageGain[k] + amp.stageBias[k]) - stageOffset[k]);
+                // Each stage inverts the signal.
+                x = -(stage(amp, x * stageGain[k] + amp.stageBias[k]) - stageOffset[k]);
                 x = ch.miller[k].lowPass(ch.coupling[k].highPass(x));
             }
             x = ch.stack.process(x);

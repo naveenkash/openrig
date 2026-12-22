@@ -34,15 +34,18 @@ struct AmpModel
     float powerGainDb;                // drive into the power stage at master 10
     float sag;                        // supply sag, 0..1
     float presenceHz, depthHz;
-    float outputDb; // level trim so every amp sits at a similar level
+    float outputDb;          // level trim so every amp sits at a similar level
+    bool solidState = false; // transistors: the stages clip hard and evenly
 
     bool hasBright() const noexcept { return brightDb > 0.0f; }
 };
 
-const std::vector<AmpModel>& ampModels();
+const std::vector<AmpModel>& ampModels(); // all of them, in browser order
+const std::vector<AmpModel>& leadAmps();
+const std::vector<AmpModel>& bassAmps();
 
-// A parametric tube-style amp: input filter and bright switch, 1-3
-// asymmetric triode stages with coupling and Miller filtering, the passive
+// A parametric amp: input filter and bright switch, 1-3 asymmetric triode
+// stages (or hard, even transistor ones) with coupling and Miller filtering, the passive
 // tone stack, presence/depth, and a push-pull power stage with sag. The
 // non-linear part runs at 4x oversampling.
 class AmpBlock final : public engine::Block

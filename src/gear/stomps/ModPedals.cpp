@@ -73,6 +73,7 @@ const std::vector<PhaserModel>& phaserModels()
         {"phaser",
          "Phaser",
          "Four-stage phaser: a warm, chewy swirl.",
+         4,
          {1.0f, 1.0f, 1.0f, 1.0f},
          180.0f,
          2600.0f,
@@ -81,11 +82,39 @@ const std::vector<PhaserModel>& phaserModels()
         {"vibe",
          "Orbit Vibe",
          "A lopsided, throbbing swirl from four uneven stages.",
+         4,
          {0.35f, 2.6f, 0.9f, 6.0f},
          120.0f,
          900.0f,
          2.2f,
-         0.3f}};
+         0.3f},
+        {"phaser.two",
+         "Two-Stage Phaser",
+         "One gentle notch: a slow, subtle shimmer that leaves your tone alone.",
+         2,
+         {1.0f, 1.0f},
+         200.0f,
+         2200.0f,
+         1.0f,
+         0.55f},
+        {"phaser.pebble",
+         "Pebble Phaser",
+         "Liquid and vocal: a deep sweep that turns sharp and wet with Colour.",
+         4,
+         {0.8f, 0.8f, 1.25f, 1.25f},
+         90.0f,
+         3600.0f,
+         1.5f,
+         0.92f},
+        {"phaser.ten",
+         "Ten-Stage Phaser",
+         "Five notches at once: a thick, complex swirl for slow chords.",
+         10,
+         {0.4f, 0.4f, 0.7f, 0.7f, 1.0f, 1.0f, 1.5f, 1.5f, 2.4f, 2.4f},
+         160.0f,
+         1900.0f,
+         1.2f,
+         0.6f}};
     return models;
 }
 
@@ -127,8 +156,8 @@ void PhaserPedal::process(float* const* io, int numChannels, int numSamples) noe
         const double rise = std::pow(0.5 - 0.5 * std::cos(twoPi * phase), static_cast<double>(pedal.lean));
         advance(phase, params().get(Speed) * n / sampleRate);
         const double hz = middle * std::exp2(octaves * depth * (2.0 * rise - 1.0));
-        std::array<float, 4> a{};
-        for (std::size_t s = 0; s < 4; ++s)
+        std::array<float, maxPhaserStages> a{};
+        for (std::size_t s = 0; s < pedal.stages; ++s)
         {
             const double t =
                 std::tan(std::numbers::pi *
@@ -144,7 +173,7 @@ void PhaserPedal::process(float* const* io, int numChannels, int numSamples) noe
             {
                 const float in = io[c][i];
                 float x = in + feedback * fed[ch];
-                for (std::size_t s = 0; s < 4; ++s)
+                for (std::size_t s = 0; s < pedal.stages; ++s)
                 {
                     const float y = a[s] * x + state[ch][s]; // first-order allpass
                     state[ch][s] = x - a[s] * y;
@@ -167,6 +196,10 @@ const std::vector<SweptDelayModel>& sweptDelayModels()
          0.9f, 9000.0f},
         {"chorus.analog", "Analog Chorus", "Warm, dark bucket-brigade chorus with a slow wobble.", 9.0f, 6.0f, 0.7f,
          6.0f, 1.0f, 0.0f, 4200.0f},
+        {"flanger.liquid", "Liquid Flanger", "A slow, glassy sweep with an airy top: more shimmer than jet.", 0.35f,
+         10.5f, 0.12f, 3.0f, 1.0f, 0.7f, 14000.0f},
+        {"chorus.deep", "Deep Chorus", "Watery and wide: the big, wobbling chorus of nineties clean parts.", 5.0f,
+         13.0f, 1.1f, 8.0f, 1.0f, 0.0f, 7000.0f},
         {"vibrato", "Vibrato", "Real pitch vibrato, from a gentle lilt to a seasick warp.", 2.0f, 4.0f, 4.5f, 12.0f,
          0.0f, 0.0f, 12000.0f}};
     return models;

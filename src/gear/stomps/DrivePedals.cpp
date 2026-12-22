@@ -12,13 +12,6 @@ using Filter = dsp::Biquad::Type;
 
 namespace {
 
-// Straight up to a rounded corner, then flat at 1.
-inline float hardClip(float v) noexcept
-{
-    v = std::clamp(v, -1.5f, 1.5f);
-    return v - v * v * v * (4.0f / 27.0f);
-}
-
 inline float clipSample(Clip clip, float v) noexcept
 {
     switch (clip)
@@ -26,17 +19,17 @@ inline float clipSample(Clip clip, float v) noexcept
     case Clip::Soft:
         return std::tanh(v);
     case Clip::Hard:
-        return hardClip(v);
+        return dsp::hardClip(v);
     case Clip::Uneven:
         return v >= 0.0f ? std::tanh(v) : 0.45f * std::tanh(v * (1.0f / 0.45f));
     case Clip::Gated:
     {
         // Nothing passes until the wave gets over the transistor's threshold.
         const float over = std::abs(v) - 0.6f;
-        return over <= 0.0f ? 0.0f : std::copysign(hardClip(over), v);
+        return over <= 0.0f ? 0.0f : std::copysign(dsp::hardClip(over), v);
     }
     case Clip::Octave:
-        return hardClip(v);
+        return dsp::hardClip(v);
     }
     return v;
 }
@@ -178,12 +171,23 @@ const std::vector<DriveModel>& driveModels()
          1000, 0, 0, 10, 0, 4.0f, 0, 1000, 0, 20000, 200, 0},
         {"boost.treble", "Treble Boost", "Thins the lows and pushes the top, to wake up a dark amp.", Clip::Uneven, 700,
          2600, 4, 6, 24, 0, 1.2f, 0, 1000, 0, 12000, 300, -8},
+        {"boost.tape", "Tape Boost",
+         "The front end of an old tape echo: a little fatter, a little brighter, never plain.", Clip::Uneven, 25, 2200,
+         2.5f, 2, 20, 0, 1.6f, 0, 220, 2, 13000, 160, -7.5f},
         {"drive.open", "Open Drive", "Transparent overdrive: your own tone, with a little grit.", Clip::Soft, 60, 900,
          1, 4, 30, 0, 0.6f, 0.45f, 1000, 0, 14000, 180, -9},
         {"drive.stack", "Stack Drive", "A cranked rock amp in a pedal: open, loud mids and a hard edge.", Clip::Uneven,
          120, 800, 3, 10, 40, 6, 0.5f, 0, 500, 2, 9000, 150, -8},
         {"drive.gold", "Gold Drive", "Smooth, sweet lead overdrive with a rounded top.", Clip::Soft, 250, 1100, 5, 10,
          42, 4, 0.5f, 0.1f, 700, 1, 6500, 200, -9},
+        {"drive.wide", "Wide Drive", "Big and open: hits like a loud combo and keeps all of your low end.", Clip::Hard,
+         35, 1300, 1.5f, 8, 44, 0, 0.6f, 0.08f, 1800, 2, 10500, 140, -11.5f},
+        {"drive.valve", "Valve Drive", "A real valve's worth of warmth: soft, creamy and uneven, for singing solos.",
+         Clip::Uneven, 90, 600, 3, 12, 46, 8, 0.45f, 0, 1300, 1.5f, 5200, 170, -8},
+        {"drive.brown", "Brown Drive", "Hot-rodded eighties rock: saturated, springy and thick in the middle.",
+         Clip::Uneven, 170, 1000, 6, 16, 50, 11, 0.4f, 0, 750, 3, 7800, 130, -9},
+        {"dist.raspy", "Raspy Distortion", "Two small diodes and not much else: a thin, dry, buzzing snarl.",
+         Clip::Hard, 420, 1800, 1, 14, 50, 0, 0.3f, 0, 900, 1, 6800, 220, -5},
         {"dist.classic", "Distortion", "Straight-ahead hard-clipped distortion with a sharp attack.", Clip::Hard, 90,
          1000, 2, 14, 48, 0, 0.35f, 0, 800, 0, 8000, 160, -6},
         {"dist.grit", "Grit Distortion", "Gnarly, compressed distortion that turns into a fuzz at the top.", Clip::Hard,
@@ -192,16 +196,24 @@ const std::vector<DriveModel>& driveModels()
          1200, 3, 20, 58, 8, 0.35f, 0, 650, -11, 8500, 110, -1.5},
         {"dist.tight", "Tight Metal", "Precise high gain with trimmed lows, for fast palm mutes.", Clip::Hard, 320,
          1500, 6, 18, 54, 8, 0.35f, 0, 1600, 3, 7500, 130, -7.5},
+        {"dist.saw", "Buzzsaw Metal", "Everything up full: the tearing, chainsaw grind of old-school death metal.",
+         Clip::Hard, 70, 1000, 9, 24, 60, 14, 0.35f, 0, 1150, 9, 7000, 95, -13},
         {"dist.bass", "Bass Drive", "Growl on top, with your clean low end kept underneath.", Clip::Uneven, 350, 900, 3,
          10, 44, 0, 0.35f, 0.7f, 600, 0, 7000, 90, -5},
         {"fuzz.round", "Round Fuzz", "Sixties fuzz: warm, woolly, and it cleans up as you play softer.", Clip::Uneven,
          60, 500, 2, 16, 52, 0, 0.4f, 0, 500, 1, 5500, 150, -4.5},
+        {"fuzz.bite", "Biting Fuzz", "Three transistors in a tin: brighter, louder and longer than a round fuzz.",
+         Clip::Uneven, 130, 1700, 5, 20, 56, 7, 0.4f, 0, 1500, 3, 7200, 170, -8},
+        {"fuzz.wasp", "Wasp Fuzz", "Thin, nasal and furious: sixties garage fuzz that cuts through anything.",
+         Clip::Hard, 1100, 2400, 4, 24, 58, 0, 0.35f, 0, 1900, 5, 9000, 260, -9},
         {"fuzz.wall", "Wall Fuzz", "Endless sustain behind a wide, scooped wall of fuzz.", Clip::Soft, 80, 700, 0, 20,
          60, 20, 0.4f, 0, 1000, -8, 6500, 120, -3},
         {"fuzz.torn", "Torn Fuzz", "A dying battery: notes rip, splutter and cut off short.", Clip::Gated, 90, 1200, 3,
          24, 56, 0, 0.4f, 0, 900, 0, 7000, 150, -7},
         {"fuzz.octave", "Octave Fuzz", "Fuzz with a ringing octave above; best on single high notes.", Clip::Octave,
          140, 900, 3, 18, 50, 0, 0.4f, 0, 1000, 0, 8000, 150, -6},
+        {"fuzz.canyon", "Canyon Fuzz", "Hollow, two-voiced fuzz: huge lows, a ghost octave and nothing in between.",
+         Clip::Octave, 45, 400, 2, 22, 58, 12, 0.4f, 0, 950, -14, 7500, 100, 12},
     };
     return models;
 }

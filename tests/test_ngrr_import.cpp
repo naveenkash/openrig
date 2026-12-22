@@ -141,9 +141,9 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "single");
     CHECK(types(rig, "pre") == std::vector<std::string>{"gate", "overdrive"});
-    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.stormglass"});
+    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.skylark"});
     CHECK(types(rig, "b0.loop") == std::vector<std::string>{"rack.parametric"});
-    CHECK(types(rig, "b0.cab") == std::vector<std::string>{"cab.closed112"}); // Stormglass's own cab
+    CHECK(types(rig, "b0.cab") == std::vector<std::string>{"cab.heavy212"}); // Stormglass's own cab
     CHECK(types(rig, "b0.post") == std::vector<std::string>{"rack.tapeecho"});
 
     // On and off as in the file.

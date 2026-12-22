@@ -26,6 +26,8 @@ const std::vector<EchoModel>& echoModels()
     static const std::vector<EchoModel> models{
         {"echo.analog", "Analog Echo", "Dark, warm repeats that sink behind your playing.", 800.0f, 320.0f, 2400.0f,
          90.0f, 1.2f, 0.7f, 0.0f, 1.6f, 0.0f},
+        {"echo.drift", "Drift Echo", "Clearer analog repeats that drift in and out of tune, like a chorus behind you.",
+         1000.0f, 440.0f, 3600.0f, 70.0f, 0.8f, 1.1f, 0.0f, 7.0f, 0.0f},
         {"echo.reel", "Reel Echo", "Worn tape: repeats that soften, flutter and thicken as they go.", 1200.0f, 380.0f,
          4200.0f, 130.0f, 2.0f, 0.9f, 6.5f, 2.4f, 0.0f},
         {"echo.oil", "Oil Can Echo", "Murky, swimming repeats that smear into each other.", 600.0f, 240.0f, 1700.0f,

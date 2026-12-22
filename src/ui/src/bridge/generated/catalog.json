@@ -231,6 +231,56 @@
   },
   {
     "category": "stomp",
+    "description": "The front end of an old tape echo: a little fatter, a little brighter, never plain.",
+    "group": "Distortion",
+    "name": "Tape Boost",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "boost.tape"
+  },
+  {
+    "category": "stomp",
     "description": "Transparent overdrive: your own tone, with a little grit.",
     "group": "Distortion",
     "name": "Open Drive",
@@ -378,6 +428,206 @@
     ],
     "traits": {},
     "type": "drive.gold"
+  },
+  {
+    "category": "stomp",
+    "description": "Big and open: hits like a loud combo and keeps all of your low end.",
+    "group": "Distortion",
+    "name": "Wide Drive",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "drive.wide"
+  },
+  {
+    "category": "stomp",
+    "description": "A real valve's worth of warmth: soft, creamy and uneven, for singing solos.",
+    "group": "Distortion",
+    "name": "Valve Drive",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "drive.valve"
+  },
+  {
+    "category": "stomp",
+    "description": "Hot-rodded eighties rock: saturated, springy and thick in the middle.",
+    "group": "Distortion",
+    "name": "Brown Drive",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "drive.brown"
+  },
+  {
+    "category": "stomp",
+    "description": "Two small diodes and not much else: a thin, dry, buzzing snarl.",
+    "group": "Distortion",
+    "name": "Raspy Distortion",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "dist.raspy"
   },
   {
     "category": "stomp",
@@ -581,6 +831,56 @@
   },
   {
     "category": "stomp",
+    "description": "Everything up full: the tearing, chainsaw grind of old-school death metal.",
+    "group": "Distortion",
+    "name": "Buzzsaw Metal",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "dist.saw"
+  },
+  {
+    "category": "stomp",
     "description": "Growl on top, with your clean low end kept underneath.",
     "group": "Distortion",
     "name": "Bass Drive",
@@ -678,6 +978,106 @@
     ],
     "traits": {},
     "type": "fuzz.round"
+  },
+  {
+    "category": "stomp",
+    "description": "Three transistors in a tin: brighter, louder and longer than a round fuzz.",
+    "group": "Distortion",
+    "name": "Biting Fuzz",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "fuzz.bite"
+  },
+  {
+    "category": "stomp",
+    "description": "Thin, nasal and furious: sixties garage fuzz that cuts through anything.",
+    "group": "Distortion",
+    "name": "Wasp Fuzz",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "fuzz.wasp"
   },
   {
     "category": "stomp",
@@ -828,6 +1228,56 @@
     ],
     "traits": {},
     "type": "fuzz.octave"
+  },
+  {
+    "category": "stomp",
+    "description": "Hollow, two-voiced fuzz: huge lows, a ghost octave and nothing in between.",
+    "group": "Distortion",
+    "name": "Canyon Fuzz",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "drive",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "tone",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Tone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "body",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -12.0,
+        "name": "Body",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Level",
+        "skew": 0.0,
+        "unit": "dB"
+      }
+    ],
+    "traits": {},
+    "type": "fuzz.canyon"
   },
   {
     "category": "stomp",
@@ -1213,6 +1663,76 @@
   },
   {
     "category": "stomp",
+    "description": "A slow, glassy sweep with an airy top: more shimmer than jet.",
+    "group": "Modulation",
+    "name": "Liquid Flanger",
+    "params": [
+      {
+        "default": 0.11999999731779099,
+        "id": "rate",
+        "kind": "continuous",
+        "max": 3.0,
+        "min": 0.05000000074505806,
+        "name": "Rate",
+        "skew": 0.6000000238418579,
+        "unit": "Hz"
+      },
+      {
+        "default": 5.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "regen",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Regen",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "flanger.liquid"
+  },
+  {
+    "category": "stomp",
+    "description": "Watery and wide: the big, wobbling chorus of nineties clean parts.",
+    "group": "Modulation",
+    "name": "Deep Chorus",
+    "params": [
+      {
+        "default": 1.100000023841858,
+        "id": "rate",
+        "kind": "continuous",
+        "max": 8.0,
+        "min": 0.05000000074505806,
+        "name": "Rate",
+        "skew": 1.600000023841858,
+        "unit": "Hz"
+      },
+      {
+        "default": 5.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "chorus.deep"
+  },
+  {
+    "category": "stomp",
     "description": "Real pitch vibrato, from a gentle lilt to a seasick warp.",
     "group": "Modulation",
     "name": "Vibrato",
@@ -1348,6 +1868,168 @@
     ],
     "traits": {},
     "type": "vibe"
+  },
+  {
+    "category": "stomp",
+    "description": "One gentle notch: a slow, subtle shimmer that leaves your tone alone.",
+    "group": "Modulation",
+    "name": "Two-Stage Phaser",
+    "params": [
+      {
+        "default": 0.800000011920929,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.05000000074505806,
+        "name": "Speed",
+        "skew": 1.2000000476837158,
+        "unit": "Hz"
+      },
+      {
+        "default": 7.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Phase",
+          "Vibrato"
+        ],
+        "default": 0.0,
+        "id": "mode",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mode",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "phaser.two"
+  },
+  {
+    "category": "stomp",
+    "description": "Liquid and vocal: a deep sweep that turns sharp and wet with Colour.",
+    "group": "Modulation",
+    "name": "Pebble Phaser",
+    "params": [
+      {
+        "default": 0.800000011920929,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.05000000074505806,
+        "name": "Speed",
+        "skew": 1.2000000476837158,
+        "unit": "Hz"
+      },
+      {
+        "default": 7.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Phase",
+          "Vibrato"
+        ],
+        "default": 0.0,
+        "id": "mode",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mode",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "phaser.pebble"
+  },
+  {
+    "category": "stomp",
+    "description": "Five notches at once: a thick, complex swirl for slow chords.",
+    "group": "Modulation",
+    "name": "Ten-Stage Phaser",
+    "params": [
+      {
+        "default": 0.800000011920929,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.05000000074505806,
+        "name": "Speed",
+        "skew": 1.2000000476837158,
+        "unit": "Hz"
+      },
+      {
+        "default": 7.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "feedback",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Colour",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Phase",
+          "Vibrato"
+        ],
+        "default": 0.0,
+        "id": "mode",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mode",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "phaser.ten"
   },
   {
     "category": "stomp",
@@ -1809,6 +2491,74 @@
     ],
     "traits": {},
     "type": "echo.analog"
+  },
+  {
+    "category": "stomp",
+    "description": "Clearer analog repeats that drift in and out of tune, like a chorus behind you.",
+    "group": "Delay",
+    "name": "Drift Echo",
+    "params": [
+      {
+        "default": 440.0,
+        "id": "time",
+        "kind": "continuous",
+        "max": 1000.0,
+        "min": 30.0,
+        "name": "Time",
+        "skew": 350.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Free",
+          "1/4",
+          "1/8.",
+          "1/8",
+          "1/8T",
+          "1/16"
+        ],
+        "default": 0.0,
+        "id": "sync",
+        "kind": "choice",
+        "max": 5.0,
+        "min": 0.0,
+        "name": "Sync",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 4.0,
+        "id": "repeats",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Repeats",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 35.0,
+        "id": "mix",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": 0.0,
+        "name": "Mix",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 3.0,
+        "id": "wobble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Wobble",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {},
+    "type": "echo.drift"
   },
   {
     "category": "stomp",
@@ -2518,6 +3268,194 @@
   },
   {
     "category": "amp",
+    "description": "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.",
+    "group": "Clean",
+    "name": "Porchlight",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.open112",
+      "model": "Porchlight",
+      "stages": 2
+    },
+    "type": "amp.porchlight"
+  },
+  {
+    "category": "amp",
+    "description": "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.",
+    "group": "Clean",
+    "name": "Highmoor",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.stage412",
+      "model": "Highmoor",
+      "stages": 2
+    },
+    "type": "amp.highmoor"
+  },
+  {
+    "category": "amp",
     "description": "Mid-rich crunch that cleans up with your guitar's volume.",
     "group": "Crunch",
     "name": "Amberline",
@@ -3069,6 +4007,446 @@
       "stages": 2
     },
     "type": "amp.littleember"
+  },
+  {
+    "category": "amp",
+    "description": "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.",
+    "group": "Crunch",
+    "name": "Haystack",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.tweed112",
+      "model": "Haystack",
+      "stages": 2
+    },
+    "type": "amp.haystack"
+  },
+  {
+    "category": "amp",
+    "description": "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.",
+    "group": "Crunch",
+    "name": "Larkspur",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.heavy212",
+      "model": "Larkspur",
+      "stages": 2
+    },
+    "type": "amp.larkspur"
+  },
+  {
+    "category": "amp",
+    "description": "All in your hands: clean when you play softly, on fire when you dig in.",
+    "group": "Crunch",
+    "name": "Quickthorn",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.heavy212",
+      "model": "Quickthorn",
+      "stages": 3
+    },
+    "type": "amp.quickthorn"
+  },
+  {
+    "category": "amp",
+    "description": "A pawn-shop combo: raw, barking mids and a ragged edge for slide and garage rock.",
+    "group": "Crunch",
+    "name": "Dustbowl",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.combo110",
+      "model": "Dustbowl",
+      "stages": 2
+    },
+    "type": "amp.dustbowl"
+  },
+  {
+    "category": "amp",
+    "description": "Slow, crushing doom: enormous lows and a thick, fuzzy roar.",
+    "group": "Crunch",
+    "name": "Tarpit",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.stage412",
+      "model": "Tarpit",
+      "stages": 2
+    },
+    "type": "amp.tarpit"
   },
   {
     "category": "amp",
@@ -3680,6 +5058,362 @@
   },
   {
     "category": "amp",
+    "description": "A smooth, soaring solo head: thick notes, a crisp edge and sustain for days.",
+    "group": "Lead",
+    "name": "Skylark",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.heavy212",
+      "model": "Skylark",
+      "stages": 3
+    },
+    "type": "amp.skylark"
+  },
+  {
+    "category": "amp",
+    "description": "Brown, saturated and percussive: a wall of gain with a snarling midrange.",
+    "group": "Lead",
+    "name": "Thornback",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.bright412",
+      "model": "Thornback",
+      "stages": 3
+    },
+    "type": "amp.thornback"
+  },
+  {
+    "category": "amp",
+    "description": "Round, singing overdrive from a rare kind of boutique combo: warm, and never harsh.",
+    "group": "Lead",
+    "name": "Goldfinch",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.closed112",
+      "model": "Goldfinch",
+      "stages": 3
+    },
+    "type": "amp.goldfinch"
+  },
+  {
+    "category": "amp",
+    "description": "Transistor metal: a cold, dry buzz with a razor-sharp chug.",
+    "group": "Lead",
+    "name": "Cinderblock",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.bright412",
+      "model": "Cinderblock",
+      "stages": 3
+    },
+    "type": "amp.cinderblock"
+  },
+  {
+    "category": "amp",
     "description": "Round, punchy bass amp that growls when pushed.",
     "group": "Bass",
     "name": "Deepwell",
@@ -4053,6 +5787,184 @@
       "stages": 1
     },
     "type": "amp.longwave"
+  },
+  {
+    "category": "amp",
+    "description": "A seventies transistor giant: deep and hollow, with a rude fuzz as Gain comes up.",
+    "group": "Bass",
+    "name": "Foghorn",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.horn118",
+      "model": "Foghorn",
+      "stages": 2
+    },
+    "type": "amp.foghorn"
+  },
+  {
+    "category": "amp",
+    "description": "Fast, punchy transistor bass: growling mids and a hard, clean edge.",
+    "group": "Bass",
+    "name": "Switchback",
+    "params": [
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Depth",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.bass210",
+      "model": "Switchback",
+      "stages": 2
+    },
+    "type": "amp.switchback"
   },
   {
     "category": "capture",
@@ -5527,6 +7439,591 @@
       "stereo": false
     },
     "type": "cab.closed112"
+  },
+  {
+    "category": "cab",
+    "description": "A thin old pine box: warm, woody and rattling along with you.",
+    "group": "1x12",
+    "name": "Tweed 1x12",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "coneInches": 12.0,
+      "coneRadius": 5.4,
+      "cones": 1,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": true,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.tweed112"
   },
   {
     "category": "cab",
@@ -9154,6 +11651,629 @@
   },
   {
     "category": "cab",
+    "description": "Sealed 2x12 with aggressive speakers: thick, forward and nearly as big as a 4x12.",
+    "group": "2x12",
+    "name": "Heavy 2x12",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker2",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 2",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          -7.0,
+          0.0
+        ],
+        [
+          7.0,
+          0.0
+        ]
+      ],
+      "coneInches": 12.0,
+      "coneRadius": 5.4,
+      "cones": 2,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": false,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.heavy212"
+  },
+  {
+    "category": "cab",
     "description": "Two open tens: punchy and bright, quick under the fingers.",
     "group": "10-inch",
     "name": "Open 2x10",
@@ -12535,6 +15655,1404 @@
   },
   {
     "category": "cab",
+    "description": "High-power speakers that never flinch: wide, clear and hard-hitting.",
+    "group": "4x12",
+    "name": "Stage 4x12",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2",
+          "Cone 3",
+          "Cone 4"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2",
+          "Cone 3",
+          "Cone 4"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker2",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 2",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker3",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 3",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker4",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 4",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          -7.0,
+          7.0
+        ],
+        [
+          7.0,
+          7.0
+        ],
+        [
+          -7.0,
+          -7.0
+        ],
+        [
+          7.0,
+          -7.0
+        ]
+      ],
+      "coneInches": 12.0,
+      "coneRadius": 5.4,
+      "cones": 4,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": false,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.stage412"
+  },
+  {
+    "category": "cab",
+    "description": "Hollow mids, big lows and a sizzling top: the eighties metal cab.",
+    "group": "4x12",
+    "name": "Bright 4x12",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2",
+          "Cone 3",
+          "Cone 4"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2",
+          "Cone 3",
+          "Cone 4"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker2",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 2",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker3",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 3",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker4",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 4",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          -7.0,
+          7.0
+        ],
+        [
+          7.0,
+          7.0
+        ],
+        [
+          -7.0,
+          -7.0
+        ],
+        [
+          7.0,
+          -7.0
+        ]
+      ],
+      "coneInches": 12.0,
+      "coneRadius": 5.4,
+      "cones": 4,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": false,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.bright412"
+  },
+  {
+    "category": "cab",
     "description": "Angled front: more spread and a rougher, throatier midrange.",
     "group": "4x12",
     "name": "Slant 4x12",
@@ -15214,6 +19732,629 @@
       "stereo": false
     },
     "type": "cab.bass410"
+  },
+  {
+    "category": "cab",
+    "description": "Two quick tens: tight, punchy and easy to hear.",
+    "group": "Bass",
+    "name": "Bass 2x10",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1",
+          "Cone 2"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker2",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 2",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          -6.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ]
+      ],
+      "coneInches": 10.0,
+      "coneRadius": 4.5,
+      "cones": 2,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": false,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.bass210"
   },
   {
     "category": "cab",
@@ -18481,6 +23622,591 @@
       "stereo": false
     },
     "type": "cab.bass118"
+  },
+  {
+    "category": "cab",
+    "description": "An eighteen firing through a folded horn: a deep, hollow honk that carries.",
+    "group": "Bass",
+    "name": "Folded Horn 1x18",
+    "params": [
+      {
+        "default": 1.0,
+        "id": "on",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Cab",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 20.0,
+        "id": "lowCut",
+        "kind": "continuous",
+        "max": 300.0,
+        "min": 20.0,
+        "name": "Low Cut",
+        "skew": 80.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 20000.0,
+        "id": "highCut",
+        "kind": "continuous",
+        "max": 20000.0,
+        "min": 2000.0,
+        "name": "High Cut",
+        "skew": 8000.0,
+        "unit": "Hz"
+      },
+      {
+        "default": 0.0,
+        "id": "tilt",
+        "kind": "continuous",
+        "max": 6.0,
+        "min": -6.0,
+        "name": "Tilt",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "size",
+        "kind": "continuous",
+        "max": 150.0,
+        "min": 50.0,
+        "name": "Size",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "volume",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -24.0,
+        "name": "Volume",
+        "skew": 0.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "polarity",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "delay",
+        "kind": "continuous",
+        "max": 25.0,
+        "min": 0.0,
+        "name": "Delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 0.0,
+        "id": "mic1.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 1 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1"
+        ],
+        "default": 0.0,
+        "id": "mic1.cone",
+        "kind": "choice",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "Mic 1 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "mic1.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 1 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 1.0,
+        "id": "mic1.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 1 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 1 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 1 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic1.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 1 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Dynamic",
+          "Condenser",
+          "Ribbon",
+          "Broad Dynamic",
+          "Small Condenser",
+          "Vintage Ribbon",
+          "Side Dynamic",
+          "Kick Dynamic",
+          "Broadcast Dynamic",
+          "Warm Condenser",
+          "Tube Condenser",
+          "Active Ribbon",
+          "Bullet",
+          "Measurement"
+        ],
+        "default": 2.0,
+        "id": "mic2.model",
+        "kind": "choice",
+        "max": 13.0,
+        "min": 0.0,
+        "name": "Mic 2 Model",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cone 1"
+        ],
+        "default": 0.0,
+        "id": "mic2.cone",
+        "kind": "choice",
+        "max": 0.0,
+        "min": 0.0,
+        "name": "Mic 2 Cone",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -4.0,
+        "id": "mic2.x",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Offset",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.y",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": -10.0,
+        "name": "Mic 2 Height",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 2.5,
+        "id": "mic2.distance",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Mic 2 Distance",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.angle",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 45 Degrees",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Mic 2 Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.pan",
+        "kind": "continuous",
+        "max": 100.0,
+        "min": -100.0,
+        "name": "Mic 2 Pan",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 1.0,
+        "id": "mic2.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.invert",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Invert",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "mic2.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Mic 2 Solo",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Cab Default",
+          "Warm 25",
+          "Heavy 30",
+          "Alnico 15",
+          "American 12",
+          "Smooth 65",
+          "Bass Neo",
+          "Vintage 20",
+          "Alnico 50",
+          "Ceramic 75",
+          "Classic 80",
+          "Thick 65",
+          "Dark 100",
+          "Bright 120",
+          "Blend 40",
+          "Growl 60",
+          "Paper 8",
+          "Field Coil 12",
+          "Bass Ceramic",
+          "Full Range"
+        ],
+        "default": 0.0,
+        "id": "speaker1",
+        "kind": "choice",
+        "max": 19.0,
+        "min": 0.0,
+        "name": "Speaker 1",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Booth",
+          "Live Room",
+          "Big Studio",
+          "Garage",
+          "Club",
+          "Concert Hall",
+          "Bathroom",
+          "Tunnel"
+        ],
+        "default": 1.0,
+        "id": "room.type",
+        "kind": "choice",
+        "max": 7.0,
+        "min": 0.0,
+        "name": "Room",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": -12.0,
+        "id": "room.level",
+        "kind": "continuous",
+        "max": 12.0,
+        "min": -60.0,
+        "name": "Room Level",
+        "skew": -12.0,
+        "unit": "dB"
+      },
+      {
+        "default": 100.0,
+        "id": "room.width",
+        "kind": "continuous",
+        "max": 200.0,
+        "min": 0.0,
+        "name": "Room Width",
+        "skew": 0.0,
+        "unit": "%"
+      },
+      {
+        "default": 0.0,
+        "id": "room.predelay",
+        "kind": "continuous",
+        "max": 50.0,
+        "min": 0.0,
+        "name": "Room Pre-delay",
+        "skew": 0.0,
+        "unit": "ms"
+      },
+      {
+        "default": 1.0,
+        "id": "room.mute",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Mute",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "room.solo",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Room Solo",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "builtIn": true,
+      "coneCentres": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "coneInches": 18.0,
+      "coneRadius": 8.1,
+      "cones": 1,
+      "error": "",
+      "file": "",
+      "irLength": 0,
+      "irName": "",
+      "irSampleRate": 48000.0,
+      "openBack": false,
+      "rooms": [
+        {
+          "description": "A small, dead vocal booth: just a touch of air.",
+          "name": "Booth"
+        },
+        {
+          "description": "A studio live room with a wood floor: natural and warm.",
+          "name": "Live Room"
+        },
+        {
+          "description": "A large tracking room with a high ceiling.",
+          "name": "Big Studio"
+        },
+        {
+          "description": "Concrete and a metal door: hard, splashy reflections.",
+          "name": "Garage"
+        },
+        {
+          "description": "A club stage with a crowd to soak up the top end.",
+          "name": "Club"
+        },
+        {
+          "description": "A big hall with a long, smooth tail.",
+          "name": "Concert Hall"
+        },
+        {
+          "description": "Tiles everywhere: small, bright and ringing.",
+          "name": "Bathroom"
+        },
+        {
+          "description": "A long underground tunnel: dark, with a long echoing tail.",
+          "name": "Tunnel"
+        }
+      ],
+      "speakers": [
+        {
+          "description": "The speakers the cabinet was designed around.",
+          "name": "Cab Default"
+        },
+        {
+          "description": "A 25 W ceramic: mid-forward and soft on top, for classic rock.",
+          "name": "Warm 25"
+        },
+        {
+          "description": "A 60 W ceramic with an aggressive upper-mid peak that cuts through.",
+          "name": "Heavy 30"
+        },
+        {
+          "description": "A low-power alnico: chimey and bright, and it breaks up early.",
+          "name": "Alnico 15"
+        },
+        {
+          "description": "Scooped mids and a sparkling top, for clean tones.",
+          "name": "American 12"
+        },
+        {
+          "description": "A high-power ceramic: tight lows and a smooth top.",
+          "name": "Smooth 65"
+        },
+        {
+          "description": "A neodymium bass driver: deep, even and clear.",
+          "name": "Bass Neo"
+        },
+        {
+          "description": "An old, low-power ceramic: woolly lows and early, gritty breakup.",
+          "name": "Vintage 20"
+        },
+        {
+          "description": "A stronger alnico: sweet and compressed, with a rounder top.",
+          "name": "Alnico 50"
+        },
+        {
+          "description": "Scooped mids and a sizzling edge, for modern rock.",
+          "name": "Ceramic 75"
+        },
+        {
+          "description": "Flat and balanced, with nothing pushed forward.",
+          "name": "Classic 80"
+        },
+        {
+          "description": "Thick, low-voiced mids and a soft attack.",
+          "name": "Thick 65"
+        },
+        {
+          "description": "A heavy driver with a dark top and a solid, controlled low end.",
+          "name": "Dark 100"
+        },
+        {
+          "description": "A loud, clean driver with a metal dome: hard-edged and hi-fi.",
+          "name": "Bright 120"
+        },
+        {
+          "description": "A light neodymium driver: open, quick and even.",
+          "name": "Blend 40"
+        },
+        {
+          "description": "A rough upper midrange that makes distortion bite.",
+          "name": "Growl 60"
+        },
+        {
+          "description": "A little speaker with a thin cone: nasal and lo-fi.",
+          "name": "Paper 8"
+        },
+        {
+          "description": "A pre-war design: soft, dark and slow, with a gentle bloom.",
+          "name": "Field Coil 12"
+        },
+        {
+          "description": "A classic bass driver: thick low mids and a growl on top.",
+          "name": "Bass Ceramic"
+        },
+        {
+          "description": "A wide, nearly flat driver for synths and acoustic guitars.",
+          "name": "Full Range"
+        }
+      ],
+      "status": "empty",
+      "stereo": false
+    },
+    "type": "cab.horn118"
   },
   {
     "category": "cab",

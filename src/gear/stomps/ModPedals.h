@@ -31,16 +31,18 @@ private:
     dsp::Ramp level;
 };
 
-// A phaser's traits: where each of its four stages sits, and how it sweeps.
+// A phaser's traits: how many stages it has, where each sits, and how it sweeps.
+inline constexpr std::size_t maxPhaserStages = 10;
 struct PhaserModel
 {
     const char* type;
     const char* name;
     const char* description;
-    std::array<float, 4> spread; // each stage's frequency against the sweep's
-    float lowHz, highHz;         // the sweep's ends at full depth
-    float lean;                  // 1 = an even sweep; higher spends longer low, like a lamp and photocell
-    float feedback;              // at most
+    std::size_t stages;                        // two make one notch
+    std::array<float, maxPhaserStages> spread; // each stage's frequency against the sweep's
+    float lowHz, highHz;                       // the sweep's ends at full depth
+    float lean;                                // 1 = an even sweep; higher spends longer low, like a lamp and photocell
+    float feedback;                            // at most
 };
 const std::vector<PhaserModel>& phaserModels();
 
@@ -57,7 +59,7 @@ public:
 private:
     const PhaserModel& pedal;
     double sampleRate = 48000.0, phase = 0.0;
-    std::array<std::array<float, 4>, 2> state{};
+    std::array<std::array<float, maxPhaserStages>, 2> state{};
     std::array<float, 2> fed{};
     dsp::Ramp dry;
 };

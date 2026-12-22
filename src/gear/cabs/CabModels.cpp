@@ -20,6 +20,8 @@ std::vector<CabInfo> guitarCabs()
          design(1, 12, true, 95, 1.1, 450, -1.5, 2600, 4.5, 1800, 3.0, 5600, 11)},
         {"cab.closed112", "Closed 1x12", "1x12", "Small sealed cab: tight, direct and thick in the mids.",
          design(1, 12, false, 105, 1.5, 520, -1.0, 2300, 4.5, 2000, 2.5, 5000, 13)},
+        {"cab.tweed112", "Tweed 1x12", "1x12", "A thin old pine box: warm, woody and rattling along with you.",
+         design(1, 12, true, 112, 1.0, 380, 1.0, 2300, 4.0, 1400, 4.5, 4700, 73)},
         {"cab.mini106", "Mini 1x6", "Small Combos", "A six-inch speaker in a lunchbox: all midrange, for lo-fi parts.",
          design(1, 6, true, 190, 1.6, 700, 1.5, 2900, 6.0, 1700, 5.0, 4600, 17)},
         {"cab.practice108", "Practice 1x8", "Small Combos", "Eight-inch practice amp cab: boxy, honky and close.",
@@ -32,6 +34,9 @@ std::vector<CabInfo> guitarCabs()
          design(2, 12, true, 88, 1.1, 480, -2.5, 3000, 3.5, 2600, 2.0, 6400, 57)},
         {"cab.chime212", "Chime 2x12", "2x12", "Open 2x12 with ringing upper mids and a sweet, airy top.",
          design(2, 12, true, 100, 1.2, 420, -1.5, 3300, 5.0, 2400, 3.0, 6600, 29)},
+        {"cab.heavy212", "Heavy 2x12", "2x12",
+         "Sealed 2x12 with aggressive speakers: thick, forward and nearly as big as a 4x12.",
+         design(2, 12, false, 98, 1.6, 620, -2.0, 2750, 6.0, 2100, 4.0, 5400, 79)},
         {"cab.open210", "Open 2x10", "10-inch", "Two open tens: punchy and bright, quick under the fingers.",
          design(2, 10, true, 110, 1.2, 500, -1.5, 2900, 4.0, 2200, 2.5, 6000, 31)},
         {"cab.open310", "Open 3x10", "10-inch", "Three open tens: a full, textured sound with a silky top.",
@@ -42,6 +47,10 @@ std::vector<CabInfo> guitarCabs()
          design(4, 12, false, 85, 1.6, 550, -2.5, 2000, 5.0, 1600, 3.5, 4600, 37)},
         {"cab.modern412", "Modern 4x12", "4x12", "Tight low end and a scooped, cutting top for high gain.",
          design(4, 12, false, 80, 1.9, 650, -4.0, 3200, 4.5, 2500, 3.0, 6200, 41)},
+        {"cab.stage412", "Stage 4x12", "4x12", "High-power speakers that never flinch: wide, clear and hard-hitting.",
+         design(4, 12, false, 76, 1.4, 520, -0.5, 3500, 3.0, 3000, 1.5, 6800, 83)},
+        {"cab.bright412", "Bright 4x12", "4x12", "Hollow mids, big lows and a sizzling top: the eighties metal cab.",
+         design(4, 12, false, 88, 1.7, 720, -5.0, 3700, 6.5, 2700, 4.0, 6500, 89)},
         {"cab.slant412", "Slant 4x12", "4x12", "Angled front: more spread and a rougher, throatier midrange.",
          design(4, 12, false, 92, 1.5, 480, -1.0, 2400, 5.5, 1800, 4.5, 5000, 43)},
         {"cab.oversize412", "Oversized 4x12", "4x12", "An extra-deep 4x12: huge lows and a smooth, dark top.",
@@ -56,6 +65,8 @@ std::vector<CabInfo> bassCabs()
     return {
         {"cab.bass410", "Bass 4x10", "Bass", "Punchy bass cab with clear mids.",
          design(4, 10, false, 65, 1.3, 700, -2.0, 2200, 2.0, 2500, 2.0, 4500, 53)},
+        {"cab.bass210", "Bass 2x10", "Bass", "Two quick tens: tight, punchy and easy to hear.",
+         design(2, 10, false, 74, 1.4, 650, -0.5, 2500, 3.5, 2600, 2.5, 5000, 97)},
         {"cab.bass810", "Bass 8x10", "Bass", "The big stage stack: eight sealed tens, thick and hard-hitting.",
          design(8, 10, false, 58, 1.5, 750, -1.0, 1900, 3.5, 2200, 2.5, 4000, 57)},
         {"cab.bass212", "Bass 2x12", "Bass", "Modern 2x12: full and even, with room for slap.",
@@ -66,6 +77,9 @@ std::vector<CabInfo> bassCabs()
          design(2, 15, false, 45, 1.3, 450, -1.5, 1700, 2.5, 1400, 2.5, 3200, 67)},
         {"cab.bass118", "Bass 1x18", "Bass", "One eighteen: sub-heavy weight under everything else.",
          design(1, 18, false, 36, 1.4, 350, -1.0, 1200, 2.0, 1000, 2.5, 2300, 71)},
+        {"cab.horn118", "Folded Horn 1x18", "Bass",
+         "An eighteen firing through a folded horn: a deep, hollow honk that carries.",
+         design(1, 18, false, 48, 1.8, 240, -4.0, 850, 5.0, 900, 4.5, 2700, 101)},
     };
 }
 

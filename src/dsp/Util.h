@@ -43,6 +43,13 @@ inline void raisedCosine(float t, float& from, float& to) noexcept
     to = 1.0f - from;
 }
 
+// Straight up to a rounded corner, then flat at 1.
+inline float hardClip(float v) noexcept
+{
+    v = std::clamp(v, -1.5f, 1.5f);
+    return v - v * v * v * (4.0f / 27.0f);
+}
+
 inline float softClip(float x) noexcept
 {
     if (x > 3.0f)
