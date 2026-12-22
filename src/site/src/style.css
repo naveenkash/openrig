@@ -1,0 +1,157 @@
+/* The landing page's styles. Most of them are Tailwind classes in the markup.
+   What is here is what those classes are built from: the fonts and colours,
+   the page's defaults, and the few parts every section shares.
+   Tailwind's reset and default theme are left out: this is the whole palette,
+   and 1 unit is 1 px, so p-6 is 6px. */
+@layer base, components, utilities;
+@import 'tailwindcss/utilities.css' layer(utilities) source('./');
+
+@theme inline {
+  --spacing: 1px;
+  --spacing-pad: var(--pad); /* the page's side margin */
+  --breakpoint-*: initial;
+  --breakpoint-md: 701px;
+  --breakpoint-lg: 981px;
+  --breakpoint-xl: 1181px;
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-bone: var(--bone);
+  --color-yellow: var(--yellow);
+  --color-mint: var(--mint);
+  --color-rubber: var(--rubber);
+  --color-bg: var(--bg); /* the section's own wall, and the text on it */
+  --color-fg: var(--fg);
+  --font-display: var(--display);
+  --font-script: var(--script);
+  --font-talk: var(--talk);
+  --font-body: Barlow, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+}
+
+/* ride: the sideways page. still: the plain one, stacked, for reduced motion
+   and for when the script doesn't load. index.html picks before first paint. */
+@custom-variant ride (.ride &);
+@custom-variant still (:root:not(.ride) &);
+@custom-variant waiting (.js:not(.ready) &); /* for the fonts */
+@custom-variant dark ([data-mode='dark'] &);
+@custom-variant here (.is-here &); /* in the section that has been reached */
+@custom-variant shown (.in &); /* in a [data-in] part that has come into view */
+@custom-variant snug { @media (max-width: 700px), (max-height: 760px) { @slot; } }
+@custom-variant short { @media (max-height: 520px) { @slot; } } /* a phone on its side */
+
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: block; src: url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 800; font-display: block; src: url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: block; src: url(/fonts/barlow-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url(/fonts/barlow-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Yellowtail; font-weight: 400; font-display: swap; src: url(/fonts/yellowtail-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Instrument Sans'; font-weight: 500; font-display: block; src: url(/fonts/instrument-sans-latin-500-normal.woff2) format('woff2'); }
+
+:root {
+  --ink: #17110e;
+  --bone: #fff3dc;
+  --red: #c92a1b;
+  --yellow: #f6b91f;
+  --blue: #1f4b9b;
+  --mint: #8fd0c4;
+  --violet: #573b9c;
+  --silver: #d8dedb;
+  /* The walls, the text on the pale ones, and the cable's rubber: what the
+     light and dark switch changes. */
+  --wall-red: var(--red);
+  --wall-yellow: var(--yellow);
+  --wall-blue: var(--blue);
+  --wall-mint: var(--mint);
+  --wall-violet: var(--violet);
+  --wall-silver: var(--silver);
+  --wall-ink: var(--ink);
+  --on-pale: var(--ink);
+  --rubber: var(--ink);
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --script: Yellowtail, cursive;
+  --talk: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --pad: clamp(20px, 3.4vw, 56px);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --wall-red: #4c120c;
+  --wall-yellow: #463006;
+  --wall-blue: #0e2145;
+  --wall-mint: #10362f;
+  --wall-violet: #261947;
+  --wall-silver: #24292b;
+  --wall-ink: #0d0a08;
+  --on-pale: var(--bone);
+  --rubber: #6b584a;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { overflow-x: clip; overscroll-behavior-x: none; -webkit-text-size-adjust: 100%; background: var(--wall-red); }
+  body { margin: 0; background: var(--ink); color: var(--ink); font: 500 18px/1.5 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  h2 { font: 800 clamp(58px, 10.5vw, 176px)/0.84 var(--display); letter-spacing: -0.018em; text-transform: uppercase; text-wrap: balance; }
+  h2 em { font: 400 0.8em/0.9 var(--script); letter-spacing: 0; text-transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  /* A section. Each is one wall of colour, and one screen of the ride: ride.ts
+     slides it past, and pans to what doesn't fit while it is stopped. */
+  .wall { position: relative; background: var(--bg); color: var(--fg); padding: clamp(88px, 12vw, 176px) var(--pad); }
+  .red { --bg: var(--wall-red); --fg: var(--bone); }
+  .yellow { --bg: var(--wall-yellow); --fg: var(--on-pale); }
+  .blue { --bg: var(--wall-blue); --fg: var(--bone); }
+  .mint { --bg: var(--wall-mint); --fg: var(--on-pale); }
+  .violet { --bg: var(--wall-violet); --fg: var(--bone); }
+  .silver { --bg: var(--wall-silver); --fg: var(--on-pale); }
+  .ink { --bg: var(--wall-ink); --fg: var(--bone); }
+  [data-mode='dark'] .yellow :is(h2, h3) { color: var(--yellow); }
+  [data-mode='dark'] .mint :is(h2, h3) { color: var(--mint); }
+  .ride .panel { position: absolute; inset: 0 0 auto; display: flex; flex-direction: column; min-height: 100svh; padding: 84px var(--pad) 7svh; background: none; outline: none; will-change: transform; transform: translateX(130vw); }
+  /* Near things pass a little faster than the wall behind them. */
+  .ride .panel > h2 { font-size: min(8.2vw, 13.4svh); transform: translate3d(calc(var(--d, 0) * 5vw), 0, 0); }
+  @media (max-width: 700px) { .ride .panel > h2 { font-size: min(15vw, 12svh); } }
+
+  /* Sand drifts behind the small text; an edge of wall colour round the letters keeps it readable. */
+  .halo, .wall :is(p, dd) { text-shadow: 0 0 2px var(--bg), 0 0 3px var(--bg), 0 0 4px var(--bg); }
+
+  .say { max-width: 30ch; font: 500 clamp(21px, 1.75vw, 27px)/1.28 var(--talk); letter-spacing: -0.012em; text-wrap: balance; }
+  /* Sentences that arrive a word at a time. */
+  .sw { display: inline-block; }
+  .ride .sw { opacity: 0; transform: translateY(0.5em); transition: opacity 0.15s, transform 0.2s; }
+  .ride :is(.is-here, .is-open) .sw { opacity: 1; transform: none; transition: opacity 0.3s, transform 0.6s var(--out); transition-delay: calc(var(--i) * 32ms + var(--wait, 0ms)); }
+
+  h2 .w:not(:last-child) em { margin-right: 0.12em; }
+  /* Headings: each word comes up out of its own line. */
+  .w { display: inline-block; padding: 0.06em 0.05em 0.1em 0; margin: -0.06em -0.05em -0.1em 0; vertical-align: top; }
+  .w > span { display: inline-block; }
+  .ride .w > span { transform: translateY(145%); transform-origin: 0 100%; transition: transform 0.9s var(--out); transition-delay: calc(var(--i) * 70ms); }
+  .ride .in .w > span { transform: none; }
+  /* The mask only hides what is below the line, leaves room at the sides for the
+     script's long strokes, and comes off once the word is up. */
+  .ride .w { clip-path: inset(-0.3em -1em 0 -1em); }
+  .ride .in .w { clip-path: inset(-1em); transition: clip-path 0.01s calc(var(--i, 0) * 70ms + 0.9s); }
+}
+
+@keyframes letter { from { transform: translateY(145%); } } /* clear of the mask, dot of the i included */
+@keyframes show { from { opacity: 0; } }
+@keyframes said { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes insert { 0% { transform: translate(26vw, -34vh); opacity: 0; } 20% { opacity: 1; } 68% { transform: none; opacity: 1; } 78% { transform: none; opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
+
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.45s; }

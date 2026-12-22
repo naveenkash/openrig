@@ -1,0 +1,133 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Black Iron",
+  "author": "OpenRig",
+  "description": "Two tight high-gain amps, one on each side.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Metal"
+    ],
+    "character": [
+      "High Gain",
+      "Rhythm",
+      "Modern"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "split2",
+    "zones": {
+      "pre": [
+        {
+          "type": "gate",
+          "bypass": false,
+          "params": {
+            "threshold": -52,
+            "release": 90,
+            "range": -75
+          }
+        },
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 0.8,
+            "tone": 6.5,
+            "level": 7
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.ironclad",
+          "bypass": false,
+          "params": {
+            "gain": 6,
+            "bass": 4.8,
+            "middle": 5.5,
+            "treble": 6,
+            "presence": 6.5,
+            "depth": 4.5,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.modern412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3.2,
+            "mic1.distance": 1,
+            "mic1.pan": 0,
+            "volume": -7,
+            "lowCut": 75,
+            "highCut": 13000
+          }
+        }
+      ],
+      "b1.amp": [
+        {
+          "type": "amp.redline",
+          "bypass": false,
+          "params": {
+            "gain": 6.5,
+            "bass": 4.3,
+            "middle": 6,
+            "treble": 6,
+            "presence": 6.5,
+            "depth": 4,
+            "master": 6
+          }
+        }
+      ],
+      "b1.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3.6,
+            "mic1.distance": 1,
+            "mic1.pan": 0,
+            "volume": -7,
+            "lowCut": 75,
+            "highCut": 13000
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.varimu",
+          "bypass": false,
+          "params": {
+            "threshold": -16,
+            "attack": 2,
+            "release": 0,
+            "output": 2,
+            "drive": 2
+          }
+        },
+        {
+          "type": "rack.room",
+          "bypass": false,
+          "params": {
+            "size": 3,
+            "decay": 0.45,
+            "mix": 9
+          }
+        }
+      ]
+    },
+    "mixer": {
+      "type": "sys.mixer",
+      "params": {
+        "a.pan": -75,
+        "b.pan": 75
+      }
+    }
+  }
+}

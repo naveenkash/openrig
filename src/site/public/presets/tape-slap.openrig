@@ -1,0 +1,116 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Tape Slap",
+  "author": "OpenRig",
+  "description": "Edge-of-breakup twang with one quick tape repeat.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock",
+      "Country"
+    ],
+    "character": [
+      "Crunch",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 3,
+            "attack": 16,
+            "level": 1,
+            "blend": 60
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 8,
+            "bass": 3,
+            "middle": 6.5,
+            "treble": 7.5,
+            "presence": 7,
+            "depth": 2,
+            "master": 6.5,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.studio212",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2,
+            "mic1.distance": 1,
+            "mic1.pan": -35,
+            "volume": -14,
+            "mic2.model": 1,
+            "mic2.x": -2.5,
+            "mic2.distance": 1.5,
+            "mic2.level": -2,
+            "mic2.mute": 0,
+            "mic2.pan": 35,
+            "room.mute": 0,
+            "room.type": 1,
+            "room.level": -13
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.parametric",
+          "bypass": false,
+          "params": {
+            "lowCut": 80,
+            "lowFreq": 110,
+            "lowGain": -4,
+            "mid1Freq": 350,
+            "mid1Gain": -2,
+            "mid1Q": 0.8,
+            "mid2Freq": 2800,
+            "mid2Gain": 5,
+            "mid2Q": 0.6,
+            "highFreq": 5500,
+            "highGain": 4,
+            "output": 0
+          }
+        },
+        {
+          "type": "rack.tapeecho",
+          "bypass": false,
+          "params": {
+            "heads": 0,
+            "time": 118,
+            "feedback": 14,
+            "wow": 18,
+            "tone": 5.5,
+            "drive": 4.5,
+            "mix": 30
+          }
+        },
+        {
+          "type": "rack.room",
+          "bypass": false,
+          "params": {
+            "size": 4,
+            "decay": 0.7,
+            "mix": 14
+          }
+        }
+      ]
+    }
+  }
+}

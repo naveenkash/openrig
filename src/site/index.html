@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OpenRig: a free, open-source guitar and bass rig</title>
+    <meta name="description" content="A free, open-source guitar and bass rig: amps, cabinets, pedals and studio effects in one window. Plugin and standalone app for macOS, Windows and Linux.">
+    <meta name="theme-color" content="#c92a1b">
+    <meta property="og:title" content="OpenRig">
+    <meta property="og:description" content="A free, open-source guitar and bass rig: amps, cabinets, pedals and studio effects in one window. Plugin and standalone app for macOS, Windows and Linux.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon-256.png">
+    <link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/src/style.css">
+    <script>
+      // Before the first paint: which layout, and light or dark. If the page's
+      // script then fails to load, drop the layout that needs it.
+      const root = document.documentElement;
+      root.className = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'js' : 'js ride';
+      try { root.dataset.mode = localStorage.getItem('openrig-mode') || 'light'; } catch {}
+      addEventListener('error', (e) => { if (e.target.tagName === 'SCRIPT') root.className = ''; }, true);
+    </script>
+  </head>
+  <body>
+    <script>
+      // The opening starts once its fonts are in, or after 1.5 s without them.
+      // It is here, not in the head, so that the stylesheet has been read.
+      const fonts = ['800 1em "Barlow Condensed"', '700 1em "Barlow Condensed"', '500 1em Barlow', '500 1em "Instrument Sans"'];
+      Promise.race([Promise.allSettled(fonts.map((f) => document.fonts.load(f))), new Promise((done) => setTimeout(done, 1500))]).then(() => root.classList.add('ready'));
+    </script>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

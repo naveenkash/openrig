@@ -1,0 +1,121 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Velvet Tremolo",
+  "author": "OpenRig",
+  "description": "Warm clean with a slow stereo tremolo and a plate behind it.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Indie",
+      "Pop"
+    ],
+    "character": [
+      "Clean",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 5,
+            "attack": 5,
+            "level": 1,
+            "blend": 85
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 5,
+            "bass": 3,
+            "middle": 5,
+            "treble": 7.5,
+            "presence": 7,
+            "depth": 2,
+            "master": 5,
+            "bright": 1
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.open112",
+          "bypass": false,
+          "params": {
+            "mic1.model": 1,
+            "mic1.x": 2,
+            "mic1.distance": 1,
+            "mic1.pan": -45,
+            "volume": -13,
+            "mic2.model": 0,
+            "mic2.x": -1.5,
+            "mic2.distance": 1,
+            "mic2.level": -1,
+            "mic2.mute": 0,
+            "mic2.pan": 45,
+            "room.mute": 0,
+            "room.type": 2,
+            "room.level": -15
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.parametric",
+          "bypass": false,
+          "params": {
+            "lowCut": 95,
+            "lowFreq": 140,
+            "lowGain": -4,
+            "mid1Freq": 350,
+            "mid1Gain": -3,
+            "mid1Q": 0.8,
+            "mid2Freq": 3000,
+            "mid2Gain": 3,
+            "mid2Q": 0.6,
+            "highFreq": 5500,
+            "highGain": 4,
+            "output": 0
+          }
+        },
+        {
+          "type": "rack.autopan",
+          "bypass": false,
+          "params": {
+            "mode": 1,
+            "rate": 4.4,
+            "depth": 48
+          }
+        },
+        {
+          "type": "rack.plate",
+          "bypass": false,
+          "params": {
+            "decay": 2.6,
+            "preDelay": 25,
+            "damping": 4,
+            "mix": 20
+          }
+        },
+        {
+          "type": "rack.tape",
+          "bypass": false,
+          "params": {
+            "drive": 3,
+            "speed": 1
+          }
+        }
+      ]
+    }
+  }
+}

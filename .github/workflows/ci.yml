@@ -72,6 +72,14 @@ jobs:
           npm run typecheck
           npm test
 
+      - name: Landing page tests and build
+        if: runner.os == 'Linux'
+        working-directory: src/site
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 

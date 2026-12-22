@@ -1,0 +1,134 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Northern Lights",
+  "author": "OpenRig",
+  "description": "Slow clean notes that bloom into a rising shimmer.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Ambient"
+    ],
+    "character": [
+      "Ambient",
+      "Clean",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "compressor",
+          "bypass": false,
+          "params": {
+            "sustain": 5,
+            "attack": 20,
+            "level": 1,
+            "blend": 75
+          }
+        },
+        {
+          "type": "chorus",
+          "bypass": false,
+          "params": {
+            "rate": 0.4,
+            "depth": 4,
+            "mix": 30
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.clearwater",
+          "bypass": false,
+          "params": {
+            "gain": 4.5,
+            "bass": 5,
+            "middle": 5,
+            "treble": 5,
+            "presence": 4,
+            "depth": 3,
+            "master": 5
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.open112",
+          "bypass": false,
+          "params": {
+            "mic1.model": 1,
+            "mic1.x": 2,
+            "mic1.distance": 1.5,
+            "mic1.pan": -45,
+            "volume": -15,
+            "mic2.model": 4,
+            "mic2.x": -3,
+            "mic2.distance": 2,
+            "mic2.level": -3,
+            "mic2.mute": 0,
+            "mic2.pan": 45
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.parametric",
+          "bypass": false,
+          "params": {
+            "lowCut": 100,
+            "lowFreq": 180,
+            "lowGain": -4,
+            "mid1Freq": 350,
+            "mid1Gain": -2,
+            "mid1Q": 0.8,
+            "mid2Freq": 3000,
+            "mid2Gain": 5,
+            "mid2Q": 0.6,
+            "highFreq": 5500,
+            "highGain": 5,
+            "output": 0
+          }
+        },
+        {
+          "type": "rack.stereodelay",
+          "bypass": false,
+          "params": {
+            "timeL": 450,
+            "timeR": 600,
+            "feedback": 45,
+            "cross": 35,
+            "lowCut": 250,
+            "highCut": 4500,
+            "modulation": 25,
+            "mix": 32
+          }
+        },
+        {
+          "type": "rack.shimmer",
+          "bypass": false,
+          "params": {
+            "decay": 7,
+            "shimmer": 38,
+            "interval": 0,
+            "tone": 5,
+            "preDelay": 50,
+            "mix": 34
+          }
+        },
+        {
+          "type": "rack.hall",
+          "bypass": false,
+          "params": {
+            "size": 7.5,
+            "decay": 4.5,
+            "mix": 20
+          }
+        }
+      ]
+    }
+  }
+}

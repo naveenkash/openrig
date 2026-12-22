@@ -1,0 +1,113 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Jet Stream",
+  "author": "OpenRig",
+  "description": "Amberline crunch pulled through a slow, wide phaser.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Rock",
+      "Fusion"
+    ],
+    "character": [
+      "Crunch",
+      "Modulated"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "b0.amp": [
+        {
+          "type": "amp.amberline",
+          "bypass": false,
+          "params": {
+            "gain": 7,
+            "bass": 4.8,
+            "middle": 6,
+            "treble": 6,
+            "presence": 5.5,
+            "depth": 3,
+            "master": 6
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.vintage412",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 2.6,
+            "mic1.distance": 1,
+            "mic1.pan": -40,
+            "volume": -13,
+            "mic2.model": 0,
+            "mic2.x": -3.2,
+            "mic2.distance": 1.4,
+            "mic2.level": -1,
+            "mic2.mute": 0,
+            "mic2.pan": 40
+          }
+        }
+      ],
+      "b0.post": [
+        {
+          "type": "rack.parametric",
+          "bypass": false,
+          "params": {
+            "lowCut": 80,
+            "lowFreq": 110,
+            "lowGain": -3,
+            "mid1Freq": 350,
+            "mid1Gain": -2,
+            "mid1Q": 0.8,
+            "mid2Freq": 2800,
+            "mid2Gain": 3,
+            "mid2Q": 0.6,
+            "highFreq": 5500,
+            "highGain": 3,
+            "output": 0
+          }
+        },
+        {
+          "type": "rack.phaser",
+          "bypass": false,
+          "params": {
+            "stages": 1,
+            "rate": 0.22,
+            "depth": 80,
+            "centre": 1000,
+            "feedback": 45,
+            "stereo": 90,
+            "mix": 48
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.tapeecho",
+          "bypass": false,
+          "params": {
+            "heads": 2,
+            "time": 345,
+            "feedback": 28,
+            "tone": 4.5,
+            "drive": 3,
+            "mix": 16
+          }
+        },
+        {
+          "type": "rack.plate",
+          "bypass": false,
+          "params": {
+            "decay": 1.8,
+            "mix": 12
+          }
+        }
+      ]
+    }
+  }
+}
