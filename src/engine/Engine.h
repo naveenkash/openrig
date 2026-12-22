@@ -27,8 +27,8 @@ public:
     const PrepareSpec& spec() const noexcept { return currentSpec; }
     bool isPrepared() const noexcept { return prepared; }
 
-    // Message thread. Blocks in the schedule are prepared here if the engine
-    // is already prepared.
+    // Message thread, audio running. Blocks new to the engine are prepared
+    // here if it is already prepared; those already playing are left alone.
     void setSchedule(std::shared_ptr<Schedule> schedule);
     std::shared_ptr<Schedule> latestSchedule() const { return latest; }
 

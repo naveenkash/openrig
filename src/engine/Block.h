@@ -5,6 +5,7 @@
 #include <nlohmann/json_fwd.hpp>
 
 #include <atomic>
+#include <optional>
 #include <string>
 
 namespace juce::dsp {
@@ -50,8 +51,9 @@ struct ProcessContext
     bool playing = false;
 };
 
-// One piece of gear in the rig. prepare() runs on the message thread (audio
-// stopped) and may allocate; process() runs on the audio thread and must not
+// One piece of gear in the rig. prepare() runs on the message thread, while
+// the audio thread is not running the block (audio stopped, or the block not
+// yet in a schedule), and may allocate; process() runs on the audio thread and must not
 // allocate, lock or block.
 class Block
 {
@@ -123,6 +125,11 @@ public:
 
     // Audio-thread-only state of the bypass crossfade, 0 = bypassed, 1 = active.
     float bypassMix = 1.0f;
+
+    // Message thread, set by the engine: what the block was last prepared
+    // for. A block that stays in the rig through a change is still playing,
+    // so it must not be prepared again.
+    std::optional<PrepareSpec> preparedFor;
 
     // Identifies the block inside its rig (UI, MIDI learn, macros). Assigned
     // by the rig; 0 until then.

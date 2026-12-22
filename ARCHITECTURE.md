@@ -40,7 +40,7 @@ NeuralAmpModelerCore is compiled into the static library `nam_core` (`cmake/NamC
 
 ## Engine
 
-- **Block** (`engine/Block.h`): one piece of gear. Each block has a `ParamSet` of atomic values, a bypass flag and a channel mode (Mono, MonoToStereo, Stereo or Any). `prepare()` may allocate; `process()` may not.
+- **Block** (`engine/Block.h`): one piece of gear. Each block has a `ParamSet` of atomic values, a bypass flag and a channel mode (Mono, MonoToStereo, Stereo or Any). `prepare()` may allocate; `process()` may not. `Engine::setSchedule()` prepares only blocks new to the engine (`Block::preparedFor`): the others are being played while the rig changes, and preparing one frees memory the audio thread is reading.
 - **Schedule** (`engine/Schedule.h`): a compiled rig, made of a flat list of ops over scratch buses (run block, clear, copy, mix with gain/pan, gain, delay). It owns `shared_ptr`s to its blocks, so they stay alive while the audio thread uses them. Splits and merges are ops in the same list (see Routing).
 - **Engine** (`engine/Engine.h`):
   - runs the active schedule in chunks no larger than the prepared block size

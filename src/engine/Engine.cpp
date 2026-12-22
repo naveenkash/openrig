@@ -34,7 +34,10 @@ void Engine::prepare(const PrepareSpec& spec)
     if (active != nullptr)
     {
         for (auto& b : active->schedule->blocks)
+        {
             b->prepare(spec);
+            b->preparedFor = spec;
+        }
         active->schedule->allocate(spec);
     }
 }
@@ -50,8 +53,15 @@ void Engine::setSchedule(std::shared_ptr<Schedule> schedule)
 {
     if (prepared)
     {
+        // Only the blocks that are new. The rest are in the schedule the
+        // audio thread is running now, and prepare() would free the memory
+        // it is reading.
         for (auto& b : schedule->blocks)
-            b->prepare(currentSpec);
+            if (b->preparedFor != currentSpec)
+            {
+                b->prepare(currentSpec);
+                b->preparedFor = currentSpec;
+            }
         schedule->allocate(currentSpec);
     }
     latest = schedule;

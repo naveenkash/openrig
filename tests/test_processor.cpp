@@ -1,6 +1,9 @@
 #include "plugin/PluginProcessor.h"
 #include "support/TestHost.h"
 
+#include <atomic>
+#include <cmath>
+#include <thread>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
@@ -145,4 +148,104 @@ TEST_CASE("Random state data is rejected without crashing", "[processor]")
         proc.setStateInformation(junk.data(), static_cast<int>(junk.size()));
     }
     CHECK(proc.chain().size() == 2);
+}
+
+namespace {
+// Notes how often it is prepared; otherwise passes the signal through.
+struct PrepareCounter final : engine::Block
+{
+    PrepareCounter() : Block("test.counter", {}) {}
+    void prepare(const engine::PrepareSpec& s) override
+    {
+        ++prepared;
+        spec = s;
+    }
+    void reset() noexcept override {}
+    void process(float* const*, int, int) noexcept override {}
+    int prepared = 0;
+    engine::PrepareSpec spec;
+};
+} // namespace
+
+TEST_CASE("Changing the rig leaves the gear that is playing alone", "[processor][swap]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    test::TestHost host(proc);
+    host.prepare(48000.0, 128);
+
+    // prepare() frees and rebuilds what process() is reading, so a block
+    // the audio thread may be in must not be prepared again.
+    auto kept = std::make_shared<PrepareCounter>();
+    proc.setChain({kept});
+    CHECK(kept->prepared == 1);
+    host.runNoise(128, 8);
+    auto added = std::make_shared<PrepareCounter>();
+    REQUIRE(proc.rig().insert("pre", -1, added));
+    proc.rigChanged();
+    CHECK(kept->prepared == 1);
+    CHECK(added->prepared == 1);
+    // Two changes before the audio thread takes either.
+    proc.rigChanged();
+    proc.rigChanged();
+    CHECK(kept->prepared == 1);
+    CHECK(added->prepared == 1);
+    host.runNoise(128, 8);
+
+    // A new rate or block size does prepare everything, new gear included.
+    host.prepare(96000.0, 256);
+    CHECK(kept->prepared == 2);
+    CHECK(added->spec == engine::PrepareSpec{96000.0, 256});
+    auto late = std::make_shared<PrepareCounter>();
+    REQUIRE(proc.rig().insert("pre", -1, late));
+    proc.rigChanged();
+    CHECK(late->spec == engine::PrepareSpec{96000.0, 256});
+    CHECK(kept->prepared == 2);
+}
+
+TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][stress]")
+{
+    test::ScopedJuce juce;
+    OpenRigProcessor proc;
+    test::TestHost host(proc);
+    host.prepare(48000.0, 128);
+    std::string error;
+    REQUIRE(proc.loadPreset("factory/amber-crunch", error));
+    REQUIRE_FALSE(proc.rig().zone("b0.amp").empty());
+    REQUIRE_FALSE(proc.rig().zone("b0.cab").empty());
+
+    std::atomic<bool> stop{false}, finite{true};
+    std::atomic<float> loudest{0.0f};
+    std::thread audio([&] {
+        juce::AudioBuffer<float> buffer(2, 128);
+        juce::MidiBuffer midi;
+        juce::Random random(7);
+        while (!stop.load())
+        {
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < 128; ++i)
+                    buffer.setSample(ch, i, (random.nextFloat() - 0.5f) * 0.2f);
+            test::processRealtime(proc, buffer, midi);
+            const float peak = buffer.getMagnitude(0, 128);
+            if (!std::isfinite(peak))
+                finite = false;
+            loudest = std::max(loudest.load(), peak);
+        }
+    });
+    // The amp and the cab stay; a pedal comes and goes in front of them.
+    for (int round = 0; round < 150; ++round)
+    {
+        auto pedal = std::make_shared<PrepareCounter>();
+        const bool in = proc.rig().insert("pre", -1, pedal);
+        proc.rigChanged();
+        juce::Thread::sleep(2);
+        if (in)
+            proc.rig().remove(pedal->nodeId);
+        proc.rigChanged();
+        juce::Thread::sleep(2);
+    }
+    stop = true;
+    audio.join();
+    CHECK(finite.load());
+    CHECK(loudest.load() > 0.001f); // it was playing, not silent
 }
