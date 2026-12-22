@@ -20,16 +20,21 @@ inline float powerStage(float v) noexcept { return std::tanh(v); }
 
 float knob01(const ParamSet& p, int i) noexcept { return p.get(i) / 10.0f; }
 
+std::vector<ParamSpec> ampParams(const AmpModel& model)
+{
+    std::vector<ParamSpec> specs{
+        continuous("gain", "Gain", 0.0f, 10.0f, 5.0f),         continuous("bass", "Bass", 0.0f, 10.0f, 5.0f),
+        continuous("middle", "Middle", 0.0f, 10.0f, 5.0f),     continuous("treble", "Treble", 0.0f, 10.0f, 5.0f),
+        continuous("presence", "Presence", 0.0f, 10.0f, 5.0f), continuous("depth", "Depth", 0.0f, 10.0f, 3.0f),
+        continuous("master", "Master", 0.0f, 10.0f, 5.0f)};
+    if (model.hasBright())
+        specs.push_back(toggle("bright", "Bright", false));
+    return specs;
+}
+
 } // namespace
 
-AmpBlock::AmpBlock(const AmpModel& model)
-    : Block(model.type,
-            {continuous("gain", "Gain", 0.0f, 10.0f, 5.0f), continuous("bass", "Bass", 0.0f, 10.0f, 5.0f),
-             continuous("middle", "Middle", 0.0f, 10.0f, 5.0f), continuous("treble", "Treble", 0.0f, 10.0f, 5.0f),
-             continuous("presence", "Presence", 0.0f, 10.0f, 5.0f), continuous("depth", "Depth", 0.0f, 10.0f, 3.0f),
-             continuous("master", "Master", 0.0f, 10.0f, 5.0f), toggle("bright", "Bright", false)}),
-      amp(model)
-{}
+AmpBlock::AmpBlock(const AmpModel& model) : Block(model.type, ampParams(model)), amp(model) {}
 
 AmpBlock::~AmpBlock() = default;
 
@@ -110,7 +115,7 @@ void AmpBlock::updateFilters() noexcept
     // Bass pot is audio taper; mid and treble are linear.
     const double l = std::pow(knob01(params(), Bass), 2.0), m = knob01(params(), Middle), t = knob01(params(), Treble);
     // The bright cap matters less as the gain pot opens up.
-    const float brightDb = params().getBool(Bright) ? amp.brightDb * (1.0f - 0.8f * gain) : 0.0f;
+    const float brightDb = amp.hasBright() && params().getBool(Bright) ? amp.brightDb * (1.0f - 0.8f * gain) : 0.0f;
     const float presenceDb = -3.0f + 9.0f * knob01(params(), Presence);
     const float depthDb = 8.0f * knob01(params(), Depth);
     for (auto& ch : channels)

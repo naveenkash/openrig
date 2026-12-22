@@ -3061,16 +3061,6 @@
         "name": "Master",
         "skew": 0.0,
         "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
-        "skew": 0.0,
-        "unit": ""
       }
     ],
     "traits": {
@@ -3155,16 +3145,6 @@
         "name": "Master",
         "skew": 0.0,
         "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
-        "skew": 0.0,
-        "unit": ""
       }
     ],
     "traits": {
@@ -3247,16 +3227,6 @@
         "max": 10.0,
         "min": 0.0,
         "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
         "skew": 0.0,
         "unit": ""
       }
@@ -3437,16 +3407,6 @@
         "name": "Master",
         "skew": 0.0,
         "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
-        "skew": 0.0,
-        "unit": ""
       }
     ],
     "traits": {
@@ -3531,16 +3491,6 @@
         "name": "Master",
         "skew": 0.0,
         "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
-        "skew": 0.0,
-        "unit": ""
       }
     ],
     "traits": {
@@ -3623,16 +3573,6 @@
         "max": 10.0,
         "min": 0.0,
         "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
         "skew": 0.0,
         "unit": ""
       }

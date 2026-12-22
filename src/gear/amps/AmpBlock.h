@@ -30,11 +30,13 @@ struct AmpModel
     float inputHighPassHz;            // tightens the lows into the preamp
     float couplingHz;                 // high-pass between stages
     float millerHz;                   // low-pass after each stage
-    float brightDb;                   // bright switch boost (0 = no bright switch effect)
+    float brightDb;                   // bright switch boost (0 = the amp has no bright switch)
     float powerGainDb;                // drive into the power stage at master 10
     float sag;                        // supply sag, 0..1
     float presenceHz, depthHz;
     float outputDb; // level trim so every amp sits at a similar level
+
+    bool hasBright() const noexcept { return brightDb > 0.0f; }
 };
 
 const std::vector<AmpModel>& ampModels();
@@ -46,7 +48,7 @@ const std::vector<AmpModel>& ampModels();
 class AmpBlock final : public engine::Block
 {
 public:
-    enum Param { Gain, Bass, Middle, Treble, Presence, Depth, Master, Bright };
+    enum Param { Gain, Bass, Middle, Treble, Presence, Depth, Master, Bright }; // Bright last: not every amp has it
 
     explicit AmpBlock(const AmpModel& model);
     ~AmpBlock() override;

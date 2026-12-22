@@ -214,6 +214,33 @@ TEST_CASE("Amps sit at a similar level and gain adds distortion", "[amps]")
     }
 }
 
+TEST_CASE("Every amp with a Bright switch is brighter with it on", "[amps]")
+{
+    int without = 0;
+    for (const auto& model : gear::ampModels())
+    {
+        INFO(model.name);
+        auto trebleAt = [&](bool bright) {
+            gear::AmpBlock amp(model);
+            // An amp without one takes no such setting, as from an old preset.
+            const bool taken = amp.params().set("bright", bright ? 1.0f : 0.0f);
+            CHECK(taken == model.hasBright());
+            amp.params().set("gain", 2.0f);
+            amp.prepare({48000.0, 256});
+            auto s = sineBuffer(3000.0, 48000.0, 0.01f, 0.5);
+            runBlock(amp, s);
+            return toneLevel(s, 3000.0, 48000.0);
+        };
+        const double off = trebleAt(false), on = trebleAt(true);
+        CHECK(off > 1.0e-4);
+        if (model.hasBright())
+            CHECK(on > off * 1.1);
+        else
+            ++without;
+    }
+    CHECK(without > 0);
+}
+
 TEST_CASE("Amp tone controls shape the response", "[amps]")
 {
     const auto& clean = gear::ampModels().front();
