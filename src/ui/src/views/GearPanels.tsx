@@ -1,11 +1,11 @@
 // What the Gear View shows when no unit is selected: a section with nothing in it, or an end of the chain.
-import { btnClass } from '../ui/classes';
 import type { ZoneInfo } from '../bridge/types';
 import { Knob } from '../components/Knob';
 import { zoneAccepts } from '../bridge/slots';
 import { currentDrag, markDropped, useDrag } from '../state/dnd';
 import { useRig } from '../state/rig';
 import { Meter } from './BottomBar';
+import { GearTile } from './GearTile';
 
 export function EmptyZone({ zone }: { zone: ZoneInfo }) {
   const rig = useRig();
@@ -15,7 +15,7 @@ export function EmptyZone({ zone }: { zone: ZoneInfo }) {
   const canTake = !!drag && drag.kind === 'gear' && zoneAccepts(zone, drag.category) && !full;
   return (
     <div
-      className={`w-660 p-30 [border:1px_dashed_rgba(255,255,255,0.22)] rounded-[12px] text-center bg-[rgba(12,12,14,0.78)] [backdrop-filter:blur(6px)] [box-shadow:0_24px_40px_rgba(0,0,0,0.55)] [transition:border-color_0.15s,background-color_0.15s] [&.is-target]:border-path [&.is-target]:[background:rgba(40,32,12,0.8)] ${canTake ? 'is-target' : ''}`}
+      className={`w-760 px-26 pt-24 pb-18 [border:1px_dashed_rgba(255,255,255,0.22)] rounded-[12px] text-center bg-[rgba(12,12,14,0.78)] [backdrop-filter:blur(6px)] [box-shadow:0_24px_40px_rgba(0,0,0,0.55)] [transition:border-color_0.15s,background-color_0.15s] [&.is-target]:border-white [&.is-target]:[box-shadow:0_0_26px_rgba(255,255,255,0.35)] ${canTake ? 'is-target' : ''}`}
       onDragOver={(e) => {
         if (canTake) e.preventDefault();
       }}
@@ -33,11 +33,9 @@ export function EmptyZone({ zone }: { zone: ZoneInfo }) {
         Drag gear here from the browser on the right, or pick one. {zone.capacity > 1 && `Holds up to ${zone.capacity}.`}
       </div>
       {!full && (
-        <div className="flex flex-wrap gap-6 justify-center">
-          {options.slice(0, 24).map((g) => (
-            <button key={g.type} type="button" className={btnClass} title={g.description || `Add ${g.name}`} onClick={() => void rig.addGear(zone.id, g.type)}>
-              {g.name}
-            </button>
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-4 max-h-300 overflow-y-auto">
+          {options.map((g) => (
+            <GearTile key={g.type} gear={g} onPick={() => void rig.addGear(zone.id, g.type)} />
           ))}
         </div>
       )}

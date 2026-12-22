@@ -4,7 +4,7 @@ import type { NodeInfo } from '../bridge/types';
 import { useRig } from '../state/rig';
 import { CabBox } from './CabBox';
 import { coneGains, geometryOf } from './cabGeometry';
-import { SPEAKER_MIME, speakerDrag } from './cabParts';
+import { fitMic, fitRoom, partDrag } from './cabParts';
 import { MicArt, micLooks, OverheadArt, StandArt } from './MicArt';
 
 // How far to each side of the cab the stands' scene reaches, and how far below the cab's front the floor is.
@@ -132,6 +132,51 @@ function MicScene({ front, mics }: { front: { w: number; h: number }; mics: Retu
   );
 }
 
+// What is under a part being dragged over the cab: the nearest cone for a speaker, the nearest mic for a mic, the cab for a room.
+type Landing = { kind: 'room' } | { kind: 'speaker' | 'mic'; at: number; x: number; y: number; size: number };
+
+function useCabDrop(node: NodeInfo, wrap: RefObject<HTMLDivElement | null>, spots: ConeSpot[], mics: () => { mx: number; my: number; muted: boolean }[]) {
+  const rig = useRig();
+  const [landing, setLanding] = useState<Landing | null>(null);
+  const landingAt = (e: DragEvent): Landing | null => {
+    const part = partDrag.current();
+    if (!part) return null;
+    if (part.kind === 'room') return { kind: 'room' };
+    const at = pointAt(e, wrap.current, spots);
+    if (!at) return null;
+    if (part.kind === 'speaker') return { kind: 'speaker', at: at.cone, x: spots[at.cone]!.x, y: spots[at.cone]!.y, size: spots[at.cone]!.r * 2.9 };
+    const [a, b] = mics();
+    // Two mics on one cone overlap: the one that is on is the one meant.
+    const away = (m: { mx: number; my: number; muted: boolean }) => Math.hypot(at.px - m.mx, at.py - m.my) + (m.muted ? 60 : 0);
+    const near = away(a!) <= away(b!) ? 0 : 1;
+    return { kind: 'mic', at: near, x: (near ? b! : a!).mx, y: (near ? b! : a!).my, size: 96 };
+  };
+  const drop = {
+    onDragOver: (e: DragEvent) => {
+      const next = landingAt(e);
+      if (!next) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      setLanding(next);
+    },
+    onDragLeave: (e: DragEvent<HTMLElement>) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node)) setLanding(null);
+    },
+    onDrop: (e: DragEvent) => {
+      const part = partDrag.current();
+      const at = landingAt(e);
+      setLanding(null);
+      if (!part || !at) return;
+      e.preventDefault();
+      const write = (id: string, value: number) => rig.setParam(node.id, id, value);
+      if (at.kind === 'room') fitRoom(node, part.index, write);
+      else if (at.kind === 'mic') fitMic(node, at.at + 1, part.index, write);
+      else write(`speaker${at.at + 1}`, part.index);
+    },
+  };
+  return { landing, drop };
+}
+
 // The cabinet with its mics. Mics are dragged by their heads; dropping one
 // over another cone moves it there.
 export function CabFront({
@@ -151,7 +196,6 @@ export function CabFront({
   const wrap = useRef<HTMLDivElement>(null);
   const { spots, front } = useCones(wrap, node.type);
   const drag = useRef<number | null>(null);
-  const [dropCone, setDropCone] = useState<number | null>(null);
   const geometry = geometryOf(node.status);
   const v = (id: string, fallback = 0) => node.params.find((x) => x.id === id)?.value ?? fallback;
 
@@ -189,29 +233,13 @@ export function CabFront({
     if (round(y) !== v(`${k}y`)) rig.setParam(node.id, `${k}y`, round(y));
   };
 
-  // A speaker dragged over the cab: the cone under the pointer takes it.
-  const coneAt = (e: DragEvent<HTMLElement>) => pointAt(e, wrap.current, spots)?.cone ?? null;
+  const { landing, drop } = useCabDrop(node, wrap, spots, () => [placed(0), placed(1)]);
 
   return (
-    <div
-      className="cab-scene__cab cab-room__cab"
-      ref={wrap}
-      onDragOver={(e) => {
-        if (!speakerDrag.isOver(e)) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'copy';
-        setDropCone(coneAt(e));
-      }}
-      onDragLeave={() => setDropCone(null)}
-      onDrop={(e) => {
-        const cone = coneAt(e);
-        const speaker = Number(e.dataTransfer.getData(SPEAKER_MIME));
-        setDropCone(null);
-        if (cone === null || !Number.isFinite(speaker)) return;
-        e.preventDefault();
-        rig.setParam(node.id, `speaker${cone + 1}`, speaker);
-      }}
-    >
+    <div className="cab-scene__cab cab-room__cab" ref={wrap} {...drop}>
+      {landing?.kind === 'room' && (
+        <span className="absolute -inset-20 z-4 rounded-[16px] pointer-events-none [border:2.5px_solid_#fff] [box-shadow:0_0_26px_rgba(255,255,255,0.5)]" />
+      )}
       <div className={`overheads${roomOn ? ' is-on' : ''}`} title={roomOn ? `Room mics: ${roomName}` : 'Room mics (off)'}>
         <OverheadArt />
         <span className="overheads__label">{roomOn ? roomName : 'Room off'}</span>
@@ -225,10 +253,10 @@ export function CabFront({
               style={{ left: s.x, top: s.y, width: s.r * 2.6, height: s.r * 2.6, opacity: Math.min(1, (gains[i] ?? 0) * (i === focused.cone ? 0.55 : 1.4)) }}
             />
           ))}
-          {dropCone !== null && spots[dropCone] && (
+          {landing && landing.kind !== 'room' && (
             <span
-              className="absolute [transform:translate(-50%,-50%)] rounded-[50%] pointer-events-none [box-shadow:0_0_0_3px_rgba(255,255,255,0.9),0_0_26px_rgba(255,255,255,0.55),inset_0_0_30px_rgba(255,255,255,0.18)]"
-              style={{ left: spots[dropCone].x, top: spots[dropCone].y, width: spots[dropCone].r * 2.9, height: spots[dropCone].r * 2.9 }}
+              className="absolute z-4 [transform:translate(-50%,-50%)] rounded-[50%] pointer-events-none [box-shadow:0_0_0_3px_rgba(255,255,255,0.9),0_0_26px_rgba(255,255,255,0.55),inset_0_0_30px_rgba(255,255,255,0.18)]"
+              style={{ left: landing.x, top: landing.y, width: landing.size, height: landing.size }}
             />
           )}
           {spots.length > 0 && front.w > 0 && (

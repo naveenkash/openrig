@@ -25,6 +25,15 @@ export function MixerIcon() {
   );
 }
 
+// A section with nothing in it: the signal goes straight through.
+export function ThroughIcon() {
+  return (
+    <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+      <path d="M6 14h16M18.6 10.8 22 14l-3.4 3.2" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 // One line becoming two.
 export function SplitIcon() {
   return (

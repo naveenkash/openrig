@@ -1,25 +1,15 @@
 // Gear Selector (the reference app's right-hand browser): tabs by category, gear
 // grouped by type or by collection, favourites, search, collapsible groups
-// (Cmd/Ctrl-click collapses or expands all). Click an item to swap the
-// selected gear for it, or drag it onto the chain or the Gear View.
-import {
-  segBtnClass,
-  segClass,
-  selectorCaretClass,
-  selectorDescClass,
-  selectorItemClass,
-  selectorNameClass,
-  selectorRowClass,
-  selectorSearchClass,
-} from '../ui/classes';
+// (Cmd/Ctrl-click collapses or expands all). With the same kind of gear on show, a
+// click swaps it; otherwise drag it onto the chain or the Gear View, or double-click.
+import { iconBtnClass, segBtnClass, segClass, selectorCaretClass, selectorSearchClass } from '../ui/classes';
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
-import { freshNode, GearPicture } from '../gear/GearPicture';
 import { zoneAccepts } from '../bridge/slots';
-import { endDrag, startDrag } from '../state/dnd';
-import { StillRig, useRig } from '../state/rig';
+import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { CabParts, type CabPart } from './CabParts';
+import { GearTile } from './GearTile';
 import { AmpIcon, PedalIcon, RackIcon, SpeakerIcon } from '../components/icons';
 
 const tabs: { id: string; label: string; categories: Category[] }[] = [
@@ -56,6 +46,7 @@ export function GearSelector() {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [hint, setHint] = useState<GearInfo | null>(null);
   const [cabPart, setCabPart] = useSetting<'cabinets' | CabPart>('browser.cabPart', 'cabinets');
 
   const current = tabs.find((t) => t.id === tab) ?? tabs[0]!;
@@ -74,28 +65,31 @@ export function GearSelector() {
     return [...map.entries()];
   }, [rig.gear, current, query, sortBy, onlyFavorites, favorites]);
 
-  const choose = (g: GearInfo) => {
+  const selected = rig.selection.kind === 'node' ? rig.node(rig.selection.id) : undefined;
+  const zones = rig.rig?.zones ?? [];
+  // The section on show, if gear picked here goes straight into it: one with this kind of gear in it, or an empty one that takes it.
+  const target = (g: GearInfo) => {
     const sel = rig.selection;
-    if (sel.kind === 'node') {
-      const zone = rig.rig?.zones.find((z) => z.nodes.includes(sel.id));
-      if (zone && zoneAccepts(zone, g.category)) {
-        void rig.replaceGear(sel.id, g.type);
-        return;
-      }
-    }
-    if (sel.kind === 'zone') {
-      const zone = rig.rig?.zones.find((z) => z.id === sel.zone);
-      if (zone && zoneAccepts(zone, g.category)) {
-        void rig.addGear(zone.id, g.type);
-        return;
-      }
-    }
-    // Otherwise put it in the first zone that takes it.
-    const target = rig.rig?.zones.find((z) => zoneAccepts(z, g.category) && z.nodes.length < z.capacity);
-    // A cab swaps the one that's there; the second cab is added from the
-    // chain's + slot.
-    if (target?.role === 'cab' && target.nodes[0] !== undefined) void rig.replaceGear(target.nodes[0], g.type);
-    else if (target) void rig.addGear(target.id, g.type);
+    if (selected && current.categories.includes(selected.category)) return zones.find((z) => z.nodes.includes(selected.id) && zoneAccepts(z, g.category));
+    return sel.kind === 'zone' ? zones.find((z) => z.id === sel.zone && zoneAccepts(z, g.category) && z.nodes.length < z.capacity) : undefined;
+  };
+  // True once it has gone in. Anything else has to be put somewhere by hand.
+  const choose = (g: GearInfo) => {
+    const zone = target(g);
+    setHint(zone ? null : g);
+    if (!zone) return false;
+    if (!selected) void rig.addGear(zone.id, g.type);
+    else if (selected.type !== g.type) void rig.replaceGear(selected.id, g.type);
+    return true;
+  };
+  // The first section with room for it; an amp or a cab takes the place of the first one there is.
+  const addAnywhere = (g: GearInfo) => {
+    setHint(null);
+    const homes = zones.filter((z) => zoneAccepts(z, g.category));
+    const swap = homes.find((z) => z.role === 'amp' || z.role === 'cab')?.nodes[0];
+    const room = homes.find((z) => z.nodes.length < z.capacity);
+    if (swap !== undefined) void rig.replaceGear(swap, g.type);
+    else if (room) void rig.addGear(room.id, g.type);
   };
 
   const toggleGroup = (group: string, all: boolean) => {
@@ -115,6 +109,7 @@ export function GearSelector() {
       className="[grid-column:2] [grid-row:2_/_4] flex flex-col min-h-0 [border-left:1px_solid_#000] [background:linear-gradient(90deg,#121316,#16171b)] [box-shadow:inset_1px_0_0_rgba(255,255,255,0.04)]"
       aria-label="Gear browser"
     >
+      <SearchBox value={query} onChange={setQuery} />
       <div
         className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] grid grid-cols-[repeat(4,1fr)] gap-3 p-6 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]"
         role="tablist"
@@ -135,14 +130,6 @@ export function GearSelector() {
         ))}
       </div>
       <div className="p-8 flex flex-col gap-7 [border-bottom:1px_solid_#000] [box-shadow:0_1px_0_var(--line-soft)]">
-        <input
-          className={selectorSearchClass}
-          type="search"
-          placeholder="Search gear"
-          aria-label="Search gear"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
         {current.id === 'cabs' && (
           <div className={`${segClass} selectorParts [&&&]:flex-none`} role="radiogroup" aria-label="Cab section">
             {(['cabinets', 'speakers', 'mics', 'rooms'] as const).map((p) => (
@@ -187,7 +174,7 @@ export function GearSelector() {
           </button>
         </div>
       </div>
-      <div className="overflow-y-auto flex-1 px-0 pt-4 pb-14">
+      <div className="overflow-y-auto flex-1 min-h-0 pb-14">
         {parts && <CabParts part={parts} query={query.trim()} />}
         {!parts && groups.length === 0 && (
           <div className="text-muted p-18 text-center text-pretty">{onlyFavorites ? 'No favourites here yet. Star gear to pin it.' : 'Nothing matches.'}</div>
@@ -196,55 +183,95 @@ export function GearSelector() {
           <section key={group} className="selector__group">
             <button
               type="button"
-              className="flex items-center gap-7 w-full [background:none] border-0 px-12 pt-9 pb-6 cursor-pointer font-display text-[12.5px] font-bold tracking-[0.14em] uppercase text-muted hover:text-ink"
+              className="sticky top-0 z-2 grid grid-cols-[1fr_auto_1fr] items-center w-full border-0 h-30 py-0 px-10 cursor-pointer text-[12.5px] font-medium italic text-[#d5d6da] [background:linear-gradient(#26282d,#1f2125)] [box-shadow:0_1px_0_#000,inset_0_1px_0_rgba(255,255,255,0.05)] hover:text-white"
               aria-expanded={!collapsed.has(group)}
               title="Collapse or expand this group (⌘-click for every group)"
               onClick={(e) => toggleGroup(group, e.metaKey || e.ctrlKey)}
             >
-              <span className={`${selectorCaretClass} ${collapsed.has(group) ? '' : 'is-open'}`} aria-hidden="true" />
+              <span className="text-left not-italic text-[10.5px] text-faint tabular-nums">{items.length}</span>
               {group}
-              <span className="ml-auto [font-family:Inter,sans-serif] text-[10.5px] font-semibold tracking-[0] text-faint tabular-nums">{items.length}</span>
+              <span className={`${selectorCaretClass} justify-self-end ${collapsed.has(group) ? '' : 'is-open'}`} aria-hidden="true" />
             </button>
-            {!collapsed.has(group) &&
-              items.map((g) => (
-                <div key={g.type} className={selectorRowClass}>
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    draggable
-                    className={selectorItemClass}
-                    title={g.description}
-                    onClick={() => choose(g)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && choose(g)}
-                    onDragStart={(e) => startDrag(e, { kind: 'gear', type: g.type, category: g.category })}
-                    onDragEnd={() => endDrag()}
-                  >
-                    <span className="w-62 h-50 flex-none grid place-items-center">
-                      <StillRig>
-                        <GearPicture node={freshNode(g)} width={62} height={50} />
-                      </StillRig>
-                    </span>
-                    <span className="flex flex-col min-w-0 gap-1">
-                      <span className={selectorNameClass}>{g.name}</span>
-                      <span className={selectorDescClass}>{g.description}</span>
-                    </span>
+            {!collapsed.has(group) && (
+              <div className="grid grid-cols-2 gap-2 px-5 pt-6 pb-10">
+                {items.map((g) => (
+                  <div key={g.type} className="group/selectorRow relative min-w-0">
+                    <GearTile
+                      gear={g}
+                      current={selected?.type === g.type}
+                      onPick={() => choose(g)}
+                      onDoublePick={() => hint?.type === g.type && addAnywhere(g)}
+                      onKeyPick={() => choose(g) || addAnywhere(g)}
+                    />
+                    <FavouriteButton gear={g} on={favorites.includes(g.type)} onToggle={() => toggleFavorite(g.type)} />
                   </div>
-                  <button
-                    type="button"
-                    className={`size-26 flex-none mr-4 border-0 rounded-[5px] [background:none] cursor-pointer text-faint grid place-items-center opacity-0 [transition:opacity_0.12s,color_0.12s] [&&&]:group-hover/selectorRow:opacity-100 [&&]:focus-visible:opacity-100 [&.is-on]:opacity-100 hover:text-ink [&.is-on]:text-path ${favorites.includes(g.type) ? 'is-on' : ''}`}
-                    aria-pressed={favorites.includes(g.type)}
-                    aria-label={`${favorites.includes(g.type) ? 'Unstar' : 'Star'} ${g.name}`}
-                    title={favorites.includes(g.type) ? 'Remove from favourites' : 'Add to favourites'}
-                    onClick={() => toggleFavorite(g.type)}
-                  >
-                    <StarIcon filled={favorites.includes(g.type)} />
-                  </button>
-                </div>
-              ))}
+                ))}
+              </div>
+            )}
           </section>
         ))}
       </div>
+      {hint && (
+        <div
+          role="status"
+          className="py-9 px-12 text-[11.5px] leading-[1.45] text-[#d5d6da] text-pretty [border-top:1px_solid_#000] [background:linear-gradient(#2a2c31,#1f2125)] [animation:rise-in_0.16s_ease-out] motion-reduce:[animation:none]"
+        >
+          To add <strong className="font-semibold text-white">{hint.name}</strong>, drag it to where the chain lights up white, or double-click it.
+        </div>
+      )}
     </aside>
+  );
+}
+
+function SearchBox({ value, onChange }: { value: string; onChange: (query: string) => void }) {
+  return (
+    <div className="relative flex px-8 pt-8 pb-7 [background-color:var(--frame-1)]">
+      <span className="absolute left-17 top-0 bottom-0 grid place-items-center text-faint pointer-events-none">
+        <SearchIcon />
+      </span>
+      <input
+        className={`${selectorSearchClass} [&&]:pl-30 [&&]:pr-28 flex-1 min-w-0`}
+        placeholder="Search gear"
+        aria-label="Search gear"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => e.key === 'Escape' && onChange('')}
+      />
+      {value && (
+        <button
+          type="button"
+          className={`${iconBtnClass} absolute right-10 top-0 bottom-0 my-auto`}
+          aria-label="Clear the search"
+          title="Clear the search"
+          onClick={() => onChange('')}
+        >
+          ×
+        </button>
+      )}
+    </div>
+  );
+}
+
+function FavouriteButton({ gear, on, onToggle }: { gear: GearInfo; on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`absolute top-3 right-3 size-24 border-0 rounded-[5px] [background:none] cursor-pointer text-faint grid place-items-center opacity-0 [transition:opacity_0.12s,color_0.12s] group-hover/selectorRow:opacity-100 focus-visible:opacity-100 [&.is-on]:opacity-100 hover:text-ink [&.is-on]:text-path ${on ? 'is-on' : ''}`}
+      aria-pressed={on}
+      aria-label={`${on ? 'Unstar' : 'Star'} ${gear.name}`}
+      title={on ? 'Remove from favourites' : 'Add to favourites'}
+      onClick={onToggle}
+    >
+      <StarIcon filled={on} />
+    </button>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+      <path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 

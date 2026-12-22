@@ -16,6 +16,9 @@ export function startDrag(e: React.DragEvent, item: DragItem) {
   dropped = false;
   e.dataTransfer.setData('text/plain', item.kind === 'gear' ? item.type : `node:${item.id}`);
   e.dataTransfer.effectAllowed = 'move';
+  // A small picture of the gear goes with the pointer, not the whole row it was picked from.
+  const picture = e.currentTarget.querySelector<HTMLElement>('[data-drag-picture]');
+  if (picture) e.dataTransfer.setDragImage(picture, picture.offsetWidth / 2, picture.offsetHeight / 2);
   notify();
 }
 

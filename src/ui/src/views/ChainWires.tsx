@@ -6,8 +6,10 @@ export type Tone = 'main' | 'branch' | 'di';
 
 interface Wire {
   d: string;
-  tone: Tone;
+  tone: Tone | 'target';
   off?: boolean;
+  // Drawn whole, even where the straight line beside it is broken.
+  whole?: boolean;
 }
 
 // A path through points, turning each corner on a radius.
@@ -38,6 +40,8 @@ interface Drawing {
   h: number;
   wires: Wire[];
   heads: [number, number][];
+  // Where the straight lines are broken: the signal has left the amp for its effects loop.
+  breaks: { x: number; y: number; w: number }[];
 }
 
 // Where every wire runs, from where the gear is on screen now.
@@ -122,49 +126,67 @@ function measureWires(root: HTMLElement): Drawing | null {
     }
   }
 
+  const breaks: Drawing['breaks'] = [];
   for (const loop of root.querySelectorAll('.zone[data-zone$=".loop"]')) {
     const amp = loop.previousElementSibling?.querySelector('[data-thumb]');
     if (!amp) continue;
     const compact = loop.classList.contains('is-compact');
     const y = lineOf(loop);
-    const under = px(y + (compact ? 31 : 51));
-    wires.push({
-      tone: loop.closest('[data-tone="branch"]') ? 'branch' : 'main',
-      d: route(
-        [
-          [px(box(amp).cx), y],
-          [px(box(amp).cx), under],
-          [px(box(loop).right + 3), under],
-          [px(box(loop).right + 3), y],
-        ],
-        compact ? 8 : 11,
-      ),
-    });
+    const under = px(y + (compact ? 27 : 50));
+    const empty = loop.querySelector('.zone__empty');
+    // Up into an empty loop's box, or up in front of the first unit in it.
+    const entry = px(empty ? box(empty).cx : box(loop).left + (compact ? 1 : 2));
+    const from = px(box(amp).cx);
+    const points: [number, number][] = [
+      [from, y],
+      [from, under],
+      [entry, under],
+      [entry, y],
+    ];
+    if (!empty) points.push([entry + 12, y]);
+    wires.push({ tone: loop.closest('[data-tone="branch"]') ? 'branch' : 'main', whole: true, d: route(points, compact ? 8 : 11) });
+    breaks.push({ x: from, y: y - 12, w: entry + (empty ? 0 : 8) - from });
   }
 
-  // The main line: out of the lead's plug, into the loudspeaker, an arrowhead at each end.
-  const start = px(input.right + 5);
-  const end = px(output.left - 15);
-  wires.push({ tone: 'main', d: `M${start + 6} ${mainY} L${end + 2} ${mainY}` });
+  // The main line: out of the lead's plug, then into the loudspeaker as two, left and right.
+  const start = px(input.right + 3);
+  const fork = px(output.left - 28);
+  const end = px(output.left - 8);
+  wires.push({ tone: 'main', d: `M${start + 6} ${mainY} L${fork} ${mainY}` });
+  const sides = [mainY - 7, mainY + 7];
+  for (const y of sides)
+    wires.push({
+      tone: 'main',
+      d: route(
+        [
+          [fork, mainY],
+          [fork, y],
+          [end + 2, y],
+        ],
+        4,
+      ),
+    });
+  // Lit where the gear in hand can go.
+  for (const zone of root.querySelectorAll('.zone.is-target')) {
+    const y = lineOf(zone);
+    wires.push({ tone: 'target', whole: true, d: `M${box(zone).left} ${y} L${box(zone).right} ${y}` });
+  }
+
   return {
-    w: Math.ceil(root.scrollWidth),
-    h: Math.ceil(root.scrollHeight),
+    w: root.offsetWidth,
+    h: root.offsetHeight,
     wires,
-    // An arrowhead in the middle of the gap after the input and of the one before the output.
-    heads: [
-      [start, mainY],
-      [end, mainY],
-    ],
+    breaks,
+    heads: [[start, mainY], ...sides.map((y): [number, number] => [end, y])],
   };
 }
 
 // Every line of the strip, drawn in one layer under the gear from where the
 // gear actually is: the main line from input to output, each extra lane
-// leaving it and coming back, the amp's effects loop dipping under the gear
-// in it, and the DI line from its box to the mixer.
+// leaving it and coming back, the amp's effects loop leaving from under the amp and coming up at the gear in it, and the DI line from its box to the mixer.
 export function Wires() {
   const ref = useRef<SVGSVGElement>(null);
-  const [drawn, setDrawn] = useState<Drawing>({ w: 0, h: 0, wires: [], heads: [] });
+  const [drawn, setDrawn] = useState<Drawing>({ w: 0, h: 0, wires: [], heads: [], breaks: [] });
   useLayoutEffect(() => {
     const svg = ref.current;
     const root = svg?.parentElement;
@@ -199,8 +221,14 @@ export function Wires() {
   }, []);
   return (
     <svg ref={ref} className="wires absolute left-0 top-0 z-0 pointer-events-none overflow-visible" width={drawn.w} height={drawn.h} aria-hidden="true">
+      <mask id="chain-breaks" maskUnits="userSpaceOnUse" x="0" y="0" width={drawn.w} height={drawn.h}>
+        <rect width={drawn.w} height={drawn.h} fill="#fff" />
+        {drawn.breaks.map((b) => (
+          <rect key={`${b.x} ${b.y}`} x={b.x} y={b.y} width={b.w} height="24" fill="#000" />
+        ))}
+      </mask>
       {drawn.wires.map((w, i) => (
-        <g key={i} className={`${wireClass} is-${w.tone} ${w.off ? 'is-off' : ''}`}>
+        <g key={i} className={`${wireClass} is-${w.tone} ${w.off ? 'is-off' : ''}`} mask={w.whole ? undefined : 'url(#chain-breaks)'}>
           <path
             className="[fill:none] [stroke-linecap:butt] [stroke-linejoin:round] [&&]:[stroke:var(--c)] [&&]:[stroke-width:8] opacity-16 group-[.is-off]/wire:hidden"
             d={w.d}
@@ -219,7 +247,7 @@ export function Wires() {
         <g key={`h${i}`} className={`${wireClass} is-main`}>
           <path
             className="in-[.wire]:[fill:var(--hi)] in-[.wire]:[stroke:var(--c)] in-[.wire]:[stroke-width:1] in-[.wire]:[stroke-linejoin:round] in-[.wire]:[filter:drop-shadow(0_0_3px_var(--c))]"
-            d={`M${x} ${y - 5} L${x + 9} ${y} L${x} ${y + 5} Z`}
+            d={`M${x} ${y - 4} L${x + 8} ${y} L${x} ${y + 4} Z`}
           />
         </g>
       ))}

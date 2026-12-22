@@ -66,7 +66,7 @@ export const selectorItemClass = `
   active:cursor-grabbing`;
 
 export const chainClass =
-  'group/chain [grid-column:1] [grid-row:3] flex min-w-0 min-h-150 [border-top:1px_solid_#000] [background:linear-gradient(#0f1012,#131417_30%,#0d0e10)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.04),inset_0_6px_12px_rgba(0,0,0,0.6)]';
+  'group/chain [grid-column:1] [grid-row:3] flex min-w-0 min-h-214 [border-top:1px_solid_#000] [background:linear-gradient(#0f1012,#131417_30%,#0d0e10)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.04),inset_0_6px_12px_rgba(0,0,0,0.6)]';
 
 export const chainIconClass = `
   size-46 flex-none mt-[calc(var(--cable-y,var(--spine))_-_23px)] [box-sizing:border-box] grid place-items-center p-0 rounded-[7px] cursor-pointer text-[#8d9097] relative z-1 bg-[#111214] [border:1.5px_solid_#6b6e75] [transition:color_0.12s,border-color_0.12s,box-shadow_0.12s]
@@ -75,8 +75,8 @@ export const chainIconClass = `
   [&.is-split]:hover:text-[#8d9097] [&.is-split]:hover:border-[#6b6e75]
   [&.is-jack]:[background:none] [&.is-jack]:border-transparent [&.is-jack]:text-[#8d9097] [&.is-jack]:w-40
   [&&]:[&.is-jack]:hover:border-transparent
-  [.wires+&]:[&.is-jack]:mr-20
-  [&.is-jack]:last:ml-18
+  [.wires+&]:[&.is-jack]:mr-14
+  [&.is-jack]:last:ml-34
   [&.is-tuner.is-on]:text-[#6dff7c] [&&]:[&.is-tuner.is-on]:border-[#4de35f] [&.is-tuner.is-on]:[box-shadow:0_0_10px_rgba(77,227,95,0.4)]
   [&&&]:[&.is-selected]:text-white [&&&&]:[&.is-selected]:border-select [&&&]:[&.is-selected]:[box-shadow:0_0_10px_rgba(242,193,78,0.35)]
   [&&&]:[&.is-jack.is-selected]:text-select [&&&&]:[&.is-jack.is-selected]:border-transparent [&&&]:[&.is-jack.is-selected]:[box-shadow:none]`;
@@ -85,7 +85,8 @@ export const wireClass = `
   wire group/wire [--c:#f6a623] [--hi:#ffe2ad]
   [&.is-branch]:[--c:#ff5a26] [&.is-branch]:[--hi:#ffd0bd]
   [&.is-di]:[--c:#3894ff] [&.is-di]:[--hi:#d3e8ff]
-  [&.is-off]:[--c:#3a5f8f]`;
+  [&.is-off]:[--c:#3a5f8f]
+  [&.is-target]:[--c:#fff] [&.is-target]:[--hi:#fff]`;
 
 export const segBtnClass = `
   flex-1 [background:none] border-0 rounded-[4px] py-4 px-0 cursor-pointer text-muted text-[11.5px] font-semibold
@@ -242,6 +243,15 @@ export const selectorRowClass = `
   group/selectorRow flex items-center my-1 mx-6 rounded-[7px] [transition:background-color_0.12s]
   hover:[background:rgba(255,255,255,0.05)]`;
 
+export const gearTileClass = `
+  group/gearTile flex flex-col items-center gap-3 w-full min-w-0 h-full pt-6 pb-7 px-4 [box-sizing:border-box] [border:1px_solid_transparent] rounded-[7px] cursor-grab [transition:background-color_0.12s,border-color_0.12s]
+  hover:[background:rgba(255,255,255,0.06)] active:cursor-grabbing
+  [&.is-current]:border-[#a8741c] [&.is-current]:[background:rgba(246,166,35,0.13)]`;
+
+export const gearTileNameClass = `
+  text-[11.5px] leading-[1.2] text-center text-pretty text-[#aeb1b8]
+  group-hover/gearTile:text-ink group-[.is-current]/gearTile:text-[#ffd98f]`;
+
 export const cabPartClass = `
   group/cabPart relative [&&]:py-7 [&&]:px-8
   [&.is-mic]:gap-10 [&.is-mic]:py-6 [&.is-mic]:px-8 [&&]:[&.is-mic]:gap-8`;
@@ -264,10 +274,6 @@ export const selectorDescClass =
 
 export const cabPartWhereClass =
   'flex-none ml-auto py-2 px-7 rounded-[9px] text-[10.5px] font-bold tracking-[0.04em] text-[#1c1505] [background:linear-gradient(#f7d27a,#d9a531)]';
-
-export const zoneMarkerClass = `
-  w-3 h-56 bg-path rounded-[2px] [box-shadow:0_0_10px_var(--path)]
-  group-[.is-compact]/zone:h-40`;
 
 export const selectorSearchClass = `
   py-6 px-10 [background:var(--well)] [border:1px_solid_#000] rounded-[6px] text-ink [font:inherit] [box-shadow:var(--recess)] [outline:none]
@@ -346,7 +352,7 @@ export const formRowClass = `
 export const formLabelClass = 'pt-6 text-right text-[12px] font-semibold text-muted';
 
 export const looperClass = `
-  [grid-column:1] [grid-row:3] relative grid grid-cols-[minmax(0,1fr)_372px_minmax(0,1fr)] gap-14 min-h-214 py-14 px-18 [border-top:1px_solid_#000] bg-[#24262b] [background-image:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0)_22%,rgba(0,0,0,0.3))] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.12),inset_0_8px_16px_-8px_rgba(0,0,0,0.7)]
+  [grid-column:1] [grid-row:3] relative grid grid-cols-[minmax(356px,1fr)_372px_minmax(356px,1fr)] gap-14 min-w-0 overflow-x-auto overflow-y-hidden min-h-214 py-14 px-18 [border-top:1px_solid_#000] bg-[#24262b] [background-image:linear-gradient(180deg,rgba(255,255,255,0.07),rgba(255,255,255,0)_22%,rgba(0,0,0,0.3))] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.12),inset_0_8px_16px_-8px_rgba(0,0,0,0.7)]
   [&.is-loading]:grid [&.is-loading]:place-items-center [&.is-loading]:grid-cols-[1fr] [&.is-loading]:text-muted [&.is-loading]:text-[12px]`;
 
 export const loopButtonDotClass = `

@@ -1,4 +1,4 @@
-// The bar over the Gear View: what is shown, its model menu and presets.
+// The bar under the Gear View: what is shown, its model menu and presets.
 import { btnClass, iconBtnClass } from '../ui/classes';
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from '../components/icons';
 import { useState } from 'react';
@@ -25,55 +25,70 @@ export function GearHeader({ title }: { title: string }) {
     const next = options[(index + d + options.length) % options.length]!;
     void rig.replaceGear(node.id, next.type);
   };
+  const manyUnits = zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1;
   return (
     <div className="gear-header [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]">
-      {node && options.length > 1 ? (
-        <>
-          <button type="button" className={iconBtnClass} aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
-            <ChevronIcon dir="left" />
-          </button>
-          <Dropdown
-            className="gear-header__select gearHeaderSelect"
-            aria-label="Model"
-            value={node.type}
-            onChange={(e) => void rig.replaceGear(node.id, e.target.value)}
+      <div className="flex items-center gap-6">{manyUnits && <BypassAll zone={zone} />}</div>
+      <div className="flex items-center gap-6">
+        {node && (
+          <button
+            type="button"
+            className={`${iconBtnClass} [&.is-on]:text-path [&.is-on]:[filter:drop-shadow(0_0_4px_rgba(246,166,35,0.6))] ${node.bypass ? '' : 'is-on'}`}
+            aria-pressed={!node.bypass}
+            aria-label={`${node.name} on/off`}
+            title={node.bypass ? 'Bypassed: the signal passes through untouched. Click to switch it on' : 'On. Click to bypass this unit'}
+            onClick={() => rig.setBypass(node.id, !node.bypass)}
           >
-            {groupBy(options).map(([group, items]) => (
-              <optgroup key={group} label={group}>
-                {items.map((g) => (
-                  <option key={g.type} value={g.type}>
-                    {g.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </Dropdown>
-          <button type="button" className={iconBtnClass} aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
-            <ChevronIcon dir="right" />
+            <PowerIcon />
           </button>
-        </>
-      ) : (
-        <div className="gear-header__title">{title}</div>
-      )}
+        )}
+        {node && options.length > 1 ? (
+          <>
+            <button type="button" className={iconBtnClass} aria-label="Previous model" title="Previous model in this slot" onClick={() => step(-1)}>
+              <ChevronIcon dir="left" />
+            </button>
+            <Dropdown
+              className="gear-header__select gearHeaderSelect"
+              aria-label="Model"
+              value={node.type}
+              onChange={(e) => void rig.replaceGear(node.id, e.target.value)}
+            >
+              {groupBy(options).map(([group, items]) => (
+                <optgroup key={group} label={group}>
+                  {items.map((g) => (
+                    <option key={g.type} value={g.type}>
+                      {g.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </Dropdown>
+            <button type="button" className={iconBtnClass} aria-label="Next model" title="Next model in this slot" onClick={() => step(1)}>
+              <ChevronIcon dir="right" />
+            </button>
+          </>
+        ) : (
+          <div className="gear-header__title">{title}</div>
+        )}
+        {(node?.category === 'amp' || node?.category === 'cab') && (
+          <button
+            type="button"
+            className={`${iconBtnClass} [&.is-on]:text-path [&.is-on]:[background:rgba(246,166,35,0.12)] ${cabLink ? 'is-on' : ''}`}
+            aria-pressed={cabLink}
+            aria-label="Cab link"
+            title={`Cab link is ${cabLink ? 'on' : 'off'}: when on, changing the amp also loads its matching cabinet`}
+            onClick={() => setCabLink(!cabLink)}
+          >
+            <LinkIcon />
+          </button>
+        )}
+      </div>
       {node && (
-        <div className="gear-header__right">
-          {zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1 && <BypassAll zone={zone} />}
+        <div className="flex items-center justify-end gap-6">
           {node.category === 'cab' && cabBypass && (
             <span className="self-center text-[11.5px] font-semibold text-[#f7d27a] whitespace-nowrap" title="Preferences › Bypass all cabs is on">
               All cabs bypassed
             </span>
-          )}
-          {(node.category === 'amp' || node.category === 'cab') && (
-            <button
-              type="button"
-              className={`${btnClass} is-small is-icon ${cabLink ? 'is-on' : ''}`}
-              aria-pressed={cabLink}
-              title="Cab link: changing the amp also loads its matching cabinet"
-              onClick={() => setCabLink(!cabLink)}
-            >
-              <LinkIcon />
-              Cab Link
-            </button>
           )}
           <HeaderMenu node={node} />
           <button
@@ -85,23 +100,12 @@ export function GearHeader({ title }: { title: string }) {
             <ResetIcon />
             Reset
           </button>
-          <button
-            type="button"
-            className={`${btnClass} is-small is-icon ${node.bypass ? '' : 'is-on'}`}
-            aria-pressed={!node.bypass}
-            title={node.bypass ? 'Bypassed: the signal passes through untouched. Click to switch it on' : 'On. Click to bypass this unit'}
-            onClick={() => rig.setBypass(node.id, !node.bypass)}
-          >
-            <PowerIcon />
-            {node.bypass ? 'Bypassed' : 'On'}
-          </button>
         </div>
       )}
     </div>
   );
 }
 
-// Stomp View: switch every unit in the zone off, or back on.
 // Copy, paste and presets for the selected model.
 function HeaderMenu({ node }: { node: NodeInfo }) {
   const clipboardType = useModelClipboard();
@@ -127,6 +131,7 @@ function HeaderMenu({ node }: { node: NodeInfo }) {
   );
 }
 
+// Stomp View: switch every unit in the zone off, or back on.
 function BypassAll({ zone }: { zone: ZoneInfo }) {
   const rig = useRig();
   const units = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);

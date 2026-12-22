@@ -8,6 +8,8 @@ interface Placement {
   scale: number;
   bottom: string;
   scene: 'room' | 'rack' | 'board';
+  // How far the content runs past the stage, to be scrolled along.
+  overflow?: number;
 }
 
 const FLOOR = 0.11;
@@ -40,14 +42,22 @@ function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
 
 // Pedals stand on the floor, seen from above, and the floor is the whole
 // stage: the board is scaled to fit its row of pedals and stretched to the
-// stage's edges, so gear can be dropped anywhere on it.
+// stage's edges, so gear can be dropped anywhere on it. A longer row than
+// AT_ONCE pedals keeps that size and scrolls.
+const AT_ONCE = 6;
+const EDGE = 30; // room either side of them
+
 function fillWithBoard(stage: HTMLElement, board: HTMLElement): Placement | null {
   const row = board.querySelector<HTMLElement>('.pedalboard__row');
   if (!row?.offsetWidth || !row.offsetHeight) return null;
-  const scale = Math.min(stage.clientWidth / row.offsetWidth, stage.clientHeight / row.offsetHeight, 1.6);
-  board.style.width = `${stage.clientWidth / scale}px`;
+  const next = row.children[AT_ONCE];
+  const first = row.children[0];
+  const shown = next instanceof HTMLElement && first instanceof HTMLElement ? next.offsetLeft - first.offsetLeft + EDGE : row.offsetWidth;
+  const scale = Math.min(stage.clientWidth / shown, stage.clientHeight / row.offsetHeight, 1.6);
+  const width = Math.max(stage.clientWidth, row.offsetWidth * scale);
+  board.style.width = `${width / scale}px`;
   board.style.height = `${stage.clientHeight / scale}px`;
-  return { scale, bottom: '0px', scene: 'board' };
+  return { scale, bottom: '0px', scene: 'board', overflow: width - stage.clientWidth };
 }
 
 // The stage's own element, for what is drawn over the whole of it.
@@ -62,6 +72,8 @@ export function Stage({ children }: { children: ReactNode }) {
   const [element, setElement] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => setElement(outer.current), []);
   const inner = useRef<HTMLDivElement>(null);
+  const pan = useRef(0); // pixels the content is moved along by, when it is wider than the stage
+  const seen = useRef<HTMLElement | null>(null);
   const fit = useCallback(() => {
     const stage = outer.current;
     const content = inner.current;
@@ -72,8 +84,25 @@ export function Stage({ children }: { children: ReactNode }) {
     if (!placed) return;
     stage.dataset.scene = placed.scene;
     content.style.bottom = placed.bottom;
-    content.style.transform = `translateX(-50%) scale(${placed.scale})`;
+    const reach = (placed.overflow ?? 0) / 2;
+    // Another pedal chosen: bring it into view.
+    const chosen = reach ? content.querySelector<HTMLElement>('.board-slot.is-chosen') : null;
+    if (chosen && chosen !== seen.current) {
+      const middle = chosen.offsetLeft + chosen.offsetWidth / 2;
+      const half = stage.clientWidth / 2 - (chosen.offsetWidth / 2 + 40) * placed.scale;
+      const from = (middle - (chosen.offsetParent as HTMLElement).offsetWidth / 2) * placed.scale;
+      pan.current = Math.min(-from + half, Math.max(-from - half, pan.current));
+    }
+    seen.current = chosen;
+    pan.current = Math.max(-reach, Math.min(reach, pan.current));
+    stage.classList.toggle('is-more-left', pan.current < reach - 1);
+    stage.classList.toggle('is-more-right', pan.current > 1 - reach);
+    content.style.transform = `translateX(calc(-50% + ${pan.current}px)) scale(${placed.scale})`;
   }, []);
+  const scroll = (by: number) => {
+    pan.current -= by;
+    fit();
+  };
   // After every render as well as on a resize: a rack is held at a set
   // width, so gear going in or out of it does not change the content's size.
   useLayoutEffect(fit);
@@ -84,11 +113,34 @@ export function Stage({ children }: { children: ReactNode }) {
     return () => resized.disconnect();
   }, [fit]);
   return (
-    <div className="stage" ref={outer}>
+    <div
+      className="stage"
+      ref={outer}
+      onWheel={(e) => {
+        // A knob under the pointer turns; anywhere else scrolls along the pedals.
+        if (!(e.target as Element).closest('[role="slider"]')) scroll(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);
+      }}
+      onDragOver={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < r.left + 60) scroll(-14);
+        else if (e.clientX > r.right - 60) scroll(14);
+      }}
+    >
       <div className="stage__floor" />
       <div className="stage__content" ref={inner}>
         <StageContext.Provider value={element}>{children}</StageContext.Provider>
       </div>
+      <span
+        className={`${moreClass} left-0 [background:linear-gradient(90deg,rgba(0,0,0,0.75),transparent)] in-[.is-more-left]:opacity-100`}
+        aria-hidden="true"
+      />
+      <span
+        className={`${moreClass} right-0 [background:linear-gradient(270deg,rgba(0,0,0,0.75),transparent)] in-[.is-more-right]:opacity-100`}
+        aria-hidden="true"
+      />
     </div>
   );
 }
+
+// Shade at an edge of the stage with more pedals past it.
+const moreClass = 'absolute inset-y-0 w-46 z-3 pointer-events-none opacity-0 [transition:opacity_0.2s]';

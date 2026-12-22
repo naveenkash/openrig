@@ -45,9 +45,9 @@
     "src/ui/src/components/Dropdown.tsx: Dropdown": 151,
     "src/ui/src/components/KnobArt.tsx: KnobArt": 155,
     "src/ui/src/views/AudioSettings.tsx: AudioSettings": 154,
-    "src/ui/src/views/ChainView.tsx: ChainView": 180,
-    "src/ui/src/views/GearSelector.tsx: GearSelector": 199,
-    "src/ui/src/views/GearView.tsx: Board": 211,
+    "src/ui/src/views/ChainView.tsx: ChainView": 166,
+    "src/ui/src/views/GearSelector.tsx: GearSelector": 184,
+    "src/ui/src/views/GearView.tsx: Board": 177,
     "src/ui/src/views/PresetBrowser.tsx: PresetBrowser": 279,
     "src/ui/src/views/SavePresetDialog.tsx: SavePresetDialog": 159,
     "src/ui/src/views/TopBar.tsx: TopBar": 232

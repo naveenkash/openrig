@@ -12,10 +12,9 @@ import { isRackUnit, RackModule } from '../gear/RackModule';
 import { RackPedal } from '../gear/RackPedal';
 import { zoneAccepts } from '../bridge/slots';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag } from '../state/dnd';
-import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
-import { MidiNode, midiMenuItems } from '../components/MidiLearn';
-import { useMidi } from '../state/midi';
+import { MidiNode } from '../components/MidiLearn';
+import { dropAt, dropInto, landing, type Drop } from '../state/drop';
 import { useRig } from '../state/rig';
 import { EditOverlay } from './EditOverlay';
 import { MixerView } from './MixerView';
@@ -25,6 +24,7 @@ import { GearHeader } from './GearHeader';
 import { EmptyZone, IoPanel } from './GearPanels';
 import { ModuleStrip } from './ModuleStrip';
 import { Stage, StageContext } from './GearStage';
+import { useUnitMenu } from './useUnitMenu';
 
 // The slot whose unit is open for editing. A slot and not a unit, so that
 // stepping to the next model leaves it open on that one.
@@ -80,8 +80,8 @@ export function GearView() {
 
   return (
     <div className="gear-view [grid-column:1] [grid-row:2]">
-      <GearHeader title={title} />
       <Stage>{content}</Stage>
+      <GearHeader title={title} />
     </div>
   );
 }
@@ -113,8 +113,10 @@ function SwapTarget({ node, zone, children }: { node: NodeInfo; zone: ZoneInfo; 
   const drag = useDrag();
   const [over, setOver] = useState(false);
   const canTake = drag?.kind === 'gear' && zoneAccepts(zone, drag.category);
+  const menu = useMenuOnRightClick(node);
   return (
     <div
+      onContextMenu={menu.open}
       className={`swap-target${canTake ? ' is-armed' : ''}${canTake && over ? ' is-over' : ''}`}
       onDragOver={(e) => {
         if (!canTake) return;
@@ -133,8 +135,23 @@ function SwapTarget({ node, zone, children }: { node: NodeInfo; zone: ZoneInfo; 
       }}
     >
       {children}
+      {menu.element}
     </div>
   );
+}
+
+// Right-click anywhere on a unit for its menu, except on a control that has one of its own.
+function useMenuOnRightClick(node: NodeInfo) {
+  const unitMenu = useUnitMenu();
+  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+  return {
+    open: (e: React.MouseEvent) => {
+      if (e.defaultPrevented) return;
+      e.preventDefault();
+      setAt({ x: e.clientX, y: e.clientY });
+    },
+    element: at && <ContextMenu {...at} items={unitMenu(node)} onClose={() => setAt(null)} />,
+  };
 }
 
 // Controls inside a unit take the pointer, so dragging starts only from the
@@ -143,8 +160,8 @@ const isControl = (t: EventTarget | null) =>
   t instanceof Element && !!t.closest('.knob__dial, button, input, select, .choice, [role="switch"], [role="slider"]');
 
 // The Stomp View and rack: every unit of a zone side by side. Drag units to
-// reorder, drop gear on a unit to replace it or on the board to add it, and
-// open a unit's menu from its name.
+// reorder, drop gear on a unit to replace it or between two to add it there,
+// and open a unit's menu from its name or with a right-click.
 // Enough blank panels to carry a rack to the edge of the widest stage.
 const SPARE_BAYS = 12;
 
@@ -158,14 +175,13 @@ function Board({
 }: { selected?: NodeInfo; zone: ZoneInfo; units: NodeInfo[]; asRack: boolean } & EditingProps) {
   const rig = useRig();
   const drag = useDrag();
-  const [target, setTarget] = useState<number | 'board' | null>(null);
+  const [target, setTarget] = useState<Drop | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
   const [picking, setPicking] = useState<{ x: number; y: number } | null>(null);
   const stage = useContext(StageContext);
   const fromControl = useRef(false);
-  const midiState = useMidi();
-  const full = zone.nodes.length >= zone.capacity;
-  const accepts = !!drag && zoneAccepts(zone, drag.category);
+  const unitMenu = useUnitMenu();
+  const can = landing(zone, drag);
   const inSlot = editing?.zone === zone.id ? units[editing.index] : undefined;
   const opened = inSlot && inSlot.id === selected?.id ? inSlot : undefined;
   const close = useCallback(() => onEditing(null), [onEditing]);
@@ -175,76 +191,48 @@ function Board({
     onEditing({ zone: zone.id, index: zone.nodes.indexOf(n.id) });
   };
 
-  const dropOnUnit = (unit: NodeInfo, index: number) => {
-    const item = currentDrag();
-    setTarget(null);
-    if (!item || !zoneAccepts(zone, item.category)) return;
-    markDropped();
-    if (item.kind === 'gear') {
-      void rig.replaceGear(unit.id, item.type);
-    } else if (item.id !== unit.id) {
-      // Land in the target's place: after it when moving right.
-      const from = zone.nodes.indexOf(item.id);
-      void rig.moveGear(item.id, zone.id, from >= 0 && from < index ? index + 1 : index);
-    }
-  };
-
-  const dropOnBoard = () => {
-    const item = currentDrag();
-    setTarget(null);
-    if (!item || !zoneAccepts(zone, item.category)) return;
-    if (item.kind === 'gear' && !full) {
-      markDropped();
-      void rig.addGear(zone.id, item.type);
-    } else if (item.kind === 'node' && (item.fromZone === zone.id || !full)) {
-      markDropped();
-      void rig.moveGear(item.id, zone.id);
-    }
-  };
-
-  const clipboardType = useModelClipboard();
   const openMenu = (unit: NodeInfo) => (e: React.MouseEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const family = rig.gear.filter((g) => g.category === unit.category && g.type !== unit.type);
-    setMenu({
-      x: r.left,
-      y: r.bottom + 4,
-      items: [
-        // A rack module's models are in its slot menu (the name under it), so its own menu stays short.
-        ...(asRack ? [] : family.slice(0, 14).map((g) => ({ label: `Swap for ${g.name}`, action: () => void rig.replaceGear(unit.id, g.type) }))),
-        { label: unit.bypass ? 'Turn on' : 'Bypass', action: () => rig.setBypass(unit.id, !unit.bypass) },
-        { label: 'Reset to defaults', action: () => rig.resetNode(unit.id) },
-        ...modelMenuItems(unit, clipboardType),
-        ...midiMenuItems({ target: 'bypass', node: unit.id }, midiState).map((item) => ({
-          ...item,
-          label: item.label.replace('MIDI Learn', 'MIDI Learn On/Off'),
-        })),
-        { label: 'Remove', danger: true, action: () => void rig.removeGear(unit.id) },
-      ],
-    });
+    setMenu({ x: r.left, y: r.bottom + 4, items: unitMenu(unit) });
   };
 
+  const dropSpot = (e: React.DragEvent) => {
+    // Nothing goes past a rack's own slots.
+    if ((e.target as Element).closest('.module-slot--spare')) return null;
+    return dropAt(
+      [...e.currentTarget.querySelectorAll('.board-slot')].map((el) => el.getBoundingClientRect()),
+      e.clientX,
+      can,
+    );
+  };
   const boardDrop = {
     onDragOver: (e: React.DragEvent) => {
-      // Nothing goes past a rack's own slots, or in a full board.
-      const canLand = accepts && (!full || (drag?.kind === 'node' && drag.fromZone === zone.id));
-      if (!canLand || (e.target as Element).closest('.module-slot--spare')) return setTarget(null);
-      e.preventDefault();
-      setTarget('board');
+      const next = dropSpot(e);
+      setTarget((was) => (was?.on === next?.on && was?.index === next?.index ? was : next));
+      if (next) e.preventDefault();
     },
     onDragLeave: (e: React.DragEvent) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node)) setTarget(null);
     },
     onDrop: (e: React.DragEvent) => {
       e.preventDefault();
-      dropOnBoard();
+      const at = dropSpot(e);
+      setTarget(null);
+      if (!drag || !at) return;
+      markDropped();
+      dropInto(rig, zone, drag, at);
     },
+  };
+  const markOf = (i: number) => {
+    if (target?.on === 'unit') return target.index === i ? ' is-target' : '';
+    if (target?.index === i) return ' is-before';
+    return target && target.index === units.length && i === units.length - 1 ? ' is-after' : '';
   };
   // One unit's place on the board: it can be dragged to reorder, and takes gear dropped on it.
   const slot = (n: NodeInfo, i: number, className: string, children: ReactNode) => (
     <div
       key={n.id}
-      className={`board-slot ${className}${target === i ? ' is-target' : ''}${drag?.kind === 'node' && drag.id === n.id ? ' is-dragging' : ''}`}
+      className={`board-slot ${className}${markOf(i)}${n.id === selected?.id ? ' is-chosen' : ''}${drag?.kind === 'node' && drag.id === n.id ? ' is-dragging' : ''}`}
       draggable
       onPointerDownCapture={(e) => {
         fromControl.current = isControl(e.target);
@@ -257,16 +245,11 @@ function Board({
         startDrag(e, { kind: 'node', id: n.id, category: n.category, fromZone: zone.id });
       }}
       onDragEnd={() => endDrag()}
-      onDragOver={(e) => {
-        if (!accepts) return;
+      onContextMenu={(e) => {
+        if (e.defaultPrevented) return;
         e.preventDefault();
-        e.stopPropagation();
-        setTarget(i);
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropOnUnit(n, i);
+        rig.select({ kind: 'node', id: n.id });
+        setMenu({ x: e.clientX, y: e.clientY, items: unitMenu(n) });
       }}
     >
       {children}
@@ -320,7 +303,7 @@ function Board({
           {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
             <div key={`open-${i}`} className="module-slot module-slot--open">
               <div className="module-slot__bay">
-                <OpenBay slot={units.length + i + 1} armed={accepts && !full} onPick={setPicking} />
+                <OpenBay slot={units.length + i + 1} armed={can.insert} onPick={setPicking} />
               </div>
             </div>
           ))}
@@ -338,7 +321,7 @@ function Board({
 
   return (
     <>
-      <div key="board" className={`pedalboard${target === 'board' ? ' is-target' : ''}`} inert={!!opened} {...boardDrop}>
+      <div key="board" className="pedalboard" inert={!!opened} {...boardDrop}>
         <div className="pedalboard__row">
           {units.map((n, i) =>
             slot(

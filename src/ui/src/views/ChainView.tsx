@@ -3,18 +3,17 @@
 // dips under the gear in it; split chains hang their extra branches below in
 // orange; the DI path leaves its blue box and runs underneath [M 3.7]. Click to show a block in the Gear View, drag gear in from the
 // browser, drag blocks to reorder or off the strip to remove them,
-// right-click for a menu.
+// right-click for a menu. While gear is dragged, the line turns white where it fits.
 import { chainClass, chainIconClass } from '../ui/classes';
 import { useState, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { useRig } from '../state/rig';
-import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
-import { midiMenuItems } from '../components/MidiLearn';
-import { useMidi } from '../state/midi';
 import { ChainTypeIcon, MixerIcon, SplitIcon, TunerIcon } from './ChainIcons';
 import { Wires, type Tone } from './ChainWires';
-import { Zone } from './ChainZone';
+import { Zone, type Picking } from './ChainZone';
+import { SlotMenu } from './SlotMenu';
+import { useUnitMenu } from './useUnitMenu';
 
 const chainTypes: { id: ChainType; label: string }[] = [
   { id: 'single', label: 'Single chain' },
@@ -28,8 +27,8 @@ type OpenMenu = (e: React.MouseEvent, items: MenuItem[]) => void;
 export function ChainView() {
   const rig = useRig();
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
-  const midiState = useMidi();
-  const clipboardType = useModelClipboard();
+  const [picking, setPicking] = useState<Picking | null>(null);
+  const unitMenu = useUnitMenu();
   if (!rig.rig) return <div className={`chain ${chainClass}`} />;
   const snapshot = rig.rig;
   const type = snapshot.chainType;
@@ -49,20 +48,17 @@ export function ChainView() {
     e.preventDefault();
     setMenu({ x: e.clientX, y: e.clientY, items });
   };
-  const nodeMenu = (e: React.MouseEvent, node: NodeInfo) => {
+  const nodeMenu = (e: React.MouseEvent, node: NodeInfo, zone: ZoneInfo) => {
     rig.select({ kind: 'node', id: node.id });
+    const at = { x: e.clientX, y: e.clientY };
+    const after = zone.nodes.indexOf(node.id) + 1;
     openMenu(e, [
-      { label: node.bypass ? 'Turn on' : 'Bypass', action: () => rig.setBypass(node.id, !node.bypass) },
-      { label: 'Reset to defaults', action: () => rig.resetNode(node.id) },
-      ...modelMenuItems(node, clipboardType),
-      ...midiMenuItems({ target: 'bypass', node: node.id }, midiState).map((item) => ({
-        ...item,
-        label: item.label.replace('MIDI Learn', 'MIDI Learn On/Off'),
-      })),
-      { label: 'Remove', action: () => void rig.removeGear(node.id), danger: true },
+      { label: 'Change model…', action: () => setPicking({ ...at, zone, node }) },
+      ...(zone.nodes.length < zone.capacity ? [{ label: 'Add after this…', action: () => setPicking({ ...at, zone, index: after }) }] : []),
+      ...unitMenu(node),
     ]);
   };
-  const zoneEl = (z: ZoneInfo | undefined, small = compact) => (z ? <Zone key={z.id} zone={z} compact={small} onMenu={nodeMenu} /> : null);
+  const zoneEl = (z: ZoneInfo | undefined, small = compact) => (z ? <Zone key={z.id} zone={z} compact={small} onMenu={nodeMenu} onPick={setPicking} /> : null);
 
   // Before the split: one stomp zone, or Parallel's left and right inputs.
   const pre =
@@ -102,36 +98,18 @@ export function ChainView() {
     </>
   );
 
-  // The DI box sits on the main line where the DI is tapped; its blue line
-  // drops from the box and runs under everything to the mixer.
-  const diBox = di && (
-    <button
-      type="button"
-      className={`di-chip size-46 flex-none mt-[calc(var(--cable-y,var(--spine))_-_23px)] [box-sizing:border-box] grid place-items-center p-0 rounded-[7px] cursor-pointer text-[#8d9097] relative z-1 bg-[#111214] [border:1.5px_solid_#6b6e75] [transition:color_0.12s,border-color_0.12s,box-shadow_0.12s] hover:text-[#e6e6e6] hover:border-[#a3a6ad] font-display text-[21px] font-extrabold tracking-[0.02em] [&.is-on]:text-[#4a9eff] [&.is-on]:border-[#3d97ff] [&.is-on]:[box-shadow:0_0_10px_rgba(50,140,255,0.45)] [&.is-on]:[text-shadow:0_0_8px_rgba(50,140,255,0.55)] [&.is-selected]:border-[#8fc4ff] [&.is-selected]:[box-shadow:0_0_12px_rgba(50,140,255,0.6)] ${diOn ? 'is-on' : ''} ${rig.selection.kind === 'mixer' ? 'is-selected' : ''}`}
-      title={`DI path, tapped ${diAfter ? 'after' : 'before'} the effects${diOn ? '' : ' (muted in the mixer)'}. Right-click to move it.`}
-      onClick={() => rig.select({ kind: 'mixer' })}
-      onContextMenu={(e) =>
-        mixer &&
-        openMenu(e, [
-          { label: `${diAfter ? '' : '✓ '}Tap before effects`, action: () => rig.setParam(mixer.id, 'di.tap', 0) },
-          { label: `${diAfter ? '✓ ' : ''}Tap after effects`, action: () => rig.setParam(mixer.id, 'di.tap', 1) },
-          { label: diOn ? 'Mute DI' : 'Unmute DI', action: () => rig.setParam(mixer.id, 'di.mute', diOn ? 1 : 0) },
-        ])
-      }
-    >
-      DI
-    </button>
-  );
   const withDi = (content: ReactNode) =>
     di ? (
       <Lanes>
         <Lane tone="main">
-          {diBox}
+          <DiBox mixer={mixer} on={diOn} after={diAfter} onMenu={openMenu} />
           {content}
         </Lane>
-        <Lane tone="di" off={!diOn}>
-          {zoneEl(di, true)}
-        </Lane>
+        {(diOn || di.nodes.length > 0) && (
+          <Lane tone="di" off={!diOn}>
+            {zoneEl(di, true)}
+          </Lane>
+        )}
       </Lanes>
     ) : (
       content
@@ -160,12 +138,18 @@ export function ChainView() {
         ))}
       </div>
       <div
-        className="flex-1 overflow-x-auto overflow-y-hidden min-w-0"
+        className="flex-1 flex overflow-x-auto overflow-y-hidden min-w-0"
         onWheel={(e) => {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.currentTarget.scrollLeft += e.deltaY;
         }}
+        onDragOver={(e) => {
+          // Holding gear at either end of the strip brings the rest of the chain into view.
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left + 50) e.currentTarget.scrollLeft -= 14;
+          else if (e.clientX > r.right - 50) e.currentTarget.scrollLeft += 14;
+        }}
       >
-        <div className="[--spine:61px] [--spine-compact:33px] [--pad-top:14px] flex items-start gap-8 min-h-full [padding:var(--pad-top)_20px_12px] relative w-[max-content] [box-sizing:border-box] mr-20 group-[.is-compact]/chain:[--spine:33px] group-[.is-compact]/chain:[--pad-top:12px]">
+        <div className="[--spine:61px] [--spine-compact:33px] flex-none m-auto flex items-start gap-6 px-10 py-12 relative w-[max-content] [box-sizing:border-box] group-[.is-compact]/chain:[--spine:33px]">
           <Wires />
           <Endpoint label="IN" selected={rig.selection.kind === 'input'} onClick={() => rig.select({ kind: 'input' })} />
           <button
@@ -202,7 +186,36 @@ export function ChainView() {
         </div>
       </div>
       {menu && <ContextMenu {...menu} onClose={() => setMenu(null)} />}
+      {picking && <SlotMenu {...picking} onClose={() => setPicking(null)} />}
     </div>
+  );
+}
+
+// The DI box sits on the main line where the DI is tapped; its blue line
+// drops from the box and runs under everything to the mixer.
+function DiBox({ mixer, on, after, onMenu }: { mixer?: NodeInfo; on: boolean; after: boolean; onMenu: OpenMenu }) {
+  const rig = useRig();
+  return (
+    <button
+      type="button"
+      className={`di-chip ${chainIconClass} font-display text-[21px] font-extrabold tracking-[0.02em] [&&]:[&.is-on]:text-[#4a9eff] [&&]:[&.is-on]:border-[#3d97ff] [&.is-on]:[box-shadow:0_0_10px_rgba(50,140,255,0.45)] [&.is-on]:[text-shadow:0_0_8px_rgba(50,140,255,0.55)] ${on ? 'is-on' : ''}`}
+      title={
+        on
+          ? `DI path, taken ${after ? 'after' : 'before'} the effects. Click for the mixer, right-click to move it or turn it off`
+          : 'DI path (off). Click for the mixer, right-click to turn it on'
+      }
+      onClick={() => rig.select({ kind: 'mixer' })}
+      onContextMenu={(e) =>
+        mixer &&
+        onMenu(e, [
+          { label: on ? 'Turn DI off' : 'Turn DI on', action: () => rig.setParam(mixer.id, 'di.mute', on ? 1 : 0) },
+          { label: `${after ? '' : '✓ '}Tap before effects`, action: () => rig.setParam(mixer.id, 'di.tap', 0) },
+          { label: `${after ? '✓ ' : ''}Tap after effects`, action: () => rig.setParam(mixer.id, 'di.tap', 1) },
+        ])
+      }
+    >
+      DI
+    </button>
   );
 }
 

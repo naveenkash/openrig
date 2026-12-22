@@ -1,11 +1,11 @@
 // The Gear Selector's cab parts (the reference app's cab section lists speakers,
 // mics and rooms beside the cabinets): speakers drag onto cones or fit the
-// whole cab with a click, mics go on either stand, and a room is picked
-// with a click.
+// whole cab with a click, mics onto either
+// stand, and a room onto the cab; each has a click that does the same.
 import { cabPartArtClass, cabPartClass, cabPartWhereClass, selectorDescClass, selectorItemClass, selectorNameClass, selectorRowClass } from '../ui/classes';
 import type { NodeInfo } from '../bridge/types';
 import { RoomArt, SpeakerArt } from '../gear/CabArt';
-import { speakerDrag } from '../gear/cabParts';
+import { fitMic, fitRoom, partDrag, roomIsOn } from '../gear/cabParts';
 import { MicThumb } from '../gear/MicArt';
 import { useRig } from '../state/rig';
 
@@ -62,8 +62,8 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                 draggable
                 className={`${selectorItemClass} ${cabPartClass} ${fitted.includes(i) ? 'is-on' : ''}`}
                 title={s.description}
-                onDragStart={(e) => speakerDrag.start(e, i)}
-                onDragEnd={speakerDrag.end}
+                onDragStart={(e) => partDrag.start(e, 'speaker', i)}
+                onDragEnd={partDrag.end}
                 onClick={() => {
                   for (let c = 1; c <= cones; c++) set(`speaker${c}`, i);
                 }}
@@ -92,10 +92,17 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
     const models = cab.params.find((p) => p.id === 'mic1.model')?.choices ?? [];
     return (
       <>
-        {head('Put a mic on stand 1 or 2 of')}
+        {head('Drag onto a mic, or pick stand 1 or 2 of')}
         {models.map((name, i) =>
           matches({ name }) ? (
-            <div key={name} className={`${selectorRowClass} ${cabPartClass} is-mic`}>
+            <div
+              key={name}
+              className={`${selectorRowClass} ${cabPartClass} is-mic cursor-grab active:cursor-grabbing`}
+              draggable
+              title={`${name}: drag onto either mic, or pick its stand`}
+              onDragStart={(e) => partDrag.start(e, 'mic', i)}
+              onDragEnd={partDrag.end}
+            >
               <span className={`${cabPartArtClass} is-mic`}>
                 <MicThumb index={i} />
               </span>
@@ -110,10 +117,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                     aria-pressed={on}
                     aria-label={`${name} on mic ${m}`}
                     title={`Use on mic ${m}`}
-                    onClick={() => {
-                      set(`mic${m}.model`, i);
-                      if (value(`mic${m}.mute`) >= 0.5) set(`mic${m}.mute`, 0);
-                    }}
+                    onClick={() => fitMic(cab, m, i, set)}
                   >
                     {m}
                   </button>
@@ -128,10 +132,10 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
 
   const rooms = (cab.status.rooms as Info[]) ?? [];
   const current = Math.round(value('room.type'));
-  const roomOn = value('room.mute') < 0.5 && value('room.level') > -59.9;
+  const roomOn = roomIsOn(cab);
   return (
     <>
-      {head('Click to put the room mics in a room, for')}
+      {head('Drag onto the cab, or click, to change the room of')}
       {rooms.map((r, i) =>
         matches(r) ? (
           <div key={r.name} className={selectorRowClass}>
@@ -139,11 +143,10 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
               type="button"
               className={`${selectorItemClass} ${cabPartClass} ${roomOn && current === i ? 'is-on' : ''}`}
               title={r.description}
-              onClick={() => {
-                set('room.type', i);
-                if (value('room.mute') >= 0.5) set('room.mute', 0);
-                if (value('room.level') <= -59.9) set('room.level', -12);
-              }}
+              draggable
+              onDragStart={(e) => partDrag.start(e, 'room', i)}
+              onDragEnd={partDrag.end}
+              onClick={() => fitRoom(cab, i, set)}
             >
               <span className={`${cabPartArtClass} is-room`}>
                 <RoomArt index={i} />

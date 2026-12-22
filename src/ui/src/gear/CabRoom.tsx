@@ -8,7 +8,7 @@ import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ToggleSwitch } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { useRig } from '../state/rig';
-import { speakerDrag } from './cabParts';
+import { fitRoom, partDrag, roomIsOn } from './cabParts';
 import { RoomArt, SpeakerArt } from './CabArt';
 import { Dropdown } from '../components/Dropdown';
 import { CabFront, type Info } from './CabFront';
@@ -33,7 +33,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
   const set = (id: string) => (value: number) => rig.setParam(node.id, id, value);
   const rooms = (node.status.rooms as Info[] | undefined) ?? [];
   const cones = Number(node.status.cones ?? 4);
-  const roomOn = v('room.mute', 1) < 0.5 && v('room.level') > -59.9;
+  const roomOn = roomIsOn(node);
 
   return (
     <div className="cab-scene cab-scene--room" data-room={roomOn ? Math.round(v('room.type')) : undefined}>
@@ -83,12 +83,7 @@ export function CabRoom({ node }: { node: NodeInfo }) {
                     aria-checked={Math.round(v('room.type')) === i}
                     className={`cab-tile cab-tile--room${Math.round(v('room.type')) === i ? ' is-on' : ''}`}
                     title={r.description}
-                    onClick={() => {
-                      // Choosing a room is asking to hear it: the room mics come on with it.
-                      set('room.type')(i);
-                      if (v('room.mute', 1) >= 0.5) set('room.mute')(0);
-                      if (v('room.level') <= -59.9) set('room.level')(-12);
-                    }}
+                    onClick={() => fitRoom(node, i, (id, value) => rig.setParam(node.id, id, value))}
                   >
                     <RoomArt index={i} />
                     <span className="cab-tile__name">{r.name}</span>
@@ -146,8 +141,8 @@ function SpeakerPage({ node, cones }: { node: NodeInfo; cones: number }) {
             className={`cab-tile cab-tile--speaker${Array.from({ length: cones }, (_, c) => Math.round(v(`speaker${c + 1}`))).every((x) => x === i) ? ' is-on' : ''}`}
             draggable={cones > 1}
             title={`${sp.description ?? sp.name}. Click to fit it in ${cones > 1 ? 'every cone, or drag it onto one' : 'the cab'}.`}
-            onDragStart={(e) => speakerDrag.start(e, i)}
-            onDragEnd={speakerDrag.end}
+            onDragStart={(e) => partDrag.start(e, 'speaker', i)}
+            onDragEnd={partDrag.end}
             onClick={() => {
               for (let c = 1; c <= cones; c++) set(`speaker${c}`)(i);
             }}

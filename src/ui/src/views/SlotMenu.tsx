@@ -15,23 +15,35 @@ interface Group {
   items: GearInfo[];
 }
 
-export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; zone: ZoneInfo; node?: NodeInfo; onClose: () => void }) {
+interface SlotMenuProps {
+  x: number;
+  y: number;
+  zone: ZoneInfo;
+  node?: NodeInfo; // the unit to change; without one, the pick is added
+  index?: number; // where to add it: at the end if not said
+  onClose: () => void;
+}
+
+export function SlotMenu({ x, y, zone, node, index, onClose }: SlotMenuProps) {
   const rig = useRig();
   const [sortBy, setSortBy] = useSetting<'type' | 'collection'>('browser.sortBy', 'type');
   const [open, setOpen] = useState<{ label: string; top: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState({ left: x, top: y, flip: false });
 
-  // Studio effects by kind (or collection), then the pedals in one list of their own.
+  // What the section is for, by kind (or collection), then the rest in one list of its own: pedals in a rack, rack units on a pedalboard.
   const groups = useMemo(() => {
-    const fits = rig.gear.filter((g) => zoneAccepts(zone, g.category));
+    const fits = rig.gear.filter((g) => zoneAccepts(zone, g.category)).sort((a, b) => a.name.localeCompare(b.name));
+    const guest = (g: GearInfo) => (g.category === 'stomp') !== (zone.role === 'stomps');
     const byKey = new Map<string, GearInfo[]>();
-    for (const g of fits.filter((g) => g.category !== 'stomp'))
-      byKey.set(sortBy === 'collection' ? collectionOf(g) : g.group, [...(byKey.get(sortBy === 'collection' ? collectionOf(g) : g.group) ?? []), g]);
-    const main: Group[] = [...byKey.entries()].map(([label, items]) => ({ label, items: items.sort((a, b) => a.name.localeCompare(b.name)) }));
+    for (const g of fits.filter((g) => !guest(g))) {
+      const key = sortBy === 'collection' ? collectionOf(g) : g.group;
+      byKey.set(key, [...(byKey.get(key) ?? []), g]);
+    }
+    const main: Group[] = [...byKey.entries()].map(([label, items]) => ({ label, items }));
     main.sort((a, b) => a.label.localeCompare(b.label));
-    const stomps = fits.filter((g) => g.category === 'stomp').sort((a, b) => a.name.localeCompare(b.name));
-    return { main, stomps: stomps.length ? [{ label: 'Stomps', items: stomps }] : [] };
+    const guests = fits.filter(guest);
+    return { main, guests: guests.length ? [{ label: zone.role === 'stomps' ? 'Racks' : 'Stomps', items: guests }] : [] };
   }, [rig.gear, zone, sortBy]);
 
   useEffect(() => {
@@ -60,7 +72,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
   const pick = (g: GearInfo) => {
     if (node) {
       if (g.type !== node.type) void rig.replaceGear(node.id, g.type);
-    } else void rig.addGear(zone.id, g.type);
+    } else void rig.addGear(zone.id, g.type, index);
     onClose();
   };
   const holds = (group: Group) => !!node && group.items.some((g) => g.type === node.type);
@@ -82,7 +94,7 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
       </svg>
     </button>
   );
-  const shown = [...groups.main, ...groups.stomps].find((g) => g.label === open?.label);
+  const shown = [...groups.main, ...groups.guests].find((g) => g.label === open?.label);
 
   return createPortal(
     <div className={`slotMenu group/slotMenu fixed z-100 ${place.flip ? 'is-flip' : ''}`} ref={ref} style={{ left: place.left, top: place.top }}>
@@ -116,8 +128,8 @@ export function SlotMenu({ x, y, zone, node, onClose }: { x: number; y: number; 
           </button>
         )}
         {groups.main.map(row)}
-        {groups.stomps.length > 0 && <div className={slotMenuRuleClass} />}
-        {groups.stomps.map(row)}
+        {groups.guests.length > 0 && <div className={slotMenuRuleClass} />}
+        {groups.guests.map(row)}
       </div>
       {shown && open && (
         <div

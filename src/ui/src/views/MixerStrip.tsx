@@ -228,7 +228,7 @@ function InsertSlots({ zone }: { zone: ZoneInfo }) {
         <div
           key={unit ? unit.id : `empty-${i}`}
           role="listitem"
-          className={`group/insert relative h-22 flex items-stretch rounded-[3px] overflow-hidden [background:linear-gradient(#41454c,#2a2d32)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.8),0_0_0_1px_#050505] [&.is-empty]:[background:rgba(0,0,0,0.32)] [&.is-empty]:[box-shadow:inset_0_1px_3px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-armed]:[box-shadow:inset_0_0_0_1px_rgba(242,193,78,0.45),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-over]:[box-shadow:inset_0_0_0_1.5px_var(--select),0_0_10px_rgba(242,193,78,0.45)] ${unit ? '' : 'is-empty'} ${unit?.bypass ? 'is-bypassed' : ''} ${canTake && over === i ? 'is-over' : ''} ${canTake && (unit || !full) ? 'is-armed' : ''}`}
+          className={`group/insert relative h-22 flex items-stretch rounded-[3px] overflow-hidden [background:linear-gradient(#41454c,#2a2d32)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.8),0_0_0_1px_#050505] [&.is-empty]:[background:rgba(0,0,0,0.32)] [&.is-empty]:[box-shadow:inset_0_1px_3px_rgba(0,0,0,0.85),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-armed]:[box-shadow:inset_0_0_0_1px_rgba(255,255,255,0.5),0_1px_0_rgba(255,255,255,0.05)] [&&]:[&.is-over]:[box-shadow:inset_0_0_0_1.5px_#fff,0_0_10px_rgba(255,255,255,0.55)] ${unit ? '' : 'is-empty'} ${unit?.bypass ? 'is-bypassed' : ''} ${canTake && over === i ? 'is-over' : ''} ${canTake && (unit || !full) ? 'is-armed' : ''}`}
           onDragOver={(e) => {
             if (!canTake || (!unit && full)) return;
             e.preventDefault();
