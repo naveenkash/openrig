@@ -297,17 +297,18 @@ TEST_CASE("Built-in cabs load in the processor and rebuild when the mic moves", 
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    auto cab = std::dynamic_pointer_cast<gear::BuiltInCabBlock>(proc.createBlock("cab.studio212"));
+    auto& session = proc.core().session();
+    auto cab = std::dynamic_pointer_cast<gear::BuiltInCabBlock>(session.createBlock("cab.studio212"));
     REQUIRE(cab != nullptr);
-    proc.setChain({cab});
+    session.setChain({cab});
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
 
     auto impulseResponse = [&] {
         for (int i = 0; i < 100; ++i)
         {
-            proc.waitForLoads();
-            proc.serviceMessageThread();
+            session.waitForLoads();
+            proc.core().service();
             host.buffer.clear();
             proc.processBlock(host.buffer, host.midi);
             std::this_thread::sleep_for(std::chrono::milliseconds(3));

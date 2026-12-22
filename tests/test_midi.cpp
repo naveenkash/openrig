@@ -38,7 +38,7 @@ struct Rig
         test::processRealtime(proc, host.buffer, host.midi);
         allocs += guard.allocations();
         host.midi.clear();
-        proc.serviceMessageThread();
+        proc.core().service();
     }
     // Lets a newly compiled map reach the audio thread.
     void settle() { send({}); }
@@ -51,7 +51,7 @@ struct Rig
 
     std::shared_ptr<engine::Block> zoneBlock(const char* zone, int index)
     {
-        const auto& z = proc.rig().zone(zone);
+        const auto& z = proc.core().session().rig().zone(zone);
         return index < static_cast<int>(z.size()) ? z[static_cast<std::size_t>(index)] : nullptr;
     }
 };
@@ -136,19 +136,19 @@ TEST_CASE("Bindings and the MIDI setup round-trip through JSON", "[midi]")
 TEST_CASE("A MIDI footswitch changes presets and toggles pedals", "[midi][processor]")
 {
     Rig r;
-    auto setup = r.proc.midiSetup();
+    auto setup = r.proc.core().midi().setup();
     setup.programs[0] = "factory/amber-crunch";
     setup.programs[1] = "factory/night-swells";
     auto toggle = binding(engine::MidiTarget::Slot, 80);
     toggle.slot = 1;
     toggle.latch = true;
     setup.global.push_back(toggle);
-    r.proc.setMidiSetup(setup);
+    r.proc.core().midi().setSetup(setup);
     r.settle();
 
     // Program change 1: Night Swells, compressor first in its stomps.
     r.program(1);
-    CHECK(r.proc.currentPreset().id == "factory/night-swells");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/night-swells");
     r.settle();
     auto comp = r.zoneBlock("pre", 0);
     REQUIRE(comp != nullptr);
@@ -170,32 +170,32 @@ TEST_CASE("A MIDI footswitch changes presets and toggles pedals", "[midi][proces
 
     // Program 0: back to Amber Crunch. An unassigned program does nothing.
     r.program(0);
-    CHECK(r.proc.currentPreset().id == "factory/amber-crunch");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/amber-crunch");
     r.program(5);
-    CHECK(r.proc.currentPreset().id == "factory/amber-crunch");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/amber-crunch");
 
     // The footswitch now targets whatever sits in slot 1 (nothing): no crash.
     r.settle();
     r.cc(80, 127);
 
     // The program channel filter.
-    setup = r.proc.midiSetup();
+    setup = r.proc.core().midi().setup();
     setup.programChannel = 2;
-    r.proc.setMidiSetup(setup);
+    r.proc.core().midi().setSetup(setup);
     r.program(1, 1);
-    CHECK(r.proc.currentPreset().id == "factory/amber-crunch");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/amber-crunch");
     r.program(1, 2);
-    CHECK(r.proc.currentPreset().id == "factory/night-swells");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/night-swells");
 
     CHECK(r.allocs == 0);
-    CHECK(r.proc.midiActivity() >= 10);
+    CHECK(r.proc.core().midi().activity() >= 10);
 }
 
 TEST_CASE("Expression pedals sweep parameters within the binding's range", "[midi][processor]")
 {
     Rig r;
     std::string error;
-    REQUIRE(r.proc.loadPreset("factory/night-swells", error));
+    REQUIRE(r.proc.core().session().loadPreset("factory/night-swells", error));
     r.settle();
     auto amp = r.zoneBlock("b0.amp", 0);
     REQUIRE(amp != nullptr);
@@ -210,7 +210,7 @@ TEST_CASE("Expression pedals sweep parameters within the binding's range", "[mid
     b.channel = 2;
     b.min = 25.0f;
     b.max = 75.0f;
-    r.proc.setPresetMidi({b}, "test");
+    r.proc.core().midi().setPresetBindings({b}, "test");
     r.settle();
 
     r.cc(11, 127, 2);
@@ -222,23 +222,23 @@ TEST_CASE("Expression pedals sweep parameters within the binding's range", "[mid
     CHECK(spec.toNormalised(param(*amp, "gain")) == Catch::Approx(0.25f).margin(0.01f));
 
     // The preset's bindings are saved with it and come back on load.
-    const auto saved = presets::saveRig(r.proc.rig());
+    const auto saved = presets::saveRig(r.proc.core().session().rig());
     REQUIRE(saved.contains("midi"));
     CHECK(saved["midi"][0]["id"] == "gain");
-    REQUIRE(r.proc.loadPreset("factory/amber-crunch", error));
-    CHECK(r.proc.rig().midiBindings().empty());
-    r.proc.undo(); // back to Night Swells, bindings and all
-    CHECK(r.proc.rig().midiBindings().size() == 1);
+    REQUIRE(r.proc.core().session().loadPreset("factory/amber-crunch", error));
+    CHECK(r.proc.core().session().rig().midiBindings().empty());
+    r.proc.core().session().undo(); // back to Night Swells, bindings and all
+    CHECK(r.proc.core().session().rig().midiBindings().size() == 1);
 
     // A pedal binding finds the rig's wah without knowing its node.
-    REQUIRE(r.proc.rig().insert("pre", -1, r.proc.createBlock("wah")));
-    r.proc.rigChanged();
-    auto wah = r.proc.rig().zone("pre").back();
+    REQUIRE(r.proc.core().session().rig().insert("pre", -1, r.proc.core().session().createBlock("wah")));
+    r.proc.core().session().rigChanged();
+    auto wah = r.proc.core().session().rig().zone("pre").back();
     auto pedal = binding(engine::MidiTarget::Pedal, 4);
     pedal.id = "wah";
-    auto setup = r.proc.midiSetup();
+    auto setup = r.proc.core().midi().setup();
     setup.global = {pedal};
-    r.proc.setMidiSetup(setup);
+    r.proc.core().midi().setSetup(setup);
     r.settle();
     r.cc(4, 127);
     CHECK(wah->params().spec(wah->params().indexOf("pedal")).toNormalised(param(*wah, "pedal")) == Catch::Approx(1.0f));
@@ -250,7 +250,7 @@ TEST_CASE("Expression pedals sweep parameters within the binding's range", "[mid
 TEST_CASE("Global controls and commands follow MIDI", "[midi][processor]")
 {
     Rig r;
-    auto setup = r.proc.midiSetup();
+    auto setup = r.proc.core().midi().setup();
     auto tuner = binding(engine::MidiTarget::Global, 64);
     tuner.id = "global.tuner";
     tuner.latch = true;
@@ -263,16 +263,16 @@ TEST_CASE("Global controls and commands follow MIDI", "[midi][processor]")
     auto ab = binding(engine::MidiTarget::Command, 83);
     ab.id = "ab.toggle";
     setup.global = {tuner, out, next, prev, ab};
-    r.proc.setMidiSetup(setup);
+    r.proc.core().midi().setSetup(setup);
     r.settle();
 
-    CHECK_FALSE(r.proc.tunerOn());
+    CHECK_FALSE(r.proc.core().tunerOn());
     r.cc(64, 127);
-    CHECK(r.proc.tunerOn());
+    CHECK(r.proc.core().tunerOn());
     r.cc(64, 0);
-    CHECK(r.proc.tunerOn());
+    CHECK(r.proc.core().tunerOn());
     r.cc(64, 127);
-    CHECK_FALSE(r.proc.tunerOn());
+    CHECK_FALSE(r.proc.core().tunerOn());
 
     auto* level = r.proc.getParameters().getParameter("global.outputLevel");
     r.cc(7, 0);
@@ -281,20 +281,20 @@ TEST_CASE("Global controls and commands follow MIDI", "[midi][processor]")
     CHECK(level->getValue() == Catch::Approx(1.0f));
 
     // Next from an unsaved rig is the first preset; prev wraps to the last.
-    const auto list = r.proc.presetLibrary().list();
+    const auto list = r.proc.core().session().presetLibrary().list();
     r.cc(81, 127);
-    CHECK(r.proc.currentPreset().id == list.front().id);
+    CHECK(r.proc.core().session().currentPreset().id == list.front().id);
     r.cc(81, 0); // the release does nothing
-    CHECK(r.proc.currentPreset().id == list.front().id);
+    CHECK(r.proc.core().session().currentPreset().id == list.front().id);
     r.cc(81, 127);
-    CHECK(r.proc.currentPreset().id == list[1].id);
+    CHECK(r.proc.core().session().currentPreset().id == list[1].id);
     r.cc(82, 127);
     r.cc(82, 127);
-    CHECK(r.proc.currentPreset().id == list.back().id);
+    CHECK(r.proc.core().session().currentPreset().id == list.back().id);
 
-    CHECK(r.proc.activeAbSlot() == 0);
+    CHECK(r.proc.core().session().activeAbSlot() == 0);
     r.cc(83, 127);
-    CHECK(r.proc.activeAbSlot() == 1);
+    CHECK(r.proc.core().session().activeAbSlot() == 1);
     CHECK(r.allocs == 0);
 }
 
@@ -302,8 +302,8 @@ TEST_CASE("MIDI learn binds the next CC, from the UI", "[midi][ui]")
 {
     Rig r;
     std::string error;
-    REQUIRE(r.proc.loadPreset("factory/arena-lead", error));
-    UiController ui(r.proc);
+    REQUIRE(r.proc.core().session().loadPreset("factory/arena-lead", error));
+    UiController ui(r.proc.core());
     ui.handle("getState", json::object());
     const auto midiEvent = [&] {
         for (auto& e : ui.poll())
@@ -327,7 +327,7 @@ TEST_CASE("MIDI learn binds the next CC, from the UI", "[midi][ui]")
     REQUIRE(m["preset"].size() == 1);
     CHECK(m["preset"][0]["cc"] == 20);
     CHECK(m["preset"][0]["latch"] == true);
-    CHECK(r.proc.currentPreset().modified);
+    CHECK(r.proc.core().session().currentPreset().modified);
     r.settle();
     r.cc(20, 127);
     CHECK(drive->isBypassed() != was);
@@ -335,26 +335,26 @@ TEST_CASE("MIDI learn binds the next CC, from the UI", "[midi][ui]")
     // Learning the same target again moves it to the new CC.
     ui.handle("midiLearn", {{"scope", "preset"}, {"binding", {{"target", "bypass"}, {"node", drive->nodeId}}}});
     r.cc(21, 127);
-    REQUIRE(r.proc.rig().midiBindings().size() == 1);
-    CHECK(r.proc.rig().midiBindings()[0].cc == 21);
+    REQUIRE(r.proc.core().session().rig().midiBindings().size() == 1);
+    CHECK(r.proc.core().session().rig().midiBindings()[0].cc == 21);
     // Undo restores the earlier binding.
-    REQUIRE(r.proc.undo());
-    REQUIRE(r.proc.rig().midiBindings().size() == 1);
-    CHECK(r.proc.rig().midiBindings()[0].cc == 20);
+    REQUIRE(r.proc.core().session().undo());
+    REQUIRE(r.proc.core().session().rig().midiBindings().size() == 1);
+    CHECK(r.proc.core().session().rig().midiBindings()[0].cc == 20);
 
     // Global learn, cancelled: nothing is bound.
     ui.handle("midiLearn", {{"scope", "global"}, {"binding", {{"target", "command"}, {"id", "preset.next"}}}});
     ui.handle("cancelMidiLearn", json::object());
     r.cc(30, 127);
-    CHECK(r.proc.midiSetup().global.empty());
+    CHECK(r.proc.core().midi().setup().global.empty());
     CHECK(ui.handle("midiLearn", {{"binding", {{"target", "laser"}}}})["ok"] == false);
 
     // The program table from the UI.
     REQUIRE(ui.handle("setMidi", {{"programs", {{"3", "factory/jazz-box"}}}, {"programChannel", 4}})["ok"] == true);
-    CHECK(r.proc.midiSetup().programs[3] == "factory/jazz-box");
-    CHECK(r.proc.midiSetup().programChannel == 4);
+    CHECK(r.proc.core().midi().setup().programs[3] == "factory/jazz-box");
+    CHECK(r.proc.core().midi().setup().programChannel == 4);
     r.program(3, 4);
-    CHECK(r.proc.currentPreset().id == "factory/jazz-box");
+    CHECK(r.proc.core().session().currentPreset().id == "factory/jazz-box");
 
     // The activity counter rides on the meters event.
     for (auto& e : ui.poll())
@@ -367,26 +367,26 @@ TEST_CASE("The MIDI setup and tuner settings are saved with the plugin state", "
     juce::MemoryBlock state;
     {
         Rig r;
-        auto setup = r.proc.midiSetup();
+        auto setup = r.proc.core().midi().setup();
         setup.programs[9] = "factory/punk-wall";
         auto next = binding(engine::MidiTarget::Command, 81);
         next.id = "preset.next";
         setup.global = {next};
-        r.proc.setMidiSetup(setup);
+        r.proc.core().midi().setSetup(setup);
         engine::TunerSettings t;
         t.reference = 432.0;
         t.transpose = -1;
         t.temperament = 3;
         t.root = 7;
-        r.proc.setTunerSettings(t);
+        r.proc.core().setTunerSettings(t);
         r.proc.getStateInformation(state);
     }
     Rig r;
     r.proc.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
-    CHECK(r.proc.midiSetup().programs[9] == "factory/punk-wall");
-    REQUIRE(r.proc.midiSetup().global.size() == 1);
-    CHECK(r.proc.midiSetup().global[0].id == "preset.next");
-    const auto t = r.proc.tuner().settings();
+    CHECK(r.proc.core().midi().setup().programs[9] == "factory/punk-wall");
+    REQUIRE(r.proc.core().midi().setup().global.size() == 1);
+    CHECK(r.proc.core().midi().setup().global[0].id == "preset.next");
+    const auto t = r.proc.core().tuner().settings();
     CHECK(t.reference == 432.0);
     CHECK(t.transpose == -1);
     CHECK(t.temperament == 3);
@@ -422,7 +422,7 @@ TEST_CASE("MIDI keeps flowing while presets and bindings change", "[midi][proces
     const char* ids[] = {"factory/night-swells", "factory/arena-lead", "factory/amber-crunch"};
     for (int round = 0; round < 60; ++round)
     {
-        auto setup = proc.midiSetup();
+        auto setup = proc.core().midi().setup();
         setup.global.clear();
         for (int s = 1; s <= 1 + round % 4; ++s)
         {
@@ -434,15 +434,15 @@ TEST_CASE("MIDI keeps flowing while presets and bindings change", "[midi][proces
         auto pedal = binding(engine::MidiTarget::Pedal, 1 + round % 4);
         pedal.id = round % 2 ? "wah" : "volume";
         setup.global.push_back(pedal);
-        proc.setMidiSetup(setup);
+        proc.core().midi().setSetup(setup);
 
         if (round % 3 == 0)
         {
             std::string error;
-            REQUIRE(proc.loadPreset(ids[(round / 3) % 3], error));
+            REQUIRE(proc.core().session().loadPreset(ids[(round / 3) % 3], error));
         }
         // Bind every parameter of the amp in the preset map.
-        if (auto amp = proc.rig().zone("b0.amp"); !amp.empty())
+        if (auto amp = proc.core().session().rig().zone("b0.amp"); !amp.empty())
         {
             std::vector<engine::MidiBinding> list;
             for (const auto& spec : amp.front()->params().allSpecs())
@@ -452,16 +452,16 @@ TEST_CASE("MIDI keeps flowing while presets and bindings change", "[midi][proces
                 b.id = spec.id;
                 list.push_back(b);
             }
-            proc.setPresetMidi(list, "stress");
+            proc.core().midi().setPresetBindings(list, "stress");
         }
-        proc.serviceMessageThread();
+        proc.core().service();
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
     stop = true;
     audio.join();
-    proc.serviceMessageThread();
+    proc.core().service();
     CHECK(blocks.load() > 60);
-    CHECK(proc.midiActivity() > 1000);
+    CHECK(proc.core().midi().activity() > 1000);
 }
 
 TEST_CASE("An endless encoder browses presets in each relative format", "[midi][processor]")
@@ -481,7 +481,7 @@ TEST_CASE("An endless encoder browses presets in each relative format", "[midi][
     CHECK(engine::midiEncoderDirection(C::PresetNext, 127) == 0);
 
     Rig r;
-    auto setup = r.proc.midiSetup();
+    auto setup = r.proc.core().midi().setup();
     auto twos = binding(engine::MidiTarget::Command, 22);
     twos.id = "preset.browse";
     auto offset = binding(engine::MidiTarget::Command, 23);
@@ -492,12 +492,12 @@ TEST_CASE("An endless encoder browses presets in each relative format", "[midi][
     // The ids survive the saved setup.
     setup = engine::MidiSetup::fromJson(setup.toJson());
     REQUIRE(setup.global.size() == 3);
-    r.proc.setMidiSetup(setup);
+    r.proc.core().midi().setSetup(setup);
     r.settle();
 
-    const auto list = r.proc.presetLibrary().list();
+    const auto list = r.proc.core().session().presetLibrary().list();
     REQUIRE(list.size() > 3);
-    const auto at = [&] { return r.proc.currentPreset().id; };
+    const auto at = [&] { return r.proc.core().session().currentPreset().id; };
     r.cc(22, 1); // right, from an unsaved rig: the first preset
     CHECK(at() == list[0].id);
     r.cc(22, 1);

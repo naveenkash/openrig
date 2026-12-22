@@ -1,6 +1,6 @@
 #include "app/commands/RecorderCommands.h"
 
-#include "plugin/PluginProcessor.h"
+#include "app/AppCore.h"
 #include "recorder/AudioFiles.h"
 #include "recorder/Session.h"
 
@@ -22,13 +22,12 @@ std::int64_t position(const json& args, const char* key)
 
 } // namespace
 
-RecorderCommands::RecorderCommands(CommandContext& context, CommandTable& table)
-    : ctx(context), processor(context.processor)
+RecorderCommands::RecorderCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("recorderEnable", this, &RecorderCommands::enable);
     const auto add = [&](const char* name, json (RecorderCommands::*command)(const json&)) {
         table.add(name, [this, command](const json& args) {
-            return processor.recorderSession() != nullptr ? (this->*command)(args) : fail("The recorder isn't on");
+            return core.recorderSession() != nullptr ? (this->*command)(args) : fail("The recorder isn't on");
         });
     };
     add("recorderView", &RecorderCommands::setView);
@@ -52,8 +51,8 @@ RecorderCommands::RecorderCommands(CommandContext& context, CommandTable& table)
 
 json RecorderCommands::enable(const json& args)
 {
-    const bool fresh = processor.recorderSession() == nullptr;
-    auto& session = processor.enableRecorder();
+    const bool fresh = core.recorderSession() == nullptr;
+    auto& session = core.enableRecorder();
     if (fresh)
     {
         // Carry on with the last project.
@@ -71,14 +70,14 @@ json RecorderCommands::enable(const json& args)
 
 json RecorderCommands::setView(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     session.setViewOpen(args.value("open", false));
     return ok();
 }
 
 json RecorderCommands::transport(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     static const std::map<std::string, recorder::Recorder::Op> ops{
         {"play", recorder::Recorder::Op::Play},     {"stop", recorder::Recorder::Op::Stop},
@@ -90,13 +89,13 @@ json RecorderCommands::transport(const json& args)
     if (!session.rateMatches())
         return fail("The project is at " + juce::String(doc.sampleRate / 1000.0, 1).toStdString() +
                     " kHz: set the audio device to that rate to play it");
-    processor.recorderEngine().post({op->second, position(args, "position")});
+    core.recorder().post({op->second, position(args, "position")});
     return ok();
 }
 
 json RecorderCommands::set(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     const auto region = [&](const char* key, recorder::Region& r) {
         if (const auto it = args.find(key); it != args.end() && it->is_object())
@@ -126,7 +125,7 @@ json RecorderCommands::set(const json& args)
 
 json RecorderCommands::setTrack(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     auto& t = doc.tracks[static_cast<std::size_t>(trackArg(args, doc))];
     if (const auto it = args.find("name"); it != args.end() && it->is_string())
@@ -153,7 +152,7 @@ json RecorderCommands::setTrack(const json& args)
 
 json RecorderCommands::select(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     session.selectTrack(trackArg(args, doc));
     return ok();
@@ -161,7 +160,7 @@ json RecorderCommands::select(const json& args)
 
 json RecorderCommands::edit(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     const auto op = stringArg(args, "op");
     std::vector<std::uint32_t> ids;
@@ -191,7 +190,7 @@ json RecorderCommands::edit(const json& args)
 
 json RecorderCommands::peaks(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     const auto* peaks = session.peaks(stringArg(args, "source"));
     if (peaks == nullptr)
         return fail("No such audio");
@@ -201,7 +200,7 @@ json RecorderCommands::peaks(const json& args)
 
 json RecorderCommands::newProject(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     session.newProject();
     return ok();
 }
@@ -211,7 +210,7 @@ json RecorderCommands::open(const json& args)
     if (!ctx.fileChooser)
         return fail("No file dialog");
     ctx.fileChooser("Open a project", "project.json", {}, [this](const std::string& path) {
-        auto* s = processor.recorderSession();
+        auto* s = core.recorderSession();
         if (path.empty() || s == nullptr)
             return;
         std::string error;
@@ -225,7 +224,7 @@ json RecorderCommands::open(const json& args)
 
 json RecorderCommands::save(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     if (session.folder() != juce::File() && !args.value("as", false))
     {
@@ -240,7 +239,7 @@ json RecorderCommands::save(const json& args)
     recorder::Session::defaultFolder().createDirectory();
     const auto suggested = recorder::Session::defaultFolder().getChildFile(juce::String(doc.name)).getFullPathName();
     ctx.fileChooser("Save the project as", "*", suggested.toStdString(), [this](const std::string& path) {
-        auto* s = processor.recorderSession();
+        auto* s = core.recorderSession();
         if (path.empty() || s == nullptr)
             return;
         // The chosen name becomes the project's folder.
@@ -257,7 +256,7 @@ json RecorderCommands::save(const json& args)
 
 json RecorderCommands::importFile(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     if (!ctx.fileChooser)
         return fail("No file dialog");
@@ -265,7 +264,7 @@ json RecorderCommands::importFile(const json& args)
     const auto at = position(args, "at");
     ctx.fileChooser(
         "Import audio", "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a", {}, [this, track, at](const std::string& path) {
-            auto* s = processor.recorderSession();
+            auto* s = core.recorderSession();
             std::string error;
             if (!path.empty() && s != nullptr && !s->import(juce::File(juce::String(path)), track, at, error))
                 ctx.pendingError = error;
@@ -304,7 +303,7 @@ json RecorderCommands::uploadChunk(const json& args)
 
 json RecorderCommands::uploadEnd(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     const auto it = uploads.find(stringArg(args, "token"));
     if (it == uploads.end())
@@ -319,7 +318,7 @@ json RecorderCommands::uploadEnd(const json& args)
 
 json RecorderCommands::bounce(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     std::string error;
     auto mix = session.bounce(error);
@@ -344,7 +343,7 @@ json RecorderCommands::bounce(const json& args)
 
 json RecorderCommands::undo(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     if (!doc.undo())
         return fail("Nothing to undo");
@@ -354,7 +353,7 @@ json RecorderCommands::undo(const json& args)
 
 json RecorderCommands::redo(const json& args)
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     auto& doc = session.project();
     if (!doc.redo())
         return fail("Nothing to redo");
@@ -365,7 +364,7 @@ json RecorderCommands::redo(const json& args)
 bool RecorderCommands::applyEdit(const std::string& op, const std::vector<std::uint32_t>& ids, const json& args,
                                  json& extra)
 {
-    auto& doc = processor.recorderSession()->project();
+    auto& doc = core.recorderSession()->project();
     bool done = false;
     if (op == "move")
         done = doc.move(clipArg(args), trackArg(args, doc), position(args, "start"));
@@ -420,7 +419,7 @@ bool RecorderCommands::applyEdit(const std::string& op, const std::vector<std::u
 
 std::optional<json> RecorderCommands::changed()
 {
-    auto* session = processor.recorderSession();
+    auto* session = core.recorderSession();
     if (session == nullptr || session->revision() == sentRevision)
         return std::nullopt;
     sentRevision = session->revision();
@@ -429,7 +428,7 @@ std::optional<json> RecorderCommands::changed()
 
 void RecorderCommands::rememberProject()
 {
-    if (auto* session = processor.recorderSession(); session != nullptr && session->folder() != juce::File())
+    if (auto* session = core.recorderSession(); session != nullptr && session->folder() != juce::File())
         ctx.settings.set("recorder.lastProject", session->folder().getFullPathName().toStdString());
 }
 

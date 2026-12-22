@@ -176,12 +176,12 @@ TEST_CASE("Bypassing any stomp is bit-exact", "[stomps]")
             continue;
         INFO(info.type);
         OpenRigProcessor proc;
-        auto block = proc.createBlock(info.type);
+        auto block = proc.core().session().createBlock(info.type);
         // Make every stomp audibly active before bypassing it.
         for (int i = 0; i < block->params().size(); ++i)
             if (block->params().spec(i).kind == engine::ParamKind::Continuous)
                 block->params().set(i, block->params().spec(i).fromNormalised(0.7f));
-        proc.setChain({block});
+        proc.core().session().setChain({block});
         test::TestHost host(proc);
         host.prepare(48000.0, 256);
         block->setBypassed(true);

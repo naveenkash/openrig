@@ -25,7 +25,7 @@ private:
     nlohmann::json tapTempo(const nlohmann::json& args);
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
 };
 
 } // namespace openrig

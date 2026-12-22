@@ -1,94 +1,33 @@
 // Importing another program's presets (.at5p). The files here are built by
 // the test in the layout the importer reads: none of that program's own
 // presets are in the repository.
-#include "app/UiController.h"
 #include "gear/Registry.h"
-#include "plugin/PluginProcessor.h"
 #include "presets/At5pImport.h"
 #include "presets/PresetLibrary.h"
-#include "support/Env.h"
+#include "support/At5pFixtures.h"
 #include "support/TestHost.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include <chrono>
-#include <cmath>
-#include <iostream>
-#include <map>
-#include <thread>
-
 using namespace openrig;
 using Catch::Approx;
 using json = nlohmann::json;
+using namespace openrig::test;
 
 namespace {
 
-const char* const kEmpty = "773b8ea7-b54a-4a3c-99df-ffbbf6d29271";
 const char* const kNoiseGate = "0455f997-43ca-4c9b-9269-286a19d10d48";
-const char* const kOverScream = "fa1de2e2-102b-4edf-b3b5-23ceaeddedf0";
+
 const char* const kCrusher = "305c9b6b-04cf-4673-b58a-e62afb4fefcb";
+
 const char* const kGraphic10 = "babadeaf-9c28-4641-8fa9-d7366a3238a2";
-const char* const kDigitalDelay = "1189979a-db5d-4dc1-9228-7bd974d8a8c5";
+
 const char* const kParametric3 = "9f1147a6-302f-48f3-a5bc-26cc5d399a8b";
+
 const char* const kDigitalReverb = "59ab0817-b168-4bdc-b837-e3cba1efb2dd";
+
 const char* const kNobody = "12345678-aaaa-bbbb-cccc-1234567890ab";
-
-struct Slot
-{
-    std::string model;
-    std::string settings; // attributes of its <SlotN>
-};
-
-// An effect section with `size` slots, the first ones filled.
-std::string section(const std::string& tag, const std::vector<Slot>& slots, int size = 6,
-                    const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
-{
-    std::string s = "<" + tag + " " + attributes + " OutputVolume=\"1\"";
-    for (int i = 0; i < size; ++i)
-        s += " Stomp" + std::to_string(i) + "=\"" +
-             (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].model : kEmpty) + "\"";
-    s += ">";
-    for (int i = 0; i < size; ++i)
-        s += "<Slot" + std::to_string(i) + " " +
-             (i < static_cast<int>(slots.size()) ? slots[static_cast<std::size_t>(i)].settings : "") + "/>";
-    return s + "</" + tag + ">";
-}
-
-std::string amp(char path, const std::string& model, const std::string& settings,
-                const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
-{
-    const std::string tag = std::string("Amp") + path;
-    return "<" + tag + " " + attributes + " OutputVolume=\"1\" Model=\"" + model + "\"><Amp " + settings + "/></" +
-           tag + ">";
-}
-
-std::string cab(char path, const std::string& attributes = "Bypass=\"0\" Mute=\"0\"")
-{
-    const std::string tag = std::string("Cab") + path;
-    return "<" + tag + " " + attributes +
-           " CabModel=\"72b72d5c-a977-4921-8ed9-d342ddfe964d\"><Cab Mic0Distance=\"0.1\"/></" + tag + ">";
-}
-
-std::string preset(const std::string& chain, const std::string& body, const std::string& format = "at5p")
-{
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Preset Version=\"2\" Format=\"" + format +
-           "\" PresetBPM=\"120\"><Chain Preset=\"" + chain + "\" DIBeforeAmp=\"0\"/><Input Input=\"1\"/>" + body +
-           "<Output Output=\"1\"/><MetaInfo SoundCharacter=\"None\"/></Preset>\n";
-}
-
-const std::string kLeadAmp =
-    amp('A', "8fe96936-5178-4950-9b80-d89c32534bad",
-        "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" "
-        "Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
-        "Master_JCM800AT4=\"2.5\" Sensitivity_JCM800AT4=\"1\"");
-
-struct Scratch
-{
-    juce::File dir = juce::File::createTempFile("openrig-at5p");
-    Scratch() { dir.createDirectory(); }
-    ~Scratch() { dir.deleteRecursively(); }
-};
 
 std::vector<std::string> types(const json& rig, const char* zone)
 {
@@ -97,41 +36,6 @@ std::vector<std::string> types(const json& rig, const char* zone)
         for (const auto& b : rig["zones"][zone])
             out.push_back(b["type"].get<std::string>());
     return out;
-}
-
-// The report is sent both as a sentence and in parts (file name, OpenRig gear, settings). The two must say the same.
-void checkParts(const presets::ImportReport& report)
-{
-    using K = presets::ImportLine::Kind;
-    for (const auto& l : report.lines)
-    {
-        INFO(l.source << ": " << l.text);
-        if (l.kind == K::Note)
-            continue;
-        CHECK_FALSE(l.source.empty());
-        if (l.kind == K::Skipped)
-        {
-            CHECK(l.target.empty());
-            CHECK_FALSE(l.detail.empty());
-            CHECK(l.text.find(l.detail) != std::string::npos);
-            continue;
-        }
-        CHECK_FALSE(l.target.empty());
-        if (l.kind == K::Substituted)
-            CHECK(l.text.find(l.target) != std::string::npos);
-        // The sentence counts a long list ("10 settings"); the parts always name each one.
-        const bool counted = l.text.find(std::to_string(l.carried.size()) + " settings") != std::string::npos;
-        for (const auto& c : l.carried)
-            CHECK((counted || l.text.find(c) != std::string::npos));
-        CHECK((l.text.find("carried over: ") != std::string::npos) == (l.kind == K::Substituted && !l.carried.empty()));
-        if (l.text.find("not carried: ") != std::string::npos)
-            CHECK_FALSE(l.missed.empty());
-        for (const auto& m : l.missed)
-            CHECK(l.text.find(m) != std::string::npos);
-        if (!l.where.empty())
-            CHECK(l.text.find(l.where + ": ") == 0);
-        CHECK(l.off == (l.text.find("(off, as in the file)") != std::string::npos));
-    }
 }
 
 const presets::ImportLine* lineFor(const presets::ImportReport& r, const std::string& source, std::size_t nth = 0)
@@ -149,6 +53,12 @@ bool noted(const presets::ImportReport& r, const std::string& words)
             return true;
     return false;
 }
+
+const std::string kLeadAmp =
+    amp('A', "8fe96936-5178-4950-9b80-d89c32534bad",
+        "PreAmp_JCM800AT4=\"6.5\" Bass_JCM800AT4=\"4\" Middle_JCM800AT4=\"7\" "
+        "Treble_JCM800AT4=\"5.5\" Presence_JCM800AT4=\"3\" "
+        "Master_JCM800AT4=\"2.5\" Sensitivity_JCM800AT4=\"1\"");
 
 } // namespace
 
@@ -460,174 +370,4 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(types(full.rig, "pre").size() == 6);
     CHECK(types(full.rig, "split").size() == 3);
     CHECK(noted(full.report, "chain is full"));
-}
-
-TEST_CASE("An imported .at5p is saved to the library, loads and plays", "[presets][at5p]")
-{
-    test::ScopedJuce juce;
-    Scratch scratch;
-    test::setEnv("OPENRIG_PRESETS_DIR", scratch.dir.getChildFile("Presets").getFullPathName().toRawUTF8());
-    {
-        const std::string studio =
-            "<Studio DI_Mute=\"1\" Cab1_Bus_Level=\"0\" Cab1_Bus_Pan=\"0\" Cab1_Bus_Mute=\"0\" "
-            "Cab2_Bus_Level=\"0\" Cab2_Bus_Pan=\"1\" "
-            "Cab2_Bus_Mute=\"0\"/>";
-        const auto source = scratch.dir.getChildFile("My Tone.at5p");
-        REQUIRE(source.replaceWithText(preset(
-            "Chain12", section("StompA1", {{kOverScream, "Drive=\"2\" Tone=\"5\""}}) + kLeadAmp +
-                           amp('B', "e3d7fcaa-742f-421c-902e-5f04c0290b96", "Volume_AmpVoxAC30BrianMay=\"10\"") +
-                           cab('A') + cab('B') + studio +
-                           section("RackMaster",
-                                   {{kDigitalDelay, "DelayTime=\"300\" Feedback=\"20\" Mix=\"15\" BPMSync=\"0\""}}))));
-
-        OpenRigProcessor proc;
-        test::TestHost host(proc);
-        host.prepare(48000.0, 256);
-        presets::ImportReport report;
-        std::string error;
-        const auto id = proc.presetLibrary().importFile(source, error, &report);
-        INFO(error);
-        REQUIRE(id == "user/My Tone");
-        CHECK(report.name == "My Tone");
-
-        REQUIRE(proc.loadPreset(id, error));
-        CHECK(proc.rig().chainType() == engine::ChainType::Split2);
-        REQUIRE(proc.rig().zone("b0.amp").size() == 1);
-        REQUIRE(proc.rig().zone("b1.cab").size() == 1);
-        REQUIRE(proc.rig().zone("master").size() == 1);
-        CHECK(proc.rig().zone("master").front()->params().get(0) == Approx(300.0f));
-
-        juce::AudioBuffer<float> buffer(2, 256);
-        juce::MidiBuffer midi;
-        const auto ready = [&] {
-            if (!proc.isRigSettled())
-                return false;
-            for (const auto& block : proc.rig().allBlocks())
-                if (!block->isSettled())
-                    return false;
-            return true;
-        };
-        bool settled = false;
-        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
-        for (int i = 0; !settled && std::chrono::steady_clock::now() < deadline; ++i)
-        {
-            proc.waitForLoads();
-            buffer.clear();
-            proc.processBlock(buffer, midi);
-            proc.serviceMessageThread();
-            settled = i >= 4 && ready();
-            if (!settled)
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        }
-        REQUIRE(settled);
-
-        // A note comes out of both sides (path A is panned left, path B right), finite and audible.
-        double peak[2] = {0.0, 0.0};
-        for (int block = 0; block < 200; ++block)
-        {
-            for (int i = 0; i < 256; ++i)
-            {
-                const int n = block * 256 + i;
-                const float s =
-                    0.2f * std::sin(static_cast<float>(n) * 2.0f * juce::MathConstants<float>::pi * 196.0f / 48000.0f);
-                buffer.setSample(0, i, s);
-                buffer.setSample(1, i, s);
-            }
-            proc.processBlock(buffer, midi);
-            for (int ch = 0; ch < 2; ++ch)
-            {
-                REQUIRE(std::isfinite(buffer.getMagnitude(ch, 0, 256)));
-                if (block > 100)
-                    peak[ch] = std::max(peak[ch], static_cast<double>(buffer.getMagnitude(ch, 0, 256)));
-            }
-        }
-        CHECK(peak[0] > 0.01);
-        CHECK(peak[1] > 0.01);
-
-        // The Import button offers .at5p, loads the preset, and tells the window once what became what.
-        UiController ui(proc);
-        ui.poll();
-        std::string patterns;
-        ui.setFileChooser([&](const std::string&, const std::string& p, const std::string&, auto done) {
-            patterns = p;
-            done(source.getFullPathName().toStdString());
-        });
-        REQUIRE(ui.handle("importPreset", {})["ok"] == true);
-        CHECK(patterns.find("*.at5p") != std::string::npos);
-        CHECK(proc.currentPreset().id == "user/My Tone 2");
-        json told;
-        for (const auto& e : ui.poll())
-            if (e.name == "rig")
-                told = e.payload["session"]["imported"];
-        REQUIRE(told.is_object());
-        CHECK(told["name"] == "My Tone");
-        CHECK(told["lines"].size() == report.lines.size());
-        CHECK(told["lines"][0]["source"] == "OverScream");
-        CHECK(told["lines"][0]["target"] == report.lines[0].target); // the parts reach the window too
-        CHECK_FALSE(report.lines[0].target.empty());
-
-        const auto junk = scratch.dir.getChildFile("junk.at5p");
-        junk.replaceWithText("not a preset");
-        ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) {
-            done(junk.getFullPathName().toStdString());
-        });
-        REQUIRE(ui.handle("importPreset", {})["ok"] == true);
-        CHECK(proc.currentPreset().id == "user/My Tone 2");
-        CHECK(ui.snapshot()["session"]["error"].get<std::string>().find("AmpliTube") != std::string::npos);
-    }
-    test::unsetEnv("OPENRIG_PRESETS_DIR");
-}
-
-// For checking real files by hand: OPENRIG_AT5P_DIR=<folder> openrig_tests "[.at5p-files]"
-// OPENRIG_AT5P_OUT=<folder> also saves each as a preset there, as the Import button does.
-TEST_CASE("Real .at5p files import", "[.at5p-files]")
-{
-    test::ScopedJuce juce;
-    const juce::File dir{juce::SystemStats::getEnvironmentVariable("OPENRIG_AT5P_DIR", {})};
-    REQUIRE(dir.isDirectory());
-    const auto saveTo = juce::SystemStats::getEnvironmentVariable("OPENRIG_AT5P_OUT", {});
-    const bool quiet = juce::SystemStats::getEnvironmentVariable("OPENRIG_AT5P_QUIET", {}).isNotEmpty();
-    int files = 0, read = 0;
-    std::map<std::string, int> refused, kinds, leftOut;
-    for (const auto& entry : juce::RangedDirectoryIterator(dir, true, "*.at5p", juce::File::findFiles))
-    {
-        ++files;
-        presets::ImportedPreset out;
-        std::string error;
-        const bool ok = presets::importAt5p(entry.getFile(), out, error);
-        if (ok)
-            checkParts(out.report);
-        if (!ok)
-        {
-            ++refused[error.substr(0, 60)];
-            continue;
-        }
-        ++read;
-        if (saveTo.isNotEmpty())
-            CHECK_FALSE(presets::PresetLibrary(juce::File(saveTo).getChildFile("Presets"))
-                            .importFile(entry.getFile(), error)
-                            .empty());
-        if (!quiet)
-            std::cout << "\n== " << entry.getFile().getFileName() << "\n";
-        for (const auto& l : out.report.lines)
-        {
-            ++kinds[l.kind == presets::ImportLine::Kind::Substituted ? "became"
-                    : l.kind == presets::ImportLine::Kind::Skipped   ? "left out"
-                                                                     : "other"];
-            if (l.kind == presets::ImportLine::Kind::Skipped)
-                ++leftOut[l.source + ": " +
-                          l.text.substr(l.text.rfind(": ") == std::string::npos ? 0 : l.text.rfind(": ") + 2)];
-            if (!quiet)
-                std::cout << "  [" << static_cast<int>(l.kind) << "] " << l.source << (l.source.empty() ? "" : ": ")
-                          << l.text << "\n";
-        }
-    }
-    std::cout << "\n" << files << " files, " << read << " read\n";
-    for (const auto& [why, n] : refused)
-        std::cout << "  refused " << n << ": " << why << "\n";
-    for (const auto& [kind, n] : kinds)
-        std::cout << "  " << kind << ": " << n << "\n";
-    for (const auto& [what, n] : leftOut)
-        std::cout << "  left out x" << n << " " << what << "\n";
-    CHECK(read > 0);
 }

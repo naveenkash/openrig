@@ -312,7 +312,7 @@ TEST_CASE("The rig plays through whatever the settings choose", "[audio]")
     // the interface's first input.
     Bench b;
     OpenRigProcessor proc;
-    proc.setChain({}); // nothing in the way: what goes in comes out
+    proc.core().session().setChain({}); // nothing in the way: what goes in comes out
     juce::AudioProcessorPlayer player;
     player.setProcessor(&proc);
     b.manager.addAudioCallback(&player);
@@ -394,11 +394,11 @@ TEST_CASE("The UI reaches the audio settings only in the standalone app", "[audi
     OpenRigProcessor proc;
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
-    UiController ui(proc);
+    UiController ui(proc.core());
     // A plugin: the host owns them.
     CHECK(ui.handle("getAudio", json::object())["ok"] == false);
 
-    proc.attachAudioSetup(std::make_unique<AudioSetup>(b.manager, b.mute, [] {}));
+    proc.core().attachAudioSetup(std::make_unique<AudioSetup>(b.manager, b.mute, [] {}));
     auto r = ui.handle("getAudio", json::object());
     REQUIRE(r["ok"] == true);
     CHECK(r["audio"]["output"] == "Interface");
@@ -417,7 +417,7 @@ TEST_CASE("The UI reaches the audio settings only in the standalone app", "[audi
     r = ui.handle("setAudio", {{"inputChannels", {9}}});
     CHECK(r["ok"] == false);
     CHECK(r["error"] != "");
-    proc.attachAudioSetup(nullptr);
+    proc.core().attachAudioSetup(nullptr);
 }
 
 TEST_CASE("This machine's own output device takes each rate and buffer size", "[audio][hardware]")

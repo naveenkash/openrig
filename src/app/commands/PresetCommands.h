@@ -26,7 +26,7 @@ private:
     nlohmann::json library() const;
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
 };
 
 } // namespace openrig

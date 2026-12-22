@@ -1,4 +1,4 @@
-#include "plugin/Parameters.h"
+#include "app/Parameters.h"
 
 namespace openrig::params {
 

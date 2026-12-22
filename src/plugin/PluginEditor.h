@@ -2,6 +2,7 @@
 
 #include "app/UiController.h"
 #include "plugin/PluginProcessor.h"
+#include "plugin/UiSelfTest.h"
 
 #include <juce_gui_extra/juce_gui_extra.h>
 
@@ -20,7 +21,7 @@ public:
     void paint(juce::Graphics& g) override;
     void parentHierarchyChanged() override;
 
-    // Runs the UI self-test (see runSelfTest) even without OPENRIG_UI_SELFTEST.
+    // Runs the UI self-test (plugin/UiSelfTest.h) even without OPENRIG_UI_SELFTEST.
     static inline bool selfTest = false;
 
     static constexpr int defaultWidth = 1280;
@@ -31,15 +32,11 @@ private:
     juce::WebBrowserComponent::Options browserOptions();
     static std::optional<juce::WebBrowserComponent::Resource> resource(const juce::String& url);
 
-    void runSelfTest();
-
     OpenRigProcessor& rigProcessor;
-    int selfTestTicks = -1; // >= 0 while OPENRIG_UI_SELFTEST runs
-    int selfTestConnectedAt = -1;
-    juce::String selfTestDetail;
     UiController controller;
     std::unique_ptr<juce::FileChooser> chooser;
     juce::WebBrowserComponent browser;
+    std::unique_ptr<UiSelfTest> selfTestRun;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OpenRigEditor)
 };

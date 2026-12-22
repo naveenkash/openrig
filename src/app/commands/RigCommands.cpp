@@ -1,17 +1,18 @@
 #include "app/commands/RigCommands.h"
 
+#include "app/AppCore.h"
+#include "app/DiAlignment.h"
 #include "gear/IrCabBlock.h"
 #include "gear/NamAmpBlock.h"
 #include "gear/Slots.h"
 #include "gear/amps/AmpBlock.h"
-#include "plugin/PluginProcessor.h"
 
 namespace openrig {
 
 using nlohmann::json;
 
 RigCommands::RigCommands(CommandContext& context, CommandTable& table, RigView& rigView)
-    : ctx(context), processor(context.processor), view(rigView)
+    : ctx(context), core(context.core), view(rigView)
 {
     table.add("setParam", this, &RigCommands::setParam);
     table.add("setBypass", this, &RigCommands::setBypass);
@@ -32,7 +33,7 @@ RigCommands::RigCommands(CommandContext& context, CommandTable& table, RigView& 
 
 json RigCommands::setParam(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto block = rig.find(intArg(args, "node"));
     if (block == nullptr)
         return fail("No such block");
@@ -42,7 +43,7 @@ json RigCommands::setParam(const json& args)
     if (v == args.end() || !v->is_number() || index < 0)
         return fail("No such parameter");
     const auto& spec = block->params().spec(index);
-    processor.beginEdit(
+    core.session().beginEdit(
         "param:" + std::to_string(block->nodeId) + ":" + (spec.editGroup.empty() ? param : spec.editGroup),
         spec.editGroup.empty() ? spec.name : spec.editGroupName);
     block->params().set(param, v->get<float>());
@@ -55,31 +56,31 @@ json RigCommands::setParam(const json& args)
 
 json RigCommands::setBypass(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto block = rig.find(intArg(args, "node"));
     if (block == nullptr)
         return fail("No such block");
     if (block == rig.mixer())
         return fail("The mixer can't be bypassed");
-    processor.beginEdit({}, "Bypass");
+    core.session().beginEdit({}, "Bypass");
     block->setBypassed(args.value("bypass", false));
     return ok();
 }
 
 json RigCommands::resetNode(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto block = rig.find(intArg(args, "node"));
     if (block == nullptr)
         return fail("No such block");
-    processor.beginEdit({}, "Reset");
+    core.session().beginEdit({}, "Reset");
     block->params().resetToDefaults();
     return ok();
 }
 
 json RigCommands::setGlobal(const std::string& command, const json& args)
 {
-    auto* p = processor.getParameters().getParameter(juce::String(stringArg(args, "id")));
+    auto* p = core.parameters().getParameter(juce::String(stringArg(args, "id")));
     if (p == nullptr)
         return fail("No such parameter");
     if (command == "beginGesture")
@@ -93,7 +94,7 @@ json RigCommands::setGlobal(const std::string& command, const json& args)
 
 json RigCommands::loadFile(const std::string& command, const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     const int nodeId = intArg(args, "node");
     auto block = rig.find(nodeId);
     if (block == nullptr)
@@ -106,9 +107,9 @@ json RigCommands::loadFile(const std::string& command, const json& args)
     auto load = [this, nodeId](const std::string& path) {
         if (path.empty())
             return;
-        auto b = processor.rig().find(nodeId);
+        auto b = core.session().rig().find(nodeId);
         if (b != nullptr)
-            processor.beginEdit({}, "Load file");
+            core.session().beginEdit({}, "Load file");
         if (auto* a = dynamic_cast<gear::NamAmpBlock*>(b.get()))
         {
             a->loadModel(juce::File(juce::String(path)));
@@ -131,10 +132,10 @@ json RigCommands::loadFile(const std::string& command, const json& args)
 
 json RigCommands::clearFile(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto block = rig.find(intArg(args, "node"));
     if (block != nullptr)
-        processor.beginEdit({}, "Clear file");
+        core.session().beginEdit({}, "Clear file");
     if (auto* a = dynamic_cast<gear::NamAmpBlock*>(block.get()))
         a->clearModel();
     else if (auto* c = dynamic_cast<gear::IrCabBlock*>(block.get()))
@@ -150,39 +151,39 @@ json RigCommands::setChainType(const json& args)
     const auto type = engine::chainTypeFromName(name);
     if (name != engine::chainTypeName(type))
         return fail("Unknown chain type");
-    if (!processor.setChainType(type))
+    if (!core.session().setChainType(type))
         return fail("Couldn't change the chain type");
     return ok();
 }
 
 json RigCommands::addGear(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     const auto type = stringArg(args, "type");
     const auto zone = stringArg(args, "zone");
-    auto block = processor.createBlock(type);
+    auto block = core.session().createBlock(type);
     if (block == nullptr)
         return fail("Unknown gear");
     if (!gear::zoneAccepts(rig, zone, type))
         return fail("That slot does not take this kind of gear");
-    auto before = processor.captureRig();
+    auto before = core.session().captureRig();
     if (!rig.insert(zone, intArg(args, "index", -1), block))
         return fail("That slot is full or does not accept this gear");
     linkCab(zone, type);
-    processor.recordEdit(std::move(before), {}, "Add gear");
-    processor.rigChanged();
+    core.session().recordEdit(std::move(before), {}, "Add gear");
+    core.session().rigChanged();
     return ok({{"node", block->nodeId}});
 }
 
 json RigCommands::replaceGear(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     const int nodeId = intArg(args, "node");
     const auto [zone, index] = rig.locate(nodeId);
     if (index < 0)
         return fail("No such block");
     const auto type = stringArg(args, "type");
-    auto block = processor.createBlock(type);
+    auto block = core.session().createBlock(type);
     if (block == nullptr)
         return fail("Unknown gear");
     if (!gear::zoneAccepts(rig, zone, type))
@@ -190,47 +191,47 @@ json RigCommands::replaceGear(const json& args)
     auto old = rig.find(nodeId);
     block->setBypassed(old->isBypassed());
     block->bypassMix = old->bypassMix;
-    processor.beginEdit({}, "Swap gear");
+    core.session().beginEdit({}, "Swap gear");
     rig.replace(zone, index, block);
     linkCab(zone, type);
-    processor.rigChanged();
+    core.session().rigChanged();
     return ok({{"node", block->nodeId}});
 }
 
 json RigCommands::removeGear(const json& args)
 {
-    auto& rig = processor.rig();
-    auto before = processor.captureRig();
+    auto& rig = core.session().rig();
+    auto before = core.session().captureRig();
     if (rig.remove(intArg(args, "node")) == nullptr)
         return fail("No such block");
-    processor.recordEdit(std::move(before), {}, "Remove gear");
-    processor.rigChanged();
+    core.session().recordEdit(std::move(before), {}, "Remove gear");
+    core.session().rigChanged();
     return ok();
 }
 
 json RigCommands::moveGear(const json& args)
 {
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto block = rig.find(intArg(args, "node"));
     if (block == nullptr || !gear::zoneAccepts(rig, stringArg(args, "zone"), block->typeId()))
         return fail("That slot does not take this kind of gear");
-    auto before = processor.captureRig();
+    auto before = core.session().captureRig();
     if (!rig.move(block->nodeId, stringArg(args, "zone"), intArg(args, "index", -1)))
         return fail("Cannot move there");
-    processor.recordEdit(std::move(before), {}, "Move gear");
-    processor.rigChanged();
+    core.session().recordEdit(std::move(before), {}, "Move gear");
+    core.session().rigChanged();
     return ok();
 }
 
 json RigCommands::alignDi(const json& args)
 {
-    auto& rig = processor.rig();
-    const double ms = processor.measureDiAlignment();
+    auto& rig = core.session().rig();
+    const double ms = measureDiAlignment(core.session(), core.sampleRate());
     if (ms <= -2.0)
         return fail("Couldn't measure: the rig is still loading. Try again in a moment");
     if (ms < 0.0)
         return fail("Couldn't measure: the DI or the amp path is silent");
-    processor.beginEdit({}, "Auto-align DI");
+    core.session().beginEdit({}, "Auto-align DI");
     rig.mixer()->params().set("di.delay", static_cast<float>(ms));
     return ok({{"delay", ms}});
 }
@@ -238,7 +239,7 @@ json RigCommands::alignDi(const json& args)
 void RigCommands::linkCab(const std::string& zone, const std::string& ampType)
 {
     static const std::string suffix = ".amp";
-    if (!processor.cabLink() || zone.size() <= suffix.size() ||
+    if (!core.session().cabLink() || zone.size() <= suffix.size() ||
         zone.compare(zone.size() - suffix.size(), suffix.size(), suffix) != 0)
         return;
     std::string wanted;
@@ -247,12 +248,12 @@ void RigCommands::linkCab(const std::string& zone, const std::string& ampType)
             wanted = amp.defaultCab;
     if (wanted.empty())
         return; // a capture: it may carry its own cab
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     const auto cabZone = zone.substr(0, zone.size() - suffix.size()) + ".cab";
     const auto& cabs = rig.zone(cabZone);
     if (cabs.empty())
     {
-        if (auto cab = processor.createBlock(wanted))
+        if (auto cab = core.session().createBlock(wanted))
             rig.insert(cabZone, 0, cab);
         return;
     }
@@ -260,7 +261,7 @@ void RigCommands::linkCab(const std::string& zone, const std::string& ampType)
     const auto& current = *cabs.front();
     if (current.typeId() == wanted || current.typeId().rfind("cab.", 0) != 0)
         return;
-    if (auto cab = processor.createBlock(wanted))
+    if (auto cab = core.session().createBlock(wanted))
     {
         cab->setBypassed(current.isBypassed());
         cab->bypassMix = current.bypassMix;
@@ -272,7 +273,7 @@ void RigCommands::checkCaptureCab()
 {
     if (cabCheckNode < 0)
         return;
-    auto& rig = processor.rig();
+    auto& rig = core.session().rig();
     auto* amp = dynamic_cast<gear::NamAmpBlock*>(rig.find(cabCheckNode).get());
     if (amp == nullptr || amp->status() == gear::LoadStatus::Failed || amp->status() == gear::LoadStatus::Empty)
     {

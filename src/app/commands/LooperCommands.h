@@ -22,7 +22,7 @@ private:
     void apply(const nlohmann::json& saved);
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
 };
 
 } // namespace openrig

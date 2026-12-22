@@ -82,7 +82,7 @@ int main(int argc, char** argv)
     OpenRigProcessor proc;
     if (args.contains("--list"))
     {
-        for (const auto& e : proc.presetLibrary().list())
+        for (const auto& e : proc.core().session().presetLibrary().list())
             std::printf("%-32s %s\n", e.id.c_str(), e.info.name.c_str());
         return 0;
     }
@@ -117,13 +117,13 @@ int main(int argc, char** argv)
     if (fromFile)
     {
         const auto json = nlohmann::json::parse(presetFile.loadFileAsString().toStdString(), nullptr, false);
-        if (!proc.loadPresetJson(json, error))
+        if (!proc.core().session().loadPresetJson(json, error))
         {
             std::fprintf(stderr, "Can't load %s: %s\n", preset.c_str(), error.c_str());
             return 1;
         }
     }
-    else if (!proc.loadPreset(preset, error))
+    else if (!proc.core().session().loadPreset(preset, error))
     {
         std::fprintf(stderr, "Can't load %s: %s (try --list)\n", preset.c_str(), error.c_str());
         return 1;
@@ -131,7 +131,7 @@ int main(int argc, char** argv)
 
     if (args.contains("--demo"))
     {
-        auto style = demo::styleFor(proc.currentPreset().info);
+        auto style = demo::styleFor(proc.core().session().currentPreset().info);
         for (auto s : {demo::Style::Rock, demo::Style::Clean, demo::Style::Lead, demo::Style::Bass})
             if (args["--demo"] == demo::nameOf(s))
                 style = s;
@@ -149,8 +149,8 @@ int main(int argc, char** argv)
     proc.setBusesLayout(layout);
     proc.setRateAndBufferSizeDetails(sampleRate, block);
     proc.prepareToPlay(sampleRate, block);
-    proc.waitForLoads();
-    proc.serviceMessageThread();
+    proc.core().session().waitForLoads();
+    proc.core().service();
 
     juce::AudioBuffer<float> io(2, block);
     juce::MidiBuffer midi;
@@ -159,8 +159,8 @@ int main(int argc, char** argv)
     {
         io.clear();
         proc.processBlock(io, midi);
-        proc.waitForLoads();
-        proc.serviceMessageThread();
+        proc.core().session().waitForLoads();
+        proc.core().service();
     }
 
     const int tail = static_cast<int>(2.0 * sampleRate); // let delays and reverbs ring out
@@ -178,7 +178,7 @@ int main(int argc, char** argv)
         }
         juce::AudioBuffer<float> view(io.getArrayOfWritePointers(), 2, n);
         proc.processBlock(view, midi);
-        proc.serviceMessageThread();
+        proc.core().service();
         for (int ch = 0; ch < 2; ++ch)
             out.copyFrom(ch, pos, io, ch, 0, n);
     }
@@ -206,7 +206,7 @@ int main(int argc, char** argv)
         return 1;
     }
     std::printf("%s: %s, %.1f s, RMS %.1f dBFS, peak %.1f dBFS\n", outFile.getFileName().toRawUTF8(),
-                proc.currentPreset().info.name.c_str(), total / sampleRate,
+                proc.core().session().currentPreset().info.name.c_str(), total / sampleRate,
                 dbfs(out.getRMSLevel(0, 0, di.getNumSamples())), dbfs(out.getMagnitude(0, total)));
     return 0;
 }

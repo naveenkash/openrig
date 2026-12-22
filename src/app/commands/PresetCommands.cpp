@@ -1,14 +1,13 @@
 #include "app/commands/PresetCommands.h"
 
-#include "plugin/PluginProcessor.h"
+#include "app/AppCore.h"
 #include "presets/Preset.h"
 
 namespace openrig {
 
 using nlohmann::json;
 
-PresetCommands::PresetCommands(CommandContext& context, CommandTable& table)
-    : ctx(context), processor(context.processor)
+PresetCommands::PresetCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("listPresets", this, &PresetCommands::list);
     table.add("loadPreset", this, &PresetCommands::load);
@@ -34,7 +33,7 @@ json PresetCommands::list(const json& args)
 json PresetCommands::load(const json& args)
 {
     std::string error;
-    if (!processor.loadPreset(stringArg(args, "id"), error))
+    if (!core.session().loadPreset(stringArg(args, "id"), error))
         return fail(error);
     return ok();
 }
@@ -43,10 +42,10 @@ json PresetCommands::save(const json& args)
 {
     auto info = presets::infoFromJson(args.value("info", json::object()));
     // With the tempo coming from presets, they have to carry one.
-    if (processor.tempoFromPreset() && info.tempo <= 0.0)
-        info.tempo = processor.appTempo();
+    if (core.session().tempoFromPreset() && info.tempo <= 0.0)
+        info.tempo = core.session().tempo();
     std::string error;
-    const auto id = processor.savePreset(info, args.value("overwrite", false), error);
+    const auto id = core.session().savePreset(info, args.value("overwrite", false), error);
     if (id.empty())
         return fail(error);
     return ok({{"id", id}});
@@ -56,9 +55,9 @@ json PresetCommands::remove(const json& args)
 {
     const auto id = stringArg(args, "id");
     std::string error;
-    if (!processor.presetLibrary().remove(id, error))
+    if (!core.session().presetLibrary().remove(id, error))
         return fail(error);
-    processor.presetRemoved(id);
+    core.session().presetRemoved(id);
     return ok();
 }
 
@@ -71,8 +70,8 @@ json PresetCommands::importFile(const json& args)
             return;
         std::string error;
         presets::ImportReport report;
-        const auto id = processor.presetLibrary().importFile(juce::File(juce::String(path)), error, &report);
-        if (!id.empty() && processor.loadPreset(id, error))
+        const auto id = core.session().presetLibrary().importFile(juce::File(juce::String(path)), error, &report);
+        if (!id.empty() && core.session().loadPreset(id, error))
             ctx.pendingImport = std::move(report);
         ctx.pendingError = error;
     });
@@ -84,9 +83,9 @@ json PresetCommands::exportFile(const json& args)
     if (!ctx.fileChooser)
         return fail("No file chooser available");
     // Export what's playing, including unsaved changes.
-    const auto doc = presets::makePreset(processor.currentPreset().info, processor.captureRig());
-    const auto name = processor.currentPreset().info.name.empty() ? std::string("OpenRig Preset")
-                                                                  : processor.currentPreset().info.name;
+    const auto doc = presets::makePreset(core.session().currentPreset().info, core.session().captureRig());
+    const auto name = core.session().currentPreset().info.name.empty() ? std::string("OpenRig Preset")
+                                                                       : core.session().currentPreset().info.name;
     ctx.fileChooser(
         "Export preset", "*.openrig", name + presets::PresetLibrary::kExtension, [this, doc](const std::string& path) {
             if (path.empty())
@@ -100,26 +99,26 @@ json PresetCommands::exportFile(const json& args)
     return ok();
 }
 
-json PresetCommands::undo(const json& args) { return processor.undo() ? ok() : fail("Nothing to undo"); }
+json PresetCommands::undo(const json& args) { return core.session().undo() ? ok() : fail("Nothing to undo"); }
 
-json PresetCommands::redo(const json& args) { return processor.redo() ? ok() : fail("Nothing to redo"); }
+json PresetCommands::redo(const json& args) { return core.session().redo() ? ok() : fail("Nothing to redo"); }
 
 json PresetCommands::selectAb(const json& args)
 {
-    processor.selectAb(intArg(args, "slot"));
+    core.session().selectAb(intArg(args, "slot"));
     return ok();
 }
 
 json PresetCommands::copyAb(const json& args)
 {
-    processor.copyAb();
+    core.session().copyAb();
     return ok();
 }
 
 json PresetCommands::library() const
 {
     json list = json::array();
-    for (const auto& e : processor.presetLibrary().list())
+    for (const auto& e : core.session().presetLibrary().list())
     {
         auto j = presets::infoToJson(e.info);
         j["id"] = e.id;

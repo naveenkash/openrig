@@ -65,9 +65,9 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
         // The holder is making this processor, and outlives it.
         if (auto* holder = juce::StandalonePluginHolder::getInstance())
         {
-            processor->attachAudioSetup(std::make_unique<openrig::AudioSetup>(
+            processor->core().attachAudioSetup(std::make_unique<openrig::AudioSetup>(
                 holder->deviceManager, holder->getMuteInputValue(), [holder] { holder->saveAudioDeviceState(); }));
-            helper->audio = processor->audioSetup();
+            helper->audio = processor->core().audioSetup();
         }
         processor->attachWrapperHelper(std::move(helper));
     }

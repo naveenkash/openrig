@@ -27,7 +27,7 @@ struct Strip
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    std::shared_ptr<engine::Block> amp = proc.createBlock("nam");
+    std::shared_ptr<engine::Block> amp = proc.core().session().createBlock("nam");
 
     Strip() { amp->prepare({rate, block}); }
 
@@ -179,16 +179,17 @@ TEST_CASE("A capture amp with everything on runs without allocating", "[nam][cap
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
+    auto& session = proc.core().session();
     test::TestHost host(proc);
     host.prepare(rate, 128);
-    auto amp = std::dynamic_pointer_cast<gear::NamAmpBlock>(proc.createBlock("nam"));
-    proc.setChain({amp});
+    auto amp = std::dynamic_pointer_cast<gear::NamAmpBlock>(session.createBlock("nam"));
+    session.setChain({amp});
     amp->loadModel(test::exampleModel("wavenet.nam"));
     for (int i = 0; i < 400 && !amp->isSettled(); ++i)
     {
-        proc.waitForLoads();
+        session.waitForLoads();
         host.runNoise(128, 30);
-        proc.serviceMessageThread();
+        proc.core().service();
     }
     REQUIRE(amp->status() == gear::LoadStatus::Ready);
     for (const char* id : {"gate", "comp"})
@@ -212,9 +213,10 @@ TEST_CASE("Loading a capture that includes a cabinet turns the branch's cab off"
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
+    auto& session = proc.core().session();
     test::TestHost host(proc);
     host.prepare(rate, 128);
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", nlohmann::json::object());
 
     // The example capture, relabelled the way trainers mark amp + cab.
@@ -225,19 +227,19 @@ TEST_CASE("Loading a capture that includes a cabinet turns the branch's cab off"
     const auto withCab = dir.getChildFile("with-cab.nam");
     REQUIRE(withCab.replaceWithText(juce::String(text.dump())));
 
-    const auto& ampZone = proc.rig().zone("b0.amp");
+    const auto& ampZone = session.rig().zone("b0.amp");
     REQUIRE(ampZone.size() == 1);
     const int ampId = ui.handle("replaceGear", {{"node", ampZone[0]->nodeId}, {"type", "nam"}})["node"].get<int>();
-    const auto& cabs = proc.rig().zone("b0.cab");
+    const auto& cabs = session.rig().zone("b0.cab");
     REQUIRE_FALSE(cabs.empty());
     const auto load = [&](const juce::File& file) {
         REQUIRE(ui.handle("loadFile", {{"node", ampId}, {"path", file.getFullPathName().toStdString()}})["ok"] == true);
-        auto* amp = dynamic_cast<gear::NamAmpBlock*>(proc.rig().find(ampId).get());
+        auto* amp = dynamic_cast<gear::NamAmpBlock*>(session.rig().find(ampId).get());
         for (int i = 0; i < 400 && amp->status() == gear::LoadStatus::Loading; ++i)
         {
-            proc.waitForLoads();
+            session.waitForLoads();
             host.runNoise(128, 4);
-            proc.serviceMessageThread();
+            proc.core().service();
         }
         REQUIRE(amp->status() == gear::LoadStatus::Ready);
         ui.poll();

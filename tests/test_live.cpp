@@ -234,7 +234,7 @@ struct Stage
         test::processRealtime(proc, host.buffer, host.midi);
         allocs += guard.allocations();
         host.midi.clear();
-        proc.serviceMessageThread();
+        proc.core().service();
     }
     void settle() { send({}); }
     void cc(int number, int value) { send({juce::MidiMessage::controllerEvent(1, number, value)}); }
@@ -259,8 +259,8 @@ struct Stage
         for (int c : ccs)
             cc(c, 0);
     }
-    std::string preset() const { return proc.currentPreset().id; }
-    std::shared_ptr<engine::Block> stomp(int i) const { return proc.liveStomps().at(static_cast<std::size_t>(i)); }
+    std::string preset() { return proc.core().session().currentPreset().id; }
+    std::shared_ptr<engine::Block> stomp(int i) { return proc.core().live().stomps().at(static_cast<std::size_t>(i)); }
 };
 
 } // namespace
@@ -269,7 +269,7 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
 {
     Stage s;
     // The set list: two banks.
-    auto setup = s.proc.midiSetup();
+    auto setup = s.proc.core().midi().setup();
     const char* set[] = {"factory/glass-clean", "factory/funk-machine", "factory/amber-crunch",
                          "factory/arena-lead",  "factory/molten-solo",  "factory/night-swells"};
     for (int i = 0; i < 6; ++i)
@@ -280,13 +280,13 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
     next.id = "preset.next";
     next.cc = 80;
     setup.global.push_back(next);
-    s.proc.setMidiSetup(setup);
+    s.proc.core().midi().setSetup(setup);
     s.settle();
 
-    s.proc.setLiveActive(true);
+    s.proc.core().live().setActive(true);
     s.settle();
-    CHECK(s.proc.liveBanks() == 2);
-    CHECK(s.proc.liveBank() == 0);
+    CHECK(s.proc.core().live().banks() == 2);
+    CHECK(s.proc.core().live().bank() == 0);
 
     // Switch 2 (CC 81): the bank's second preset. Switch 1's CC belongs to
     // Live Mode now, not to its "next preset" binding.
@@ -297,7 +297,7 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
 
     // Hold 2: the next bank. Nothing loads until a switch picks a preset.
     s.hold({81});
-    CHECK(s.proc.liveBank() == 1);
+    CHECK(s.proc.core().live().bank() == 1);
     CHECK(s.preset() == "factory/glass-clean");
     s.tap(81);
     CHECK(s.preset() == "factory/night-swells");
@@ -307,7 +307,7 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
 
     // 3+4: Stomp mode. Night Swells' compressor is stomp 1.
     s.hold({82, 83});
-    CHECK(s.proc.liveController().mode() == LiveMode::Stomp);
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Stomp);
     auto comp = s.stomp(0);
     CHECK(comp->typeId() == "compressor");
     const bool was = comp->isBypassed();
@@ -320,43 +320,43 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
     // follows it.
     s.hold({80});
     CHECK(s.preset() == "factory/molten-solo");
-    CHECK(s.proc.liveBank() == 1);
+    CHECK(s.proc.core().live().bank() == 1);
     s.hold({80});
     CHECK(s.preset() == "factory/arena-lead");
-    CHECK(s.proc.liveBank() == 0);
+    CHECK(s.proc.core().live().bank() == 0);
 
     // The expression pedal (CC 11) drives the first wah or volume pedal,
     // over the calibrated travel.
-    s.proc.setLiveMode(LiveMode::Preset);
+    s.proc.core().live().setMode(LiveMode::Preset);
     s.tap(81); // Funk Machine: a wah
     s.settle();
     auto wah = s.stomp(0);
     REQUIRE(wah->typeId() == "wah");
     auto& params = wah->params();
     const int pedal = params.indexOf("pedal");
-    s.proc.startLiveCalibration();
+    s.proc.core().live().startCalibration();
     for (int v : {40, 20, 70, 100, 90})
         s.cc(11, v);
-    s.proc.finishLiveCalibration(true);
-    CHECK(s.proc.midiSetup().live.expressionMin == 20);
-    CHECK(s.proc.midiSetup().live.expressionMax == 100);
+    s.proc.core().live().finishCalibration(true);
+    CHECK(s.proc.core().midi().setup().live.expressionMin == 20);
+    CHECK(s.proc.core().midi().setup().live.expressionMax == 100);
     s.settle();
     s.cc(11, 60);
     CHECK(params.spec(pedal).toNormalised(params.get(pedal)) == Catch::Approx(0.5f).margin(0.01f));
     s.cc(11, 120);
     CHECK(params.spec(pedal).toNormalised(params.get(pedal)) == Catch::Approx(1.0f));
-    CHECK(s.proc.liveExpression() == 120);
+    CHECK(s.proc.core().live().expression() == 120);
 
     // Hold 3: the tuner comes up; a tap puts it away.
     s.hold({82});
-    CHECK(s.proc.tunerOn());
+    CHECK(s.proc.core().tunerOn());
     s.tap(80);
-    CHECK_FALSE(s.proc.tunerOn());
-    CHECK(s.proc.liveController().mode() == LiveMode::Preset);
+    CHECK_FALSE(s.proc.core().tunerOn());
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Preset);
 
     // Hold 4: tap tempo. Four taps half a second apart: 120 BPM.
     s.hold({83});
-    CHECK(s.proc.liveController().mode() == LiveMode::Tap);
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Tap);
     for (int i = 0; i < 4; ++i)
     {
         const auto at = juce::Time::getMillisecondCounterHiRes();
@@ -364,22 +364,22 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
         while (juce::Time::getMillisecondCounterHiRes() < at + 500.0)
             juce::Thread::sleep(1);
     }
-    CHECK(s.proc.appTempo() == Catch::Approx(120.0).margin(3.0));
+    CHECK(s.proc.core().session().tempo() == Catch::Approx(120.0).margin(3.0));
     s.hold({80});
-    CHECK(s.proc.liveController().mode() == LiveMode::Preset);
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Preset);
 
     // 1+2: the looper, which gets its buffers then and there.
     s.hold({80, 81});
-    CHECK(s.proc.liveController().mode() == LiveMode::Looper);
-    CHECK(s.proc.looperEngine().hasStorage());
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Looper);
+    CHECK(s.proc.core().looper().engine().hasStorage());
     s.tap(80);
     s.settle();
-    CHECK(s.proc.looperEngine().status().tracks[0].state == engine::Looper::State::Recording);
+    CHECK(s.proc.core().looper().engine().status().tracks[0].state == engine::Looper::State::Recording);
     s.hold({80, 81});
-    CHECK(s.proc.liveController().mode() == LiveMode::Preset);
+    CHECK(s.proc.core().live().controller().mode() == LiveMode::Preset);
 
     // Out of Live Mode, CC 80 is "next preset" again.
-    s.proc.setLiveActive(false);
+    s.proc.core().live().setActive(false);
     s.settle();
     const auto before = s.preset();
     s.cc(80, 127);
@@ -391,44 +391,46 @@ TEST_CASE("A set is played hands-free from a MIDI pedalboard", "[live][processor
 TEST_CASE("Live switches can be learned, including program-change switches", "[live][processor]")
 {
     Stage s;
-    auto setup = s.proc.midiSetup();
+    auto setup = s.proc.core().midi().setup();
     setup.programs[4] = "factory/jazz-box";
     setup.programs[0] = "factory/punk-wall";
-    s.proc.setMidiSetup(setup);
-    s.proc.setLiveActive(true);
+    s.proc.core().midi().setSetup(setup);
+    s.proc.core().live().setActive(true);
     s.settle();
 
-    s.proc.startLiveLearn(2);
+    s.proc.core().live().startLearn(2);
     s.cc(30, 127);
-    CHECK(s.proc.midiSetup().live.switches[2] == engine::LiveProfile::Switch{engine::LiveProfile::Kind::Cc, 30});
-    CHECK(s.proc.liveLearning() == -1);
-    s.proc.startLiveLearn(4);
+    CHECK(s.proc.core().midi().setup().live.switches[2] ==
+          engine::LiveProfile::Switch{engine::LiveProfile::Kind::Cc, 30});
+    CHECK(s.proc.core().live().learning() == -1);
+    s.proc.core().live().startLearn(4);
     s.cc(7, 64);
-    CHECK(s.proc.midiSetup().live.expressionCc == 7);
+    CHECK(s.proc.core().midi().setup().live.expressionCc == 7);
 
     // A switch that sends program change 4: it's switch 1 (bank slot 1),
     // not program 4 of the table.
-    s.proc.startLiveLearn(0);
+    s.proc.core().live().startLearn(0);
     s.program(4);
-    CHECK(s.proc.midiSetup().live.switches[0] == engine::LiveProfile::Switch{engine::LiveProfile::Kind::Program, 4});
+    CHECK(s.proc.core().midi().setup().live.switches[0] ==
+          engine::LiveProfile::Switch{engine::LiveProfile::Kind::Program, 4});
     s.settle();
     s.program(4);
     CHECK(s.preset() == "factory/punk-wall");
     // Other program changes still pick from the table.
-    auto again = s.proc.midiSetup();
+    auto again = s.proc.core().midi().setup();
     again.programs[5] = "factory/jazz-box";
-    s.proc.setMidiSetup(again);
+    s.proc.core().midi().setSetup(again);
     s.program(5);
     CHECK(s.preset() == "factory/jazz-box");
 
     // Latching switches: every message is a press, at once.
-    auto latching = s.proc.midiSetup();
+    auto latching = s.proc.core().midi().setup();
     latching.live.momentary = false;
     latching.live.switches[0] = {engine::LiveProfile::Kind::Cc, 80};
-    s.proc.setMidiSetup(latching);
+    s.proc.core().midi().setSetup(latching);
     s.settle();
-    CHECK(s.proc.liveBank() == 1); // it followed Jazz Box
-    s.proc.liveApply({{K::Bank, -1}});
+    CHECK(s.proc.core().live().bank() == 1); // it followed Jazz Box
+    s.proc.core().live().apply({{K::Bank, -1}});
     s.cc(80, 0);
     CHECK(s.preset() == "factory/punk-wall");
 }
@@ -436,7 +438,7 @@ TEST_CASE("Live switches can be learned, including program-change switches", "[l
 TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
 {
     Stage s;
-    UiController ui(s.proc);
+    UiController ui(s.proc.core());
     ui.handle("getState", nlohmann::json::object());
     const auto liveEvent = [&] {
         nlohmann::json live;
@@ -453,7 +455,7 @@ TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
     auto live = liveEvent();
     REQUIRE(live.is_object());
     CHECK(live["slots"].size() == 4);
-    CHECK(live["slots"][0]["id"] == s.proc.presetLibrary().list().front().id);
+    CHECK(live["slots"][0]["id"] == s.proc.core().session().presetLibrary().list().front().id);
     CHECK(live["banks"] == 6); // 23 factory presets
 
     REQUIRE(ui.handle("live", {{"op", "slot"}, {"slot", 2}})["ok"] == true);
@@ -473,8 +475,8 @@ TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
 
     // The profile is part of the MIDI setup.
     REQUIRE(ui.handle("setMidi", {{"live", {{"holdMs", 800}, {"expressionCc", 4}}}})["ok"] == true);
-    CHECK(s.proc.midiSetup().live.holdMs == 800);
-    CHECK(s.proc.midiSetup().live.expressionCc == 4);
+    CHECK(s.proc.core().midi().setup().live.holdMs == 800);
+    CHECK(s.proc.core().midi().setup().live.expressionCc == 4);
 
     // The switches' state rides on the meters.
     s.cc(81, 127);
@@ -486,7 +488,7 @@ TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
     s.cc(81, 0);
 
     REQUIRE(ui.handle("liveView", {{"open", false}})["ok"] == true);
-    CHECK_FALSE(s.proc.liveActive());
+    CHECK_FALSE(s.proc.core().live().active());
     CHECK(ui.handle("live", {{"op", "slot"}})["ok"] == false);
     CHECK(ui.handle("setFullScreen", {{"on", true}})["ok"] == false); // no window here
 }

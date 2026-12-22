@@ -2,9 +2,9 @@
 // in the rig. What the user would notice: drawing automation on "Param 3"
 // moves the knob it's assigned to; turning that knob in the window shows up
 // on "Param 3" so the host can record it; and neither pulls the other back.
+#include "app/Parameters.h"
 #include "app/UiController.h"
 #include "engine/Automation.h"
-#include "plugin/Parameters.h"
 #include "plugin/PluginProcessor.h"
 #include "presets/RigState.h"
 #include "support/TestHost.h"
@@ -38,7 +38,7 @@ struct Session
     void turn()
     {
         block();
-        proc.serviceMessageThread();
+        proc.core().service();
     }
 
     juce::RangedAudioParameter* hostParam(int slot)
@@ -56,7 +56,7 @@ struct Session
 
     std::shared_ptr<engine::Block> amp()
     {
-        const auto& z = proc.rig().zone("b0.amp");
+        const auto& z = proc.core().session().rig().zone("b0.amp");
         return z.empty() ? nullptr : z.front();
     }
 };
@@ -106,7 +106,7 @@ TEST_CASE("Host automation moves the control its parameter is assigned to", "[au
     REQUIRE(amp != nullptr);
     s.turn();
 
-    s.proc.setHostBindings({control(2, amp->nodeId, "gain"), onOff(5, amp->nodeId)}, "test");
+    s.proc.core().hostParameters().setBindings({control(2, amp->nodeId, "gain"), onOff(5, amp->nodeId)}, "test");
     s.turn();
     s.turn();
 
@@ -149,7 +149,7 @@ TEST_CASE("A control moved in the window shows on its host parameter and isn't p
     const float start = normalised(*amp, "gain");
     REQUIRE(start > 0.05f);
 
-    s.proc.setHostBindings({control(0, amp->nodeId, "gain")}, "test");
+    s.proc.core().hostParameters().setBindings({control(0, amp->nodeId, "gain")}, "test");
     s.turn();
     s.turn();
     // On assignment the parameter takes the control's value, not the other way round.
@@ -186,7 +186,7 @@ TEST_CASE("A control moved in the window shows on its host parameter and isn't p
     CHECK(normalised(*amp, "gain") == Catch::Approx(0.39f).margin(1.0e-4));
 
     // On/off works the same way.
-    s.proc.setHostBindings({onOff(0, amp->nodeId)}, "test");
+    s.proc.core().hostParameters().setBindings({onOff(0, amp->nodeId)}, "test");
     s.turn();
     s.turn();
     CHECK_FALSE(amp->isBypassed());
@@ -205,13 +205,13 @@ TEST_CASE("A host value set while no audio runs still reaches its control", "[au
     auto amp = s.amp();
     REQUIRE(amp != nullptr);
     s.turn();
-    s.proc.setHostBindings({control(7, amp->nodeId, "gain")}, "test");
+    s.proc.core().hostParameters().setBindings({control(7, amp->nodeId, "gain")}, "test");
     s.turn();
     s.turn();
 
     s.hostSets(7, 0.33f);
     for (int i = 0; i < 3; ++i)
-        s.proc.serviceMessageThread(); // the message thread only
+        s.proc.core().service(); // the message thread only
     CHECK(normalised(*amp, "gain") == Catch::Approx(0.33f).margin(1.0e-4));
     CHECK(s.hostParam(7)->getValue() == Catch::Approx(0.33f));
 }
@@ -225,7 +225,7 @@ TEST_CASE("A curve that starts away from the saved rig is applied from its first
     {
         Session s;
         node = s.amp()->nodeId;
-        s.proc.setHostBindings({control(1, node, "gain"), onOff(2, node)}, "test");
+        s.proc.core().hostParameters().setBindings({control(1, node, "gain"), onOff(2, node)}, "test");
         s.turn();
         s.turn();
         REQUIRE_FALSE(s.amp()->isBypassed());
@@ -236,7 +236,7 @@ TEST_CASE("A curve that starts away from the saved rig is applied from its first
     {
         Session s;
         s.proc.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
-        s.proc.serviceMessageThread();
+        s.proc.core().service();
         auto amp = s.amp();
         REQUIRE(amp != nullptr);
         REQUIRE_FALSE(amp->isBypassed());
@@ -260,7 +260,7 @@ TEST_CASE("A curve that starts away from the saved rig is applied from its first
         s.proc.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
         s.hostSets(1, 0.15f);
         s.hostSets(2, 0.0f);
-        s.proc.serviceMessageThread();
+        s.proc.core().service();
         // A host playing a curve sends its value with every block.
         s.hostSets(1, 0.15f);
         s.hostSets(2, 0.0f);
@@ -314,7 +314,7 @@ TEST_CASE("Automation assignments are saved with the session, presets and undo",
         Session s;
         auto amp = s.amp();
         node = amp->nodeId;
-        s.proc.setHostBindings({control(1, node, "gain"), onOff(2, node)}, "test");
+        s.proc.core().hostParameters().setBindings({control(1, node, "gain"), onOff(2, node)}, "test");
         s.turn();
         s.turn();
         s.hostSets(1, 0.6f);
@@ -323,17 +323,17 @@ TEST_CASE("Automation assignments are saved with the session, presets and undo",
 
         // Undo takes the assignment away again; redo brings it back.
         std::string error;
-        REQUIRE(s.proc.loadPreset("factory/amber-crunch", error));
-        CHECK(s.proc.rig().hostBindings().empty());
-        s.proc.undo();
-        CHECK(s.proc.rig().hostBindings().size() == 2);
+        REQUIRE(s.proc.core().session().loadPreset("factory/amber-crunch", error));
+        CHECK(s.proc.core().session().rig().hostBindings().empty());
+        s.proc.core().session().undo();
+        CHECK(s.proc.core().session().rig().hostBindings().size() == 2);
     }
     Session s;
     s.proc.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
     s.turn();
     s.turn();
-    REQUIRE(s.proc.rig().hostBindings().size() == 2);
-    CHECK(s.proc.rig().hostBindings()[0] == control(1, node, "gain"));
+    REQUIRE(s.proc.core().session().rig().hostBindings().size() == 2);
+    CHECK(s.proc.core().session().rig().hostBindings()[0] == control(1, node, "gain"));
     auto amp = s.amp();
     REQUIRE(amp != nullptr);
     CHECK(normalised(*amp, "gain") == Catch::Approx(0.6f).margin(1.0e-4));
@@ -344,16 +344,16 @@ TEST_CASE("Automation assignments are saved with the session, presets and undo",
     CHECK(normalised(*amp, "gain") == Catch::Approx(0.25f).margin(1.0e-4));
 
     // An assignment to gear that's gone isn't saved.
-    auto rigJson = presets::saveRig(s.proc.rig());
+    auto rigJson = presets::saveRig(s.proc.core().session().rig());
     REQUIRE(rigJson.contains("automation"));
-    s.proc.setHostBindings({control(1, 99999, "gain")}, "test");
-    CHECK_FALSE(presets::saveRig(s.proc.rig()).contains("automation"));
+    s.proc.core().hostParameters().setBindings({control(1, 99999, "gain")}, "test");
+    CHECK_FALSE(presets::saveRig(s.proc.core().session().rig()).contains("automation"));
 }
 
 TEST_CASE("The window edits automation assignments", "[automation][ui]")
 {
     Session s;
-    UiController ui(s.proc);
+    UiController ui(s.proc.core());
     auto amp = s.amp();
     REQUIRE(amp != nullptr);
     const auto set =
@@ -361,7 +361,7 @@ TEST_CASE("The window edits automation assignments", "[automation][ui]")
     REQUIRE(set.value("ok", false));
     REQUIRE(set["midi"]["automation"].size() == 1);
     CHECK(set["midi"]["automation"][0]["id"] == "gain");
-    CHECK(s.proc.rig().hostBindings().size() == 1);
+    CHECK(s.proc.core().session().rig().hostBindings().size() == 1);
     const auto got = ui.handle("getMidi", json::object());
     CHECK(got["midi"]["automation"][0]["slot"] == 0);
 }

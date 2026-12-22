@@ -2,7 +2,7 @@
 
 - Layers go one way: `dsp` < `engine` < `gear` < `presets` < `recorder` < `app` < `plugin`. A lower layer that needs something from a higher one asks through an interface it declares itself (`recorder/Host.h`). `scripts/check-structure.mjs` enforces this.
 - **Audio thread** (`processBlock`, `Block::process`, everything they call): no allocation, locks, file access, logging or exceptions. Build on another thread, hand over a pointer, free through the `RetireBin`. New audio code gets a test under `test::AllocationGuard`.
-- `OpenRigProcessor` is a host adapter. What the app does (presets, undo, MIDI, Live Mode, tempo) belongs in `app/`.
+- `OpenRigProcessor` is a host adapter. What the app does belongs in `app/`, in the part it is about (`RigSession`, `MidiControl`, `LiveControl`, `HostParameters`, `LooperControl`); `AppCore` only ties them together.
 - A new UI command goes in the `app/commands/` file for its area. Arguments come from outside: check them, and answer with `fail("...")` in words a player understands.
 - Look in `dsp/` (`Smooth.h`, `Util.h`, `Biquad.h`, `DelayLine.h`) before writing a filter, ramp or decibel conversion.
 - New gear: its block, an entry in `gear/GearCatalog.cpp`, a look in `src/ui/src/gear/looks.ts`, tests, then regenerate the catalog.

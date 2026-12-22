@@ -1,7 +1,7 @@
 #include "app/RigView.h"
 
+#include "app/AppCore.h"
 #include "gear/Registry.h"
-#include "plugin/PluginProcessor.h"
 #include "presets/Preset.h"
 
 namespace openrig {
@@ -116,14 +116,14 @@ json RigView::gearCatalog()
 
 json RigView::node(int nodeId) const
 {
-    auto block = processor.rig().find(nodeId);
+    auto block = core.session().rig().find(nodeId);
     if (block == nullptr)
         return nullptr;
     const auto* info = gear::Registry::instance().find(block->typeId());
     json j;
     j["id"] = nodeId;
     j["type"] = block->typeId();
-    const bool mixer = block == processor.rig().mixer();
+    const bool mixer = block == core.session().rig().mixer();
     j["name"] = info != nullptr ? info->name : mixer ? "Mixer" : block->typeId();
     j["category"] = info != nullptr ? gear::categoryName(info->category) : mixer ? "utility" : "stomp";
     j["group"] = info != nullptr ? info->group : mixer ? "System" : "";
@@ -154,7 +154,7 @@ json RigView::node(int nodeId) const
 
 json RigView::snapshot() const
 {
-    const auto& rig = processor.rig();
+    const auto& rig = core.session().rig();
     json j;
     j["revision"] = rig.revision();
     j["chainType"] = engine::chainTypeName(rig.chainType());
@@ -182,7 +182,7 @@ json RigView::snapshot() const
     nodes[std::to_string(mixerId)] = node(mixerId);
     j["mixer"] = {{"id", mixerId}, {"type", rig.mixer()->typeId()}};
     auto& globals = j["globals"] = json::array();
-    for (auto* p : processor.getParameters().processor.getParameters())
+    for (auto* p : core.parameters().processor.getParameters())
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*>(p))
         {
             const auto& range = ranged->getNormalisableRange();
@@ -195,10 +195,10 @@ json RigView::snapshot() const
                  {"value", ranged->convertFrom0to1(ranged->getValue())},
                  {"unit", ranged->getLabel().toStdString()}});
         }
-    j["latency"] = processor.getLatencySamples();
-    j["tempo"] = processor.appTempo();
-    j["sampleRate"] = processor.getSampleRate();
-    j["isStandalone"] = processor.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
+    j["latency"] = core.latencySamples();
+    j["tempo"] = core.session().tempo();
+    j["sampleRate"] = core.sampleRate();
+    j["isStandalone"] = core.isStandalone();
     j["session"] = session();
     return j;
 }
@@ -207,8 +207,8 @@ json RigView::values() const
 {
     json j;
     auto& nodes = j["nodes"] = json::object();
-    auto blocks = processor.rig().allBlocks();
-    blocks.push_back(processor.rig().mixer());
+    auto blocks = core.session().rig().allBlocks();
+    blocks.push_back(core.session().rig().mixer());
     for (const auto& b : blocks)
     {
         json n;
@@ -223,22 +223,22 @@ json RigView::values() const
         nodes[std::to_string(b->nodeId)] = std::move(n);
     }
     auto& globals = j["globals"] = json::object();
-    for (auto* p : processor.getParameters().processor.getParameters())
+    for (auto* p : core.parameters().processor.getParameters())
         if (auto* ranged = dynamic_cast<juce::RangedAudioParameter*>(p))
             globals[ranged->getParameterID().toStdString()] = ranged->convertFrom0to1(ranged->getValue());
-    j["latency"] = processor.getLatencySamples();
-    j["tempo"] = processor.appTempo();
+    j["latency"] = core.latencySamples();
+    j["tempo"] = core.session().tempo();
     j["session"] = session();
     return j;
 }
 
 json RigView::session() const
 {
-    const auto& p = processor.currentPreset();
-    const auto& h = processor.history();
+    const auto& p = core.session().currentPreset();
+    const auto& h = core.session().history();
     return {{"preset",
              {{"id", p.id}, {"name", p.info.name}, {"modified", p.modified}, {"info", presets::infoToJson(p.info)}}},
-            {"ab", processor.activeAbSlot()},
+            {"ab", core.session().activeAbSlot()},
             {"undo", {{"can", h.canUndo()}, {"label", h.undoLabel()}}},
             {"redo", {{"can", h.canRedo()}, {"label", h.redoLabel()}}},
             {"error", ctx.pendingError},
@@ -248,13 +248,13 @@ json RigView::session() const
 
 void RigView::markSent()
 {
-    sentRevision = processor.rig().revision();
+    sentRevision = core.session().rig().revision();
     lastValues = values();
 }
 
 std::optional<json> RigView::changedStructure()
 {
-    if (processor.rig().revision() == sentRevision)
+    if (core.session().rig().revision() == sentRevision)
         return std::nullopt;
     auto now = snapshot();
     markSent();

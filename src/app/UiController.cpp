@@ -1,14 +1,14 @@
 #include "app/UiController.h"
 
+#include "app/AppCore.h"
 #include "gear/cabs/BuiltInCab.h"
-#include "plugin/PluginProcessor.h"
 #include "recorder/Session.h"
 
 namespace openrig {
 
 using nlohmann::json;
 
-UiController::UiController(OpenRigProcessor& p) : context(p), processor(p)
+UiController::UiController(AppCore& c) : context(c), core(c)
 {
     commands.add("getState", [this](const json&) {
         connected = true;
@@ -17,7 +17,7 @@ UiController::UiController(OpenRigProcessor& p) : context(p), processor(p)
     });
 }
 
-UiController::~UiController() { processor.tuner().setWatched(false); }
+UiController::~UiController() { core.tuner().setWatched(false); }
 
 json UiController::handle(const std::string& command, const json& args) { return commands.run(command, args); }
 
@@ -25,7 +25,7 @@ std::vector<UiController::Event> UiController::poll()
 {
     std::vector<Event> events;
     rig.checkCaptureCab();
-    if (auto* session = processor.recorderSession())
+    if (auto* session = core.recorderSession())
         if (auto message = session->takeMessage(); !message.empty())
             context.pendingError = std::move(message);
     if (auto structure = view.changedStructure())
@@ -36,7 +36,7 @@ std::vector<UiController::Event> UiController::poll()
     context.pendingError.clear();
     context.pendingImport = {};
     auto levels = meters();
-    if (processor.liveActive())
+    if (core.live().active())
         if (auto state = live.changed())
             events.push_back({"live", std::move(*state)});
     events.push_back({"meters", std::move(levels)});
@@ -49,11 +49,11 @@ std::vector<UiController::Event> UiController::poll()
 
 json UiController::meters()
 {
-    const auto m = processor.takeMeters();
+    const auto m = core.meters().take();
     json levels{{"in", {m.inL, m.inR}}, {"out", {m.outL, m.outR}}};
     // The mixer's strips, post-fader: branches A..C, then the DI.
     {
-        auto& mixer = *processor.rig().mixer();
+        auto& mixer = *core.session().rig().mixer();
         auto& strips = levels["mixer"] = json::array();
         for (int ch = 0; ch <= engine::MixerBlock::maxBranches; ++ch)
             strips.push_back(mixer.takePeak(ch));
@@ -62,18 +62,18 @@ json UiController::meters()
     {
         auto& cabs = levels["cabs"] = json::object();
         for (const char* zone : {"b0.cab", "b1.cab", "b2.cab"})
-            for (const auto& block : processor.rig().zone(zone))
+            for (const auto& block : core.session().rig().zone(zone))
                 if (auto* cab = dynamic_cast<gear::BuiltInCabBlock*>(block.get()))
                     cabs[std::to_string(cab->nodeId)] = cab->takeChannelPeaks();
     }
-    if (processor.tunerOn() || processor.tuner().isWatched())
+    if (core.tunerOn() || core.tuner().isWatched())
         levels["tuner"] = app.tuner();
-    levels["midi"] = processor.midiActivity();
-    if (processor.looperEngine().hasStorage())
+    levels["midi"] = core.midi().activity();
+    if (core.looper().engine().hasStorage())
         levels["looper"] = looper.state();
-    if (processor.recorderSession() != nullptr)
+    if (core.recorderSession() != nullptr)
         levels["recorder"] = recorder.meters();
-    if (processor.liveActive())
+    if (core.live().active())
         levels["live"] = live.meters();
     return levels;
 }

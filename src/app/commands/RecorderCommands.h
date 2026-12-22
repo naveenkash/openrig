@@ -48,7 +48,7 @@ private:
     void rememberProject();
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
     int sentRevision = -1;
     // Files dropped on the UI arrive in pieces.
     std::map<std::string, juce::File> uploads;

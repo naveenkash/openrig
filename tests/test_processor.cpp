@@ -14,7 +14,7 @@ TEST_CASE("Pass-through at unity gain is bit-exact", "[processor]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    proc.setChain({}); // empty rig: stereo straight through
+    proc.core().session().setChain({}); // empty rig: stereo straight through
     test::TestHost host(proc);
     host.prepare(48000.0, 512);
 
@@ -51,7 +51,7 @@ TEST_CASE("Output level is applied after smoothing", "[processor]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    proc.setChain({}); // pass-through, so only the output level acts
+    proc.core().session().setChain({}); // pass-through, so only the output level acts
     auto* out = proc.getParameters().getParameter("global.outputLevel");
     out->setValueNotifyingHost(out->convertTo0to1(-6.0f));
 
@@ -120,20 +120,22 @@ TEST_CASE("The rig and block settings survive a state round-trip", "[processor]"
 {
     test::ScopedJuce juce;
     OpenRigProcessor a;
-    REQUIRE(a.chain().size() == 2);
-    a.chain()[1]->params().set("lowCut", 120.0f);
-    a.chain()[0]->setBypassed(true);
+    auto& session = a.core().session();
+    REQUIRE(session.chain().size() == 2);
+    session.chain()[1]->params().set("lowCut", 120.0f);
+    session.chain()[0]->setBypassed(true);
 
     juce::MemoryBlock state;
     a.getStateInformation(state);
 
     OpenRigProcessor b;
-    b.setChain({});
+    auto& bSession = b.core().session();
+    bSession.setChain({});
     b.setStateInformation(state.getData(), static_cast<int>(state.getSize()));
-    REQUIRE(b.chain().size() == 2);
-    CHECK(b.chain()[0]->typeId() == "amp.amberline");
-    CHECK(b.chain()[0]->isBypassed());
-    CHECK(b.chain()[1]->params().get(b.chain()[1]->params().indexOf("lowCut")) == Catch::Approx(120.0f));
+    REQUIRE(bSession.chain().size() == 2);
+    CHECK(bSession.chain()[0]->typeId() == "amp.amberline");
+    CHECK(bSession.chain()[0]->isBypassed());
+    CHECK(bSession.chain()[1]->params().get(bSession.chain()[1]->params().indexOf("lowCut")) == Catch::Approx(120.0f));
 }
 
 TEST_CASE("Random state data is rejected without crashing", "[processor]")
@@ -148,7 +150,7 @@ TEST_CASE("Random state data is rejected without crashing", "[processor]")
             c = static_cast<char>(rng());
         proc.setStateInformation(junk.data(), static_cast<int>(junk.size()));
     }
-    CHECK(proc.chain().size() == 2);
+    CHECK(proc.core().session().chain().size() == 2);
 }
 
 namespace {
@@ -172,23 +174,24 @@ TEST_CASE("Changing the rig leaves the gear that is playing alone", "[processor]
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
+    auto& session = proc.core().session();
     test::TestHost host(proc);
     host.prepare(48000.0, 128);
 
     // prepare() frees and rebuilds what process() is reading, so a block
     // the audio thread may be in must not be prepared again.
     auto kept = std::make_shared<PrepareCounter>();
-    proc.setChain({kept});
+    session.setChain({kept});
     CHECK(kept->prepared == 1);
     host.runNoise(128, 8);
     auto added = std::make_shared<PrepareCounter>();
-    REQUIRE(proc.rig().insert("pre", -1, added));
-    proc.rigChanged();
+    REQUIRE(session.rig().insert("pre", -1, added));
+    session.rigChanged();
     CHECK(kept->prepared == 1);
     CHECK(added->prepared == 1);
     // Two changes before the audio thread takes either.
-    proc.rigChanged();
-    proc.rigChanged();
+    session.rigChanged();
+    session.rigChanged();
     CHECK(kept->prepared == 1);
     CHECK(added->prepared == 1);
     host.runNoise(128, 8);
@@ -198,8 +201,8 @@ TEST_CASE("Changing the rig leaves the gear that is playing alone", "[processor]
     CHECK(kept->prepared == 2);
     CHECK(added->spec == engine::PrepareSpec{96000.0, 256});
     auto late = std::make_shared<PrepareCounter>();
-    REQUIRE(proc.rig().insert("pre", -1, late));
-    proc.rigChanged();
+    REQUIRE(session.rig().insert("pre", -1, late));
+    session.rigChanged();
     CHECK(late->spec == engine::PrepareSpec{96000.0, 256});
     CHECK(kept->prepared == 2);
 }
@@ -208,12 +211,13 @@ TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
+    auto& session = proc.core().session();
     test::TestHost host(proc);
     host.prepare(48000.0, 128);
     std::string error;
-    REQUIRE(proc.loadPreset("factory/amber-crunch", error));
-    REQUIRE_FALSE(proc.rig().zone("b0.amp").empty());
-    REQUIRE_FALSE(proc.rig().zone("b0.cab").empty());
+    REQUIRE(session.loadPreset("factory/amber-crunch", error));
+    REQUIRE_FALSE(session.rig().zone("b0.amp").empty());
+    REQUIRE_FALSE(session.rig().zone("b0.cab").empty());
 
     std::atomic<bool> stop{false}, finite{true};
     std::atomic<float> loudest{0.0f};
@@ -238,7 +242,7 @@ TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
     while (loudest.load() <= 0.001f && std::chrono::steady_clock::now() < deadline)
     {
-        proc.serviceMessageThread();
+        proc.core().service();
         juce::Thread::sleep(2);
     }
     const bool started = loudest.exchange(0.0f) > 0.001f;
@@ -246,12 +250,12 @@ TEST_CASE("Gear can be added and removed while a rig plays", "[processor][swap][
     for (int round = 0; round < 150; ++round)
     {
         auto pedal = std::make_shared<PrepareCounter>();
-        const bool in = proc.rig().insert("pre", -1, pedal);
-        proc.rigChanged();
+        const bool in = session.rig().insert("pre", -1, pedal);
+        session.rigChanged();
         juce::Thread::sleep(2);
         if (in)
-            proc.rig().remove(pedal->nodeId);
-        proc.rigChanged();
+            session.rig().remove(pedal->nodeId);
+        session.rigChanged();
         juce::Thread::sleep(2);
     }
     stop = true;

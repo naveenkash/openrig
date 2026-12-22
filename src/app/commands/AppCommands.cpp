@@ -1,7 +1,7 @@
 #include "app/commands/AppCommands.h"
 
+#include "app/AppCore.h"
 #include "app/AudioSetup.h"
-#include "plugin/PluginProcessor.h"
 
 #include <cmath>
 
@@ -9,7 +9,7 @@ namespace openrig {
 
 using nlohmann::json;
 
-AppCommands::AppCommands(CommandContext& context, CommandTable& table) : ctx(context), processor(context.processor)
+AppCommands::AppCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("getSettings", this, &AppCommands::getSettings);
     table.add("setSetting", this, &AppCommands::setSetting);
@@ -33,17 +33,17 @@ json AppCommands::setSetting(const json& args)
     ctx.settings.set(key, value);
     // Preferences the engine acts on.
     if (key == "cabBypass" && value.is_boolean())
-        processor.setCabsBypassed(value.get<bool>());
+        core.session().setCabsBypassed(value.get<bool>());
     else if (key == "cabLink" && value.is_boolean())
-        processor.setCabLink(value.get<bool>());
+        core.session().setCabLink(value.get<bool>());
     else if (key == "tempoSource" && value.is_string())
-        processor.setTempoFromPreset(value.get<std::string>() == "preset");
+        core.session().setTempoFromPreset(value.get<std::string>() == "preset");
     return ok();
 }
 
 json AppCommands::audio(const std::string& command, const json& args)
 {
-    auto* audio = processor.audioSetup();
+    auto* audio = core.audioSetup();
     if (audio == nullptr)
         return fail("The host owns the audio settings");
     std::string error;
@@ -51,7 +51,7 @@ json AppCommands::audio(const std::string& command, const json& args)
         error = audio->apply(args);
     auto state = audio->state();
     // The rig's own delay, which the host (here, nobody) would make up for.
-    state["rigLatency"] = processor.getLatencySamples();
+    state["rigLatency"] = core.latencySamples();
     if (!error.empty())
         return {{"ok", false}, {"error", error}, {"audio", std::move(state)}};
     return ok({{"audio", std::move(state)}});
@@ -59,38 +59,35 @@ json AppCommands::audio(const std::string& command, const json& args)
 
 json AppCommands::setTunerView(const json& args)
 {
-    processor.tuner().setWatched(args.value("open", false));
+    core.tuner().setWatched(args.value("open", false));
     return ok();
 }
 
-json AppCommands::getTunerSettings(const json& args)
-{
-    return ok({{"settings", processor.tuner().settings().toJson()}});
-}
+json AppCommands::getTunerSettings(const json& args) { return ok({{"settings", core.tuner().settings().toJson()}}); }
 
 json AppCommands::setTunerSettings(const json& args)
 {
-    processor.setTunerSettings(engine::TunerSettings::fromJson(args));
-    return ok({{"settings", processor.tuner().settings().toJson()}});
+    core.setTunerSettings(engine::TunerSettings::fromJson(args));
+    return ok({{"settings", core.tuner().settings().toJson()}});
 }
 
 json AppCommands::setTempo(const json& args)
 {
-    processor.setAppTempo(args.value("bpm", processor.appTempo()));
-    return ok({{"tempo", processor.appTempo()}});
+    core.session().setTempo(args.value("bpm", core.session().tempo()));
+    return ok({{"tempo", core.session().tempo()}});
 }
 
 json AppCommands::tapTempo(const json& args)
 {
-    processor.tapTempo(juce::Time::getMillisecondCounterHiRes());
-    return ok({{"tempo", processor.appTempo()}});
+    core.session().tapTempo(juce::Time::getMillisecondCounterHiRes());
+    return ok({{"tempo", core.session().tempo()}});
 }
 
 json AppCommands::tuner() const
 {
-    const auto r = processor.tuner().reading();
-    json t{{"on", processor.tunerOn()},
-           {"mute", processor.tunerMuted()},
+    const auto r = core.tuner().reading();
+    json t{{"on", core.tunerOn()},
+           {"mute", core.tunerMuted()},
            {"active", r.active},
            {"pitched", r.pitched},
            {"level", r.level}};

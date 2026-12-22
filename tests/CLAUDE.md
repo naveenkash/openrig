@@ -1,6 +1,7 @@
 # Tests
 
 - A bug fix starts with a test that fails without it.
+- One file per topic. Helpers that two files share are in `support/` (`RigFixtures.h`, `RackFixtures.h`…); one file's own stay in it.
 - Tests that depend on the wall clock carry the `[clock]` tag and run alone.
 
 ## Mistakes made here, and the rule each one left

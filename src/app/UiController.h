@@ -19,7 +19,7 @@
 
 namespace openrig {
 
-class OpenRigProcessor;
+class AppCore;
 
 // The UI protocol, independent of the web view so it can be tested
 // headlessly. The editor forwards every call from JavaScript to handle()
@@ -41,7 +41,7 @@ public:
 
     using FileChooser = CommandContext::FileChooser;
 
-    explicit UiController(OpenRigProcessor& processor);
+    explicit UiController(AppCore& core);
     UiController(const UiController&) = delete;
     UiController& operator=(const UiController&) = delete;
     ~UiController();
@@ -67,7 +67,7 @@ private:
 
     CommandContext context;
     CommandTable commands;
-    OpenRigProcessor& processor;
+    AppCore& core;
     RigView view{context};
     RigCommands rig{context, commands, view};
     ModelCommands models{context, commands};

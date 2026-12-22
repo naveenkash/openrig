@@ -27,7 +27,7 @@ private:
     nlohmann::json presetNames(const std::string& type) const;
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
     nlohmann::json clipboard;
 };
 

@@ -1,7 +1,7 @@
 #include "app/commands/LiveCommands.h"
 
+#include "app/AppCore.h"
 #include "gear/Registry.h"
-#include "plugin/PluginProcessor.h"
 
 #include <map>
 
@@ -9,7 +9,7 @@ namespace openrig {
 
 using nlohmann::json;
 
-LiveCommands::LiveCommands(CommandContext& context, CommandTable& table) : ctx(context), processor(context.processor)
+LiveCommands::LiveCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("setFullScreen", this, &LiveCommands::setFullScreen);
     table.add("liveView", this, &LiveCommands::setView);
@@ -26,38 +26,38 @@ json LiveCommands::setFullScreen(const json& args)
 
 json LiveCommands::setView(const json& args)
 {
-    processor.setLiveActive(args.value("open", false));
-    sent = processor.liveActive() ? state() : json();
+    core.live().setActive(args.value("open", false));
+    sent = core.live().active() ? state() : json();
     return ok({{"live", sent}});
 }
 
 json LiveCommands::act(const json& args)
 {
-    if (!processor.liveActive())
+    if (!core.live().active())
         return fail("Live Mode isn't open");
     const auto op = stringArg(args, "op");
     using K = engine::LiveAction::Kind;
     const auto index = [&](const char* key, int hi) { return std::clamp(args.value(key, 0), 0, hi); };
     if (op == "slot")
-        processor.liveApply({{K::LoadSlot, index("slot", engine::liveSwitches - 1)}});
+        core.live().apply({{K::LoadSlot, index("slot", engine::liveSwitches - 1)}});
     else if (op == "stomp")
-        processor.liveApply({{K::Stomp, index("stomp", engine::liveSwitches - 1)}});
+        core.live().apply({{K::Stomp, index("stomp", engine::liveSwitches - 1)}});
     else if (op == "bank")
-        processor.liveApply({{K::Bank, args.value("step", 1) < 0 ? -1 : 1}});
+        core.live().apply({{K::Bank, args.value("step", 1) < 0 ? -1 : 1}});
     else if (op == "preset")
-        processor.liveApply({{K::Preset, args.value("step", 1) < 0 ? -1 : 1}});
+        core.live().apply({{K::Preset, args.value("step", 1) < 0 ? -1 : 1}});
     else if (op == "tap")
-        processor.liveApply({{K::TapTempo, 0}});
+        core.live().apply({{K::TapTempo, 0}});
     else if (op == "looper")
     {
         const auto what = stringArg(args, "what");
         const auto track = index("track", 1);
         if (what == "track")
-            processor.liveApply({{K::LooperTrack, track}});
+            core.live().apply({{K::LooperTrack, track}});
         else if (what == "undo")
-            processor.liveApply({{K::LooperUndo, track}});
+            core.live().apply({{K::LooperUndo, track}});
         else if (what == "playStop")
-            processor.liveApply({{K::LooperPlayStop, 0}});
+            core.live().apply({{K::LooperPlayStop, 0}});
         else
             return fail("Unknown looper button");
     }
@@ -66,20 +66,20 @@ json LiveCommands::act(const json& args)
         engine::LiveMode m;
         if (!engine::liveModeFromName(stringArg(args, "mode"), m))
             return fail("Unknown mode");
-        processor.setLiveMode(m);
+        core.live().setMode(m);
     }
     else if (op == "assign")
         return assign(args);
     else if (op == "fill")
         fillSetList();
     else if (op == "learn")
-        processor.startLiveLearn(std::clamp(args.value("what", -1), -1, engine::liveSwitches));
+        core.live().startLearn(std::clamp(args.value("what", -1), -1, engine::liveSwitches));
     else if (op == "calibrate")
     {
         if (args.value("on", false))
-            processor.startLiveCalibration();
+            core.live().startCalibration();
         else
-            processor.finishLiveCalibration(args.value("keep", true));
+            core.live().finishCalibration(args.value("keep", true));
     }
     else
         return fail("Unknown Live command");
@@ -91,34 +91,34 @@ json LiveCommands::assign(const json& args)
     const int program = std::clamp(args.value("program", 0), 0, 127);
     auto id = stringArg(args, "preset");
     if (id == "current")
-        id = processor.currentPreset().id;
-    const auto list = processor.presetLibrary().list();
+        id = core.session().currentPreset().id;
+    const auto list = core.session().presetLibrary().list();
     if (!id.empty() && std::none_of(list.begin(), list.end(), [&](const auto& e) { return e.id == id; }))
         return fail("Save the preset first: only saved presets can go in the set list");
-    auto setup = processor.midiSetup();
+    auto setup = core.midi().setup();
     setup.programs[static_cast<std::size_t>(program)] = id;
-    processor.setMidiSetup(std::move(setup));
+    core.midi().setSetup(std::move(setup));
     return ok();
 }
 
 void LiveCommands::fillSetList()
 {
-    auto setup = processor.midiSetup();
+    auto setup = core.midi().setup();
     setup.programs = {};
-    const auto list = processor.presetLibrary().list();
+    const auto list = core.session().presetLibrary().list();
     for (std::size_t i = 0; i < std::min<std::size_t>(128, list.size()); ++i)
         setup.programs[i] = list[i].id;
-    processor.setMidiSetup(std::move(setup));
+    core.midi().setSetup(std::move(setup));
 }
 
 json LiveCommands::state() const
 {
     std::map<std::string, std::string> names;
-    for (const auto& e : processor.presetLibrary().list())
+    for (const auto& e : core.session().presetLibrary().list())
         names[e.id] = e.info.name;
-    const auto& programs = processor.midiSetup().programs;
-    const auto& current = processor.currentPreset();
-    const int bank = processor.liveBank();
+    const auto& programs = core.midi().setup().programs;
+    const auto& current = core.session().currentPreset();
+    const int bank = core.live().bank();
     auto slots = json::array();
     for (int i = 0; i < engine::liveSwitches; ++i)
     {
@@ -138,11 +138,11 @@ json LiveCommands::state() const
         return info != nullptr ? info->name : b.typeId();
     };
     auto stomps = json::array();
-    for (const auto& b : processor.liveStomps())
+    for (const auto& b : core.live().stomps())
         stomps.push_back({{"node", b->nodeId}, {"name", nameOf(*b)}, {"type", b->typeId()}, {"on", !b->isBypassed()}});
     // The chain at a glance: every block in order, on or off.
     auto chain = json::array();
-    for (const auto& b : processor.rig().allBlocks())
+    for (const auto& b : core.session().rig().allBlocks())
     {
         const auto* info = gear::Registry::instance().find(b->typeId());
         chain.push_back({{"node", b->nodeId},
@@ -150,9 +150,9 @@ json LiveCommands::state() const
                          {"category", info != nullptr ? gear::categoryName(info->category) : "stomp"},
                          {"on", !b->isBypassed()}});
     }
-    const auto& profile = processor.midiSetup().live;
+    const auto& profile = core.midi().setup().live;
     json expression = nullptr;
-    if (const auto block = engine::MidiRouter::expressionBlock(processor.rig(), profile))
+    if (const auto block = engine::MidiRouter::expressionBlock(core.session().rig(), profile))
     {
         const auto& params = block->params();
         const auto index = params.indexOf(block->typeId() == "wah" ? "pedal" : "position");
@@ -160,22 +160,22 @@ json LiveCommands::state() const
                       {"name", nameOf(*block)},
                       {"value", index >= 0 ? params.spec(index).toNormalised(params.get(index)) : 0.0f}};
     }
-    auto& c = processor.liveController();
+    auto& c = core.live().controller();
     return {{"mode", engine::liveModeName(c.mode())},
             {"baseMode", engine::liveModeName(c.baseMode())},
             {"gestures", c.gestures()},
             {"bank", bank},
-            {"banks", processor.liveBanks()},
-            {"setList", processor.liveSetList().size()},
+            {"banks", core.live().banks()},
+            {"setList", core.live().setList().size()},
             {"slots", std::move(slots)},
             {"stomps", std::move(stomps)},
             {"chain", std::move(chain)},
             {"expression", std::move(expression)},
             {"presetName", current.info.name},
             {"modified", current.modified},
-            {"learning", processor.liveLearning()},
-            {"calibrating", processor.liveCalibrating()},
-            {"tempo", processor.appTempo()}};
+            {"learning", core.live().learning()},
+            {"calibrating", core.live().calibrating()},
+            {"tempo", core.session().tempo()}};
 }
 
 std::optional<json> LiveCommands::changed()
@@ -189,8 +189,8 @@ std::optional<json> LiveCommands::changed()
 
 json LiveCommands::meters() const
 {
-    auto& c = processor.liveController();
-    return {{"down", {c.isDown(0), c.isDown(1), c.isDown(2), c.isDown(3)}}, {"expression", processor.liveExpression()}};
+    auto& c = core.live().controller();
+    return {{"down", {c.isDown(0), c.isDown(1), c.isDown(2), c.isDown(3)}}, {"expression", core.live().expression()}};
 }
 
 } // namespace openrig

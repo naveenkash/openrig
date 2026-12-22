@@ -1,7 +1,7 @@
 // What the recorder's commands and events report: the project and the transport.
 #include "app/commands/RecorderCommands.h"
 
-#include "plugin/PluginProcessor.h"
+#include "app/AppCore.h"
 #include "recorder/Session.h"
 
 #include <cmath>
@@ -13,7 +13,7 @@ using nlohmann::json;
 
 json RecorderCommands::project() const
 {
-    auto& session = *processor.recorderSession();
+    auto& session = *core.recorderSession();
     const auto& doc = session.project();
     const auto region = [](const recorder::Region& r) {
         return json{{"start", r.start}, {"end", r.end}, {"on", r.on}};
@@ -59,7 +59,7 @@ json RecorderCommands::project() const
         {"folder", session.folder().getFullPathName().toStdString()},
         {"sampleRate", doc.sampleRate},
         {"rateOk", session.rateMatches()},
-        {"deviceRate", processor.getSampleRate()},
+        {"deviceRate", core.sampleRate()},
         {"tempo", doc.tempo},
         {"beatsPerBar", doc.beatsPerBar},
         {"selected", doc.selected},
@@ -86,8 +86,8 @@ json RecorderCommands::project() const
 
 json RecorderCommands::meters()
 {
-    auto& session = *processor.recorderSession();
-    auto& engine = processor.recorderEngine();
+    auto& session = *core.recorderSession();
+    auto& engine = core.recorder();
     const auto s = engine.status();
     auto peaks = json::array();
     auto frozen = json::array();

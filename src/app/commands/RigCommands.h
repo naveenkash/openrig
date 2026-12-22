@@ -35,7 +35,7 @@ private:
     void linkCab(const std::string& zone, const std::string& ampType);
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
     RigView& view;
     int cabCheckNode = -1;
 };

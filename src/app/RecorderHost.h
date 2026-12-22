@@ -4,13 +4,13 @@
 
 namespace openrig {
 
-class OpenRigProcessor;
+class AppCore;
 
-// The processor as the recorder sees it.
+// The app as the recorder sees it.
 class RecorderHost final : public recorder::Host
 {
 public:
-    explicit RecorderHost(OpenRigProcessor& p) : processor(p) {}
+    explicit RecorderHost(AppCore& c) : core(c) {}
 
     double sampleRate() const override;
     int inputChannels() const override;
@@ -23,7 +23,7 @@ public:
     std::unique_ptr<recorder::OfflineRig> makeOfflineRig(double sampleRate, int inputs, int blockSize) const override;
 
 private:
-    OpenRigProcessor& processor;
+    AppCore& core;
 };
 
 } // namespace openrig

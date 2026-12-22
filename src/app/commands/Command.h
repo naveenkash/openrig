@@ -14,7 +14,7 @@
 
 namespace openrig {
 
-class OpenRigProcessor;
+class AppCore;
 
 struct CommandContext
 {
@@ -24,9 +24,9 @@ struct CommandContext
     using FileChooser = std::function<void(const std::string& title, const std::string& patterns,
                                            const std::string& saveAs, std::function<void(const std::string&)> done)>;
 
-    explicit CommandContext(OpenRigProcessor& p) : processor(p) {}
+    explicit CommandContext(AppCore& c) : core(c) {}
 
-    OpenRigProcessor& processor;
+    AppCore& core;
     Settings settings;
     FileChooser fileChooser;
     std::function<void(bool)> fullScreen;

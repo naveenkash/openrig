@@ -1,13 +1,11 @@
 // Importing another program's rack presets (.ngrr). The files here are
 // built by the test in the layout the importer reads: none of that
 // program's own presets are in the repository.
-#include "app/UiController.h"
 #include "engine/FileRef.h"
 #include "gear/IrCabBlock.h"
-#include "plugin/PluginProcessor.h"
 #include "presets/NgrrImport.h"
 #include "presets/PresetLibrary.h"
-#include "support/Env.h"
+#include "support/NgrrFixtures.h"
 #include "support/TestHost.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
@@ -15,128 +13,14 @@
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-#include <chrono>
-#include <cmath>
 #include <cstring>
-#include <iostream>
-#include <thread>
 
 using namespace openrig;
 using Catch::Approx;
 using json = nlohmann::json;
+using namespace openrig::test;
 
 namespace {
-
-void put32(juce::MemoryOutputStream& out, std::uint32_t v) { out.writeInt(static_cast<int>(v)); } // little-endian
-
-// A container holding one rack, as the importer expects it.
-juce::MemoryBlock container(const std::string& xml)
-{
-    juce::MemoryOutputStream chunk;
-    chunk.write(" LMX", 4);
-    put32(chunk, 1);
-    put32(chunk, static_cast<std::uint32_t>(xml.size()));
-    chunk.write(xml.data(), xml.size());
-
-    juce::MemoryOutputStream packed;
-    {
-        juce::GZIPCompressorOutputStream deflate(packed, 6, 0); // zlib header
-        deflate.write(chunk.getData(), chunk.getDataSize());
-    }
-
-    juce::MemoryOutputStream file;
-    file.write("-in-", 4);
-    put32(file, 2);
-    file.writeRepeatedByte(0, 56);
-    file.write("atad", 4);
-    put32(file, 2);
-    file.write("tsrpbilz", 8);
-    put32(file, static_cast<std::uint32_t>(packed.getDataSize()));
-    put32(file, static_cast<std::uint32_t>(chunk.getDataSize()));
-    file.write(packed.getData(), packed.getDataSize());
-    return file.getMemoryBlock();
-}
-
-std::string component(const std::string& name, const std::vector<std::pair<std::string, double>>& params,
-                      const std::string& extra = {})
-{
-    std::string s =
-        "<component id=\"1\" name=\"" + name + "\">" + extra + "<component-audio version=\"2\"><parameters>";
-    for (const auto& [n, v] : params)
-        s += "<parameter name=\"" + n + "\" value=\"" + std::to_string(v) + "\"/>";
-    return s + "</parameters></component-audio></component>";
-}
-
-std::string rack(const std::string& components, const std::string& name = "From The File")
-{
-    return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\" ?>\n<gr-instrument-chunk major-version=\"5\">"
-           "<gr-rack version=\"1\"><fix-components num-items=\"0\"/><non-fix-components>" +
-           components + "</non-fix-components></gr-rack><metadata preset-author=\"Someone\" preset-name=\"" + name +
-           "\"/></gr-instrument-chunk>\n";
-}
-
-// A convolution component holding a short IR of its own.
-std::string convolution(const std::vector<float>& ir, double dry, double rate = 44100.0)
-{
-    juce::MemoryOutputStream raw;
-    for (const float v : ir)
-        raw.writeFloat(v);
-    const auto b64 = juce::Base64::toBase64(raw.getData(), raw.getDataSize()).toStdString();
-    return component(
-        "Reflektor", {{"On/Off", 1}, {"Wet", 1}, {"Dry", dry}},
-        "<convolutionreverb channel0=\"" + b64 + "\" irname=\"My / Cab: IR\" numchannels=\"1\" numsamples=\"" +
-            std::to_string(ir.size()) + "\" samplerate=\"" + std::to_string(rate) + "\"/>");
-}
-
-std::vector<float> decayingIr(int length)
-{
-    std::vector<float> ir(static_cast<std::size_t>(length));
-    for (int i = 0; i < length; ++i)
-        ir[static_cast<std::size_t>(i)] = std::exp(-i / 40.0f) * std::sin(i * 0.9f);
-    return ir;
-}
-
-struct Scratch
-{
-    juce::File dir = juce::File::createTempFile("openrig-ngrr");
-    Scratch() { dir.createDirectory(); }
-    ~Scratch() { dir.deleteRecursively(); }
-};
-
-// The report is sent both as a sentence and in parts (file name, OpenRig gear, settings). The two must say the same.
-void checkParts(const presets::ImportReport& report)
-{
-    using K = presets::ImportLine::Kind;
-    for (const auto& l : report.lines)
-    {
-        INFO(l.source << ": " << l.text);
-        if (l.kind == K::Note)
-            continue;
-        CHECK_FALSE(l.source.empty());
-        if (l.kind == K::Skipped)
-        {
-            CHECK(l.target.empty());
-            CHECK_FALSE(l.detail.empty());
-            CHECK(l.text.find(l.detail) != std::string::npos);
-            continue;
-        }
-        CHECK_FALSE(l.target.empty());
-        if (l.kind == K::Substituted)
-            CHECK(l.text.find(l.target) != std::string::npos);
-        // The sentence counts a long list ("10 settings"); the parts always name each one.
-        const bool counted = l.text.find(std::to_string(l.carried.size()) + " settings") != std::string::npos;
-        for (const auto& c : l.carried)
-            CHECK((counted || l.text.find(c) != std::string::npos));
-        CHECK((l.text.find("carried over: ") != std::string::npos) == (l.kind == K::Substituted && !l.carried.empty()));
-        if (l.text.find("not carried: ") != std::string::npos)
-            CHECK_FALSE(l.missed.empty());
-        for (const auto& m : l.missed)
-            CHECK(l.text.find(m) != std::string::npos);
-        if (!l.where.empty())
-            CHECK(l.text.find(l.where + ": ") == 0);
-        CHECK(l.off == (l.text.find("(off, as in the file)") != std::string::npos));
-    }
-}
 
 std::vector<std::string> types(const json& rig, const char* zone)
 {
@@ -670,149 +554,4 @@ TEST_CASE("A split rack becomes two paths, and an impulse response in the file b
     CHECK(types(above.rig, "b1.amp") == std::vector<std::string>{"amp.ironclad"});
     CHECK(types(above.rig, "b0.cab") == std::vector<std::string>{"cab.modern412"});
     CHECK(types(above.rig, "b1.cab") == std::vector<std::string>{"cab.modern412"});
-}
-
-TEST_CASE("An imported rack is saved to the library, loads and plays", "[presets][ngrr]")
-{
-    test::ScopedJuce juce;
-    Scratch scratch;
-    test::setEnv("OPENRIG_PRESETS_DIR", scratch.dir.getChildFile("Presets").getFullPathName().toRawUTF8());
-    {
-        const auto amp = component("Ultrasonic", {{"On/Off", 1}, {"Gain", 0.6}, {"Master", 0.4}});
-        const auto source = scratch.dir.getChildFile("My Rack.ngrr");
-        const auto bytes = container(
-            rack(component("Skreamer", {{"On/Off", 1}, {"Drive", 0.1}}) + component("Split", {}) + amp +
-                 convolution(decayingIr(600), 0.0) + component("Split B", {}) + amp +
-                 convolution(decayingIr(600), 0.0) + component("Split Mix", {{"Pan A", 0.0}, {"Pan B", 1.0}})));
-        REQUIRE(source.replaceWithData(bytes.getData(), bytes.getSize()));
-
-        OpenRigProcessor proc;
-        test::TestHost host(proc);
-        host.prepare(48000.0, 256);
-        presets::ImportReport report;
-        std::string error;
-        const auto id = proc.presetLibrary().importFile(source, error, &report);
-        INFO(error);
-        REQUIRE(id == "user/My Rack");
-        CHECK(report.name == "My Rack"); // the file's name, not the one inside it
-        CHECK(report.toJson()["lines"].size() == report.lines.size());
-        CHECK(proc.presetLibrary().importedIrDir().getNumberOfChildFiles(juce::File::findFiles) == 1);
-
-        REQUIRE(proc.loadPreset(id, error));
-        CHECK(proc.rig().chainType() == engine::ChainType::Split2);
-        const auto cab = std::dynamic_pointer_cast<gear::IrCabBlock>(proc.rig().zone("b1.cab").front());
-        REQUIRE(cab != nullptr);
-        // Silence until the IR is the one playing (it loads on another thread), bounded by time.
-        juce::AudioBuffer<float> buffer(2, 256);
-        juce::MidiBuffer midi;
-        const auto ready = [&] {
-            if (!proc.isRigSettled())
-                return false;
-            for (const auto& block : proc.rig().allBlocks())
-                if (!block->isSettled())
-                    return false;
-            return true;
-        };
-        bool settled = false;
-        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
-        for (int i = 0; !settled && std::chrono::steady_clock::now() < deadline; ++i)
-        {
-            proc.waitForLoads();
-            buffer.clear();
-            proc.processBlock(buffer, midi);
-            proc.serviceMessageThread();
-            settled = i >= 4 && ready();
-            if (!settled)
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
-        }
-        REQUIRE(settled);
-        CHECK(cab->irFile().getParentDirectory() == proc.presetLibrary().importedIrDir());
-
-        // A plucked note comes out of both sides, finite and audible.
-        double peak[2] = {0.0, 0.0};
-        for (int block = 0; block < 200; ++block)
-        {
-            for (int i = 0; i < 256; ++i)
-            {
-                const int n = block * 256 + i;
-                const float s = 0.2f * std::sin(n * 2.0f * juce::MathConstants<float>::pi * 196.0f / 48000.0f);
-                buffer.setSample(0, i, s);
-                buffer.setSample(1, i, s);
-            }
-            proc.processBlock(buffer, midi);
-            for (int ch = 0; ch < 2; ++ch)
-            {
-                REQUIRE(std::isfinite(buffer.getMagnitude(ch, 0, 256)));
-                if (block > 100)
-                    peak[ch] = std::max(peak[ch], static_cast<double>(buffer.getMagnitude(ch, 0, 256)));
-            }
-        }
-        CHECK(peak[0] > 0.01);
-        CHECK(peak[1] > 0.01);
-
-        // The Import button: the file dialog offers .ngrr, the preset loads, and the window is told once what became
-        // what.
-        UiController ui(proc);
-        ui.poll();
-        std::string patterns;
-        ui.setFileChooser([&](const std::string&, const std::string& p, const std::string&, auto done) {
-            patterns = p;
-            done(source.getFullPathName().toStdString());
-        });
-        REQUIRE(ui.handle("importPreset", {})["ok"] == true);
-        CHECK(patterns.find("*.ngrr") != std::string::npos);
-        CHECK(proc.currentPreset().id == "user/My Rack 2");
-        json told;
-        for (const auto& e : ui.poll())
-            if (e.name == "rig")
-                told = e.payload["session"]["imported"];
-        REQUIRE(told.is_object());
-        CHECK(told["name"] == "My Rack");
-        CHECK(told["lines"].size() == report.lines.size());
-        CHECK(told["lines"][0]["kind"] == "substituted");
-        CHECK(told["lines"][0]["source"] == "Skreamer");
-        for (const auto& e : ui.poll())
-            if (e.name == "values" && e.payload.contains("session") && e.payload["session"].contains("imported"))
-                CHECK(e.payload["session"]["imported"]["name"] == "");
-        CHECK(ui.snapshot()["session"]["imported"]["name"] == "");
-
-        // A file that isn't one is an error in the top bar, and nothing is loaded.
-        const auto junk = scratch.dir.getChildFile("junk.ngrr");
-        junk.replaceWithText("not a rack");
-        ui.setFileChooser([&](const std::string&, const std::string&, const std::string&, auto done) {
-            done(junk.getFullPathName().toStdString());
-        });
-        REQUIRE(ui.handle("importPreset", {})["ok"] == true);
-        CHECK(proc.currentPreset().id == "user/My Rack 2");
-        CHECK(ui.snapshot()["session"]["error"].get<std::string>().find("Guitar Rig") != std::string::npos);
-    }
-    test::unsetEnv("OPENRIG_PRESETS_DIR");
-}
-
-// For checking real files by hand: OPENRIG_NGRR_DIR=<folder> openrig_tests "[.ngrr-files]"
-TEST_CASE("Real .ngrr files import", "[.ngrr-files]")
-{
-    test::ScopedJuce juce;
-    Scratch scratch;
-    const juce::File dir{juce::SystemStats::getEnvironmentVariable("OPENRIG_NGRR_DIR", {})};
-    REQUIRE(dir.isDirectory());
-    for (const auto& entry : juce::RangedDirectoryIterator(dir, true, "*.ngrr", juce::File::findFiles))
-    {
-        presets::ImportedPreset out;
-        std::string error;
-        const bool ok = presets::importNgrr(entry.getFile(), scratch.dir, out, error);
-        if (ok)
-            checkParts(out.report);
-        // OPENRIG_NGRR_OUT=<folder>: also save each as a preset there, as the Import button does.
-        if (const auto saveTo = juce::SystemStats::getEnvironmentVariable("OPENRIG_NGRR_OUT", {}); saveTo.isNotEmpty())
-            CHECK_FALSE(presets::PresetLibrary(juce::File(saveTo).getChildFile("Presets"))
-                            .importFile(entry.getFile(), error)
-                            .empty());
-        std::cout << "\n== " << entry.getFile().getFileName() << (ok ? "" : ": " + error) << "\n";
-        CHECK(ok);
-        for (const auto& l : out.report.lines)
-            std::cout << "  [" << static_cast<int>(l.kind) << "] " << l.source << (l.source.empty() ? "" : ": ")
-                      << l.text << "\n";
-        std::cout << out.rig.dump(1) << "\n";
-    }
 }

@@ -1,6 +1,6 @@
 #include "app/commands/ModelCommands.h"
 
-#include "plugin/PluginProcessor.h"
+#include "app/AppCore.h"
 #include "presets/RigState.h"
 
 namespace openrig {
@@ -22,7 +22,7 @@ json settingsOf(const engine::Block& block)
 
 } // namespace
 
-ModelCommands::ModelCommands(CommandContext& context, CommandTable& table) : ctx(context), processor(context.processor)
+ModelCommands::ModelCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("modelPresets", this, &ModelCommands::list);
     table.add("modelPresetDelete", this, &ModelCommands::remove);
@@ -45,8 +45,8 @@ json ModelCommands::remove(const json& args)
 
 json ModelCommands::copy(const json& args)
 {
-    auto block = processor.rig().find(intArg(args, "node"));
-    if (block == nullptr || block == processor.rig().mixer())
+    auto block = core.session().rig().find(intArg(args, "node"));
+    if (block == nullptr || block == core.session().rig().mixer())
         return fail("No such block");
     const auto type = block->typeId();
     clipboard = settingsOf(*block);
@@ -55,21 +55,21 @@ json ModelCommands::copy(const json& args)
 
 json ModelCommands::paste(const json& args)
 {
-    auto block = processor.rig().find(intArg(args, "node"));
-    if (block == nullptr || block == processor.rig().mixer())
+    auto block = core.session().rig().find(intArg(args, "node"));
+    if (block == nullptr || block == core.session().rig().mixer())
         return fail("No such block");
     const auto type = block->typeId();
     if (!clipboard.is_object() || clipboard.value("type", std::string()) != type)
         return fail("Settings can only be pasted onto the same model");
-    processor.beginEdit({}, "Paste Settings");
+    core.session().beginEdit({}, "Paste Settings");
     presets::applyBlock(*block, clipboard);
     return ok();
 }
 
 json ModelCommands::save(const json& args)
 {
-    auto block = processor.rig().find(intArg(args, "node"));
-    if (block == nullptr || block == processor.rig().mixer())
+    auto block = core.session().rig().find(intArg(args, "node"));
+    if (block == nullptr || block == core.session().rig().mixer())
         return fail("No such block");
     const auto type = block->typeId();
     const auto name = juce::File::createLegalFileName(juce::String(stringArg(args, "name")).trim()).substring(0, 60);
@@ -84,8 +84,8 @@ json ModelCommands::save(const json& args)
 
 json ModelCommands::load(const json& args)
 {
-    auto block = processor.rig().find(intArg(args, "node"));
-    if (block == nullptr || block == processor.rig().mixer())
+    auto block = core.session().rig().find(intArg(args, "node"));
+    if (block == nullptr || block == core.session().rig().mixer())
         return fail("No such block");
     const auto type = block->typeId();
     const auto file = presetDir(type).getChildFile(
@@ -94,14 +94,14 @@ json ModelCommands::load(const json& args)
     if (!saved.is_object() || saved.value("type", std::string()) != type)
         return fail("That preset can't be read");
     saved.erase("bypass");
-    processor.beginEdit({}, "Load Model Preset");
+    core.session().beginEdit({}, "Load Model Preset");
     presets::applyBlock(*block, saved);
     return ok();
 }
 
 juce::File ModelCommands::presetDir(const std::string& type) const
 {
-    return processor.presetLibrary().userDir().getChildFile("Models").getChildFile(
+    return core.session().presetLibrary().userDir().getChildFile("Models").getChildFile(
         juce::File::createLegalFileName(juce::String(type)));
 }
 

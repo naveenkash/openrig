@@ -30,7 +30,8 @@ clap_juce_extensions_plugin(TARGET OpenRig
 
 set(OPENRIG_PLUGIN_ONLY_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/plugin/PluginEntry.cpp"
-    "${CMAKE_CURRENT_SOURCE_DIR}/plugin/PluginEditor.cpp")
+    "${CMAKE_CURRENT_SOURCE_DIR}/plugin/PluginEditor.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/plugin/UiSelfTest.cpp")
 target_sources(OpenRig PRIVATE ${OPENRIG_PLUGIN_ONLY_SOURCES})
 openrig_strict_sources(${OPENRIG_PLUGIN_ONLY_SOURCES})
 

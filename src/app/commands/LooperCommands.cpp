@@ -1,6 +1,6 @@
 #include "app/commands/LooperCommands.h"
 
-#include "plugin/PluginProcessor.h"
+#include "app/AppCore.h"
 #include "recorder/AudioFiles.h"
 
 #include <map>
@@ -10,8 +10,7 @@ namespace openrig {
 
 using nlohmann::json;
 
-LooperCommands::LooperCommands(CommandContext& context, CommandTable& table)
-    : ctx(context), processor(context.processor)
+LooperCommands::LooperCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("looperEnable", this, &LooperCommands::enable);
     table.add("looper", this, &LooperCommands::transport);
@@ -24,9 +23,9 @@ json LooperCommands::enable(const json& args)
     // The settings the user left it with; the buffers on first use.
     const auto saved = ctx.settings.all().value("looper", json::object());
     if (auto max = saved.find("maxSeconds");
-        max != saved.end() && max->is_number() && !processor.looperEngine().hasStorage())
-        processor.setLooperMaxSeconds(max->get<double>());
-    processor.enableLooper();
+        max != saved.end() && max->is_number() && !core.looper().engine().hasStorage())
+        core.looper().setMaxSeconds(max->get<double>());
+    core.looper().enable();
     apply(saved);
     return ok({{"looper", state()}});
 }
@@ -42,16 +41,16 @@ json LooperCommands::transport(const json& args)
     const auto op = ops.find(stringArg(args, "op"));
     if (op == ops.end())
         return fail("Unknown looper command");
-    if (!processor.looperEngine().hasStorage())
+    if (!core.looper().engine().hasStorage())
         return fail("The looper isn't on");
-    processor.looperEngine().post({op->second, static_cast<std::int8_t>(std::clamp(intArg(args, "track"), 0, 1))});
+    core.looper().engine().post({op->second, static_cast<std::int8_t>(std::clamp(intArg(args, "track"), 0, 1))});
     return ok();
 }
 
 json LooperCommands::set(const json& args)
 {
     if (auto max = args.find("maxSeconds"); max != args.end() && max->is_number())
-        processor.setLooperMaxSeconds(max->get<double>());
+        core.looper().setMaxSeconds(max->get<double>());
     apply(args);
     auto saved = ctx.settings.all().value("looper", json::object());
     if (!saved.is_object())
@@ -65,7 +64,7 @@ json LooperCommands::set(const json& args)
 json LooperCommands::exportLoop(const json& args)
 {
     const auto which = args.value("which", std::string("mix"));
-    const auto& looper = processor.looperEngine();
+    const auto& looper = core.looper().engine();
     auto audio = which == "mix" ? looper.renderMix() : looper.render(which == "2" ? 1 : 0);
     if (audio.getNumSamples() == 0)
         return fail("There's no loop to export (or one is still recording)");
@@ -85,7 +84,7 @@ json LooperCommands::exportLoop(const json& args)
 
 json LooperCommands::state()
 {
-    auto& looper = processor.looperEngine();
+    auto& looper = core.looper().engine();
     const auto s = looper.status();
     auto& cfg = looper.settings();
     auto tracks = json::array();
@@ -110,7 +109,7 @@ json LooperCommands::state()
             {"beatCount", s.beatCount},
             {"countIn", s.countInBeats},
             {"loopBpm", s.loopBpm},
-            {"maxSeconds", processor.looperMaxSeconds()},
+            {"maxSeconds", core.looper().maxSeconds()},
             {"master", cfg.master.load()},
             {"stopMode", cfg.stopMode.load() == 0 ? "atEnd" : "sudden"},
             {"metronome", cfg.metronome.load()},
@@ -122,7 +121,7 @@ json LooperCommands::state()
 
 void LooperCommands::apply(const json& j)
 {
-    auto& cfg = processor.looperEngine().settings();
+    auto& cfg = core.looper().engine().settings();
     const auto num = [&](const char* key) -> std::optional<double> {
         const auto it = j.find(key);
         if (it != j.end() && it->is_number())

@@ -10,9 +10,7 @@ file(GLOB_RECURSE OPENRIG_CORE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/src/gear/*.cpp"
     "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
     "${CMAKE_SOURCE_DIR}/src/recorder/*.cpp"
-    "${CMAKE_SOURCE_DIR}/src/plugin/PluginProcessor.cpp"
-    "${CMAKE_SOURCE_DIR}/src/plugin/RecorderHost.cpp"
-    "${CMAKE_SOURCE_DIR}/src/plugin/Parameters.cpp")
+    "${CMAKE_SOURCE_DIR}/src/plugin/PluginProcessor.cpp")
 
 # Factory presets, compiled in so they can't go missing.
 file(GLOB OPENRIG_FACTORY_PRESETS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/assets/presets/factory/*.json")

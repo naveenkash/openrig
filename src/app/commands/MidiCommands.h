@@ -25,7 +25,7 @@ private:
     nlohmann::json state() const;
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
     int sentRevision = -1;
 };
 

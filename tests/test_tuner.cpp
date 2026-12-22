@@ -220,16 +220,16 @@ float playSine(OpenRigProcessor& proc, test::TestHost& host, double hz, double s
 template <typename Done> engine::Tuner::Reading settle(OpenRigProcessor& proc, Done done)
 {
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
-    while (!done(proc.tuner().reading()) && std::chrono::steady_clock::now() < deadline)
+    while (!done(proc.core().tuner().reading()) && std::chrono::steady_clock::now() < deadline)
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     std::this_thread::sleep_for(std::chrono::milliseconds(150));
-    return proc.tuner().reading();
+    return proc.core().tuner().reading();
 }
 
 engine::Tuner::Reading settle(OpenRigProcessor& proc)
 {
     std::this_thread::sleep_for(std::chrono::milliseconds(120));
-    return proc.tuner().reading();
+    return proc.core().tuner().reading();
 }
 
 auto reads(const char* name)
@@ -243,7 +243,7 @@ TEST_CASE("The processor's tuner reads the input and mutes the output", "[tuner]
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    proc.setChain({}); // an empty chain: output is the input
+    proc.core().session().setChain({}); // an empty chain: output is the input
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
     std::size_t allocs = 0;
@@ -286,10 +286,10 @@ TEST_CASE("The UI gets tuner readings while the tuner is on or its view is open"
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    proc.setChain({});
+    proc.core().session().setChain({});
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", nlohmann::json::object());
     std::size_t allocs = 0;
 
@@ -318,7 +318,7 @@ TEST_CASE("The UI gets tuner readings while the tuner is on or its view is open"
 
     // The tuner switch is a global parameter the UI can set.
     REQUIRE(ui.handle("setGlobal", {{"id", "global.tuner"}, {"value", 1}})["ok"] == true);
-    CHECK(proc.tunerOn());
+    CHECK(proc.core().tunerOn());
     CHECK(meters()["tuner"]["on"] == true);
 }
 
@@ -420,7 +420,7 @@ TEST_CASE("The strobe stands still in tune and drifts right when sharp", "[tuner
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    proc.setChain({});
+    proc.core().session().setChain({});
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
     setParam(proc, "global.tuner", 1.0f);
@@ -435,10 +435,10 @@ TEST_CASE("The strobe stands still in tune and drifts right when sharp", "[tuner
         // Until the analysis thread has read that last tenth of a second:
         // a fixed sleep measured the old strobe on a slow machine.
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-        while (!proc.tuner().caughtUp() && std::chrono::steady_clock::now() < deadline)
+        while (!proc.core().tuner().caughtUp() && std::chrono::steady_clock::now() < deadline)
             std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        REQUIRE(proc.tuner().caughtUp());
-        const auto b = proc.tuner().reading();
+        REQUIRE(proc.core().tuner().caughtUp());
+        const auto b = proc.core().tuner().reading();
         REQUIRE(b.pitched);
         CHECK(b.note.targetHz == Catch::Approx(110.0).margin(1e-6));
         return strobeShift(a.strobe, b.strobe);
@@ -451,7 +451,7 @@ TEST_CASE("The strobe stands still in tune and drifts right when sharp", "[tuner
     CHECK(flat < -2);
 
     // The UI gets the tempered, transposed note and the strobe.
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", nlohmann::json::object());
     REQUIRE(ui.handle("setTunerSettings", {{"transpose", -1}, {"reference", 440}})["ok"] == true);
     Sine eb{77.7817};

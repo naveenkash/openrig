@@ -14,7 +14,7 @@ namespace openrig {
 class RigView
 {
 public:
-    explicit RigView(CommandContext& context) : ctx(context), processor(context.processor) {}
+    explicit RigView(CommandContext& context) : ctx(context), core(context.core) {}
 
     // Every gear model with its parameter specs (computed once).
     static nlohmann::json gearCatalog();
@@ -36,7 +36,7 @@ private:
     nlohmann::json session() const;
 
     CommandContext& ctx;
-    OpenRigProcessor& processor;
+    AppCore& core;
     int sentRevision = -1;
     nlohmann::json lastValues;
 };

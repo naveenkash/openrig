@@ -39,7 +39,7 @@ TEST_CASE("getState describes the rig, its zones and the gear catalog", "[ui]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    UiController ui(proc.core());
     auto result = ui.handle("getState", json::object());
     REQUIRE(result["ok"] == true);
     const auto& rig = result["rig"];
@@ -76,13 +76,13 @@ TEST_CASE("Parameter edits from the UI reach the block, and only what the block 
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    UiController ui(proc.core());
     const auto rig = ui.handle("getState", json::object())["rig"];
     ui.poll();
     const int cab = firstNode(rig, "b0.cab");
 
     CHECK(ui.handle("setParam", {{"node", cab}, {"param", "lowCut"}, {"value", 150.0}})["ok"] == true);
-    auto block = proc.rig().find(cab);
+    auto block = proc.core().session().rig().find(cab);
     CHECK(block->params().get(block->params().indexOf("lowCut")) == Catch::Approx(150.0f));
 
     // The window set it, so the window isn't told: an echo arriving mid-drag would pull the control back.
@@ -118,7 +118,7 @@ TEST_CASE("Clearing a capture tells the window there is none", "[ui][nam]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    UiController ui(proc.core());
     const auto rig = ui.handle("getState", json::object())["rig"];
     const auto swapped = ui.handle("replaceGear", {{"node", firstNode(rig, "b0.amp")}, {"type", "nam"}});
     REQUIRE(swapped["ok"] == true);
@@ -129,7 +129,7 @@ TEST_CASE("Clearing a capture tells the window there is none", "[ui][nam]")
     REQUIRE(ui.handle("loadFile",
                       {{"node", amp},
                        {"path", test::exampleModel("wavenet.nam").getFullPathName().toStdString()}})["ok"] == true);
-    proc.waitForLoads();
+    proc.core().session().waitForLoads();
     auto events = ui.poll();
     const auto* loaded = findEvent(events, "values");
     REQUIRE(loaded != nullptr);
@@ -152,7 +152,7 @@ TEST_CASE("Host automation of global parameters reaches the UI", "[ui]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", json::object());
     ui.poll();
 
@@ -173,7 +173,8 @@ TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
 {
     test::ScopedJuce juce;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    auto& session = proc.core().session();
+    UiController ui(proc.core());
     ui.handle("getState", json::object());
     ui.poll();
 
@@ -191,13 +192,13 @@ TEST_CASE("Gear can be added, moved, swapped and removed from the UI", "[ui]")
     CHECK(firstNode(rigEvent->payload, "pre") == id);
 
     CHECK(ui.handle("moveGear", {{"node", id}, {"zone", "master"}, {"index", 0}})["ok"] == true);
-    CHECK(proc.rig().locate(id).first == "master");
+    CHECK(session.rig().locate(id).first == "master");
 
     CHECK(ui.handle("setBypass", {{"node", id}, {"bypass", true}})["ok"] == true);
-    CHECK(proc.rig().find(id)->isBypassed());
+    CHECK(session.rig().find(id)->isBypassed());
 
     CHECK(ui.handle("removeGear", {{"node", id}})["ok"] == true);
-    CHECK(proc.rig().find(id) == nullptr);
+    CHECK(session.rig().find(id) == nullptr);
     const auto afterRemove = ui.poll();
     CHECK(findEvent(afterRemove, "rig") != nullptr);
 
@@ -271,7 +272,7 @@ TEST_CASE("The UI reads and writes settings through the bridge", "[ui][settings]
     test::ScopedJuce juce;
     ScopedSettingsDir scoped;
     OpenRigProcessor proc;
-    UiController ui(proc);
+    UiController ui(proc.core());
 
     CHECK(ui.handle("getSettings", json::object())["settings"].empty());
     CHECK(ui.handle("setSetting", {{"key", "browser.tab"}, {"value", "amps"}})["ok"] == true);
@@ -279,7 +280,7 @@ TEST_CASE("The UI reads and writes settings through the bridge", "[ui][settings]
     CHECK(ui.handle("getSettings", json::object())["settings"]["browser.tab"] == "amps");
 
     // A second editor (another plugin instance) shares them.
-    UiController other(proc);
+    UiController other(proc.core());
     CHECK(other.handle("getSettings", json::object())["settings"]["browser.tab"] == "amps");
 }
 
@@ -302,10 +303,10 @@ TEST_CASE("The window's input and output meters read the sound going in and comi
     OpenRigProcessor proc;
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", json::object());
-    proc.serviceMessageThread();
-    proc.waitForLoads();
+    proc.core().service();
+    proc.core().session().waitForLoads();
 
     const auto read = [&] {
         const auto events = ui.poll();
@@ -344,7 +345,7 @@ TEST_CASE("A capture, which may be a whole amp, goes in no stomp board", "[ui][d
     OpenRigProcessor proc;
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", json::object());
 
     CHECK(ui.handle("addGear", {{"zone", "pre"}, {"type", "nam"}})["ok"] == false);
@@ -355,28 +356,29 @@ TEST_CASE("A capture, which may be a whole amp, goes in no stomp board", "[ui][d
     const auto inLoop = ui.handle("addGear", {{"zone", "b0.loop"}, {"type", "nam"}});
     REQUIRE(inLoop["ok"] == true);
     CHECK(ui.handle("moveGear", {{"node", inLoop["node"]}, {"zone", "pre"}})["ok"] == false);
-    CHECK(proc.rig().zone("pre").size() == 1);
-    CHECK(proc.rig().locate(inLoop["node"].get<int>()).first == "b0.loop");
+    CHECK(proc.core().session().rig().zone("pre").size() == 1);
+    CHECK(proc.core().session().rig().locate(inLoop["node"].get<int>()).first == "b0.loop");
 }
 
 TEST_CASE("The DI path takes effects but no capture, which may be a whole amp", "[ui][di]")
 {
     OpenRigProcessor proc;
+    auto& session = proc.core().session();
     test::TestHost host(proc);
     host.prepare(48000.0, 256);
-    UiController ui(proc);
+    UiController ui(proc.core());
     ui.handle("getState", json::object());
-    REQUIRE(proc.rig().zoneSpec("di") != nullptr);
+    REQUIRE(session.rig().zoneSpec("di") != nullptr);
 
     CHECK(ui.handle("addGear", {{"zone", "di"}, {"type", "nam"}})["ok"] == false);
-    CHECK(proc.rig().zone("di").empty());
+    CHECK(session.rig().zone("di").empty());
     // An effect goes there, and a capture still goes in the other racks.
     const auto fx = ui.handle("addGear", {{"zone", "di"}, {"type", "rack.opto"}});
     REQUIRE(fx["ok"] == true);
     CHECK(ui.handle("addGear", {{"zone", "master"}, {"type", "nam"}})["ok"] == true);
     // Nor by swapping what is there for one, or by moving one in.
     CHECK(ui.handle("replaceGear", {{"node", fx["node"]}, {"type", "nam"}})["ok"] == false);
-    const auto cap = proc.rig().zone("master").front()->nodeId;
+    const auto cap = session.rig().zone("master").front()->nodeId;
     CHECK(ui.handle("moveGear", {{"node", cap}, {"zone", "di"}})["ok"] == false);
-    CHECK(proc.rig().zone("di").size() == 1);
+    CHECK(session.rig().zone("di").size() == 1);
 }
