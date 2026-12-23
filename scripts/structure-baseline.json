@@ -18,7 +18,7 @@
     "tests/test_stomps.cpp": 556
   },
   "functions": {
-    "site/src/engine/ride.ts: startRide": 434,
+    "site/src/engine/ride.ts: startRide": 433,
     "site/src/engine/scenes.ts: SCENES": 203,
     "site/src/sections/Listen.tsx: Listen": 168,
     "src/app/AudioSetup.cpp: AudioSetup::apply": 102,

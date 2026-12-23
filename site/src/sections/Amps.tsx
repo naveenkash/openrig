@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { paint, rides, textOn, type Wall } from '../engine/live';
 import { chooseStep, steppers } from '../engine/ride';
+import { SeeAll, type Spot } from './AllGear';
 import { gearNamed, Picture, pictureOf, vars } from '../text';
 
 const AMPS: { gear: string; wall: Wall }[] = [
@@ -80,7 +81,7 @@ export const AmpWall = ({ show: { slides, wall }, style }: { show: AmpShow; styl
   </div>
 );
 
-export function Amps({ show: { slides, stage } }: { show: AmpShow }) {
+export function Amps({ show: { slides, stage }, onSee }: { show: AmpShow; onSee: (spot: Spot) => void }) {
   const { amp } = slides.at(-1)!,
     { wall } = AMPS[amp];
   return (
@@ -109,7 +110,7 @@ export function Amps({ show: { slides, stage } }: { show: AmpShow }) {
         <p className="say" id="amp-text">
           {gearNamed(AMPS[amp].gear).description}
         </p>
-        <div className="flex flex-wrap gap-x-22" role="group" aria-label="Choose an amp">
+        <div className="flex flex-wrap items-center gap-x-22 gap-y-6" role="group" aria-label="Choose an amp">
           {AMPS.map((a, i) => (
             <button
               key={a.gear}
@@ -121,6 +122,7 @@ export function Amps({ show: { slides, stage } }: { show: AmpShow }) {
               {gearNamed(a.gear).name}
             </button>
           ))}
+          <SeeAll kind="amp" onSee={onSee} className="min-h-46!" />
         </div>
       </div>
     </section>

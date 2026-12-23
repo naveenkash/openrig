@@ -4,7 +4,7 @@
 // things to show (or too tall or too wide for the screen) uses its stop to show
 // them. With reduced motion there is no ride and the panels are an ordinary page.
 import { makeCable } from './cable';
-import { isPale, onMode, paint, rides, textOn } from './live';
+import { isPale, live, onMode, paint, rides, textOn, type Wall } from './live';
 import { clamp, placeOf, smooth } from './math';
 import { makeSand } from './sand';
 
@@ -40,6 +40,7 @@ export interface Stage {
   W: number;
   H: number;
   along: number;
+  wallAt(i: number): Wall;
   gearAt: number[]; // which knots are the pedals, amp and cab the light changes in
   hand: { x: number; y: number; tx: number; ty: number };
 }
@@ -93,12 +94,11 @@ export function startRide() {
     met: false,
   }));
   const lastPanel = panels.at(-1)!;
-  const stage: Stage = { pin, panels, knots: [], W: 0, H: 0, along: 0, gearAt: [], hand: { x: -999, y: -999, tx: -999, ty: -999 } };
+  const wallAt = (i: number) => panels[clamp(i, 0, panels.length - 1)].el.dataset.wall as Wall;
+  const stage: Stage = { pin, panels, knots: [], W: 0, H: 0, along: 0, wallAt, gearAt: [], hand: { x: -999, y: -999, tx: -999, ty: -999 } };
   const canvas = find<HTMLCanvasElement>('.sand'),
     sand = makeSand(canvas, stage);
-  const redraw = () => {
-    if (!RIDE) sand?.show(true);
-  };
+  const redraw = () => (RIDE ? undefined : sand?.show(true));
   onMode.add(redraw);
   let stopped = false,
     frame = 0;
@@ -246,7 +246,7 @@ export function startRide() {
     plugLead.style.transform = `translate3d(${(-gap).toFixed(1)}px,0,0)`;
     plug.classList.toggle('is-in', gap < 2);
     navLinks.forEach((l) => {
-      const wall = panels[clamp(Math.floor(along + l.x / W), 0, panels.length - 1)].el.dataset.wall!,
+      const wall = wallAt(Math.floor(along + l.x / W)),
         pale = isPale(wall);
       if (pale !== l.pale) {
         l.pale = pale;
@@ -294,7 +294,7 @@ export function startRide() {
       if (Math.abs(goal - shown) < 0.3) shown = goal;
       draw();
     }
-    const visible = scrollY < total + stage.H;
+    const visible = scrollY < total + stage.H && !live.covered;
     if (visible) {
       cableTime += dt;
       flow(cableTime, dt);
@@ -412,7 +412,7 @@ export function startRide() {
   addEventListener(
     'popstate',
     () => {
-      if (!visit(location.hash)) go(0);
+      if (!live.covered && !location.hash.startsWith('#gear/') && !visit(location.hash)) go(0); // not while all the gear opens or closes over the page
     },
     { signal },
   );

@@ -1,83 +1,88 @@
-import { useState } from 'react';
-import { gear, Heading, Picture, vars } from '../text';
+import { gearNamed, Heading, Picture, vars, type Gear } from '../text';
+import { SeeAll, type Kind, type Spot } from './AllGear';
 
-// A few of a kind, each at its size next to the others.
-function Shelf({ title, category }: { title: string; category: 'stomp' | 'cab' }) {
-  const items = gear.filter((g) => g.category === category),
-    tallest = Math.max(...items.map((g) => g.height)),
-    narrowest = Math.min(...items.map((g) => g.width)),
-    [on, setOn] = useState(2);
+// The ones on show as the page goes by. The rest are a press away, in AllGear.
+const PEDALS = ['compressor', 'overdrive', 'drive.gold', 'fuzz.wall', 'wah', 'chorus.analog', 'vibe', 'delay', 'echo.reel', 'spring'];
+const CABS = ['cab.tweed112', 'cab.chime212', 'cab.vintage412', 'cab.bass810', 'cab.slant412', 'cab.horn118'];
+const RACK = [
+  'rack.fet',
+  'rack.opto',
+  'rack.programeq',
+  'rack.filter',
+  'rack.phaser',
+  'rack.tapeecho',
+  'rack.plate',
+  'rack.shimmer',
+  'rack.pitch',
+  'rack.graindelay',
+  'rack.stutter',
+  'rack.cassette',
+];
+
+type See = { onSee: (spot: Spot) => void };
+
+const Label = ({ of }: { of: Gear }) => (
+  <>
+    <b className="block font-display text-[25px]/[1] font-bold ride:text-[20px]">{of.name}</b>
+    <span className="mt-7 block text-[15px]/[1.4] opacity-80 ride:text-[14px]/[1.3] ride:snug:hidden">{of.description}</span>
+  </>
+);
+
+// Some of a kind on one shelf, each at its size next to the others.
+function Shelf({ title, kind, on, onSee }: { title: string; kind: Kind; on: string[] } & See) {
+  const items = on.map(gearNamed),
+    tallest = Math.max(...items.map((g) => g.height));
   return (
-    <section className="panel wall silver ride:justify-center" data-wall="silver" data-path="=.shelf__row">
-      <Heading>{title}</Heading>
+    <section className="panel wall silver px-0 ride:justify-center" data-wall="silver" data-path="=.shelf__piece">
+      <Heading className="mx-pad">{title}</Heading>
+      <SeeAll kind={kind} onSee={onSee} className="mx-pad mt-28 self-start ride:mt-[2.4svh]" />
       <ul
-        className="shelf__row mt-[clamp(44px,6vw,90px)] flex items-stretch border-b-5 border-b-rubber max-md:justify-start max-md:gap-22 max-md:overflow-x-auto max-md:overflow-y-clip max-md:pt-30 max-md:[scrollbar-width:none] still:max-md:-mx-pad still:max-md:px-pad ride:mt-[5svh] ride:border-b-0 ride:max-md:w-max ride:max-md:overflow-visible ride:lg:h-[42svh] ride:lg:justify-center"
+        className="mt-[clamp(30px,4vw,60px)] flex overflow-x-auto px-[calc(var(--spacing-pad)-10px)] [scrollbar-width:none] ride:mt-[2svh] ride:w-max ride:cursor-grab ride:overflow-visible ride:will-change-transform"
         data-in=""
         data-slide=""
       >
-        {items.map((g, i) => {
-          const show = () => setOn(i);
-          return (
-            <li
-              key={g.type}
-              className="min-w-0 flex-[var(--f)_1_0] max-md:w-[calc(var(--f)*116px)] max-md:flex-none ride:lg:flex-[0_1_auto] ride:transform-[translateY(36px)] ride:opacity-0 ride:shown:transform-none ride:shown:opacity-100 ride:shown:[transition:transform_1.1s_var(--out)_calc(var(--i)*55ms),opacity_0.6s_calc(var(--i)*55ms)]"
-              style={vars({ '--i': i, '--f': (g.width / narrowest).toFixed(2), '--tall': (g.height / tallest).toFixed(2) })}
-            >
-              <button
-                type="button"
-                className="relative flex h-full w-full flex-col justify-end px-[clamp(5px,0.8vw,14px)] pt-[clamp(34px,4.5vw,70px)] focus-visible:outline-offset-[-2px] ride:lg:pt-0"
-                onPointerEnter={show}
-                onFocus={show}
-                onClick={show}
-              >
-                <Picture
-                  of={g.type}
-                  className="w-full ride:lg:h-[calc(var(--tall,1)*38svh)] ride:lg:w-auto ride:lg:max-w-none ride:lg:object-contain ride:lg:object-[50%_100%]"
-                />
-                <span className="sr-only">{`${g.name}: ${g.description}`}</span>
-              </button>
-            </li>
-          );
-        })}
+        {items.map((g, i) => (
+          <li
+            key={g.type}
+            className="w-min flex-none ride:transform-[translateY(36px)] ride:opacity-0 ride:shown:transform-none ride:shown:opacity-100 ride:shown:[transition:transform_1.1s_var(--out)_calc(var(--i)*55ms),opacity_0.6s_calc(var(--i)*55ms)]"
+            style={vars({ '--i': Math.min(i, 10), '--tall': (g.height / tallest).toFixed(3) })}
+          >
+            <div className="shelf__piece flex h-[46svh] items-end border-b-5 border-b-rubber px-10 ride:border-b-0">
+              <Picture of={g.type} className="h-[calc(var(--tall)*100%)] w-auto max-w-none select-none [-webkit-user-drag:none]" />
+            </div>
+            <div className="px-12 pt-22">
+              <Label of={g} />
+            </div>
+          </li>
+        ))}
       </ul>
-      <p className="mt-22 flex min-h-[4.4em] flex-wrap items-baseline gap-x-22 gap-y-6" aria-hidden="true">
-        <b key={`name ${on}`} className="font-display text-[clamp(34px,4vw,60px)]/[1] font-extrabold uppercase [animation:said_0.4s_var(--out)]">
-          {items[on].name}
-        </b>
-        <span key={on} className="font-talk text-[clamp(20px,1.6vw,25px)]/[1.25] font-medium [animation:said_0.4s_var(--out)]">
-          {items[on].description}
-        </span>
-        <span className="basis-full text-[16px]">A few of them. The rest are in the app.</span>
-      </p>
     </section>
   );
 }
 
-export const Pedals = () => <Shelf title="Fifty-four to *stomp* on" category="stomp" />;
-export const Cabs = () => <Shelf title="Twenty-nine to *stand* by" category="cab" />;
+export const Pedals = ({ onSee }: See) => <Shelf title="Fifty-four to *stomp* on" kind="stomp" on={PEDALS} onSee={onSee} />;
+export const Cabs = ({ onSee }: See) => <Shelf title="Twenty-nine to *stand* by" kind="cab" on={CABS} onSee={onSee} />;
 
-export const Rack = () => (
+export const Rack = ({ onSee }: See) => (
   <section className="panel wall ink px-0 ride:justify-center ride:pb-[3svh]" data-wall="ink" data-path=".2,.6 1,.6" data-path-small=".3,.6 .96,.9">
     <Heading className="mx-pad">Thirty-nine in the *rack*</Heading>
     <p className="say mx-pad mt-28 ride:mt-[1.4svh] ride:max-w-[70ch] ride:text-[clamp(18px,2.6svh,25px)]">
       Compressors, echoes, reverbs, and a few machines that chop your playing up.
     </p>
+    <SeeAll kind="rack" onSee={onSee} className="mx-pad mt-24 self-start ride:mt-[2.4svh]" />
     <ul
-      className="mt-[clamp(44px,6vw,90px)] flex gap-4 overflow-x-auto px-pad py-16 [scrollbar-width:none] [background:linear-gradient(#34302d,#1f1b19)_top/100%_16px_no-repeat,linear-gradient(#34302d,#1f1b19)_bottom/100%_16px_no-repeat,#050404] ride:mt-[4svh] ride:w-max ride:cursor-grab ride:overflow-visible ride:will-change-transform"
+      className="mt-[clamp(44px,6vw,90px)] flex gap-10 overflow-x-auto px-pad [scrollbar-width:none] ride:mt-[2.6svh] ride:w-max ride:cursor-grab ride:overflow-visible ride:will-change-transform"
       data-slide=""
       aria-label="Studio rack units"
     >
-      {gear
-        .filter((g) => g.category === 'rack')
-        .map((g) => (
-          <li key={g.type} className="w-[clamp(180px,17vw,250px)] flex-none ride:w-[min(17vw,17svh)] ride:min-w-118">
-            <Picture of={g.type} className="w-full select-none [-webkit-user-drag:none]" />
-            <div className="px-12 pt-16 pb-20 ride:px-8 ride:pt-[1.4svh] ride:pb-[1.6svh]">
-              <b className="block font-display text-[25px]/[1] font-bold ride:text-[20px]">{g.name}</b>
-              <span className="mt-7 block text-[15px]/[1.4] opacity-80 ride:text-[14px]/[1.3] ride:snug:hidden">{g.description}</span>
-            </div>
-          </li>
-        ))}
+      {RACK.map(gearNamed).map((g) => (
+        <li key={g.type} className="w-[clamp(180px,17vw,250px)] flex-none ride:w-[min(17vw,17svh)] ride:min-w-118">
+          <Picture of={g.type} className="w-full select-none [-webkit-user-drag:none]" />
+          <div className="px-4 pt-16 ride:pt-[1.6svh]">
+            <Label of={g} />
+          </div>
+        </li>
+      ))}
     </ul>
   </section>
 );

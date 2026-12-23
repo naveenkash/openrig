@@ -4,8 +4,11 @@ import gearList from './data/gear.json';
 export interface Gear {
   type: string;
   category: string;
+  group: string;
   name: string;
   description: string;
+  basedOn: string; // the real product its circuit follows, or nothing
+  wall: string; // the colour it hangs on in AllGear, far from its own
   width: number;
   height: number;
 }
@@ -60,9 +63,10 @@ export const Roll = ({ children }: { children: string }) => (
 );
 
 export const pictureOf = (type: string) => `gear/${type.replace('.', '_')}.webp`;
-export function Picture({ of, eager = false, className }: { of: string; eager?: boolean; className?: string }) {
+export const smallPictureOf = (type: string) => pictureOf(type).replace('gear/', 'gear/small/');
+export function Picture({ of, eager = false, className, style }: { of: string; eager?: boolean; className?: string; style?: CSSProperties }) {
   const { width, height } = gearNamed(of);
-  return <img src={pictureOf(of)} width={width} height={height} alt="" loading={eager ? undefined : 'lazy'} className={className} />;
+  return <img src={pictureOf(of)} width={width} height={height} alt="" loading={eager ? undefined : 'lazy'} className={className} style={style} />;
 }
 
 export const DownArrow = ({ className }: { className: string }) => (

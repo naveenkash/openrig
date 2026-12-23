@@ -160,8 +160,9 @@
 }
 
 @keyframes letter { from { transform: translateY(145%); } } /* clear of the mask, dot of the i included */
-@keyframes show { from { opacity: 0; } }
 @keyframes said { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes arrive { from { transform: translateX(100%); } } /* the wall of all the gear, along from the right like every other */
+@keyframes show { from { opacity: 0; } }
 @keyframes insert { 0% { transform: translate(26vw, -34vh); opacity: 0; } 20% { opacity: 1; } 68% { transform: none; opacity: 1; } 78% { transform: none; opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
 
 ::view-transition { pointer-events: none; }

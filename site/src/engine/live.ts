@@ -10,6 +10,7 @@ export const BONE = '#fff3dc';
 export const live = {
   mode: 'light' as Mode,
   parts: { Compressor: 1, Overdrive: 1, Amberline: 1, Delay: 1 } as Record<PartName, number>, // 1 on, 0 off
+  covered: false, // all the gear is open over the page
   playing: false,
   push: 0, // how loud the clip is right now
 };

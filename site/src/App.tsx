@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import { paint, type Wall } from './engine/live';
+import { useCallback, useEffect, useState } from 'react';
+import { live, paint, type Wall } from './engine/live';
 import { startRide } from './engine/ride';
+import { addressOf, AllGear, spotAt, type Spot } from './sections/AllGear';
 import { Amps, AmpWall, useAmps, WALL } from './sections/Amps';
 import { Captures, Details, Download, Footer } from './sections/End';
 import { Follow, Hero } from './sections/Hero';
@@ -16,9 +17,51 @@ import { vars } from './text';
 const BEFORE_AMPS: Wall[] = ['red', 'red', 'yellow', 'blue', 'red', 'mint', 'violet', 'ink', 'mint'];
 const AFTER_AMPS: Wall[] = ['silver', 'silver', 'ink', 'violet', 'silver', 'yellow'];
 
+/** All the gear, open over the page. It lives in the address, so a refresh keeps it and Back closes it. */
+function useAllGear() {
+  const [spot, setSpot] = useState<Spot | null>(null),
+    [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const next = spotAt(location.hash);
+      if (next) {
+        live.covered = true;
+        setSpot(next);
+      }
+      setLeaving(!next);
+    };
+    read();
+    addEventListener('popstate', read);
+    return () => removeEventListener('popstate', read);
+  }, []);
+  const open = (next: Spot) => {
+    history.pushState({ opened: true }, '', addressOf(next));
+    live.covered = true;
+    setLeaving(false);
+    setSpot(next);
+  };
+  const move = (next: Spot) => {
+    if (!spotAt(location.hash)) return; // already closing
+    if (addressOf(next) !== location.hash) history.replaceState(history.state, '', addressOf(next));
+    setSpot(next);
+  };
+  const close = () => {
+    if (history.state?.opened) return history.back();
+    history.replaceState(null, '', location.pathname + location.search);
+    setLeaving(true);
+  };
+  const gone = useCallback(() => {
+    live.covered = false;
+    setSpot(null);
+    dispatchEvent(new Event('scroll')); // the page underneath stood still, and starts again
+  }, []);
+  return { spot, leaving, open, move, close, gone };
+}
+
 export function App() {
   const amps = useAmps();
   const colours = [...BEFORE_AMPS, amps.colour, ...AFTER_AMPS];
+  const all = useAllGear();
   useEffect(startRide, []);
   return (
     <>
@@ -46,16 +89,17 @@ export function App() {
           <Stops />
           <Windows />
           <Listen />
-          <Amps show={amps} />
-          <Pedals />
-          <Cabs />
-          <Rack />
+          <Amps show={amps} onSee={all.open} />
+          <Pedals onSee={all.open} />
+          <Cabs onSee={all.open} />
+          <Rack onSee={all.open} />
           <Captures />
           <Details />
           <Download />
         </div>
       </main>
       <Footer />
+      {all.spot && <AllGear spot={all.spot} leaving={all.leaving} onMove={all.move} onClose={all.close} onGone={all.gone} />}
     </>
   );
 }

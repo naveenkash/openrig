@@ -1,8 +1,13 @@
 // Loose sand drifting over every wall, behind everything. The graphics card
 // moves the grains; they ride along with the walls and part round the pointer.
 import { live, type Mode, type Wall } from './live';
-import { clamp } from './math';
-import type { Stage } from './ride';
+
+/** What the sand lies on: how far along the walls the screen is, the colour of each wall, and the pointer. */
+interface Ground {
+  along: number;
+  wallAt(i: number): Wall;
+  hand: { x: number; y: number; tx: number; ty: number };
+}
 
 // Two colours of sand for each wall.
 const SAND: Record<Mode, Record<Wall, number[][]>> = {
@@ -102,7 +107,7 @@ precision mediump float;
 in vec4 tint; out vec4 colour;
 void main() { float d = length(gl_PointCoord - 0.5); colour = tint * (1.0 - smoothstep(0.32, 0.5, d)); }`;
 
-export function makeSand(sand: HTMLCanvasElement, stage: Stage) {
+export function makeSand(sand: HTMLCanvasElement, stage: Ground) {
   const context = sand.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
   if (!context) return null; // no graphics card to ask: plain walls are fine
   const gl = context;
@@ -197,7 +202,7 @@ export function makeSand(sand: HTMLCanvasElement, stage: Stage) {
   function show(atOnce = false) {
     const prog = drawProg,
       at = drawAt,
-      { panels, along } = stage,
+      { along } = stage,
       first = Math.floor(along) - 1, // the walls on screen, and the ones beside them
       tints: number[] = [];
     gl.viewport(0, 0, sand.width, sand.height);
@@ -209,8 +214,8 @@ export function makeSand(sand: HTMLCanvasElement, stage: Stage) {
     gl.uniform1f(at.share, plate.share);
     gl.uniform1f(at.dpr, sand.width / plate.w);
     for (let n = 0; n < 4; n++) {
-      const i = clamp(first + n, 0, panels.length - 1),
-        goal = SAND[live.mode][panels[i].el.dataset.wall as Wall].flat(),
+      const i = first + n,
+        goal = SAND[live.mode][stage.wallAt(i)].flat(),
         now = (plate.tints[i] ??= goal.slice());
       now.forEach((v, c) => {
         now[c] += (goal[c] - v) * (atOnce ? 1 : 0.08);
