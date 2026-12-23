@@ -17,7 +17,7 @@ esac
 if [ ! -x "$BIN" ]; then
     TMP="$(mktemp -d)"
     curl -fsSL -o "$TMP/pluginval.zip" "https://github.com/Tracktion/pluginval/releases/download/$VERSION/$ASSET"
-    unzip -q -o "$TMP/pluginval.zip" -d "$DEST"
+    "$ROOT/scripts/extract-zip.sh" "$TMP/pluginval.zip" "$DEST"
     rm -rf "$TMP"
     chmod +x "$BIN"
 fi

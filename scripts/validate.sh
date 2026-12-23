@@ -29,7 +29,7 @@ get_clap_validator() {
         mkdir -p "$dest"
         local tmp; tmp="$(mktemp -d)"
         curl -fsSL -o "$tmp/cv.zip" "https://github.com/free-audio/clap-validator/releases/download/$CLAP_VALIDATOR_VERSION/$asset"
-        unzip -q -o "$tmp/cv.zip" -d "$dest/clap-validator"
+        "$ROOT/scripts/extract-zip.sh" "$tmp/cv.zip" "$dest/clap-validator"
         # Some archives contain a tarball.
         find "$dest/clap-validator" -name '*.tar.gz' -exec tar -xzf {} -C "$dest/clap-validator" \;
         rm -rf "$tmp"
@@ -74,7 +74,10 @@ if [ "$(uname -s)" = "Darwin" ]; then
 fi
 
 report() {
-    if [ "$2" -eq 0 ]; then echo "PASS  $1"; else echo "FAIL  $1 (see $3)"; status=1; fi
+    if [ "$2" -eq 0 ]; then echo "PASS  $1"; return; fi
+    echo "FAIL  $1 (the end of $3:)"
+    tail -40 "$3"
+    status=1
 }
 report "VST3 pluginval strictness 10" $vst3 "$LOGS/vst3.log"
 report "CLAP clap-validator" $clap "$LOGS/clap.log"
