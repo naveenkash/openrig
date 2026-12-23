@@ -70,6 +70,15 @@ gear::CabRoomSetup defaultSetup(const char* type)
 
 } // namespace
 
+TEST_CASE("A cabinet's ripples are the same on every system", "[cab]")
+{
+    const auto& cab = designOf("cab.open112");
+    const auto at = [&](double hz) { return dsp::cabMagnitudeDb(cab, {}, hz); };
+    CHECK(at(2000.0) - at(1000.0) == Catch::Approx(0.4773).margin(0.01));
+    CHECK(at(3000.0) - at(1000.0) == Catch::Approx(6.2195).margin(0.01));
+    CHECK(at(5000.0) - at(1000.0) == Catch::Approx(1.1910).margin(0.01));
+}
+
 TEST_CASE("Cones sit on the baffle and bleed into a mic by distance", "[cabroom]")
 {
     const auto& four = designOf("cab.vintage412");

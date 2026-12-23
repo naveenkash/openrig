@@ -57,7 +57,11 @@ std::array<Ripple, 10> breakupRipples(const CabDesign& cab)
         const double lo = std::log2(cab.breakupHz), hi = std::log2(cab.topHz * 1.8);
         x.centre = std::exp2(lo + (hi - lo) * rng.next());
         x.octaves = 0.06 + 0.14 * rng.next();
-        x.db = cab.rippleDb * (rng.next() * 2.0 - 1.0) * (rng.next() < 0.35 ? 2.2 : 1.0); // a few deep notches
+        // One draw to a line: compilers differ on which half of an
+        // expression runs first, and so would the speaker.
+        const double depth = rng.next() * 2.0 - 1.0;
+        const double deep = rng.next() < 0.35 ? 2.2 : 1.0; // a few deep notches
+        x.db = cab.rippleDb * depth * deep;
     }
     return r;
 }
