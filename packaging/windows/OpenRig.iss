@@ -1,5 +1,5 @@
 ; OpenRig installer for Windows (Inno Setup 6).
-;   iscc /DVersion=1.0.0 /DArtefacts=build\src\OpenRig_artefacts\Release /DOutDir=dist packaging\windows\OpenRig.iss
+;   iscc /DVersion=1.0.1 /DArtefacts=build\src\OpenRig_artefacts\Release /DOutDir=dist packaging\windows\OpenRig.iss
 ; Installs the VST3 and CLAP plug-ins where every DAW looks for them, and the
 ; standalone app with a Start menu entry. Each part can be left out.
 
