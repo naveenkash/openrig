@@ -1,9 +1,10 @@
 # The interface
 
 - Folders go one way: `ui`, `bridge` < `state` < `components` < `gear` < `views`. `scripts/check-structure.mjs` enforces this.
-- **Style with Tailwind classes** in the markup, on the colours and fonts in `tailwind.css` (1 unit is 1 px). A string used in more than one place goes in `ui/classes.ts`. `styles.css` is only for drawings of hardware. Leave a space before `${` in a class string, or Tailwind misses the class.
+- **Style with Tailwind classes** in the markup, on the colours and fonts in `tailwind.css` (1 unit is 1 px). A string used in more than one place goes in `ui/classes.ts`. `styles.css` is only for hardware. Leave a space before `${` in a class string, or Tailwind misses the class.
 - State is a plain class (`is-on`) with a variant (`[&.is-on]:`). Precedence is `[&&]:`, not `!`.
 - The engine owns the rules. The interface never works out for itself what fits a slot, how a rig is routed or what a parameter's range is: it reads them from the catalog, the snapshot or `bridge/generated/`.
+- Gear is drawn by `tools/gearart` (Blender), not in CSS. Changed a look or a faceplate's layout? Measure and render that unit again (ARCHITECTURE.md, Tools).
 - Values that change every frame (meters, drags, the tuner) go through a ref or `state/meters.ts`, not React state.
 - No `any`, no `@ts-ignore`. Logic worth testing goes in a plain `.ts` file with a `.test.ts` beside it.
 - Every control has a `title` or `aria-label`: it is the tooltip, and what the self-test looks for.

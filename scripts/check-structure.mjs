@@ -108,7 +108,7 @@ for (const [file, text] of texts) {
 const css = texts.get('src/ui/src/styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const drawings = [...texts]
   .filter(([f]) =>
-    /^src\/ui\/src\/(gear\/|components\/(Knob|KnobArt|Controls|FitInside|Fader)\.tsx|views\/(TunerView|TunerDisplay|GearView|GearHeader|GearStage|EditOverlay)\.tsx)/.test(
+    /^src\/ui\/src\/(gear\/|components\/(GearArt|Knob|KnobArt|Controls|FitInside|Fader)\.tsx|views\/(TunerView|TunerDisplay|GearView|GearHeader|GearStage|EditOverlay)\.tsx)/.test(
       f,
     ),
   )

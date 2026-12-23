@@ -33,8 +33,20 @@ export function ToggleSwitch({ param, onChange, label }: { param: ParamInfo; onC
   );
 }
 
-// A rocker power switch: pressed in at the top (I) when on, where its lamp shows.
-export function Rocker({ on, onToggle, label, disabled }: { on: boolean; onToggle: () => void; label: string; disabled?: boolean }) {
+// A rocker switch: pressed in at the top (I) when on, where its lamp shows if it has one.
+export function Rocker({
+  on,
+  onToggle,
+  label,
+  lamp = true,
+  disabled,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  label: string;
+  lamp?: boolean;
+  disabled?: boolean;
+}) {
   return (
     <button
       type="button"
@@ -43,14 +55,9 @@ export function Rocker({ on, onToggle, label, disabled }: { on: boolean; onToggl
       aria-label={label}
       title={label}
       disabled={disabled}
-      className={`rocker${on ? ' is-on' : ''}`}
+      className={`rocker${lamp ? ' is-lamp' : ''}${on ? ' is-on' : ''}`}
       onClick={onToggle}
-    >
-      <span className="rocker__paddle">
-        <span className="rocker__mark rocker__mark--on" />
-        <span className="rocker__mark rocker__mark--off" />
-      </span>
-    </button>
+    />
   );
 }
 

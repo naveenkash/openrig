@@ -2,7 +2,6 @@
 // and Bottom Bar on the left, the Gear Selector down the right side. The
 // Preset Browser opens over the middle of the window.
 import { useCallback, useState } from 'react';
-import { KnobDefs } from './components/KnobArt';
 import { Tooltips } from './components/Tooltips';
 import { useMode } from './state/mode';
 import { useRecorder } from './state/recorder';
@@ -30,7 +29,6 @@ export function App() {
   const closeBrowser = useCallback(() => setBrowserOpen(false), []);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_256px] grid-rows-[46px_minmax(0,1fr)_auto_auto] h-[100vh] [background:var(--bg)]">
-      <KnobDefs />
       <Tooltips />
       <TopBar list={presets} browserOpen={browserOpen} onToggleBrowser={() => setBrowserOpen((o) => !o)} />
       {rig.rig ? (

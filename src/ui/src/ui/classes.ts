@@ -259,10 +259,10 @@ export const cabPartClass = `
 export const cabPartArtClass = `
   flex-none w-62 h-50 grid place-items-center
   [&_svg]:block
-  [&.is-speaker]:[&_svg]:size-46 [&.is-speaker]:[&_svg]:[filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.7))]
+  [&.is-speaker]:[&_img]:size-46 [&.is-speaker]:[&_img]:[filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.7))]
   [&.is-mic]:w-34
   [&&]:[&.is-mic]:[&_svg]:h-56 [&&]:[&.is-mic]:[&_svg]:w-20 [&.is-mic]:[&_svg]:[transform:rotate(-24deg)] [&&]:[&.is-mic]:[&_svg]:[filter:drop-shadow(2px_3px_2px_rgba(0,0,0,0.6))]
-  [&&]:[&.is-room]:[&_svg]:w-62 [&&]:[&.is-room]:[&_svg]:h-40 [&.is-room]:[&_svg]:rounded-[4px] [&.is-room]:[&_svg]:[box-shadow:0_0_0_1px_#000,0_2px_4px_rgba(0,0,0,0.6)]`;
+  [&&]:[&.is-room]:[&_img]:w-62 [&&]:[&.is-room]:[&_img]:h-40 [&.is-room]:[&_img]:rounded-[4px] [&.is-room]:[&_img]:[box-shadow:0_0_0_1px_#000,0_2px_4px_rgba(0,0,0,0.6)]`;
 
 export const selectorNameClass = `
   truncate font-semibold text-[12.5px] text-ink
@@ -391,7 +391,7 @@ export const autoPaneHeadClass =
 export const autoPaneListClass = 'h-330 overflow-y-auto p-4 flex flex-col gap-1';
 
 export const mixerCheekClass = `
-  w-26 bg-[#3b2214] [background-image:linear-gradient(90deg,rgba(255,255,255,0.14),transparent_30%,rgba(0,0,0,0.45)),var(--tex-wood)] [background-size:auto,220px] [background-blend-mode:normal,overlay] [box-shadow:inset_0_1px_0_rgba(255,230,200,0.25),inset_0_-2px_4px_rgba(0,0,0,0.6)]
+  w-26 bg-[#3b2214] [background-image:linear-gradient(90deg,rgba(255,255,255,0.14),transparent_30%,rgba(0,0,0,0.45)),url(/art/boards.small.webp)] [background-size:auto,480px] [background-blend-mode:normal,overlay] [box-shadow:inset_0_1px_0_rgba(255,230,200,0.25),inset_0_-2px_4px_rgba(0,0,0,0.6)]
   [&.is-left]:[border-radius:10px_0_0_10px]
   [&.is-right]:[border-radius:0_10px_10px_0] [&.is-right]:[transform:scaleX(-1)]`;
 

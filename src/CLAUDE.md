@@ -5,7 +5,7 @@
 - `OpenRigProcessor` is a host adapter. What the app does belongs in `app/`, in the part it is about (`RigSession`, `MidiControl`, `LiveControl`, `HostParameters`, `LooperControl`); `AppCore` only ties them together.
 - A new UI command goes in the `app/commands/` file for its area. Arguments come from outside: check them, and answer with `fail("...")` in words a player understands.
 - Look in `dsp/` (`Smooth.h`, `Util.h`, `Biquad.h`, `DelayLine.h`) before writing a filter, ramp or decibel conversion.
-- New gear: its block, an entry in `gear/GearCatalog.cpp`, a look in `src/ui/src/gear/looks.ts`, tests, then regenerate the catalog.
+- New gear: its block, an entry in `gear/GearCatalog.cpp`, a look in `src/ui/src/gear/looks.ts` and its picture (`tools/gearart`), tests, then regenerate the catalog.
 - Comments say why, or what a reader can't see. They don't retell the code.
 
 ## Mistakes made here, and the rule each one left

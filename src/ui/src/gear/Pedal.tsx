@@ -1,22 +1,16 @@
 // Stomp boxes.
 import type { ParamInfo } from '../bridge/types';
 import { ChoiceSelector, Footswitch, Led, ToggleSwitch } from '../components/Controls';
+import { GearArt } from '../components/GearArt';
 import { Knob } from '../components/Knob';
-import { Screws, styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
+import { styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
 import { lookFor } from './looks';
 import { PedalMotif } from './PedalArt';
 import { TreadlePedal } from './TreadlePedal';
 
 // A patch lead in each of the top sockets: in on the right, out on the left.
 export function PedalLeads() {
-  return (['in', 'out'] as const).map((side) => (
-    <span key={side} className={`pedal__lead pedal__lead--${side}`} aria-hidden="true">
-      <span className="pedal__cable" />
-      <span className="pedal__boot" />
-      <span className="pedal__plug" />
-      <span className="pedal__nut" />
-    </span>
-  ));
+  return (['in', 'out'] as const).map((side) => <span key={side} className={`pedal__lead pedal__lead--${side}`} aria-hidden="true" />);
 }
 
 function Stompbox({ node, selected, onSelect, onMenu }: UnitProps) {
@@ -29,13 +23,13 @@ function Stompbox({ node, selected, onSelect, onMenu }: UnitProps) {
   const wide = knobs.length > 4;
   return (
     <div
-      className={`pedal finish-${look.finish ?? 'gloss'} logo-${look.logo ?? 'block'} trim-${look.trim ?? 'none'}${wide ? ' pedal--wide' : ''}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
+      className={`pedal logo-${look.logo ?? 'block'} trim-${look.trim ?? 'none'}${wide ? ' pedal--wide' : ''}${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`}
       style={styleFor(look)}
       onPointerDown={onSelect}
     >
       <PedalLeads />
+      <GearArt name={node.type} shape="pedal" />
       <div className="pedal__face">
-        <Screws />
         <span className="pedal__trim" aria-hidden="true" />
         <PedalMotif type={node.type} />
         <div className="pedal__knobs">

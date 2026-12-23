@@ -53,17 +53,6 @@ export function Screws() {
   );
 }
 
-export function Corners() {
-  return (
-    <>
-      <span className="corner corner--tl" />
-      <span className="corner corner--tr" />
-      <span className="corner corner--bl" />
-      <span className="corner corner--br" />
-    </>
-  );
-}
-
 export interface UnitProps {
   node: NodeInfo;
   selected?: boolean;

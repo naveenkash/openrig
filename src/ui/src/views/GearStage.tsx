@@ -43,17 +43,22 @@ function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
 // Pedals stand on the floor, seen from above, and the floor is the whole
 // stage: the board is scaled to fit its row of pedals and stretched to the
 // stage's edges, so gear can be dropped anywhere on it. A longer row than
-// AT_ONCE pedals keeps that size and scrolls.
-const AT_ONCE = 6;
-const EDGE = 30; // room either side of them
+// AT_ONCE pedals keeps that size and scrolls. The stompboxes set the height:
+// a rocker pedal is taller, and runs off the bottom.
+const AT_ONCE = 5;
+const EDGE = 32; // room either side of them
+const STOMP = 286;
+const AROUND = 116; // the plugs above, the name strip below
 
 function fillWithBoard(stage: HTMLElement, board: HTMLElement): Placement | null {
   const row = board.querySelector<HTMLElement>('.pedalboard__row');
-  if (!row?.offsetWidth || !row.offsetHeight) return null;
+  if (!row?.offsetWidth) return null;
+  const units = [...row.querySelectorAll<HTMLElement>('.pedal-slot__unit > :not(.pedal-rocker)')];
+  const height = Math.max(STOMP, ...units.map((unit) => unit.offsetHeight)) + AROUND;
   const next = row.children[AT_ONCE];
   const first = row.children[0];
   const shown = next instanceof HTMLElement && first instanceof HTMLElement ? next.offsetLeft - first.offsetLeft + EDGE : row.offsetWidth;
-  const scale = Math.min(stage.clientWidth / shown, stage.clientHeight / row.offsetHeight, 1.6);
+  const scale = Math.min(stage.clientWidth / shown, stage.clientHeight / height, 2);
   const width = Math.max(stage.clientWidth, row.offsetWidth * scale);
   board.style.width = `${width / scale}px`;
   board.style.height = `${stage.clientHeight / scale}px`;
@@ -126,7 +131,6 @@ export function Stage({ children }: { children: ReactNode }) {
         else if (e.clientX > r.right - 60) scroll(14);
       }}
     >
-      <div className="stage__floor" />
       <div className="stage__content" ref={inner}>
         <StageContext.Provider value={element}>{children}</StageContext.Provider>
       </div>

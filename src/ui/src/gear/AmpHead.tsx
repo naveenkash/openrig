@@ -1,85 +1,30 @@
-// Amp heads, drawn as physical objects: tolex, piping, machined panels. The
+// Amp heads: a rendered picture (tools/gearart) with live controls on it. The
 // panel is built from the block's parameter list, so a new amp appears without
-// UI changes; looks.ts sets its colours and materials.
+// UI changes; looks.ts sets its colours and materials,
+// for the picture as well.
 import { btnClass } from '../ui/classes';
 import { useState, type ReactNode } from 'react';
-import type { NodeInfo } from '../bridge/types';
-import { ChoiceSelector, Led, ParamControl, ToggleSwitch } from '../components/Controls';
+import type { NodeInfo, ParamInfo } from '../bridge/types';
+import { ChoiceSelector, Led, ParamControl, Rocker, ToggleSwitch } from '../components/Controls';
 import { Knob } from '../components/Knob';
+import { GearArt } from '../components/GearArt';
 import { CloseIcon, FolderIcon } from '../components/icons';
 import { useRig } from '../state/rig';
 import { CabBox } from './CabBox';
-import { Corners, powerParam, Screws, statusText, styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
+import { powerParam, statusText, styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
 import { lookFor, type Look } from './looks';
 
 function Jewel({ on }: { on: boolean }) {
-  return (
-    <span className={`jewel${on ? ' is-on' : ''}`} aria-hidden="true">
-      <span className="jewel__facets" />
-    </span>
-  );
+  return <span className={`jewel${on ? ' is-on' : ''}`} aria-hidden="true" />;
 }
 
+// The sockets are in the picture: this keeps their place and prints the word.
 function InputJacks() {
   return (
     <div className="amp-panel__jacks" aria-hidden="true">
       <span className="jack" />
       <span className="jack" />
     </div>
-  );
-}
-
-// The carry handle: one drawing, so the strap and the two end caps it runs
-// into can't come apart. The caps sit on the amp's top edge; the strap rises
-// out of them and its ends are hidden under them.
-function AmpHandle() {
-  const cap = (x: number) => (
-    <g>
-      <path d={`M${x} 26 V17 a3 3 0 0 1 3 -3 h30 a3 3 0 0 1 3 3 V26 Z`} fill="url(#amp-handle-metal)" stroke="rgba(0,0,0,0.55)" strokeWidth="0.6" />
-      <path d={`M${x + 1.2} 17.2 a2 2 0 0 1 2 -2 h29.6 a2 2 0 0 1 2 2`} fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="0.7" />
-      <circle cx={x + 18} cy="20.4" r="3.1" fill="#4b4e53" />
-      <circle cx={x + 18} cy="20.1" r="2.5" fill="url(#amp-handle-rivet)" />
-    </g>
-  );
-  return (
-    <svg className="amp-head__handle" viewBox="0 0 236 26" aria-hidden="true">
-      <defs>
-        <linearGradient id="amp-handle-strap" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a4a4d" />
-          <stop offset="0.35" stopColor="#2a2a2c" />
-          <stop offset="1" stopColor="#0e0e0f" />
-        </linearGradient>
-        <linearGradient id="amp-handle-metal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#e2e4e7" />
-          <stop offset="0.5" stopColor="#a9adb3" />
-          <stop offset="1" stopColor="#6c7076" />
-        </linearGradient>
-        <radialGradient id="amp-handle-rivet" cx="0.4" cy="0.35" r="0.8">
-          <stop offset="0" stopColor="#f4f5f6" />
-          <stop offset="1" stopColor="#8b8f95" />
-        </radialGradient>
-        <filter id="amp-handle-grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0" result="specks" />
-          <feComposite in="specks" in2="SourceAlpha" operator="in" result="grain" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="grain" />
-          </feMerge>
-        </filter>
-      </defs>
-      {/* The shadow the strap throws on the amp's top. */}
-      <path d="M40 25 H196" stroke="rgba(0,0,0,0.45)" strokeWidth="2.4" strokeLinecap="round" />
-      {/* The strap: flat along the top, bending down into each cap. */}
-      <path
-        d="M21 26 C24 12 34 3 54 3 H182 C202 3 212 12 215 26 H203 C201 18 194 14 180 14 H56 C42 14 35 18 33 26 Z"
-        fill="url(#amp-handle-strap)"
-        filter="url(#amp-handle-grain)"
-      />
-      <path d="M26 17 C31 8 40 4.6 54 4.6 H182 C196 4.6 205 8 210 17" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1" strokeLinecap="round" />
-      {cap(9)}
-      {cap(191)}
-    </svg>
   );
 }
 
@@ -93,15 +38,15 @@ function AmpBox({ look, node, children, unit }: { look: Look; node: NodeInfo; ch
       style={styleFor(look)}
       onPointerDown={unit?.onSelect}
     >
-      <AmpHandle />
+      <GearArt name={node.type} shape="amp" />
       <div className="amp-head__box">
-        <Corners />
         <div className="amp-head__front">
           <div className="amp-head__grille">
-            {unit?.onMenu ? (
-              <UnitName node={node} onMenu={unit.onMenu} className={`logo logo--${look.logo ?? 'block'}`} />
+            {/* An amp's name is a badge in its picture. A capture's is written here, as it can be a button. */}
+            {node.type === 'nam' ? (
+              <UnitName node={node} onMenu={unit?.onMenu} className={`logo logo--${look.logo ?? 'block'}`} />
             ) : (
-              <span className={`logo logo--${look.logo ?? 'block'}`}>{node.name}</span>
+              <span className="sr-only">{node.name}</span>
             )}
           </div>
           {children}
@@ -111,8 +56,32 @@ function AmpBox({ look, node, children, unit }: { look: Look; node: NodeInfo; ch
   );
 }
 
-function PowerSection({ node }: { node: NodeInfo }) {
+// A gold or black panel has rocker switches; the others have bats, and a lamp beside the power.
+const hasRockers = (look: Look) => look.panel === 'gold' || (look.panel ?? 'black') === 'black';
+
+function PanelRocker({ param, onChange, lamp }: { param: ParamInfo; onChange: (v: number) => void; lamp?: boolean }) {
+  const on = param.value >= 0.5;
+  return (
+    <div className="toggle">
+      <div className="knob__label">{param.name}</div>
+      <Rocker on={on} onToggle={() => onChange(on ? 0 : 1)} label={param.name} lamp={!!lamp} />
+    </div>
+  );
+}
+
+// The knobs that shape tone, which a printed line joins.
+const TONE = ['bass', 'middle', 'treble'];
+const dialClass = (id: string) =>
+  `amp-panel__dial${TONE.includes(id) ? ' amp-panel__dial--tone' : ''}${id === TONE[0] ? ' amp-panel__dial--first' : ''}${id === TONE.at(-1) ? ' amp-panel__dial--last' : ''}`;
+
+function PowerSection({ node, look }: { node: NodeInfo; look: Look }) {
   const { toggleBypass } = useNodeActions(node);
+  if (hasRockers(look))
+    return (
+      <div className="amp-panel__power">
+        <PanelRocker param={powerParam(!node.bypass, 'Power')} onChange={toggleBypass} lamp />
+      </div>
+    );
   return (
     <div className="amp-panel__power">
       <Jewel on={!node.bypass} />
@@ -130,21 +99,26 @@ export function AmpHead({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
     <div className="amp-stack">
       <AmpBox look={look} node={node}>
         <div className={`amp-panel amp-panel--${look.panel ?? 'black'}`}>
-          <Screws />
           <InputJacks />
           <div className="amp-panel__knobs">
             {knobs.map((p) => (
-              <Knob key={p.id} param={p} onChange={set(p)} look={look.knob} size={46} scale />
+              <div key={p.id} className={dialClass(p.id)}>
+                <Knob param={p} onChange={set(p)} look={look.knob} size={46} scale />
+              </div>
             ))}
           </div>
           {others.length > 0 && (
             <div className="amp-panel__switches">
-              {others.map((p) => (
-                <ParamControl key={p.id} param={p} onChange={set(p)} />
-              ))}
+              {others.map((p) =>
+                hasRockers(look) && p.kind === 'toggle' ? (
+                  <PanelRocker key={p.id} param={p} onChange={set(p)} />
+                ) : (
+                  <ParamControl key={p.id} param={p} onChange={set(p)} />
+                ),
+              )}
             </div>
           )}
-          <PowerSection node={node} />
+          <PowerSection node={node} look={look} />
         </div>
       </AmpBox>
       {cab && <CabBox node={cab} compact />}
@@ -177,7 +151,6 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
     <div className="amp-stack">
       <AmpBox look={look} node={node} unit={unit}>
         <div className="amp-panel amp-panel--black amp-panel--capture">
-          <Screws />
           <InputJacks />
           <div className="capture-display" aria-live="polite">
             <div className="capture-display__label">CAPTURE</div>
@@ -220,7 +193,7 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
               ))}
             </div>
           )}
-          <PowerSection node={node} />
+          <PowerSection node={node} look={look} />
         </div>
         <CaptureStrip node={node} look={look} />
       </AmpBox>

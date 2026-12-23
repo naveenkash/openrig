@@ -38,7 +38,7 @@ set(OPENRIG_UIHOST_SOURCES
     "${CMAKE_SOURCE_DIR}/src/plugin/UiSelfTestBar.cpp")
 target_sources(openrig_uihost PRIVATE ${OPENRIG_UIHOST_SOURCES})
 openrig_strict_sources(${OPENRIG_UIHOST_SOURCES})
-target_link_libraries(openrig_uihost PRIVATE openrig_core OpenRigUiData juce::juce_gui_extra)
+target_link_libraries(openrig_uihost PRIVATE openrig_core OpenRigUiData OpenRigArtData juce::juce_gui_extra)
 target_compile_definitions(openrig_uihost PRIVATE
     JUCE_WEB_BROWSER=1
     JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1

@@ -1,7 +1,7 @@
-/* OpenRig UI. Every surface is drawn in CSS from procedural textures
-   (src/gear/textures.ts, exposed as --tex-*) and layered gradients: a lit
-   studio stage, physical gear with real materials, and a dark machined
-   application frame around it. One light source, from the top left, is
+/* OpenRig UI. The gear is rendered pictures (tools/gearart) with live
+   controls laid on them; the lit studio stage and the dark machined frame
+   around it are drawn in CSS from procedural textures (src/gear/textures.ts,
+   exposed as --tex-*) and layered gradients. One light source, from the top left, is
    used for every highlight and shadow.
 
    This file holds the colours, the page's base and the drawings of gear.
@@ -68,102 +68,37 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   background-repeat: no-repeat;
 }
 
-/* The stage: a fabric-covered studio wall, a spotlight, and a wooden
-   floor in perspective. Gear stands on the floor line. */
+/* The stage: a picture of a room (tools/gearart/rooms.py), held by its floor so gear always stands on it. */
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; }
 .stage::before {
   content: ''; position: absolute; inset: 0; z-index: -2;
-  background:
-    radial-gradient(ellipse 55% 75% at 50% 8%, rgba(255, 228, 182, 0.2), rgba(255, 228, 182, 0.05) 55%, transparent 75%),
-    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 50%, rgba(0, 0, 0, 0.65)),
-    var(--room-wall, var(--tex-wall) 0 0 / 256px 256px), #1b1b1e;
+  background: linear-gradient(rgba(0, 0, 0, 0.35), transparent 22%), var(--room, url('/art/studio.webp')) 50% 100% / cover #0c0b0a;
 }
-
-/* The cab's room, while its room mics are up: the wall and floor are that room's. Each is the far wall
-   seen square on, drawn with gradients under the same light and vignette as the studio wall. */
-.stage:has(.cab-scene--room[data-room]) .stage__floor::before { filter: var(--room-floor, none); }
-/* Booth: acoustic foam in pyramids, carpet underfoot. */
-.stage:has([data-room='0']) {
-  --room-wall: var(--tex-grain), conic-gradient(from 45deg, #3a3d42 0 25%, #26282c 0 50%, #141517 0 75%, #2c2e33 0) 0 0 / 46px 46px;
-  --room-floor: grayscale(1) brightness(0.45) contrast(0.7);
-}
-/* Live room: timber slats over dark felt, a warm wooden floor. */
-.stage:has([data-room='1']) {
-  --room-wall: var(--tex-grain),
-    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.4)),
-    repeating-linear-gradient(90deg, #7a5433 0 3px, #5d3f25 3px 30px, #4a3019 30px 33px, #0e0a07 33px 41px, #6b4a2c 41px 44px, #553a22 44px 66px, #0e0a07 66px 73px);
-  --room-floor: saturate(1.15) brightness(1.12);
-}
-/* Big studio: tall pale panels, a high ceiling's worth of light, a blond floor. */
-.stage:has([data-room='2']) {
-  --room-wall: var(--tex-grain),
-    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.28)),
-    repeating-linear-gradient(90deg, #3d3a35 0 4px, #8c867a 4px 7px, #7b756a 7px 230px, #6a655b 230px 233px);
-  --room-floor: saturate(0.8) brightness(1.5);
-}
-/* Garage: painted blockwork, a concrete floor. */
-.stage:has([data-room='3']) {
-  --room-wall: var(--tex-grain), linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.4)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='116'%3E%3Crect width='132' height='116' fill='%232b2d2f'/%3E%3Crect x='-128' y='4' width='128' height='54' fill='%2362666a'/%3E%3Crect x='-128' y='4' width='128' height='2' fill='%2374787c'/%3E%3Crect x='-128' y='56' width='128' height='2' fill='%23505457'/%3E%3Crect x='4' y='4' width='128' height='54' fill='%2362666a'/%3E%3Crect x='4' y='4' width='128' height='2' fill='%2374787c'/%3E%3Crect x='4' y='56' width='128' height='2' fill='%23505457'/%3E%3Crect x='136' y='4' width='128' height='54' fill='%2362666a'/%3E%3Crect x='136' y='4' width='128' height='2' fill='%2374787c'/%3E%3Crect x='136' y='56' width='128' height='2' fill='%23505457'/%3E%3Crect x='-62' y='62' width='128' height='54' fill='%2362666a'/%3E%3Crect x='-62' y='62' width='128' height='2' fill='%2374787c'/%3E%3Crect x='-62' y='114' width='128' height='2' fill='%23505457'/%3E%3Crect x='70' y='62' width='128' height='54' fill='%2362666a'/%3E%3Crect x='70' y='62' width='128' height='2' fill='%2374787c'/%3E%3Crect x='70' y='114' width='128' height='2' fill='%23505457'/%3E%3Crect x='202' y='62' width='128' height='54' fill='%2362666a'/%3E%3Crect x='202' y='62' width='128' height='2' fill='%2374787c'/%3E%3Crect x='202' y='114' width='128' height='2' fill='%23505457'/%3E%3C/svg%3E");
-  --room-floor: grayscale(1) brightness(0.95) contrast(0.6);
-}
-/* Club: a black back wall washed by coloured lamps, a scuffed dark floor. */
-.stage:has([data-room='4']) {
-  --room-wall:
-    radial-gradient(ellipse 22% 70% at 20% 0%, rgba(255, 60, 120, 0.5), transparent 70%),
-    radial-gradient(ellipse 22% 70% at 50% 0%, rgba(255, 190, 60, 0.38), transparent 70%),
-    radial-gradient(ellipse 22% 70% at 80% 0%, rgba(60, 150, 255, 0.5), transparent 70%),
-    var(--tex-grain), linear-gradient(#17131a, #0b090c);
-  --room-floor: grayscale(0.7) brightness(0.5);
-}
-/* Concert hall: a heavy red curtain in folds, a polished stage. */
-.stage:has([data-room='5']) {
-  --room-wall: var(--tex-grain),
-    linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 16%, rgba(0, 0, 0, 0) 74%, rgba(0, 0, 0, 0.55)),
-    repeating-linear-gradient(90deg, #3d0d0f 0, #8d1f22 14px, #b02a2c 22px, #6f1719 34px, #2c090b 46px, #7a1a1d 60px, #9c2427 70px, #4a1012 86px, #3d0d0f 96px);
-  --room-floor: saturate(1.3) brightness(1.25) contrast(1.1);
-}
-/* Bathroom: white glazed tiles to the ceiling, grey tiles on the floor. */
-.stage:has([data-room='6']) {
-  --room-wall:
-    linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 0.4)),
-    linear-gradient(90deg, #8a9396 0 2px, transparent 2px) 0 0 / 74px 74px,
-    linear-gradient(#8a9396 0 2px, rgba(255, 255, 255, 0.5) 2px 4px, transparent 4px) 0 0 / 74px 74px,
-    linear-gradient(#c5cfd2, #aab4b8);
-  --room-floor: grayscale(1) brightness(1.5) contrast(0.5);
-}
-/* Tunnel: old brick, running bond, damp at the foot. */
-.stage:has([data-room='7']) {
-  --room-wall: var(--tex-grain), linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05) 35%, rgba(0, 0, 0, 0.6)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='78' height='52'%3E%3Crect width='78' height='52' fill='%2315110e'/%3E%3Crect x='-74' y='4' width='74' height='22' fill='%2357372b'/%3E%3Crect x='-74' y='4' width='74' height='2' fill='%236c4636'/%3E%3Crect x='-74' y='24' width='74' height='2' fill='%2343291f'/%3E%3Crect x='4' y='4' width='74' height='22' fill='%2357372b'/%3E%3Crect x='4' y='4' width='74' height='2' fill='%236c4636'/%3E%3Crect x='4' y='24' width='74' height='2' fill='%2343291f'/%3E%3Crect x='82' y='4' width='74' height='22' fill='%2357372b'/%3E%3Crect x='82' y='4' width='74' height='2' fill='%236c4636'/%3E%3Crect x='82' y='24' width='74' height='2' fill='%2343291f'/%3E%3Crect x='-35' y='30' width='74' height='22' fill='%2357372b'/%3E%3Crect x='-35' y='30' width='74' height='2' fill='%236c4636'/%3E%3Crect x='-35' y='50' width='74' height='2' fill='%2343291f'/%3E%3Crect x='43' y='30' width='74' height='22' fill='%2357372b'/%3E%3Crect x='43' y='30' width='74' height='2' fill='%236c4636'/%3E%3Crect x='43' y='50' width='74' height='2' fill='%2343291f'/%3E%3Crect x='121' y='30' width='74' height='22' fill='%2357372b'/%3E%3Crect x='121' y='30' width='74' height='2' fill='%236c4636'/%3E%3Crect x='121' y='50' width='74' height='2' fill='%2343291f'/%3E%3C/svg%3E");
-  --room-floor: grayscale(0.9) brightness(0.6) contrast(0.8);
-}
-.stage__floor {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: -1;
-  perspective: 420px; perspective-origin: 50% 0%; overflow: hidden;
-}
-.stage__floor::before {
-  content: ''; position: absolute; left: -60%; right: -60%; top: 0; height: 300%;
-  transform-origin: 50% 0; transform: rotateX(62deg);
-  background: var(--tex-wood) 0 0 / 360px 360px;
-}
-.stage__floor::after {
-  content: ''; position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 50% 120% at 50% 0%, rgba(255, 214, 150, 0.16), transparent 70%),
-    linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.55)),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 25%, transparent 75%, rgba(0, 0, 0, 0.75));
-  box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.9), inset 0 3px 6px rgba(0, 0, 0, 0.6);
-}
+/* The cab's own room, while its room mics are up. */
+.stage:has([data-room='0']) { --room: url('/art/room0.webp'); }
+.stage:has([data-room='1']) { --room: url('/art/room1.webp'); }
+.stage:has([data-room='2']) { --room: url('/art/room2.webp'); }
+.stage:has([data-room='3']) { --room: url('/art/room3.webp'); }
+.stage:has([data-room='4']) { --room: url('/art/room4.webp'); }
+.stage:has([data-room='5']) { --room: url('/art/room5.webp'); }
+.stage:has([data-room='6']) { --room: url('/art/room6.webp'); }
+.stage:has([data-room='7']) { --room: url('/art/room7.webp'); }
 .stage__content { position: absolute; left: 50%; transform-origin: 50% 100%; width: max-content; }
 
 /* A soft contact shadow under anything that stands on the floor. */
 .amp-stack, .cab-scene__cab { position: relative; }
 .amp-stack::after, .cab-scene__cab::after {
-  content: ''; position: absolute; left: 4%; right: 4%; bottom: -16px; height: 32px; z-index: -1;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.85), transparent 70%);
-  filter: blur(4px);
+  content: ''; position: absolute; left: -2%; right: -2%; bottom: -34px; height: 50px; z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 42%, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.6) 55%, transparent 100%);
+  filter: blur(6px);
 }
+.cab-scene__cab::after { bottom: -54px; height: 64px; }
 
 /* ------------------------------------------------------------- hardware */
+
+/* The rendered picture under a piece of gear (components/GearArt.tsx). The one that is picked is outlined, corners, handle and all. */
+.gear-art { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+.is-selected > .gear-art { filter: drop-shadow(0 0 1px var(--select)) drop-shadow(0 0 1px var(--select)) drop-shadow(0 0 9px rgba(242, 193, 78, 0.45)); }
 
 .screw {
   position: absolute; width: 9px; height: 9px; border-radius: 50%; z-index: 2;
@@ -178,47 +113,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .screw--bl { left: 7px; bottom: 7px; transform: rotate(-35deg); }
 .screw--br { right: 7px; bottom: 7px; transform: rotate(60deg); }
 
-.corner {
-  position: absolute; width: 30px; height: 30px; z-index: 3;
-  background: radial-gradient(circle at 30% 25%, #ffffff, #bfc3c9 30%, #6f747b 70%, #3c3f44);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
-}
-.corner::after {
-  content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; left: 8px; top: 8px;
-  background: radial-gradient(circle at 35% 30%, #fff, #777);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
-}
-.corner--tl { left: -4px; top: -4px; border-radius: 9px 4px 14px 4px; }
-.corner--tr { right: -4px; top: -4px; border-radius: 4px 9px 4px 14px; }
-.corner--bl { left: -4px; bottom: -4px; border-radius: 4px 14px 4px 9px; }
-.corner--br { right: -4px; bottom: -4px; border-radius: 14px 4px 9px 4px; }
-.corner--tr::after, .corner--br::after { left: auto; right: 8px; }
-.corner--bl::after, .corner--br::after { top: auto; bottom: 8px; }
 
-.jack {
-  width: 22px; height: 22px; border-radius: 50%; display: block;
-  background: radial-gradient(circle, #050505 0 28%, #2a2b2e 31%, #6a6e74 34%, #e3e5e8 52%, #8b8f95 70%, #3b3d41 74%, transparent 76%);
-  box-shadow: 0 1px 1px rgba(255, 255, 255, 0.08);
-}
+.jack { width: 22px; height: 22px; display: block; }
 
-.jewel {
-  width: 26px; height: 26px; border-radius: 50%; position: relative; display: block;
-  background: radial-gradient(circle at 35% 30%, #f6f6f6, #9a9ea4 45%, #484b50 75%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.6);
-}
-.jewel__facets {
-  position: absolute; inset: 4px; border-radius: 50%;
-  background:
-    repeating-conic-gradient(rgba(255, 255, 255, 0.18) 0 15deg, rgba(0, 0, 0, 0.25) 15deg 30deg),
-    radial-gradient(circle at 40% 35%, #a24a42, #4a0d0a 70%);
-  box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.8);
-}
-.jewel.is-on .jewel__facets {
-  background:
-    repeating-conic-gradient(rgba(255, 255, 255, 0.35) 0 15deg, rgba(120, 0, 0, 0.3) 15deg 30deg),
-    radial-gradient(circle at 40% 35%, #ffe0d2, #ff3d2a 45%, #a10e05);
-  box-shadow: 0 0 14px 4px rgba(255, 60, 40, 0.5), inset 0 0 3px rgba(80, 0, 0, 0.6);
-}
+.jewel { width: 26px; height: 26px; flex: none; border-radius: 50%; background: url('/art/jewel.webp') 0 0 / 200% 100%; filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.6)); }
+.jewel.is-on { background-position: 100% 0; box-shadow: 0 0 16px 3px rgba(255, 50, 30, 0.5); }
 
 /* ------------------------------------------------------------- knobs */
 
@@ -226,8 +125,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .knob__dial { position: relative; cursor: ns-resize; touch-action: none; border-radius: 50%; flex: none; }
 .knob__dial:focus-visible { outline-offset: 4px; }
 .knob__dial svg { display: block; overflow: visible; }
+/* Positioned, so the knob's shadow falls under the lettering and not over it. */
 .knob__label {
-  font-family: var(--display); font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  position: relative; font-family: var(--display); font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ink, var(--muted)); text-align: center; white-space: nowrap; line-height: 1;
 }
 .knob__value {
@@ -239,37 +139,33 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .knob__scale {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; overflow: visible;
 }
-.knob__scale text { font-family: var(--display); font-weight: 700; font-size: 9px; fill: var(--ink); opacity: 0.85; }
+.knob__scale text { font-family: var(--display); font-weight: 700; font-size: 9px; fill: var(--ink); opacity: 0.9; }
+.knob__scale line { stroke: var(--ink); stroke-width: 1.1; opacity: 0.85; }
 .knob.is-active .knob__label { color: var(--select); }
 
-/* Drawn knobs (components/KnobArt.tsx): a shadow, the turning grip, the
-   metal's sheen (which stays put, as the light does) and the mark on top. */
-.knob-defs { position: absolute; }
+/* Drawn knobs (components/KnobArt.tsx): a cast shadow, then the picture of the knob in its position. The
+   picture reaches a little past the dial, as the knob in it is drawn smaller to leave room for its height. */
 .knob__art { position: absolute; inset: 0; display: block; }
 .knob__art > * { position: absolute; display: block; }
-.knob__shadow { inset: 8% -4% -16% 8%; border-radius: 50%; background: rgba(0, 0, 0, 0.62); filter: blur(4px); }
+.knob__shadow { inset: 10% -8% -20% 6%; border-radius: 50%; background: rgba(0, 0, 0, 0.6); filter: blur(4px); }
 .knob__svg { inset: 0; width: 100%; height: 100%; overflow: visible; }
-.knob__sheen { border-radius: 50%; display: none; }
-/* Amp: spun aluminium set into the top of the fluted grip. */
-.knob--amp .knob__sheen {
-  display: block; inset: 27%;
-  background: radial-gradient(circle, transparent 55%, rgba(0, 0, 0, 0.22)),
-    conic-gradient(from 20deg, #eef0f2, #8d9298, #f7f8f9, #868b91, #e2e5e8, #7f848a, #f3f4f6, #8a8f95, #eef0f2);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
-}
-/* Chrome: a polished dome. */
-.knob--chrome .knob__sheen {
-  display: block; inset: 12%;
-  background: conic-gradient(from 200deg, #ffffff, #8c9198, #f4f6f8, #5f646b, #e8ebee, #9ca1a8, #fdfdfd, #70757c, #ffffff);
-}
-/* Rack: brushed, dark anodised aluminium. */
-.knob--rack .knob__sheen {
-  display: block; inset: 14%;
-  background: radial-gradient(circle, transparent 62%, rgba(0, 0, 0, 0.35)),
-    conic-gradient(from 30deg, #565a62, #23252a, #5f636b, #1d1f23, #50545b, #25272c, #565a62);
-}
+.knob__picture { inset: -3.2%; background-size: 1100% 1000%; }
+.knob__picture--amp { background-image: url('/art/knob.amp.webp'); }
+.knob__picture--gold { background-image: url('/art/knob.gold.webp'); }
+.knob__picture--cream { background-image: url('/art/knob.cream.webp'); }
+.knob__picture--pedal { background-image: url('/art/knob.pedal.webp'); }
+.knob__picture--chrome { background-image: url('/art/knob.chrome.webp'); }
+.knob__picture--rack { background-image: url('/art/knob.rack.webp'); }
+/* On a pedal, knobs are seen from in front of it and lean the other way. */
+.pedal .knob__picture--amp { background-image: url('/art/knob.amp.pedal.webp'); }
+.pedal .knob__picture--gold { background-image: url('/art/knob.gold.pedal.webp'); }
+.pedal .knob__picture--cream { background-image: url('/art/knob.cream.pedal.webp'); }
+.pedal .knob__picture--pedal { background-image: url('/art/knob.pedal.pedal.webp'); }
+.pedal .knob__picture--chrome { background-image: url('/art/knob.chrome.pedal.webp'); }
 .knob__inlay { stroke: color-mix(in srgb, var(--accent, #4fc3f7) 72%, #fff); filter: drop-shadow(0 0 2px var(--accent, #4fc3f7)); }
 /* The chicken-head reaches past its pot: no round shadow under it. */
+/* A rack's lettering is close under its knobs. */
+.module .knob__shadow { bottom: -10%; }
 .knob--cream .knob__shadow { inset: 22% 14% 10% 22%; }
 
 /* Flat: software knob with a value arc (utility panels). */
@@ -285,14 +181,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .toggle__switch {
   position: relative; width: 26px; height: 44px; border: 0; padding: 0; cursor: pointer; background: none;
 }
-.toggle__art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+/* Its picture holds the bat down, then up. */
+.toggle__art { position: absolute; inset: 0; display: block; background: url('/art/toggle.webp') 0 0 / 200% 100%; filter: drop-shadow(2px 4px 2px rgba(0, 0, 0, 0.5)); }
+.toggle__switch.is-on .toggle__art { background-position: 100% 0; }
 /* The bat pivots in the bushing: thrown up when on, down when off. Passing
    through flat is the handle swinging past the eye. */
-.toggle__flip { transform-origin: 26px 44px; transform: scaleY(-1); transition: transform 0.14s var(--ease-out); }
-.toggle__glint { transform: translateY(63.5px); transition: transform 0.14s var(--ease-out); }
-.toggle__switch.is-on .toggle__flip { transform: scaleY(1); }
-.toggle__switch.is-on .toggle__glint { transform: none; }
-@media (prefers-reduced-motion: reduce) { .toggle__flip, .toggle__glint { transition: none; } }
 
 .choice__buttons {
   display: flex; background: #08090a; border-radius: 5px; overflow: hidden; padding: 2px; gap: 2px;
@@ -338,10 +231,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .footswitch {
   position: relative; width: 52px; height: 52px; border: 0; padding: 0; cursor: pointer; background: none;
 }
-.footswitch__art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+/* Its picture holds it up, then held down. */
+.footswitch__art { position: absolute; inset: 0; display: block; background: url('/art/footswitch.webp') 0 0 / 200% 100%; filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.5)); }
+.footswitch:active .footswitch__art { background-position: 100% 0; }
 /* Held down, the plunger sinks into its collar and loses the light. */
-.footswitch__plunger { transform-origin: 52px 52px; transition: transform 0.08s var(--ease-out), filter 0.08s; }
-.footswitch:active .footswitch__plunger { transform: translateY(2.5px) scale(0.95); filter: brightness(0.82); }
 
 .readout { font-variant-numeric: tabular-nums; }
 
@@ -370,77 +263,18 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 .amp-stack { display: flex; flex-direction: column; align-items: center; }
 .amp-head { position: relative; width: 880px; color: var(--ink); padding-top: 26px; }
-.amp-head.is-selected .amp-head__box { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35); }
 .amp-head__grille .unit-name { gap: 10px; }
 /* One SVG (AmpHead.tsx): its bottom edge is the amp's top edge. */
-.amp-head__handle {
-  position: absolute; left: 50%; top: 0; width: 236px; height: 26px; transform: translateX(-50%); overflow: visible; display: block;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
-}
-.amp-head__box {
-  position: relative; border-radius: 12px; padding: 16px;
-  background-color: var(--body);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.1), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.35)),
-    var(--tex-tolex);
-  background-size: auto, 200px 200px;
-  background-blend-mode: normal, overlay;
-  box-shadow:
-    0 40px 60px -10px rgba(0, 0, 0, 0.75), 0 10px 18px rgba(0, 0, 0, 0.5),
-    inset 0 2px 1px rgba(255, 255, 255, 0.16), inset 0 -3px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-}
-.amp-head__front {
-  position: relative; border-radius: 7px; overflow: hidden;
-  box-shadow:
-    0 0 0 1.5px rgba(0, 0, 0, 0.6),
-    0 0 0 4px var(--piping), 0 0 0 4px var(--piping),
-    0 0 0 5px rgba(0, 0, 0, 0.55), 0 0 0 5.5px rgba(255, 255, 255, 0.12);
-  outline: 1px solid rgba(255, 255, 255, 0.35); outline-offset: 2px;
-}
-.amp-head__grille {
-  height: 104px; display: grid; place-items: center; position: relative;
-  background-color: var(--grille);
-  background-image: radial-gradient(ellipse 80% 120% at 50% 0%, rgba(255, 255, 255, 0.12), transparent 70%), var(--tex-grille);
-  background-size: auto, 64px 64px;
-  background-blend-mode: normal, overlay;
-  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
-  border-bottom: 2px solid rgba(0, 0, 0, 0.6);
-}
+.amp-head__box { position: relative; padding: 16px; }
+.amp-head__front { position: relative; }
+.amp-head__grille { height: 104px; display: grid; place-items: center; position: relative; }
 
-.amp-panel {
-  position: relative; display: flex; align-items: center; gap: 22px; padding: 18px 26px 16px 46px; min-height: 124px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 3px rgba(0, 0, 0, 0.4);
-}
-.amp-panel--gold {
-  --ink: #2a1c0c;
-  background-color: #c8a157;
-  background-image: linear-gradient(#e8cc8a, #b88d3f 55%, #a57b31), var(--tex-brushed);
-  background-blend-mode: soft-light;
-  background-size: auto, 512px 128px;
-}
-.amp-panel--silver {
-  --ink: #16181c;
-  background-color: #c7cbd0;
-  background-image: linear-gradient(#eef0f2, #b9bdc3 55%, #a6abb2), var(--tex-brushed);
-  background-blend-mode: soft-light;
-  background-size: auto, 512px 128px;
-}
-.amp-panel--black {
-  --ink: #e6e1d4;
-  background-color: #17181a;
-  background-image: linear-gradient(#2a2b2e, #111214), var(--tex-grain);
-  background-size: auto, 128px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -2px 3px rgba(0, 0, 0, 0.5);
-}
-.amp-panel--red {
-  --ink: #fff3ee;
-  background-color: #a3161a;
-  background-image: linear-gradient(#cf2b27, #8e1013 60%, #7a0d10), var(--tex-grain);
-  background-size: auto, 128px;
-}
-.amp-panel--display { --ink: #e8e2d0; background: linear-gradient(#202226, #121315); }
-.amp-panel .screw--tl, .amp-panel .screw--bl { left: 10px; }
-.amp-panel .screw--tr, .amp-panel .screw--br { right: 10px; }
+.amp-panel { position: relative; display: flex; align-items: center; gap: 22px; padding: 18px 26px 16px 46px; min-height: 124px; }
+.amp-panel--gold { --ink: #2a1c0c; }
+.amp-panel--silver { --ink: #16181c; }
+.amp-panel--black { --ink: #e6e1d4; }
+.amp-panel--red { --ink: #fff3ee; }
+.amp-panel--display { --ink: #e8e2d0; }
 .amp-panel__jacks { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .amp-panel__jacks::after {
   content: 'INPUT'; font-family: var(--display); font-weight: 700; font-size: 10px; letter-spacing: 0.15em; color: var(--ink); opacity: 0.8;
@@ -449,6 +283,17 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-panel__switches { display: flex; gap: 14px; align-items: center; }
 .amp-panel__power { display: flex; align-items: center; gap: 14px; padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
 .amp-panel .knob__label { color: var(--ink); }
+.amp-panel .rocker { width: 43px; height: 64px; }
+/* On an amp's panel a control's name is printed over it. */
+.amp-panel__dial { position: relative; }
+.amp-panel__dial .knob { gap: 15px; }
+.amp-panel__dial .knob__label { order: -1; }
+/* A printed line joins the tone controls, a stub up to each. */
+.amp-panel__dial--tone::before, .amp-panel__dial--tone::after { content: ''; position: absolute; background: var(--ink); opacity: 0.75; }
+.amp-panel__dial--tone::before { left: calc(50% - 0.5px); top: calc(100% + 1px); width: 1px; height: 12px; }
+.amp-panel__dial--tone::after { left: -5px; right: -5px; top: calc(100% + 12px); height: 1px; }
+.amp-panel__dial--first::after { left: 50%; }
+.amp-panel__dial--last::after { right: 50%; }
 .amp-head.is-bypassed .amp-panel__knobs, .amp-head.is-bypassed .capture-display { filter: brightness(0.7) saturate(0.7); }
 .amp-head.is-bypassed .amp-head__grille { filter: brightness(0.75); }
 
@@ -474,7 +319,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* The capture's own gate, compressor, tone EQ and reverb: a second, lower
    panel with one section showing at a time. */
-.amp-panel--capture { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.6); }
 .capture-strip { min-height: 0; gap: 18px; padding: 9px 26px 11px 46px; border-top: 1px solid rgba(255, 255, 255, 0.06); align-items: stretch; }
 .capture-strip__tabs {
   flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; align-content: center; width: 196px; padding: 3px; border-radius: 7px;
@@ -494,18 +338,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* ------------------------------------------------------------- cabinet */
 
 .cab-scene { display: flex; align-items: flex-end; gap: 44px; }
-.cab-box {
-  position: relative; border-radius: 14px; padding: 20px;
-  background-color: var(--body);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.09), transparent 10%, transparent 90%, rgba(0, 0, 0, 0.35)),
-    var(--tex-tolex);
-  background-size: auto, 200px 200px;
-  background-blend-mode: normal, overlay;
-  box-shadow:
-    0 40px 60px -10px rgba(0, 0, 0, 0.75), 0 10px 18px rgba(0, 0, 0, 0.5),
-    inset 0 2px 1px rgba(255, 255, 255, 0.15), inset 0 -3px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.6);
-}
+.cab-box { position: relative; border-radius: 14px; padding: 20px; box-shadow: 0 40px 60px -10px rgba(0, 0, 0, 0.75), 0 10px 18px rgba(0, 0, 0, 0.5); }
 .cab-box--4 { width: 500px; height: 500px; }
 /* Shorter than life next to the others: the scene is scaled to fit it, and the controls shrink with it. */
 .cab-box--8 { width: 340px; height: 560px; }
@@ -513,20 +346,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .cab-box--2 { width: 600px; height: 380px; }
 .cab-box--1 { width: 400px; height: 430px; }
 .cab-box--compact { transform: scale(0.6); margin-top: -40px; }
-.cab-box__front {
-  position: relative; height: 100%; border-radius: 6px;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.6), 0 0 0 4px var(--piping), 0 0 0 5px rgba(0, 0, 0, 0.55);
-}
-.cab-box__grille {
-  position: absolute; inset: 0; border-radius: 6px; overflow: hidden; display: grid; padding: 6%; gap: 6%;
-  background-color: var(--grille);
-  background-image:
-    radial-gradient(ellipse 70% 60% at 40% 20%, rgba(255, 240, 210, 0.16), transparent 70%),
-    var(--tex-grille);
-  background-size: auto, 64px 64px;
-  background-blend-mode: normal, overlay;
-  box-shadow: inset 0 8px 16px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.45);
-}
+.cab-box__front { position: relative; height: 100%; }
+.cab-box__before { position: absolute; inset: 20px; }
+.cab-box__grille { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; display: grid; padding: 6%; gap: 6%; background: #0b0a09; }
 .cab-box--4 .cab-box__grille { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; padding-bottom: 12%; }
 .cab-box--8 .cab-box__grille { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: 2%; padding: 4% 7% 11%; }
 /* One speaker over two. */
@@ -543,16 +365,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   mix-blend-mode: multiply;
 }
 /* The speaker that is fitted, lit from in front so it shows through; the cloth's weave lies over it. */
-.cab-box__cone--fitted { position: relative; background: none; mix-blend-mode: normal; overflow: hidden; }
-.cab-box__cone--fitted svg { display: block; width: 100%; height: 100%; opacity: 0.72; }
-.cab-box__cone--fitted::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: var(--tex-grille) 0 0 / 64px 64px; mix-blend-mode: overlay;
-}
-.cab-box__logo { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); z-index: 1; }
-.cab-box__logo.logo--script { font-size: 30px; }
-.cab-box__logo.logo--block, .cab-box__logo.logo--stencil { font-size: 18px; }
-.cab-box.is-bypassed .cab-box__front { filter: brightness(0.55) saturate(0.6); }
+.cab-box__cone--fitted { background: none; mix-blend-mode: normal; filter: brightness(1.5); }
+.speaker-art { display: block; width: 100%; height: 100%; }
+.cab-box.is-bypassed > .cab-box__front, .cab-box.is-bypassed > .gear-art { filter: brightness(0.55) saturate(0.6); }
 .cab-box--compact::after { display: none; }
 
 /* The mics on their floor stands: one drawing laid over the cab's front and the floor either side of it. */
@@ -676,9 +491,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .cab-tile:hover { color: #f0ece2; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px rgba(255, 255, 255, 0.16); }
 .cab-tile.is-on { color: #ffe3a0; box-shadow: inset 0 0 0 1.5px var(--path), 0 0 10px rgba(242, 193, 78, 0.25); }
-.cab-tile svg { display: block; width: 100%; border-radius: 3px; }
-.cab-tile--speaker svg { width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
-.cab-tile--room svg { aspect-ratio: 8 / 5; }
+.cab-tile img { display: block; width: 100%; border-radius: 3px; }
+.cab-tile--speaker img { width: 44px; height: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7)); }
+.room-art { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.cab-tile--room .room-art { aspect-ratio: 8 / 5; }
 .cab-tile--speaker[draggable='true'] { cursor: grab; }
 .cab-tile--speaker[draggable='true']:active { cursor: grabbing; }
 .cab-tile__name { font-family: var(--display); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -716,72 +532,28 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* ------------------------------------------------------------- pedals */
 
-/* The floor the pedals stand on, from above: boards running across, a pool of light over the row. */
-.stage[data-scene='board']::before {
-  background:
-    radial-gradient(ellipse 75% 85% at 50% 42%, rgba(255, 222, 170, 0.14), rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.62)),
-    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.12) 40%, rgba(0, 0, 0, 0.4)), var(--tex-wood) 0 0 / 520px 520px;
-}
-.pedalboard { display: flex; align-items: center; justify-content: center; }
-.pedalboard__row { flex: none; display: flex; align-items: flex-end; gap: 30px; padding: 62px 36px 20px; }
-.pedal-slot { flex-direction: column; align-items: stretch; }
+/* The floor the pedals stand on, from above: boards running away, a pool of light over the row. */
+.stage[data-scene='board']::before { background: linear-gradient(rgba(0, 0, 0, 0.3), transparent 18%), url('/art/boards.webp') 50% 50% / cover #17100a; }
+.pedalboard { display: flex; justify-content: center; }
+.pedalboard__row { flex: none; display: flex; gap: 26px; padding: 0 32px 12px; }
+.pedal-slot { flex-direction: column; }
+/* Each unit in the middle of its slot, or from the top down when it is taller: a wah runs off the bottom, under its strip. */
+.pedal-slot__unit { flex: 1; min-height: 0; display: flex; padding-top: 46px; }
+.pedal-slot__unit > * { margin: auto; }
+.pedal-slot__unit + * { position: relative; z-index: 2; }
 .pedal-slot.is-target::after { bottom: 58px; }
 
-.pedal {
-  position: relative; width: 166px; min-height: 270px; border-radius: 13px; padding: 5px; color: var(--ink); cursor: default;
-  background-color: var(--body);
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.25) 100%);
-  /* The box has height: its front wall shows under the face, darker, with a hard edge where it meets the board. */
-  --wall: color-mix(in srgb, var(--body) 50%, #000);
-  --ring: 0 0 0 0 transparent;
-  box-shadow:
-    var(--ring),
-    0 6px 0 -1px var(--wall), 0 7px 0 -1px #000,
-    0 22px 24px rgba(0, 0, 0, 0.6), 0 9px 7px rgba(0, 0, 0, 0.5),
-    /* A cast box: the rounded shoulder is bright toward the light and falls away into shade. */
-    inset 1px 1.5px 1px rgba(255, 255, 255, 0.6), inset 3px 4px 5px rgba(255, 255, 255, 0.16), inset -1px -2px 2px rgba(0, 0, 0, 0.6), inset -4px -6px 7px rgba(0, 0, 0, 0.26);
-  transition: box-shadow 0.2s, filter 0.2s;
-}
+.pedal { position: relative; width: 166px; min-height: 270px; border-radius: 13px; padding: 5px; color: var(--ink); cursor: default; box-shadow: 0 0 12px rgba(0, 0, 0, 0.55), 9px 14px 9px rgba(0, 0, 0, 0.65), 20px 26px 24px rgba(0, 0, 0, 0.75); }
 .pedal--wide { width: 232px; }
-.pedal__face {
-  position: relative; height: 100%; min-height: 260px; border-radius: 9px; padding: 22px 12px 14px;
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.02) 30%, rgba(0, 0, 0, 0.12));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.18);
-}
+.pedal__face { position: relative; height: 100%; min-height: 260px; padding: 22px 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 /* Paint that has been on a few stages: fine scratches and dull patches, different on each pedal. */
-.pedal__face::before {
-  content: ''; position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
-  background: var(--tex-scuffs) 0 0 / 360px 360px, var(--tex-powder) 0 0 / 96px 96px; mix-blend-mode: overlay; opacity: 0.5;
-}
 .pedal__face > :not(.screw) { position: relative; }
 .pedal .knob__dial { filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); }
-.pedal .screw { width: 7px; height: 7px; }
-.pedal .screw--tl, .pedal .screw--tr { top: 6px; }
-.pedal .screw--bl, .pedal .screw--br { bottom: 6px; }
-.pedal .screw--tl, .pedal .screw--bl { left: 6px; }
-.pedal .screw--tr, .pedal .screw--br { right: 6px; }
-.finish-gloss .pedal__face::after {
-  content: ''; position: absolute; inset: 0; border-radius: 9px; pointer-events: none;
-  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.16) 32%, transparent 46%);
-}
-.pedal.finish-metal { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.2)), var(--tex-brushed); background-size: auto, 512px 128px; background-blend-mode: normal, soft-light; }
-.pedal.finish-matte { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.3)), var(--tex-grain); background-size: auto, 128px; }
-.pedal.finish-sparkle { background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(0, 0, 0, 0.25)), var(--tex-grain), var(--tex-grain); background-size: auto, 128px, 61px; background-blend-mode: normal, overlay, screen; }
-.pedal.is-selected { --ring: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35); }
 .pedal.is-bypassed .pedal__knobs, .pedal.is-bypassed .pedal__switches { filter: brightness(0.8); }
 /* ------------------------------------------------ rocker pedals (wah, volume) */
 /* A cast rocker pedal from above: toe plate at the top, rubber treadle, heel plate with the name. */
-.pedal-rocker { position: relative; box-sizing: content-box; flex: none; width: 184px; padding: 0 30px; cursor: default; filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.6)); }
-.pedal-rocker__body {
-  position: relative; display: flex; flex-direction: column; border-radius: 26px 26px 16px 16px; padding: 7px 7px 9px; color: #e2e2e2;
-  background-color: #1e1f21;
-  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0.3)), var(--tex-powder);
-  background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
-  box-shadow: inset 1px 1.5px 1px rgba(255, 255, 255, 0.34), inset 3px 4px 6px rgba(255, 255, 255, 0.08), inset -1px -2px 2px rgba(0, 0, 0, 0.7), inset -4px -6px 8px rgba(0, 0, 0, 0.35), 0 0 0 1px #000;
-  transition: box-shadow 0.2s;
-}
-.pedal-rocker.is-selected .pedal-rocker__body { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.35), inset 1px 1.5px 1px rgba(255, 255, 255, 0.34), inset -1px -2px 2px rgba(0, 0, 0, 0.7); }
+.pedal-rocker { position: relative; box-sizing: content-box; flex: none; width: 208px; padding: 0 30px; cursor: default; filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5)) drop-shadow(12px 18px 14px rgba(0, 0, 0, 0.65)); }
+.pedal-rocker__body { position: relative; display: flex; flex-direction: column; padding: 7px 15px 9px; color: #e2e2e2; }
 .pedal-rocker__toe { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 12px; min-height: 96px; box-sizing: content-box; }
 .pedal-rocker__row { display: flex; align-items: flex-end; gap: 12px; padding-left: 6px; }
 .pedal-rocker__row .led { margin-bottom: 4px; }
@@ -812,87 +584,43 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 
 /* The treadle: a ribbed rubber mat on a plate that tips about its middle. --tip is 0 heel down, 1 toe down. */
-.treadle { position: relative; height: 262px; margin: 0 2px; cursor: ns-resize; touch-action: none; perspective: 520px; outline: none; border-radius: 9px; background: #050505; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255, 255, 255, 0.1); }
+.treadle { position: relative; height: 262px; margin: 0 2px; cursor: ns-resize; touch-action: none; perspective: 520px; outline: none; border-radius: 9px; }
 .treadle:focus-visible { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6); }
 .treadle.is-learning { box-shadow: 0 0 0 2px #4cc7e8, 0 0 14px rgba(76, 199, 232, 0.6); }
 .treadle__pad {
-  position: absolute; inset: 3px; border-radius: 7px; overflow: hidden;
-  transform: rotateX(calc((var(--tip) - 0.5) * 22deg)); transition: transform 0.08s linear;
-  background:
-    /* The light slides up the mat as the toe goes down. */
-    linear-gradient(rgba(255, 255, 255, calc(0.16 - var(--tip) * 0.14)), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, calc(0.1 + var(--tip) * 0.3))),
-    linear-gradient(90deg, #232426 0 24px, #050505 24px 26px, transparent 26px calc(100% - 26px), #050505 calc(100% - 26px) calc(100% - 24px), #232426 calc(100% - 24px)),
-    repeating-linear-gradient(90deg, #050506 0 2.2px, #4a4c51 2.2px 3.4px, #2d2e31 3.4px 9px, #232426 9px 12px),
-    #232426;
-  box-shadow: inset 0 0 0 1px #000, inset 0 1px 0 1px rgba(255, 255, 255, 0.1), inset 0 -8px 12px rgba(0, 0, 0, 0.5);
+  /* The picture's last 10 px are the plate's front wall. */
+  position: absolute; inset: 0 0 -10px; background: url('/art/treadle.webp') 0 0 / 100% 100%;
+  transform: rotateX(calc((var(--tip) - 0.5) * 18deg)); transition: transform 0.08s linear;
+  filter: drop-shadow(0 calc(4px + var(--tip) * 5px) 5px rgba(0, 0, 0, 0.75));
 }
-.treadle__pad::before { content: ''; position: absolute; inset: 0; background: var(--tex-grain); opacity: 0.5; }
-.treadle__word {
-  position: absolute; top: 50%; width: 24px; writing-mode: vertical-rl; text-align: center; transform: translateY(-50%); font-family: var(--display);
-  font-size: 11px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: #060606; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+/* The light slides up the mat as the toe goes down. */
+.treadle__pad::after {
+  content: ''; position: absolute; inset: 0; mask: url('/art/treadle.webp') 0 0 / 100% 100%; -webkit-mask: url('/art/treadle.webp') 0 0 / 100% 100%;
+  background: linear-gradient(rgba(255, 255, 255, calc(0.14 - var(--tip) * 0.13)), transparent 50%, rgba(0, 0, 0, calc(var(--tip) * 0.35)));
 }
-.treadle__word--left { left: 0; transform: translateY(-50%) rotate(180deg); }
-.treadle__word--right { right: 0; }
 .treadle__value {
   position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #fff;
   background: rgba(0, 0, 0, 0.8); opacity: 0; transition: opacity 0.12s; pointer-events: none; font-variant-numeric: tabular-nums;
 }
 .treadle:hover .treadle__value, .treadle.is-active .treadle__value, .treadle:focus-visible .treadle__value { opacity: 1; }
 
-/* The leads: a right-angle plug in each side socket, its cable running up and away behind the pedal. */
-.pedal-rocker__lead { position: absolute; bottom: 92px; width: 30px; height: 300px; pointer-events: none; }
-.pedal-rocker__lead--in { right: 0; }
-.pedal-rocker__lead--out { left: 0; transform: scaleX(-1); }
-.pedal-rocker__elbow {
-  position: absolute; left: 2px; bottom: 0; width: 22px; height: 26px; border-radius: 3px 5px 5px 3px;
-  background: linear-gradient(90deg, #2d2e31, #8d9096 30%, #d9dbde 48%, #6a6d73 70%, #1b1c1e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.7);
+/* The rocker's sockets are in its sides: each lead comes down from above to a right-angle plug. */
+.pedal-rocker__lead {
+  position: absolute; bottom: 146px; width: 48px; height: 560px; pointer-events: none; background: url('/art/elbow.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(3px 5px 4px rgba(0, 0, 0, 0.55));
 }
-.pedal-rocker__elbow::before { content: ''; position: absolute; left: -5px; top: 4px; width: 6px; height: 18px; border-radius: 2px 0 0 2px; background: linear-gradient(#55585d, #e6e7e9 30%, #6c7076 70%, #2c2e31); }
-.pedal-rocker__barrel {
-  position: absolute; left: 5px; bottom: 26px; width: 17px; height: 46px; border-radius: 2px;
-  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 2.4px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.32) 0 1px, transparent 1px 2.4px), linear-gradient(90deg, #1d1b18, #6b655a 32%, #a59d8d 48%, #4b463e 72%, #141311);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.45);
-}
-.pedal-rocker__spring {
-  position: absolute; left: 7.5px; bottom: 72px; width: 12px; height: 46px; border-radius: 2px;
-  background: repeating-linear-gradient(#070707 0 1.6px, #46484c 1.6px 2.6px, #15161 2.6px 3.6px), #111; background: repeating-linear-gradient(#070707 0 1.6px, #4b4d52 1.6px 2.8px, #151617 2.8px 3.8px);
-  box-shadow: inset 2px 0 2px rgba(255, 255, 255, 0.14), inset -2px 0 2px rgba(0, 0, 0, 0.6);
-}
-.pedal-rocker__cable {
-  position: absolute; left: 9px; bottom: 116px; width: 9px; top: 0; border-radius: 5px 5px 0 0;
-  background: linear-gradient(90deg, #050505, #2c2d2f 38%, #3a3b3e 50%, #121213 78%, #030303);
-  -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%);
-}
+.pedal-rocker__lead--in { right: -14px; }
+.pedal-rocker__lead--out { left: -14px; transform: scaleX(-1); }
 
-/* The input and output sockets on the sides: a threaded barrel and its nut, seen edge on. */
-/* A patch lead in each top socket: the socket's nut on the pedal's edge, a plug in it, the cable running up and away. */
-.pedal__lead { position: absolute; bottom: calc(100% - 3px); width: 22px; height: 150px; pointer-events: none; }
-.pedal__lead--in { right: 26px; }
-.pedal__lead--out { left: 26px; }
-.pedal--wide .pedal__lead--in { right: 44px; }
-.pedal--wide .pedal__lead--out { left: 44px; }
-.pedal__nut {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 9px; border-radius: 2px 2px 0 0;
-  background: linear-gradient(90deg, #3b3d41, #c9ccd0 18%, #f4f5f6 34%, #8a8d92 52%, #d7d9dc 70%, #4a4c50);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 2px rgba(0, 0, 0, 0.55), 0 2px 3px rgba(0, 0, 0, 0.6);
+/* A patch lead in each top socket, its cable running up and away. */
+.pedal__lead {
+  position: absolute; bottom: calc(100% - 4px); width: 48px; height: 600px; pointer-events: none; background: url('/art/lead.webp') 0 0 / 100% 100%;
+  filter: drop-shadow(9px 7px 6px rgba(0, 0, 0, 0.6));
 }
-.pedal__plug {
-  position: absolute; left: 3px; right: 3px; bottom: 9px; height: 40px; border-radius: 3px 3px 1px 1px;
-  background:
-    linear-gradient(transparent 0 6px, rgba(0, 0, 0, 0.5) 6px 7px, transparent 7px calc(100% - 9px), rgba(0, 0, 0, 0.55) calc(100% - 9px) calc(100% - 8px), transparent calc(100% - 8px)),
-    linear-gradient(90deg, #2f3134, #a9acb1 24%, #f1f2f3 42%, #8c8f94 62%, #3a3c3f);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
-}
-.pedal__boot {
-  position: absolute; left: 5px; right: 5px; bottom: 49px; height: 30px; border-radius: 4px 4px 0 0;
-  background: repeating-linear-gradient(#050505 0 2px, #3a3b3e 2px 3px, #151516 3px 5px);
-  box-shadow: inset 2px 0 2px rgba(255, 255, 255, 0.16), inset -2px 0 2px rgba(0, 0, 0, 0.7);
-}
-.pedal__cable {
-  position: absolute; left: 7px; right: 7px; bottom: 78px; top: 0; border-radius: 4px 4px 0 0;
-  background: linear-gradient(90deg, #050505, #303133 38%, #3d3e41 50%, #121213 78%, #030303);
-  -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%);
-}
+.pedal__lead--in { right: 14px; }
+.pedal__lead--out { left: 14px; }
+.pedal--wide .pedal__lead--in { right: 35px; }
+.pedal--wide .pedal__lead--out { left: 35px; }
 
 /* Paintwork. A pinstripe runs round the face inside the screws. */
 .pedal__trim { position: absolute !important; inset: 15px 9px 9px; border-radius: 6px; pointer-events: none; }
@@ -970,22 +698,14 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 /* In the Gear View a rack is the whole stage: no room behind it, no shadow to cast, and its spare bays cut off at the stage's edge. */
 .stage[data-scene='rack']::before { background: #060607; }
-.stage:is([data-scene='rack'], [data-scene='board']) .stage__floor { display: none; }
 /* The room below is for the name strips' outline and shadow, which the frame would cut off. */
 .lunchbox--fill { overflow: hidden; filter: none; padding-bottom: 10px; }
 .lunchbox--fill::before { display: none; }
 
 .lunchbox__end {
   position: relative; width: 162px; height: 532px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 18px;
-  padding: 44px 14px 26px; border-radius: 0 0 0 5px; color: #b9b6ad;
-  background-color: #222327;
-  background-image:
-    var(--tex-scuffs),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 12%, rgba(0, 0, 0, 0.12) 80%, rgba(0, 0, 0, 0.5)),
-    linear-gradient(rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 14%, rgba(0, 0, 0, 0.4)),
-    var(--tex-powder);
-  background-size: 384px 384px, auto, auto, 96px 96px; background-blend-mode: normal, normal, normal, overlay;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 1px 0 0 rgba(255, 255, 255, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.65), inset -2px 0 2px #000;
+  padding: 44px 14px 26px; border-radius: 3px; color: #b9b6ad;
+  background: url('/art/end.webp') 0 0 / 100% 100%; box-shadow: inset -2px 0 2px #000;
 }
 /* Label tape: glossy black, the letters raised white from the back. A little crooked, as stuck on by hand. */
 .lunchbox__tag {
@@ -1000,15 +720,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.13) 32%, transparent 44%);
 }
 /* Cooling louvres pressed into the plate. */
-.lunchbox__louvres {
-  flex: 1; align-self: stretch; margin: 2px 14px; min-height: 30px; max-height: 96px; border-radius: 2px;
-  background: repeating-linear-gradient(rgba(0, 0, 0, 0.05) 0 3px, #000 3px 7px, rgba(255, 255, 255, 0.16) 7px 8px, transparent 8px 13px);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
-}
-.lunchbox__power {
-  display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 16px 14px; border-radius: 5px;
-  background: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.08)); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.1);
-}
+/* Its lamp and switch stand on the plate drawn under the louvres. */
+.lunchbox__power { height: 122px; margin-top: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .lunchbox__brand { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--display); text-transform: uppercase; text-align: center; }
 .lunchbox__brand b { font-size: 18px; font-weight: 800; letter-spacing: 0.16em; color: #dcd8cd; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.14); }
 .lunchbox__brand span { font-size: 10px; font-weight: 600; letter-spacing: 0.24em; opacity: 0.72; white-space: nowrap; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8); }
@@ -1020,9 +733,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module-slot__bay {
   position: relative; padding: 16px 0; display: flex;
   background:
-    radial-gradient(ellipse 4px 2.6px, #000 80%, rgba(255, 255, 255, 0.22) 100%, transparent 125%) 0 0 / 38px 16px repeat-x,
-    radial-gradient(ellipse 4px 2.6px, #000 80%, rgba(255, 255, 255, 0.22) 100%, transparent 125%) 0 100% / 38px 16px repeat-x,
-    linear-gradient(#4a4d53, #2b2d31 3px, #1b1c1f 15px, #000 16px, #060607 16px, #060607 calc(100% - 16px), #000 calc(100% - 16px), #33353a calc(100% - 15px), #1a1b1e calc(100% - 3px), #0c0c0d);
+    url('/art/rail.webp') 0 0 / 380px 16px repeat-x,
+    url('/art/rail.webp') -190px 100% / 380px 16px repeat-x,
+    #060607;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 #000;
 }
 /* The rail's shadow across the top of whatever is fitted, and the room's light falling off toward the floor. */
@@ -1032,36 +745,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .module-slot:last-child .module-slot__bay { border-radius: 0 0 5px 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 #000, inset -4px 0 0 #1f2023, inset -5px 0 0 rgba(255, 255, 255, 0.1); }
 
-.module {
-  position: relative; width: 190px; height: 500px; display: flex; flex-direction: column; align-items: stretch; color: var(--ink);
-  padding: 22px 9px 20px; border: 0; border-radius: 2.5px;
-  background-color: var(--body);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25)), var(--tex-brushed);
-  background-size: auto, 512px 128px; background-blend-mode: normal, soft-light;
-  /* A plate with thickness: light along its top and left edges, dark along the others, and a gap to the next. */
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.42), inset 1.5px 0 0 rgba(255, 255, 255, 0.2), inset 0 -2px 0 rgba(0, 0, 0, 0.6), inset -1.5px 0 0 rgba(0, 0, 0, 0.55),
-    inset 0 0 0 3px rgba(255, 255, 255, 0.035), 1px 0 0 #000, 3px 2px 5px rgba(0, 0, 0, 0.65);
-}
-/* Fine wear over every face, each one's in a different place. */
-.module::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: var(--tex-scuffs) 0 0 / 420px 420px, var(--tex-grain) 0 0 / 128px 128px; opacity: 0.55; mix-blend-mode: overlay;
-}
-.module-slot:nth-child(3n) .module::after { background-position: 140px 260px, 0 0; }
-.module-slot:nth-child(3n + 1) .module::after { background-position: 310px 90px, 40px 20px; }
-.module > * { position: relative; z-index: 2; }
+.module { position: relative; width: 190px; height: 500px; display: flex; flex-direction: column; align-items: stretch; color: var(--ink); padding: 22px 9px 20px; border: 0; }
+.module > :not(.gear-art) { position: relative; z-index: 2; }
 .module.is-selected { box-shadow: 0 0 0 2px var(--select), 0 0 22px rgba(242, 193, 78, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.4); z-index: 3; }
-/* Socket-head screws in the four corners. */
-.module__screw {
-  position: absolute !important; width: 12px; height: 12px; border-radius: 50%; z-index: 3 !important;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='h' cx='.36' cy='.3' r='.9'%3E%3Cstop offset='0' stop-color='%23f4f5f6'/%3E%3Cstop offset='.5' stop-color='%239a9ea4'/%3E%3Cstop offset='1' stop-color='%2334373b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='11' fill='url(%23h)' stroke='%23000' stroke-opacity='.75'/%3E%3Ccircle cx='12' cy='12' r='8.6' fill='none' stroke='%23000' stroke-opacity='.2'/%3E%3Cpath d='M12 5.8l5.4 3.1v6.2L12 18.2l-5.4-3.1V8.9z' fill='%23070809'/%3E%3Cpath d='M12 18.2l5.4-3.1V8.9' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='.8'/%3E%3Cpath d='M12 5.8L6.6 8.9v6.2' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  box-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(0, 0, 0, 0.28);
-}
-.module__screw--tl { left: 5px; top: 5px; }
-.module__screw--tr { right: 5px; top: 5px; transform: rotate(50deg); }
-.module__screw--bl { left: 5px; bottom: 5px; transform: rotate(-25deg); }
-.module__screw--br { right: 5px; bottom: 5px; transform: rotate(80deg); }
 .module__head {
   min-height: 48px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 8px 8px;
   font-family: var(--display); font-weight: 800; font-size: 17.5px; line-height: 1.02; letter-spacing: 0.1em; text-transform: uppercase;
@@ -1071,50 +757,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .knob__ticks circle { fill: var(--ink); opacity: 0.78; }
 
 /* ---- a rack effect's own panel ---- */
-.module--steel {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.25)), var(--tex-brushed);
-  background-blend-mode: normal, multiply;
-}
-.module--black {
-  background-image: linear-gradient(rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.35)), var(--tex-brushed);
-  background-blend-mode: normal, soft-light;
-}
-.module--anodised {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.28)),
-    var(--tex-brushed);
-  background-blend-mode: normal, overlay;
-}
-.module--cream {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.1) 70%, rgba(0, 0, 0, 0.2)),
-    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1.5px);
-  background-size: auto, 5px 5px;
-  background-blend-mode: normal, multiply;
-}
-.module--hammertone {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.3)),
-    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), transparent 42%),
-    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.22), transparent 45%);
-  background-size: auto, 11px 9px, 13px 11px;
-  background-blend-mode: normal, overlay, multiply;
-}
 /* Glass: a dark, deep panel behind a pane, with a reflection across the top. */
-.module--glass {
-  background-image:
-    linear-gradient(170deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 38%, transparent 38.5%),
-    linear-gradient(rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.3));
-  background-blend-mode: normal;
-}
 
 .module.is-bypassed .module__body { filter: brightness(0.6) saturate(0.75); }
 /* The controls sit in a field milled a little into the plate. */
-.module__body {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 12px 0 8px; border-radius: 5px;
-  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.16));
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.04);
-}
+.module__body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 6px; padding: 12px 0 8px; border-radius: 5px; }
 .module__dials { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-content: space-evenly; row-gap: 10px; width: 100%; }
 /* One control in its column. An odd one at the end is centred under the rest. */
 .module__control { flex: 0 0 50%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -1173,19 +820,13 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   box-shadow: 0 0 9px 2px var(--accent), 0 0 0 1.5px #0b0b0c, 0 0 0 2.5px rgba(255, 255, 255, 0.4), 0 0 22px 6px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 .module.module--glass .module__title { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
-.module.module--glass .module__body { background: linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 30%), rgba(0, 0, 0, 0.35); }
 
 /* Light faces are lighter standing up than lying in a 19-inch rack: their dark print needs it. */
-.module.module--steel { background-image: linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.12) 55%, rgba(0, 0, 0, 0.12)), var(--tex-brushed); background-blend-mode: normal, soft-light; }
 .module.module--steel .knob__label, .module.module--cream .knob__label { font-weight: 800; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
 .module.module--steel .module__head, .module.module--cream .module__head { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
-.module.module--steel .module__body, .module.module--cream .module__body { background: linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.03)); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(0, 0, 0, 0.22), 0 1px 0 rgba(255, 255, 255, 0.6); }
 
 /* The carrier a pedal or a capture rides in. */
-.module--carrier {
-  --body: #1d1e21; --ink: #cfcbc1; --accent: #ff4b3e; align-items: center; gap: 14px;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.35)), var(--tex-powder); background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
-}
+.module--carrier { --ink: #cfcbc1; --accent: #ff4b3e; align-items: center; gap: 14px; }
 .module--carrier .module__head { align-self: stretch; }
 .module__window {
   width: 144px; height: 170px; flex: none; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; border-radius: 9px;
@@ -1194,6 +835,8 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .module__window:hover { box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 0 0 4px #121315, 0 0 0 5px var(--select); }
 .module__window { overflow: hidden; }
+/* There is room for the leads here. */
+.module__window .gear-picture :is(.pedal__lead, .pedal-rocker__lead) { display: block; }
 /* Something drawn smaller than it is (FitInside): the box is the shrunk size, the content keeps its own layout. */
 .fit { position: relative; display: block; flex: none; }
 .fit__content { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; pointer-events: none; }
@@ -1236,15 +879,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 }
 .module-slot--open:not(:has(+ .module-slot--open)) .open-bay::before { background: linear-gradient(270deg, rgba(0, 0, 0, 0.75), transparent 20px); }
 .bay-board { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* With no unit screwed to them, the rails show the pair of holes each slot has at its corners. */
-.module-slot--open .module-slot__bay {
-  background:
-    radial-gradient(circle at 14px 8px, #000 4.2px, rgba(255, 255, 255, 0.3) 5px, transparent 6px) 0 0 / 100% 16px no-repeat,
-    radial-gradient(circle at calc(100% - 14px) 8px, #000 4.2px, rgba(255, 255, 255, 0.3) 5px, transparent 6px) 0 0 / 100% 16px no-repeat,
-    radial-gradient(circle at 14px 8px, #000 4.2px, rgba(255, 255, 255, 0.3) 5px, transparent 6px) 0 100% / 100% 16px no-repeat,
-    radial-gradient(circle at calc(100% - 14px) 8px, #000 4.2px, rgba(255, 255, 255, 0.3) 5px, transparent 6px) 0 100% / 100% 16px no-repeat,
-    linear-gradient(#4a4d53, #2b2d31 3px, #1b1c1f 15px, #000 16px, #000 calc(100% - 16px), #33353a calc(100% - 15px), #1a1b1e calc(100% - 3px), #0c0c0d);
-}
 /* It is one board: each bay laps the one before by a pixel, so no seam shows when the rack is scaled. */
 .module-slot--open + .module-slot--open .module-slot__bay { margin-left: -1px; }
 .module-slot--open + .module-slot--open .open-bay { width: 191px; }
@@ -1260,7 +894,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .edit-over__room { position: relative; flex: 1; min-height: 0; margin: 22px 40px; }
 .edit-over__unit { position: absolute; left: 50%; top: 50%; width: max-content; filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.75)); }
 /* Lifted out, it is not plugged in, and it need not say it is the selected one. */
-.edit-over__unit :is(.pedal__lead, .pedal-rocker__lead) { display: none; }
+.edit-over__unit .pedal__lead { display: none; }
 @keyframes edit-over { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .edit-over { animation: none; } }
 
@@ -1277,27 +911,15 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .rack-pedal__foot { display: flex; flex-direction: column; align-items: center; gap: 7px; font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 
 /* A rocker power switch in its bezel, held by two screws. On: the top is pressed in and its lamp shows through. */
+/* Its picture holds the paddle off and on, then the same with a lamp in it. */
 .rocker {
-  position: relative; width: 50px; height: 74px; padding: 7px; border: 0; border-radius: 6px; cursor: pointer;
-  background: linear-gradient(#34363a, #17181a 12%, #0c0c0d 50%, #1d1e20);
-  box-shadow: 0 0 0 1px #000, 0 2px 0 1px rgba(255, 255, 255, 0.14), 0 4px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  width: 50px; height: 74px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; background: url('/art/rocker.webp') 0 0 / 400% 100%;
+  filter: drop-shadow(1px 4px 3px rgba(0, 0, 0, 0.6));
 }
+.rocker.is-on { background-position-x: 33.333%; }
+.rocker.is-lamp { background-position-x: 66.667%; }
+.rocker.is-lamp.is-on { background-position-x: 100%; box-shadow: 0 0 20px 1px rgba(255, 50, 30, 0.4); }
 .rocker:disabled { cursor: default; }
-.rocker__paddle {
-  position: relative; display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden;
-  /* Off: the lower half is pressed in, so the upper half stands proud and catches the light. */
-  background: linear-gradient(#63666c 0%, #3c3e43 8%, #2a2b2f 46%, #08080a 50%, #1c1d20 53%, #141517 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.9), 0 0 0 1px #000, inset 2px 0 2px rgba(255, 255, 255, 0.06), inset -2px 0 2px rgba(0, 0, 0, 0.4);
-  transition: background 0.08s;
-}
-.rocker.is-on .rocker__paddle {
-  background: linear-gradient(#7a140e 0%, #c7281b 14%, #ff4a36 38%, #ff7a66 47%, #2a0705 50%, #5c5f65 53%, #3f4146 62%, #2a2b2f 100%);
-  box-shadow: inset 0 4px 5px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 0 0 1px #000, 0 -5px 16px rgba(255, 70, 50, 0.5), 0 0 26px rgba(255, 60, 40, 0.22);
-}
-.rocker__paddle::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.16) 42%, transparent 54%); }
-.rocker__mark { position: absolute; left: 50%; background: rgba(255, 255, 255, 0.8); z-index: 1; }
-.rocker__mark--on { top: 9px; width: 2px; height: 12px; margin-left: -1px; }
-.rocker__mark--off { bottom: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.62); }
 
 /* ------------------------------------------------------------- tuner: the rack unit */
 

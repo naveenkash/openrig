@@ -5,6 +5,7 @@ import type { MouseEvent } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ChoiceSelector, ParamControl, ToggleSwitch } from '../components/Controls';
 import { Fader } from '../components/Fader';
+import { GearArt } from '../components/GearArt';
 import { formatValue } from '../components/paramMath';
 import { useRig } from '../state/rig';
 import { styleFor, UnitName } from './faceParts';
@@ -16,17 +17,6 @@ export interface ModuleProps {
   selected?: boolean;
   onSelect?: () => void;
   onMenu?: (e: MouseEvent) => void;
-}
-
-export function ModuleScrews() {
-  return (
-    <>
-      <span className="module__screw module__screw--tl" />
-      <span className="module__screw module__screw--tr" />
-      <span className="module__screw module__screw--bl" />
-      <span className="module__screw module__screw--br" />
-    </>
-  );
 }
 
 export const isRackUnit = (node: NodeInfo) => node.type !== 'nam' && lookFor(node.type, node.category).shape === 'rack';
@@ -43,7 +33,7 @@ export function RackModule({ node, selected, onSelect, onMenu }: ModuleProps) {
       style={styleFor(look)}
       onPointerDown={onSelect}
     >
-      <ModuleScrews />
+      <GearArt name={node.type} shape="rack" />
       <div className="module__head">
         <UnitName node={node} onMenu={onMenu} className="module__title" />
       </div>

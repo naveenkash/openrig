@@ -167,7 +167,7 @@ site/       the landing page, separate from the app
 assets/     factory presets, built into the app
 tests/      C++ tests
 bench/      CPU benchmark
-tools/      openrig_render, for playing a recording through a preset
+tools/      openrig_render, for playing a recording through a preset, and the scripts that render the gear's pictures
 scripts/    checks, validation and demo clips
 packaging/  installers
 external/   libraries, as git submodules

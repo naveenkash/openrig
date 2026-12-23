@@ -2,6 +2,7 @@
 // box with a window onto it and two footswitches: one switches it on and
 // off, the other opens the real panel.
 import { Footswitch, Led } from '../components/Controls';
+import { GearArt } from '../components/GearArt';
 import { useRig } from '../state/rig';
 import { UnitName } from './faceParts';
 import { PedalLeads } from './Pedal';
@@ -13,6 +14,7 @@ export function RackPedal({ node, selected, onSelect, onMenu, onEdit, editing }:
   return (
     <div className={`pedal rack-pedal${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>
       <PedalLeads />
+      <GearArt name="box" shape="pedal" />
       <div className="pedal__face">
         <button type="button" className="rack-pedal__window" title={`Open ${node.name} to change its controls`} onClick={onEdit}>
           <GearPicture node={node} width={150} height={176} />

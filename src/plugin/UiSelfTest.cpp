@@ -261,6 +261,18 @@ void UiSelfTest::checkMidiLearn()
             setTimeout(() => [...document.querySelectorAll('[role=menuitem]')].find((b) => b.textContent === 'MIDI Learn').click(), 50);
         })())js");
     });
+    // The gear's pictures come from the app, beside the page: one that isn't served leaves a hole.
+    at(310, [this] {
+        const char* script = R"js((() => {
+            const pictures = [...document.querySelectorAll('img')].filter((i) => i.complete);
+            const lost = pictures.filter((i) => !i.naturalWidth).map((i) => i.src);
+            return pictures.length ? lost.slice(0, 3).join(', ') : 'none on the page';
+        })())js";
+        ask(script, [this](const juce::var& v) {
+            if (v.toString().isNotEmpty())
+                fail("missing pictures: " + v.toString());
+        });
+    });
     at(320, [this] {
         if (!core.midi().learning())
             return fail("midi: MIDI Learn from a knob didn't reach the engine");

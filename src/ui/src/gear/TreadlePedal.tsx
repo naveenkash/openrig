@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { ParamInfo } from '../bridge/types';
 import { Led } from '../components/Controls';
+import { GearArt } from '../components/GearArt';
 import { Knob } from '../components/Knob';
 import { useMidiLearn, useParamTarget } from '../components/MidiLearn';
 import { formatValue, fromNormalised, toNormalised } from '../components/paramMath';
@@ -80,10 +81,7 @@ function Treadle({ param, onChange }: { param: ParamInfo; onChange: (v: number) 
       }}
       onContextMenu={learn.onContextMenu}
     >
-      <div className="treadle__pad">
-        <span className="treadle__word treadle__word--left">Output</span>
-        <span className="treadle__word treadle__word--right">Input</span>
-      </div>
+      <div className="treadle__pad" />
       <span className="treadle__value">{formatValue(param, param.value)}</span>
       {learn.menu}
     </div>
@@ -107,13 +105,9 @@ export function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
   return (
     <div className={`pedal-rocker${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>
       {(['in', 'out'] as const).map((side) => (
-        <span key={side} className={`pedal-rocker__lead pedal-rocker__lead--${side}`} aria-hidden="true">
-          <span className="pedal-rocker__cable" />
-          <span className="pedal-rocker__spring" />
-          <span className="pedal-rocker__barrel" />
-          <span className="pedal-rocker__elbow" />
-        </span>
+        <span key={side} className={`pedal-rocker__lead pedal-rocker__lead--${side}`} aria-hidden="true" />
       ))}
+      <GearArt name={node.type} shape="rocker" />
       <div className="pedal-rocker__body">
         <div className="pedal-rocker__toe">
           <div className="pedal-rocker__row">

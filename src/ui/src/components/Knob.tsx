@@ -8,7 +8,7 @@ import { KnobArt } from './KnobArt';
 import { useMidiLearn, useParamTarget } from './MidiLearn';
 import { formatValue, fromNormalised, toNormalised } from './paramMath';
 
-export type KnobStyle = 'amp' | 'cream' | 'pedal' | 'chrome' | 'rack' | 'flat';
+export type KnobStyle = 'amp' | 'gold' | 'cream' | 'pedal' | 'chrome' | 'rack' | 'flat';
 
 interface KnobProps {
   param: ParamInfo;
@@ -123,7 +123,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
             <FlatKnob angle={angle} norm={norm} />
           </svg>
         ) : (
-          <KnobArt look={look} angle={angle} size={size} />
+          <KnobArt look={look} norm={norm} angle={angle} />
         )}
         {(hover || active) && <div className="knob__value">{text}</div>}
       </div>
@@ -133,18 +133,24 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
   );
 }
 
-// Numbers 0-10 printed around an amp knob. Static: the panel doesn't turn.
+// The scale printed around an amp knob: a line for each of 0 to 10, the even ones numbered.
 function KnobScale({ size }: { size: number }) {
-  const r = size / 2 + 8;
-  const box = size + 26;
+  const box = size + 34;
   return (
     <svg className="knob__scale" width={box} height={box} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} aria-hidden="true">
       {Array.from({ length: 11 }, (_, i) => {
         const a = ((-SWEEP / 2 + (i * SWEEP) / 10 - 90) * Math.PI) / 180;
+        const at = (r: number) => ({ x: (size / 2 + r) * Math.cos(a), y: (size / 2 + r) * Math.sin(a) });
+        const [from, to, number] = [at(1.5), at(i % 2 ? 7 : 4), at(11)];
         return (
-          <text key={i} x={r * Math.cos(a)} y={r * Math.sin(a)} textAnchor="middle" dominantBaseline="central">
-            {i}
-          </text>
+          <g key={i}>
+            <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+            {i % 2 === 0 && (
+              <text {...number} textAnchor="middle" dominantBaseline="central">
+                {i}
+              </text>
+            )}
+          </g>
         );
       })}
     </svg>

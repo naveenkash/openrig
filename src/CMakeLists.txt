@@ -89,4 +89,13 @@ juce_add_binary_data(OpenRigUiData
     HEADER_NAME OpenRigUiData.h
     NAMESPACE OpenRigUiData
     SOURCES "${OPENRIG_UI_HTML}")
-target_link_libraries(OpenRig PRIVATE OpenRigUiData)
+
+# The pictures of the gear (tools/gearart) are served beside the page, not
+# inlined in it, so the web view decodes only the ones on screen. A target of
+# their own: changing the interface doesn't compile them again.
+file(GLOB OPENRIG_ART CONFIGURE_DEPENDS "${OPENRIG_UI_DIR}/public/art/*.webp")
+juce_add_binary_data(OpenRigArtData
+    HEADER_NAME OpenRigArtData.h
+    NAMESPACE OpenRigArtData
+    SOURCES ${OPENRIG_ART})
+target_link_libraries(OpenRig PRIVATE OpenRigUiData OpenRigArtData)

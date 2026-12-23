@@ -159,11 +159,34 @@ function useMenuOnRightClick(node: NodeInfo) {
 const isControl = (t: EventTarget | null) =>
   t instanceof Element && !!t.closest('.knob__dial, button, input, select, .choice, [role="switch"], [role="slider"]');
 
+// Enough blank panels to carry a rack to the edge of the widest stage.
+const SPARE_BAYS = 12;
+
+// The rack's empty slots, then closed bays past its last one: as many as reach the stage's edge.
+function FreeBays({ taken, capacity, armed, onPick }: { taken: number; capacity: number; armed: boolean; onPick: (at: { x: number; y: number }) => void }) {
+  return (
+    <>
+      {Array.from({ length: Math.max(0, capacity - taken) }, (_, i) => (
+        <div key={`open-${i}`} className="module-slot module-slot--open">
+          <div className="module-slot__bay">
+            <OpenBay slot={taken + i + 1} armed={armed} onPick={onPick} />
+          </div>
+        </div>
+      ))}
+      {Array.from({ length: SPARE_BAYS }, (_, i) => (
+        <div key={`spare-${i}`} className="module-slot module-slot--spare" aria-hidden="true">
+          <div className="module-slot__bay">
+            <BlankPanel />
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 // The Stomp View and rack: every unit of a zone side by side. Drag units to
 // reorder, drop gear on a unit to replace it or between two to add it there,
 // and open a unit's menu from its name or with a right-click.
-// Enough blank panels to carry a rack to the edge of the widest stage.
-const SPARE_BAYS = 12;
 
 function Board({
   selected,
@@ -299,21 +322,7 @@ function Board({
               </>,
             ),
           )}
-          {/* The rack's empty slots, then closed bays past its last one: as many as reach the stage's edge. */}
-          {Array.from({ length: Math.max(0, zone.capacity - units.length) }, (_, i) => (
-            <div key={`open-${i}`} className="module-slot module-slot--open">
-              <div className="module-slot__bay">
-                <OpenBay slot={units.length + i + 1} armed={can.insert} onPick={setPicking} />
-              </div>
-            </div>
-          ))}
-          {Array.from({ length: SPARE_BAYS }, (_, i) => (
-            <div key={`spare-${i}`} className="module-slot module-slot--spare" aria-hidden="true">
-              <div className="module-slot__bay">
-                <BlankPanel />
-              </div>
-            </div>
-          ))}
+          <FreeBays taken={units.length} capacity={zone.capacity} armed={can.insert} onPick={setPicking} />
         </div>
         {over}
       </>
@@ -329,9 +338,11 @@ function Board({
               i,
               'pedal-slot',
               <>
-                <MidiNode id={n.id}>
-                  {isRackUnit(n) ? <RackPedal {...unitProps(n)} onEdit={() => open(n)} editing={n.id === opened?.id} /> : faceplate(n)}
-                </MidiNode>
+                <div className="pedal-slot__unit">
+                  <MidiNode id={n.id}>
+                    {isRackUnit(n) ? <RackPedal {...unitProps(n)} onEdit={() => open(n)} editing={n.id === opened?.id} /> : faceplate(n)}
+                  </MidiNode>
+                </div>
                 {strip(n)}
               </>,
             ),

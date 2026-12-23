@@ -1,9 +1,6 @@
 // Procedural material textures, drawn once at start-up into canvases and
-// exposed as CSS custom properties (--tex-*). Everything is generated, so
-// the UI ships no image files and no third-party artwork. All textures
-// tile seamlessly.
-
-type Rgb = [number, number, number];
+// exposed as CSS custom properties (--tex-*). They cover what is
+// not a rendered picture (components/GearArt.tsx). All tile seamlessly.
 
 // Seeded PRNG (mulberry32), so textures look the same on every launch.
 function rng(seed: number) {
@@ -72,31 +69,6 @@ function paint(w: number, h: number, pixel: (x: number, y: number) => [number, n
 
 const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 
-// Fine neutral grain (powder coat, painted panels), as a light/dark overlay.
-function grain(): string {
-  const r = rng(7);
-  return paint(128, 128, () => {
-    const v = r();
-    return v > 0.5 ? [255, 255, 255, Math.round((v - 0.5) * 70)] : [0, 0, 0, Math.round((0.5 - v) * 90)];
-  });
-}
-
-// Leather-like tolex: a bumpy height field lit from the top left.
-function tolex(): string {
-  const size = 256;
-  const height = fbm(size, 32, 3, 11, 0.55);
-  const pebble = noiseField(size, 96, 19);
-  const h = (x: number, y: number) => height(x, y) * 0.6 + pebble(x, y) * 0.4;
-  return paint(size, size, (x, y) => {
-    const dx = h(x + 1, y) - h(x - 1, y),
-      dy = h(x, y + 1) - h(x, y - 1);
-    const light = 0.5 - (dx * 0.7 + dy * 0.7) * 5.5; // light from up-left
-    const cavity = (h(x, y) - 0.5) * 0.6;
-    const v = clamp(128 + (light - 0.5) * 70 + cavity * 40);
-    return [v, v, v, 255];
-  });
-}
-
 // Brushed metal: long horizontal streaks.
 function brushed(): string {
   const w = 512,
@@ -107,57 +79,6 @@ function brushed(): string {
   return paint(w, h, (x, y) => {
     const v = clamp(128 + (rows[y]! - 0.5) * 70 + (streak(x, y) - 0.5) * 40 + (r() - 0.5) * 16);
     return [v, v, v, 255];
-  });
-}
-
-// Woven grille cloth: alternating warp and weft with slub noise.
-function grille(): string {
-  const size = 64;
-  const slub = fbm(size, 8, 2, 31);
-  return paint(size, size, (x, y) => {
-    const cell = 4;
-    const cx = x % cell,
-      cy = y % cell;
-    const over = (Math.floor(x / cell) + Math.floor(y / cell)) % 2 === 0;
-    const thread = over ? Math.sin((cy / cell) * Math.PI) : Math.sin((cx / cell) * Math.PI);
-    const v = clamp(70 + thread * 120 + (slub(x, y) - 0.5) * 60);
-    return [v, v, v, 255];
-  });
-}
-
-// Floor boards: planks with grain lines, knots and seams, warm brown.
-function wood(): string {
-  const w = 512,
-    h = 512;
-  const plankH = 64;
-  const grainNoise = fbm(w, 4, 3, 41);
-  const fine = noiseField(w, 128, 43);
-  const r = rng(47);
-  const plankTone = Array.from({ length: h / plankH }, () => 0.8 + r() * 0.35);
-  const offsets = Array.from({ length: h / plankH }, () => Math.floor(r() * w));
-  const base: Rgb = [92, 60, 38];
-  return paint(w, h, (x, y) => {
-    const plank = Math.floor(y / plankH);
-    const local = y % plankH;
-    const xx = (x + offsets[plank]!) % w;
-    const g = Math.sin((local + grainNoise(xx, y) * 70) * 0.55 + xx * 0.004) * 0.5 + 0.5;
-    const seam = local < 1 ? 0.35 : local > plankH - 2 ? 0.6 : 1;
-    const endSeam = xx % 256 < 1 ? 0.5 : 1;
-    const k = plankTone[plank]! * (0.78 + g * 0.3 + (fine(x, y) - 0.5) * 0.12) * seam * endSeam;
-    return [clamp(base[0] * k), clamp(base[1] * k), clamp(base[2] * k), 255];
-  });
-}
-
-// Studio wall: dark fabric-covered panels with soft seams.
-function wall(): string {
-  const w = 256,
-    h = 256;
-  const weave = fbm(w, 64, 2, 53);
-  const blotch = fbm(w, 4, 3, 59);
-  return paint(w, h, (x, y) => {
-    const seam = x % 128 < 2 ? 0.55 : 1;
-    const v = (34 + (weave(x, y) - 0.5) * 18 + (blotch(x, y) - 0.5) * 14) * seam;
-    return [clamp(v * 0.95), clamp(v * 0.93), clamp(v), 255];
   });
 }
 
@@ -240,55 +161,14 @@ function carbon(): string {
   });
 }
 
-// Wear: a few fine scratches and soft smudges, as a see-through overlay for
-// gear that has been carried about.
-function scuffs(): string {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const r = rng(89);
-  for (let i = 0; i < 14; i++) {
-    const x = r() * size,
-      y = r() * size,
-      radius = 30 + r() * 90;
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, `rgba(0,0,0,${0.05 + r() * 0.09})`);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 90; i++) {
-    const x = r() * size,
-      y = r() * size;
-    const angle = r() < 0.7 ? (r() - 0.5) * 0.5 : r() * Math.PI;
-    const length = 6 + r() * r() * 120;
-    ctx.strokeStyle = `rgba(255,255,255,${0.025 + r() * 0.075})`;
-    ctx.lineWidth = 0.4 + r() * 0.8;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length);
-    ctx.stroke();
-  }
-  return canvas.toDataURL('image/png');
-}
-
 let installed = false;
 
 export function installTextures(root: HTMLElement = document.documentElement) {
   if (installed || typeof document === 'undefined') return;
   installed = true;
   const set = (name: string, url: string) => root.style.setProperty(`--tex-${name}`, `url("${url}")`);
-  set('grain', grain());
-  set('tolex', tolex());
   set('brushed', brushed());
-  set('grille', grille());
-  set('wood', wood());
-  set('wall', wall());
   set('powder', powder());
   set('perforated', perforated());
-  set('scuffs', scuffs());
   set('carbon', carbon());
 }

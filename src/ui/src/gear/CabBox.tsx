@@ -1,8 +1,9 @@
-// A speaker cabinet from the front: grille cloth, corners and the speakers fitted.
+// A speaker cabinet from the front, with the speakers that are fitted.
 import type { ReactNode } from 'react';
 import type { NodeInfo } from '../bridge/types';
+import { GearArt } from '../components/GearArt';
 import { SpeakerArt } from './CabArt';
-import { Corners, styleFor } from './faceParts';
+import { styleFor } from './faceParts';
 import { conesFor, lookFor } from './looks';
 
 export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: boolean; children?: ReactNode }) {
@@ -14,7 +15,7 @@ export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: 
   const speakers = Array.from({ length: cones }, (_, i) => node.params.find((p) => p.id === `speaker${i + 1}`));
   return (
     <div className={`cab-box cab-box--${cones}${compact ? ' cab-box--compact' : ''}${off ? ' is-bypassed' : ''}`} style={styleFor(look)}>
-      <Corners />
+      {/* The speakers stand behind the picture, whose cloth lets them show through. */}
       <div className="cab-box__front">
         <div className="cab-box__grille">
           {speakers.map((speaker, i) => (
@@ -23,9 +24,9 @@ export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: 
             </span>
           ))}
         </div>
-        <span className={`cab-box__logo logo logo--${look.logo ?? 'block'}`}>OpenRig</span>
-        {children}
       </div>
+      <GearArt name={node.type} shape="cab" />
+      <div className="cab-box__before">{children}</div>
     </div>
   );
 }

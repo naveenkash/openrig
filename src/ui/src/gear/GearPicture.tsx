@@ -4,13 +4,14 @@
 import { memo } from 'react';
 import type { GearInfo, NodeInfo } from '../bridge/types';
 import { FitInside } from '../components/FitInside';
+import { SmallArt } from '../components/GearArt';
 import { AmpHead, CaptureAmp } from './AmpHead';
 import { CabBox } from './CabBox';
 import { Pedal } from './Pedal';
 import { lookFor } from './looks';
 import { RackModule } from './RackModule';
 
-function Faceplate({ node }: { node: NodeInfo }) {
+export function Faceplate({ node }: { node: NodeInfo }) {
   if (node.type === 'nam') return <CaptureAmp node={node} />;
   switch (lookFor(node.type, node.category).shape) {
     case 'amp':
@@ -27,7 +28,9 @@ function Faceplate({ node }: { node: NodeInfo }) {
 export const GearPicture = memo(function GearPicture({ node, width, height }: { node: NodeInfo; width: number; height: number }) {
   return (
     <FitInside width={width} height={height} className="gear-picture group-[.is-bypassed]/thumb:in-[.thumbBody]:[filter:brightness(0.42)_saturate(0.4)]">
-      <Faceplate node={node} />
+      <SmallArt.Provider value>
+        <Faceplate node={node} />
+      </SmallArt.Provider>
     </FitInside>
   );
 });

@@ -5,11 +5,12 @@
 // with nothing in it is open; the frame past the last bay is blanked off.
 import type { NodeInfo, ZoneInfo } from '../bridge/types';
 import { Led, Rocker } from '../components/Controls';
+import { artUrl } from '../components/art';
+import { GearArt } from '../components/GearArt';
 import { useRig } from '../state/rig';
-import { BayBoard } from './BayBoard';
 import { UnitName } from './faceParts';
 import { GearPicture } from './GearPicture';
-import { ModuleScrews, type ModuleProps } from './RackModule';
+import type { ModuleProps } from './RackModule';
 
 // A pedal or a capture in a rack bay. The window shows the unit itself, with its
 // controls where they are set; Edit opens it at full size; Power is its
@@ -18,7 +19,7 @@ export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: Modu
   const rig = useRig();
   return (
     <div className={`module module--carrier${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>
-      <ModuleScrews />
+      <GearArt name="plate" shape="rack" />
       <div className="module__head">
         <UnitName node={node} onMenu={onMenu} className="module__title" />
       </div>
@@ -70,7 +71,7 @@ export function OpenBay({ slot, onPick, armed }: { slot: number; onPick: (e: { x
         onPick(e.detail ? { x: e.clientX, y: e.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 3 });
       }}
     >
-      <BayBoard />
+      <img className="bay-board" src={artUrl('bay')} alt="" draggable={false} />
     </button>
   );
 }
@@ -79,7 +80,7 @@ export function OpenBay({ slot, onPick, armed }: { slot: number; onPick: (e: { x
 export function BlankPanel() {
   return (
     <div className="module module--blank">
-      <ModuleScrews />
+      <GearArt name="plate" shape="rack" />
       <span className="module__vent" />
       <span className="module__band" />
       <span className="module__vent" />
@@ -94,12 +95,10 @@ export function RackEnd({ zone, units }: { zone: ZoneInfo; units: NodeInfo[] }) 
   const anyOn = units.some((n) => !n.bypass);
   return (
     <div className="lunchbox__end">
-      <ModuleScrews />
       {/* The section's name, punched into a strip of label tape. */}
       <div className="lunchbox__tag">
         <span>{zone.label}</span>
       </div>
-      <span className="lunchbox__louvres" aria-hidden="true" />
       <div className="lunchbox__power">
         <Led on={anyOn} color="red" size={9} />
         <Rocker

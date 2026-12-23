@@ -5,7 +5,8 @@ import { useRig } from '../state/rig';
 import { CabBox } from './CabBox';
 import { coneGains, geometryOf } from './cabGeometry';
 import { fitMic, fitRoom, partDrag } from './cabParts';
-import { MicArt, micLooks, OverheadArt, StandArt } from './MicArt';
+import { MicArt, OverheadArt, StandArt } from './MicArt';
+import { micLooks } from './mics';
 
 // How far to each side of the cab the stands' scene reaches, and how far below the cab's front the floor is.
 const STAND_REACH = 190;

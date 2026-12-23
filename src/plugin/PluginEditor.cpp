@@ -2,6 +2,7 @@
 
 #include "recorder/Session.h"
 
+#include "OpenRigArtData.h"
 #include "OpenRigUiData.h"
 
 namespace openrig {
@@ -100,12 +101,29 @@ juce::WebBrowserComponent::Options OpenRigEditor::browserOptions()
                             : options.withResourceProvider(resource);
 }
 
+namespace {
+// One of the pictures of the gear, by the file name it was compiled in from.
+std::optional<juce::WebBrowserComponent::Resource> picture(const juce::String& name)
+{
+    for (int i = 0; i < OpenRigArtData::namedResourceListSize; ++i)
+        if (name == OpenRigArtData::originalFilenames[i])
+        {
+            int size = 0;
+            const auto* data = OpenRigArtData::getNamedResource(OpenRigArtData::namedResourceList[i], size);
+            return juce::WebBrowserComponent::Resource{toBytes(data, size), "image/webp"};
+        }
+    return std::nullopt;
+}
+} // namespace
+
 std::optional<juce::WebBrowserComponent::Resource> OpenRigEditor::resource(const juce::String& url)
 {
     const auto path = url.upToFirstOccurrenceOf("?", false, false);
     if (path == "/" || path == "/index.html")
         return juce::WebBrowserComponent::Resource{
             toBytes(OpenRigUiData::index_html, OpenRigUiData::index_htmlSize), "text/html"};
+    if (path.startsWith("/art/"))
+        return picture(path.fromFirstOccurrenceOf("/art/", false, false));
     return std::nullopt;
 }
 

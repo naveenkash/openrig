@@ -1,70 +1,50 @@
-// The cab room's microphones, drawn as vector art: a close mic in its clip on
-// a boom stand, and the room's pair hung from a stereo bar. Original
-// drawings of generic mic types, not of any maker's product.
+// The cab room's microphones: a close mic in its clip on a boom stand, and the
+// room's pair hung from a stereo bar. The mics and the stand's fittings are
+// pictures (tools/gearart/mics.py); the tubes and cables between them, whose
+// lengths change with the mic's place, are drawn here.
 import { useId } from 'react';
-import { micBodies, type MicLook } from './MicBodies';
+import { artUrl } from '../components/art';
+import { micBodies, micLooks, type MicLook } from './mics';
 
-// Each drawing points up the page with its capsule at the origin; the stand
-// runs on down the same line, so the two always meet however the mic turns.
-function Metal({ id, stops }: { id: string; stops: [number, string][] }) {
+// A tube's shine across its width.
+function Tube({ id }: { id: string }) {
+  const shine: [number, string][] = [
+    [0, '#0b0b0c'],
+    [18, '#2b2c2f'],
+    [32, '#8d9096'],
+    [40, '#d4d6d9'],
+    [52, '#6a6d72'],
+    [74, '#222326'],
+    [100, '#08080a'],
+  ];
   return (
     <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">
-      {stops.map(([at, colour]) => (
+      {shine.map(([at, colour]) => (
         <stop key={at} offset={`${at}%`} stopColor={colour} />
       ))}
     </linearGradient>
   );
 }
 
-const steel: [number, string][] = [
-  [0, '#141516'],
-  [22, '#5a5d63'],
-  [40, '#b4b8be'],
-  [52, '#e9ebee'],
-  [66, '#7b7f86'],
-  [100, '#1a1b1d'],
-];
-const charcoal: [number, string][] = [
-  [0, '#070708'],
-  [26, '#2d2f33'],
-  [42, '#6a6e75'],
-  [50, '#8b8f96'],
-  [64, '#2a2c30'],
-  [100, '#060607'],
-];
-const brass: [number, string][] = [
-  [0, '#3d2f12'],
-  [24, '#a98d45'],
-  [42, '#f0dfa6'],
-  [52, '#fff6d6'],
-  [68, '#9a7f3b'],
-  [100, '#33270e'],
-];
-const rubber: [number, string][] = [
-  [0, '#050505'],
-  [35, '#26272a'],
-  [50, '#3a3c40'],
-  [70, '#17181a'],
-  [100, '#030303'],
-];
+const Picture = ({ name, x, y, width, height }: { name: string; x: number; y: number; width: number; height: number }) => (
+  <image href={artUrl(name)} x={x} y={y} width={width} height={height} />
+);
 
-// The looks in the order the engine lists its mic models (CabParts.cpp).
-export const micLooks: MicLook[] = [
-  'dynamic',
-  'condenser',
-  'ribbon',
-  'broad',
-  'pencil',
-  'vintage',
-  'side',
-  'kick',
-  'broadcast',
-  'warm',
-  'tube',
-  'activeRibbon',
-  'bullet',
-  'wand',
-];
+function Cable({ d, width = 4 }: { d: string; width?: number }) {
+  return (
+    <>
+      <path d={d} fill="none" stroke="#0a0a0b" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={d}
+        fill="none"
+        stroke="rgba(255,255,255,0.16)"
+        strokeWidth={width * 0.22}
+        strokeLinecap="round"
+        transform={`translate(${-width * 0.2} ${-width * 0.1})`}
+      />
+    </>
+  );
+}
 
 // A mic on its own, in its clip, for a list.
 export function MicThumb({ index }: { index: number }) {
@@ -75,256 +55,87 @@ export function MicThumb({ index }: { index: number }) {
   );
 }
 
-// One close mic on the end of its boom (with no `boom`, the mic alone), as a group for the scene's svg. The
-// capsule is at the origin and the boom runs down the page for `boom` units,
-// to the stand's clamp.
+// One close mic on the end of its boom (with no `boom`, the mic alone), as a group for the scene's svg. It
+// points up the page: the capsule is at the origin and the boom runs down for `boom` units, to the stand's clamp.
 export function MicArt({ look, boom }: { look: MicLook; boom?: number }) {
-  const id = useId().replace(/:/g, '');
-  const u = (name: string) => `${id}-${name}`;
-  const f = (name: string) => `url(#${u(name)})`;
-  const shape = micBodies[look];
-  const clipTop = shape.tail - 40;
-  const half = shape.clipWidth / 2;
-
+  const shine = useId().replace(/:/g, '');
+  const { tail } = micBodies[look];
   return (
     <g>
-      <defs>
-        <Metal id={u('steel')} stops={steel} />
-        <Metal id={u('charcoal')} stops={charcoal} />
-        <Metal id={u('brass')} stops={brass} />
-        <Metal id={u('rubber')} stops={rubber} />
-        <linearGradient id={u('ribbon')} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#8d9096" />
-          <stop offset="50%" stopColor="#e2e4e7" />
-          <stop offset="100%" stopColor="#7c8086" />
-        </linearGradient>
-        <radialGradient id={u('diaphragm')} cx="38%" cy="32%" r="80%">
-          <stop offset="0%" stopColor="#fff3c4" />
-          <stop offset="45%" stopColor="#c7a955" />
-          <stop offset="100%" stopColor="#5c4819" />
-        </radialGradient>
-        <linearGradient id={u('basketShine')} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0%" stopColor="rgba(0,0,0,0.55)" />
-          <stop offset="34%" stopColor="rgba(255,255,255,0.0)" />
-          <stop offset="44%" stopColor="rgba(255,255,255,0.3)" />
-          <stop offset="58%" stopColor="rgba(255,255,255,0.0)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.6)" />
-        </linearGradient>
-        <pattern id={u('slotsV')} width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="2" height="4" fill="rgba(0,0,0,0.72)" />
-          <rect x="2" width="0.6" height="4" fill="rgba(255,255,255,0.25)" />
-        </pattern>
-        <pattern id={u('slotsH')} width="4" height="4" patternUnits="userSpaceOnUse">
-          <rect width="4" height="2.2" fill="rgba(0,0,0,0.78)" />
-          <rect y="2.2" width="4" height="1.8" fill="rgba(150,154,160,0.85)" />
-          <rect y="2.2" width="4" height="0.5" fill="rgba(255,255,255,0.35)" />
-        </pattern>
-        <pattern id={u('mesh')} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="3" height="3" fill="rgba(0,0,0,0)" />
-          <rect width="3" height="1" fill="rgba(214,208,186,0.7)" />
-          <rect width="1" height="3" fill="rgba(214,208,186,0.7)" />
-          <rect width="1" height="1" fill="rgba(255,255,255,0.55)" />
-        </pattern>
-      </defs>
-
       {boom !== undefined && (
         <>
-          {/* The boom arm, from the mic's clip to the stand's clamp. */}
-          <rect x="-3.5" y={shape.tail - 14} width="7" height={Math.max(0, boom - shape.tail + 14)} fill={f('steel')} />
-
+          <defs>
+            <Tube id={shine} />
+          </defs>
+          <rect x="-3.5" y={tail - 14} width="7" height={Math.max(0, boom - tail + 14)} fill={`url(#${shine})`} />
           {/* The cable: out of the connector, looped once, then tied along the boom. */}
-          {[4.2, 1].map((width) => (
-            <path
-              key={width}
-              d={`M0 ${shape.tail + 26} C 2 ${shape.tail + 44}, 16 ${shape.tail + 44}, 14 ${shape.tail + 62} S 6.5 ${shape.tail + 84}, 6.5 ${Math.min(boom - 6, shape.tail + 104)} L 6.5 ${boom - 6}`}
-              fill="none"
-              stroke={width > 2 ? '#060606' : 'rgba(255,255,255,0.14)'}
-              strokeWidth={width}
-              strokeLinecap="round"
-              transform={width > 2 ? undefined : 'translate(-0.9 0)'}
-            />
-          ))}
+          <Cable
+            d={`M0 ${tail + 26} C 2 ${tail + 44}, 16 ${tail + 44}, 14 ${tail + 62} S 6.5 ${tail + 84}, 6.5 ${Math.min(boom - 6, tail + 104)} L 6.5 ${boom - 6}`}
+          />
           {[0.45, 0.8].map((at) => {
-            const y = shape.tail + 104 + (boom - shape.tail - 120) * at;
-            return y < boom - 14 && y > shape.tail + 100 ? (
+            const y = tail + 104 + (boom - tail - 120) * at;
+            return y < boom - 14 && y > tail + 100 ? (
               <rect key={at} x="-5.5" y={y} width="15" height="4" rx="1.5" fill="#0c0c0d" stroke="rgba(255,255,255,0.12)" strokeWidth="0.5" />
             ) : null;
           })}
         </>
       )}
-
-      {/* Connector and strain relief on the end of the mic. */}
-      <rect x="-7.5" y={shape.tail - 1} width="15" height="17" rx="2" fill={f('charcoal')} />
-      <rect x="-7.5" y={shape.tail + 3} width="15" height="1.1" fill="rgba(255,255,255,0.22)" />
-      <rect x="-3.2" y={shape.tail + 6} width="6.4" height="4" rx="1" fill="#b9bdc3" />
-      <path d={`M-5 ${shape.tail + 16} L5 ${shape.tail + 16} L3 ${shape.tail + 28} L-3 ${shape.tail + 28} Z`} fill={f('rubber')} />
-      {[19, 22, 25].map((dy) => (
-        <rect key={dy} x="-4.2" y={shape.tail + dy} width="8.4" height="0.9" fill="rgba(255,255,255,0.1)" />
-      ))}
-
-      {shape.body(f)}
-
-      {/* The clip that holds it, with the swivel and its thumbscrew. */}
-      <rect x={-half - 3.5} y={clipTop} width={shape.clipWidth + 7} height="20" rx="4.5" fill={f('rubber')} />
-      <rect x={-half - 3.5} y={clipTop + 2.2} width={shape.clipWidth + 7} height="1" fill="rgba(255,255,255,0.2)" />
-      <rect x={-half - 3.5} y={clipTop + 16.5} width={shape.clipWidth + 7} height="1" fill="rgba(0,0,0,0.7)" />
-      <rect x={half + 3} y={clipTop + 5} width="9" height="10" rx="2" fill={f('rubber')} />
-      <circle cx={half + 15} cy={clipTop + 10} r="6.5" fill={f('charcoal')} stroke="#040404" strokeWidth="0.8" />
-      <circle cx={half + 15} cy={clipTop + 10} r="6.5" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1.6" strokeDasharray="1.2 1.5" />
-      <circle cx={half + 15} cy={clipTop + 10} r="2.2" fill="#b4b8be" />
+      <Picture name={`mic.${look}`} x={-34} y={-52} width={80} height={190} />
     </g>
   );
 }
 
-// The floor stand a boom hangs from: a tripod, an upright in two sections, the
-// clamp the boom passes through, and the boom's short tail with its
-// counterweight. Drawn about the clamp at the origin; `drop` is how far below
-// it the floor is, `turn` the boom's angle (degrees, as MicArt is turned).
+// The floor stand a boom hangs from: a tripod, an upright in two sections, the clamp the boom passes
+// through, and the boom's short tail with its counterweight. Drawn about the clamp at the origin; `drop` is
+// how far below it the floor is, `turn` the boom's angle (degrees, as MicArt is turned).
 export function StandArt({ drop, turn }: { drop: number; turn: number }) {
-  const id = useId().replace(/:/g, '');
-  const u = (name: string) => `${id}-${name}`;
-  const f = (name: string) => `url(#${u(name)})`;
+  const shine = useId().replace(/:/g, '');
+  const fill = `url(#${shine})`;
   const mid = drop * 0.46;
   return (
     <g>
       <defs>
-        <Metal id={u('steel')} stops={steel} />
-        <Metal id={u('charcoal')} stops={charcoal} />
-        <Metal id={u('rubber')} stops={rubber} />
+        <Tube id={shine} />
       </defs>
-      {/* Tripod: two legs out to the sides, one toward us, each on a rubber foot. */}
-      <ellipse cx="0" cy={drop + 5} rx="66" ry="7" fill="rgba(0,0,0,0.45)" />
-      {[
-        [-60, 2],
-        [60, 2],
-        [14, 13],
-      ].map(([x, y]) => (
-        <g key={x}>
-          <path d={`M0 ${drop - 22} L${x} ${drop + y!}`} stroke="#050506" strokeWidth="7.5" strokeLinecap="round" />
-          <path d={`M0 ${drop - 22} L${x} ${drop + y!}`} stroke="#3b3d42" strokeWidth="4" strokeLinecap="round" />
-          <path d={`M${x! * 0.08} ${drop - 21.4} L${x! * 0.96} ${drop + y! - 1.6}`} stroke="rgba(255,255,255,0.22)" strokeWidth="1" strokeLinecap="round" />
-          <rect x={x! - 6} y={drop + y! - 3.5} width="12" height="8" rx="3.5" fill={f('rubber')} stroke="#000" strokeWidth="0.6" />
-        </g>
-      ))}
-      {/* The upright: a wide lower tube, a locking collar, a narrower upper one. */}
-      <rect x="-5.5" y={mid} width="11" height={drop - mid - 14} fill={f('charcoal')} />
-      <rect x="-3.6" y="6" width="7.2" height={mid} fill={f('steel')} />
-      <rect x="-7.5" y={mid - 5} width="15" height="18" rx="3" fill={f('rubber')} />
-      {[0, 4, 8].map((dy) => (
-        <rect key={dy} x="-7.5" y={mid - 1 + dy} width="15" height="0.9" fill="rgba(255,255,255,0.13)" />
-      ))}
-      <rect x="-8.5" y={drop - 30} width="17" height="16" rx="3.5" fill={f('rubber')} stroke="#000" strokeWidth="0.6" />
+      <ellipse cx="0" cy={drop + 5} rx="70" ry="8" fill="rgba(0,0,0,0.42)" />
+      <rect x="-5.5" y={mid} width="11" height={drop - mid - 22} fill={fill} />
+      <rect x="-3.6" y="6" width="7.2" height={mid} fill={fill} />
+      <rect x="-7.5" y={mid - 5} width="15" height="18" rx="3" fill={fill} />
+      <rect x="-7.5" y={mid - 5} width="15" height="18" rx="3" fill="rgba(6,6,7,0.62)" />
+      <Picture name="stand" x={-76} y={drop - 36} width={152} height={66} />
       {/* The cable, off the boom and down the upright to the floor. */}
-      <path
-        d={`M5 2 C 13 ${drop * 0.2}, 4 ${drop * 0.3}, 7 ${drop * 0.5} S 9 ${drop * 0.8}, 6 ${drop - 30} L 22 ${drop + 7}`}
-        fill="none"
-        stroke="#060606"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* The boom's tail beyond the clamp, and its counterweight. */}
+      <Cable d={`M5 2 C 13 ${drop * 0.2}, 4 ${drop * 0.3}, 7 ${drop * 0.5} S 9 ${drop * 0.8}, 8 ${drop - 30} S 12 ${drop + 2}, 26 ${drop + 6}`} width={3.6} />
       <g transform={`rotate(${turn})`}>
-        <rect x="-3.5" y="-4" width="7" height="62" fill={f('steel')} />
-        <rect x="-7.5" y="40" width="15" height="26" rx="4" fill={f('charcoal')} stroke="#040404" strokeWidth="0.7" />
-        <rect x="-7.5" y="45" width="15" height="1" fill="rgba(255,255,255,0.18)" />
+        <rect x="-3.5" y="-4" width="7" height="50" fill={fill} />
+        <Picture name="weight" x={-10} y={38} width={20} height={32} />
       </g>
-      {/* The clamp, with its T-handle. */}
-      <circle r="10.5" fill={f('charcoal')} stroke="#030303" strokeWidth="0.9" />
-      <circle r="10.5" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" strokeDasharray="1.4 1.8" />
-      <circle r="3.6" fill="#b4b8be" stroke="#1a1b1d" strokeWidth="0.8" />
-      <rect x="-13" y="-20" width="26" height="5.5" rx="2.7" fill={f('rubber')} stroke="#000" strokeWidth="0.5" />
-      <rect x="-2" y="-16" width="4" height="8" fill="#17181a" />
+      <Picture name="clamp" x={-20} y={-22} width={40} height={40} />
     </g>
   );
 }
 
-// The room's pair: two small condensers hung from a stereo bar on a drop
-// from the ceiling. The lamps on the mics light when the room is on.
+// The room's pair: two small condensers on a stereo bar, hung from the ceiling. Their lamps light when the room is on.
 export function OverheadArt() {
-  const id = useId().replace(/:/g, '');
-  const u = (name: string) => `${id}-${name}`;
-  const f = (name: string) => `url(#${u(name)})`;
-  const hung = (x: number, turn: number) => (
-    <g key={x} className="overheads__hung" transform={`rotate(${turn} ${x} 22)`}>
-      {/* Swivel under the slider, and the cable up over the bar. */}
-      <rect x={x - 2.5} y="22" width="5" height="12" fill={f('steel')} />
-      <circle cx={x} cy="31" r="5" fill={f('charcoal')} stroke="#040404" strokeWidth="0.7" />
-      <circle cx={x} cy="31" r="1.6" fill="#b4b8be" />
-      {/* Connector, body, capsule. */}
-      <rect x={x - 6} y="34" width="12" height="13" rx="1.6" fill={f('charcoal')} />
-      <rect x={x - 6} y="37.5" width="12" height="0.9" fill="rgba(255,255,255,0.22)" />
-      <rect x={x - 8} y="46" width="16" height="50" rx="1.8" fill={f('steel')} />
-      <rect x={x - 8} y="70" width="16" height="1.1" fill="rgba(0,0,0,0.5)" />
-      <rect x={x - 8} y="72.6" width="16" height="0.7" fill="rgba(0,0,0,0.35)" />
-      <circle className="overheads__lamp" cx={x} cy="80" r="2.3" />
-      <rect x={x - 8.6} y="95" width="17.2" height="19" rx="2.4" fill={f('steel')} />
-      <rect x={x - 8.6} y="95" width="17.2" height="19" rx="2.4" fill="none" stroke="rgba(0,0,0,0.55)" strokeWidth="0.8" />
-      {[99, 102.4, 105.8].map((y) => (
-        <rect key={y} x={x - 6.4} y={y} width="12.8" height="1.6" rx="0.8" fill="#060607" />
-      ))}
-      <rect x={x - 7.4} y="111" width="14.8" height="4.6" rx="2" fill="#17181a" />
-      <rect x={x - 7.4} y="111" width="14.8" height="4.6" rx="2" fill={f('mesh')} />
-      {/* The clip around the body. */}
-      <rect x={x - 11} y="50" width="22" height="14" rx="4" fill={f('rubber')} />
-      <rect x={x - 11} y="52" width="22" height="0.9" fill="rgba(255,255,255,0.2)" />
-    </g>
-  );
+  const shine = useId().replace(/:/g, '');
   const cable = (x: number, way: number) =>
     `M${x + way * 2} 40 C ${x + way * 22} 34, ${x + way * 22} 6, ${x + way * 6} 8.5 L ${170 + way * -6} 8.5 C 171 8, 173.5 4, 173.5 -6 L 173.5 -400`;
   return (
     <svg className="overheads__art" viewBox="0 0 340 120" width="340" height="120" aria-hidden="true">
       <defs>
-        <Metal id={u('steel')} stops={steel} />
-        <Metal id={u('charcoal')} stops={charcoal} />
-        <Metal id={u('rubber')} stops={rubber} />
-        <linearGradient id={u('bar')} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#d5d8dc" />
-          <stop offset="28%" stopColor="#9a9ea5" />
-          <stop offset="62%" stopColor="#5c6066" />
-          <stop offset="100%" stopColor="#1e1f22" />
-        </linearGradient>
-        <pattern id={u('ticks')} width="8" height="4" patternUnits="userSpaceOnUse">
-          <rect width="0.8" height="2.4" fill="rgba(0,0,0,0.5)" />
-        </pattern>
-        <pattern id={u('mesh')} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="3" height="1" fill="rgba(214,214,214,0.7)" />
-          <rect width="1" height="3" fill="rgba(214,214,214,0.7)" />
-        </pattern>
+        <Tube id={shine} />
       </defs>
-
-      {/* The drop from the ceiling. */}
-      <rect x="166.5" y="-600" width="7" height="612" fill={f('steel')} />
-      {[81, 259].map((x) => (
-        <path key={x} d={cable(x, x < 170 ? 1 : -1)} fill="none" stroke="#060606" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="166.5" y="-600" width="7" height="612" fill={`url(#${shine})`} />
+      <Cable d={cable(81, 1)} width={2.6} />
+      <Cable d={cable(259, -1)} width={2.6} />
+      <g className="overheads__hung">
+        <Picture name="overheads" x={0} y={0} width={340} height={124} />
+      </g>
+      {[
+        [81, 14],
+        [259, -14],
+      ].map(([x, turn]) => (
+        <circle key={x} className="overheads__lamp" cx={x} cy="82" r="2.3" transform={`rotate(${turn} ${x} 22)`} />
       ))}
-
-      {[hung(81, 14), hung(259, -14)]}
-
-      {/* The bar: a slotted rail with a scale, end caps and two sliders. */}
-      <rect x="12" y="11" width="316" height="10" rx="2" fill={f('bar')} />
-      <rect x="12" y="11" width="316" height="1" fill="rgba(255,255,255,0.55)" />
-      <rect x="30" y="12.4" width="280" height="2.6" fill={f('ticks')} />
-      <rect x="36" y="16" width="108" height="2.2" rx="1.1" fill="#08080a" />
-      <rect x="196" y="16" width="108" height="2.2" rx="1.1" fill="#08080a" />
-      <rect x="9" y="10" width="7" height="12" rx="2" fill={f('rubber')} />
-      <rect x="324" y="10" width="7" height="12" rx="2" fill={f('rubber')} />
-      {[81, 259].map((x) => (
-        <g key={x}>
-          <rect x={x - 10} y="8" width="20" height="16" rx="2.5" fill={f('charcoal')} stroke="#040404" strokeWidth="0.7" />
-          <rect x={x - 10} y="9.4" width="20" height="0.9" fill="rgba(255,255,255,0.25)" />
-          <rect x={x - 5} y="1.5" width="10" height="7" rx="1.6" fill={f('rubber')} />
-          {[-3, -1, 1, 3].map((dx) => (
-            <rect key={dx} x={x + dx - 0.4} y="2" width="0.8" height="6" fill="rgba(255,255,255,0.2)" />
-          ))}
-        </g>
-      ))}
-      {/* Where the bar is clamped to the drop, with its locking knob. */}
-      <rect x="155" y="4" width="30" height="24" rx="3.5" fill={f('charcoal')} stroke="#040404" strokeWidth="0.8" />
-      <rect x="155" y="5.6" width="30" height="1" fill="rgba(255,255,255,0.25)" />
-      <circle cx="170" cy="16" r="6.5" fill={f('rubber')} stroke="#040404" strokeWidth="0.7" />
-      <circle cx="170" cy="16" r="6.5" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="1.6" strokeDasharray="1.2 1.5" />
-      <circle cx="170" cy="16" r="2.2" fill="#b4b8be" />
     </svg>
   );
 }
