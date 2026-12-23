@@ -1,0 +1,2 @@
+# The tests compare these with what the engine writes, byte for byte.
+src/ui/src/bridge/generated/*.json text eol=lf
