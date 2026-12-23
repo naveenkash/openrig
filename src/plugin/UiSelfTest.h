@@ -51,6 +51,7 @@ private:
     std::map<int, std::function<void()>> steps;
     int ticks = 0;
     int connectedAt = -1;
+    juce::uint32 lastTick = 0;
     float clickPeak = 0.0f;
     bool finished = false;
     juce::String pageDetail; // what the page check saw, printed with PASS

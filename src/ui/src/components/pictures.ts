@@ -31,11 +31,18 @@ export function loadPicture(name: string): Promise<void> {
 }
 
 // The parts every piece of gear shares: a rack's blank panel, carrier and empty bay, and whatever pictures the styles name.
-export function loadSharedPictures() {
+export function loadSharedPictures(): Promise<unknown> {
   const names = new Set(['plate', 'box', 'bay']);
   for (const sheet of document.styleSheets)
     for (const rule of sheet.cssRules) for (const [, name] of rule.cssText.matchAll(/\/art\/([^"')]+)\.webp/g)) names.add(name!);
-  names.forEach((name) => void loadPicture(name));
+  return Promise.all([...names].map(loadPicture));
+}
+
+// The one in index.html, there from the first moment.
+export function hideLoadingScreen() {
+  const screen = document.getElementById('loading');
+  screen?.classList.add('is-done');
+  window.setTimeout(() => screen?.remove(), 300);
 }
 
 // `next` once all of its pictures are loaded, and until then what was there before it.

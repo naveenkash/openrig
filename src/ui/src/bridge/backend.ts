@@ -2,6 +2,7 @@
 // window.__JUCE__.backend; calling a native function means emitting
 // "__juce__invoke" and waiting for the matching "__juce__complete".
 // Outside the plugin (`npm run dev` in a plain browser, and the tests) a mock backend stands in.
+import { parse } from './decode';
 import type { CommandResult } from './types';
 
 interface JuceBackend {
@@ -24,15 +25,6 @@ export interface Backend {
   readonly isNative: boolean;
   invoke(command: string, args?: Record<string, unknown>): Promise<CommandResult>;
   on(event: string, fn: (payload: unknown) => void): () => void;
-}
-
-function parse(payload: unknown): unknown {
-  if (typeof payload !== 'string') return payload;
-  try {
-    return JSON.parse(payload);
-  } catch {
-    return payload;
-  }
 }
 
 function createNativeBackend(juce: JuceBackend): Backend {

@@ -17,6 +17,14 @@ std::vector<std::byte> toBytes(const char* data, int size)
     const auto* begin = reinterpret_cast<const std::byte*>(data);
     return {begin, begin + size};
 }
+
+// Everything sent to the page goes as base64 (read in bridge/decode.ts). JUCE escapes what it sends one quote mark at
+// a time, copying the whole text for each: the gear list as plain JSON froze the app for 16 seconds.
+juce::var toPage(const nlohmann::json& json)
+{
+    const auto text = json.dump();
+    return juce::Base64::toBase64(text.data(), text.size());
+}
 } // namespace
 
 OpenRigEditor::OpenRigEditor(OpenRigProcessor& p)
@@ -94,7 +102,7 @@ juce::WebBrowserComponent::Options OpenRigEditor::browserOptions()
                 auto json = nlohmann::json::parse(payload, nullptr, false);
                 if (!json.is_object())
                     json = nlohmann::json::object();
-                done(juce::var(juce::String(controller.handle(command, json).dump())));
+                done(toPage(controller.handle(command, json)));
             });
     const auto dev = devServerUrl();
     return dev.isNotEmpty() ? options.withResourceProvider(resource, juce::URL(dev).getOrigin())
@@ -134,8 +142,7 @@ void OpenRigEditor::timerCallback()
     if (!controller.isConnected())
         return;
     for (auto& event : controller.poll())
-        browser.emitEventIfBrowserIsVisible(
-            juce::Identifier(juce::String(event.name)), juce::var(juce::String(event.payload.dump())));
+        browser.emitEventIfBrowserIsVisible(juce::Identifier(juce::String(event.name)), toPage(event.payload));
 }
 
 void OpenRigEditor::paint(juce::Graphics& g) { g.fillAll(juce::Colour(0xff0f1012)); }

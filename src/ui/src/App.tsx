@@ -2,7 +2,8 @@
 // and Bottom Bar on the left, the Gear Selector down the right side. The
 // Preset Browser opens over the middle of the window.
 import { useCallback, useEffect, useState } from 'react';
-import { loadPicture, loadSharedPictures } from './components/pictures';
+import { hideLoadingScreen, loadPicture, loadSharedPictures } from './components/pictures';
+import { picturesOf } from './gear/pictures';
 import { Tooltips } from './components/Tooltips';
 import { useMode } from './state/mode';
 import { useRecorder } from './state/recorder';
@@ -27,12 +28,16 @@ export function App() {
   const [browserOpen, setBrowserOpen] = useState(false);
   const mode = useMode();
   const { tracksOpen } = useRecorder();
-  // The small pictures are in the chain and the browser at once, so they are all loaded ahead.
+  // The loading screen stays until the first view can be drawn whole. The small pictures are in the chain and the browser at once, so they are all loaded ahead.
+  const isReady = rig.rig !== null && rig.gear.length > 0;
   useEffect(() => {
-    if (rig.gear.length === 0) return;
-    loadSharedPictures();
-    rig.gear.forEach((g) => void loadPicture(`${g.type}.small`));
-  }, [rig.gear]);
+    if (!isReady) return;
+    const first = Object.values(rig.rig!.nodes).flatMap(picturesOf);
+    const small = rig.gear.map((g) => `${g.type}.small`);
+    void Promise.all([loadSharedPictures(), ...[...first, ...small].map(loadPicture)]).then(hideLoadingScreen);
+    // Only once: gear changed later loads its own (useWhenLoaded).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady]);
   const closeBrowser = useCallback(() => setBrowserOpen(false), []);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_256px] grid-rows-[46px_minmax(0,1fr)_auto_auto] h-[100vh] [background:var(--bg)]">

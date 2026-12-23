@@ -20,6 +20,6 @@ fi
 SETTINGS_DIR="$(mktemp -d)"
 trap 'rm -rf "$SETTINGS_DIR"' EXIT
 OUT="$(OPENRIG_SETTINGS_DIR="$SETTINGS_DIR" "$APP" 2>&1)" || { echo "$OUT"; echo "FAIL  UI self-test"; exit 1; }
-echo "$OUT" | grep OPENRIG_UI_SELFTEST
+echo "$OUT" | grep OPENRIG_UI_SELFTEST || echo "It quit before it finished: was its window closed?"
 echo "$OUT" | grep -q "OPENRIG_UI_SELFTEST PASS" || { echo "FAIL  UI self-test"; exit 1; }
 echo "PASS  UI self-test"

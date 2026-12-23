@@ -4,9 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OpenRig</title>
+    <!-- The loading screen is drawn before any script or style has been read, so it brings its own.
+         App takes it away (hideLoadingScreen). It moves by transform alone, which keeps going while scripts run. -->
+    <style>
+      html { background: #0c0c0e; }
+      #loading {
+        position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 22px;
+        background: radial-gradient(circle at 50% 42%, #1b1c20, #0c0c0e 62%); color: #a9a59c; transition: opacity 0.25s ease-out;
+        font: 13px Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; cursor: default;
+      }
+      #loading.is-done { opacity: 0; pointer-events: none; }
+      #loading b { display: flex; align-items: center; gap: 14px; font: 800 44px 'Barlow Condensed', 'Arial Narrow', Inter, sans-serif; letter-spacing: 0.06em; color: #f3f0e8; }
+      #loading b::before {
+        content: ''; width: 28px; height: 28px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 35%, #fff2c4, #f2c14e 45%, #8f6410); box-shadow: 0 0 22px rgba(242, 193, 78, 0.5);
+      }
+      #loading i { width: 220px; height: 3px; border-radius: 2px; overflow: hidden; background: #26272c; }
+      #loading i::before { content: ''; display: block; width: 40%; height: 100%; border-radius: 2px; background: #f2c14e; animation: loading 1.2s ease-in-out infinite; }
+      @keyframes loading { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="loading" role="status"><b>OPENRIG</b><i></i>Loading your rig…</div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

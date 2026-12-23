@@ -36,6 +36,9 @@ void UiSelfTest::tick(bool pageConnected)
     if (finished)
         return;
     ++ticks;
+    const auto now = juce::Time::getMillisecondCounter();
+    const auto pause = lastTick == 0 ? 0 : now - lastTick;
+    lastTick = now;
     if (!pageConnected)
     {
         if (ticks > 300) // ~10 s
@@ -45,6 +48,9 @@ void UiSelfTest::tick(bool pageConnected)
     // Steps are counted from the moment the page connected.
     if (connectedAt < 0)
         connectedAt = ticks;
+    // Handing the page the rig and the gear list must not freeze the app.
+    if (ticks - connectedAt < 30 && pause > 1000)
+        return fail("the app froze for " + juce::String(pause) + " ms when the page connected");
     if (const auto step = steps.find(ticks - connectedAt); step != steps.end())
         step->second();
 }
@@ -267,6 +273,7 @@ void UiSelfTest::checkMidiLearn()
         const char* script = R"js((() => {
             const pictures = [...document.querySelectorAll('img')].filter((i) => i.complete);
             const lost = pictures.filter((i) => !i.naturalWidth).map((i) => i.src);
+            if (document.getElementById('loading')) return 'the loading screen is still there';
             return pictures.length ? lost.slice(0, 3).join(', ') : 'none on the page';
         })())js";
         ask(script, [this](const juce::var& v) {
