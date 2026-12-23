@@ -25,7 +25,7 @@ const STOPS: Stop[] = [
     wall: 'yellow',
     where: 'First in line',
     text: 'Evens out your picking, so quiet notes hold up next to loud ones.',
-    led: [50, 69.3],
+    led: [50, 68.3],
     ...PEDAL,
     big: '20.2vw',
     phoneBig: '19vw',
@@ -37,7 +37,7 @@ const STOPS: Stop[] = [
     wall: 'blue',
     where: 'Then some dirt',
     text: 'Pushes the front of the amp. Stack it, or stomp it off for the verse.',
-    led: [50, 69.3],
+    led: [50, 68.3],
     ...PEDAL,
     big: '25vw',
     phoneBig: '22vw',
@@ -63,7 +63,7 @@ const STOPS: Stop[] = [
     where: 'Round the loop',
     text: 'Effects can sit after the preamp, in the amp’s own loop, so the echoes stay clear.',
     layout: 'side',
-    led: [49.8, 75.8],
+    led: [50, 75.3],
     ...PEDAL,
     width: 'min(29vw, 44svh)',
     big: '44vw',
@@ -147,8 +147,8 @@ function StopPanel({ stop: s }: { stop: Stop }) {
           ) : (
             <img
               src="gear/amberline_off.webp"
-              width="1500"
-              height="447"
+              width="1537"
+              height="588"
               alt=""
               className="absolute inset-0 w-full opacity-0 [transition:opacity_0.35s] group-aria-[pressed=false]/piece:opacity-100 [button:active>&]:[scale:0.985]"
             />

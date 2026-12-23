@@ -1,16 +1,11 @@
 import { useState } from 'react';
-import { gear, Heading, Picture, vars, type Gear } from '../text';
+import { gear, Heading, Picture, vars } from '../text';
 
-// How tall each one stands next to the others, 1 being the tallest.
-const PEDAL_HEIGHTS: Record<string, number> = { eq5: 0.82, reverb: 0.8, delay: 0.97 };
-function heightOf(g: Gear) {
-  if (g.category === 'stomp') return PEDAL_HEIGHTS[g.type] ?? 1;
-  const shape = g.height / g.width;
-  return shape * (shape > 0.8 ? 0.86 : 0.95);
-}
-
+// A few of a kind, each at its size next to the others.
 function Shelf({ title, category }: { title: string; category: 'stomp' | 'cab' }) {
   const items = gear.filter((g) => g.category === category),
+    tallest = Math.max(...items.map((g) => g.height)),
+    narrowest = Math.min(...items.map((g) => g.width)),
     [on, setOn] = useState(2);
   return (
     <section className="panel wall silver ride:justify-center" data-wall="silver" data-path="=.shelf__row">
@@ -21,13 +16,12 @@ function Shelf({ title, category }: { title: string; category: 'stomp' | 'cab' }
         data-slide=""
       >
         {items.map((g, i) => {
-          const show = () => setOn(i),
-            room = category === 'stomp' ? g.width / g.height / 0.72 : 1;
+          const show = () => setOn(i);
           return (
             <li
               key={g.type}
               className="min-w-0 flex-[var(--f)_1_0] max-md:w-[calc(var(--f)*116px)] max-md:flex-none ride:lg:flex-[0_1_auto] ride:transform-[translateY(36px)] ride:opacity-0 ride:shown:transform-none ride:shown:opacity-100 ride:shown:[transition:transform_1.1s_var(--out)_calc(var(--i)*55ms),opacity_0.6s_calc(var(--i)*55ms)]"
-              style={vars({ '--i': i, '--f': room.toFixed(2), '--tall': heightOf(g).toFixed(2) })}
+              style={vars({ '--i': i, '--f': (g.width / narrowest).toFixed(2), '--tall': (g.height / tallest).toFixed(2) })}
             >
               <button
                 type="button"
@@ -53,17 +47,18 @@ function Shelf({ title, category }: { title: string; category: 'stomp' | 'cab' }
         <span key={on} className="font-talk text-[clamp(20px,1.6vw,25px)]/[1.25] font-medium [animation:said_0.4s_var(--out)]">
           {items[on].description}
         </span>
+        <span className="basis-full text-[16px]">A few of them. The rest are in the app.</span>
       </p>
     </section>
   );
 }
 
-export const Pedals = () => <Shelf title="Nine to *stomp* on" category="stomp" />;
-export const Cabs = () => <Shelf title="Seven to *stand* by" category="cab" />;
+export const Pedals = () => <Shelf title="Fifty-four to *stomp* on" category="stomp" />;
+export const Cabs = () => <Shelf title="Twenty-nine to *stand* by" category="cab" />;
 
 export const Rack = () => (
   <section className="panel wall ink px-0 ride:justify-center ride:pb-[3svh]" data-wall="ink" data-path=".2,.6 1,.6" data-path-small=".3,.6 .96,.9">
-    <Heading className="mx-pad">Thirty-three in the *rack*</Heading>
+    <Heading className="mx-pad">Thirty-nine in the *rack*</Heading>
     <p className="say mx-pad mt-28 ride:mt-[1.4svh] ride:max-w-[70ch] ride:text-[clamp(18px,2.6svh,25px)]">
       Compressors, echoes, reverbs, and a few machines that chop your playing up.
     </p>

@@ -1,178 +1,162 @@
 [
  {
-  "type": "gate",
-  "category": "stomp",
-  "name": "Noise Gate",
-  "description": "Silences hum and hiss between notes.",
-  "width": 332,
-  "height": 644
- },
- {
   "type": "compressor",
   "category": "stomp",
   "name": "Compressor",
   "description": "Evens out dynamics and adds sustain.",
-  "width": 332,
-  "height": 624
- },
- {
-  "type": "overdrive",
-  "category": "stomp",
-  "name": "Overdrive",
-  "description": "Warm, mid-forward drive that stacks well into an amp.",
-  "width": 332,
-  "height": 626
- },
- {
-  "type": "eq5",
-  "category": "stomp",
-  "name": "Graphic EQ",
-  "description": "Five-band graphic EQ with level.",
-  "width": 400,
-  "height": 553
+  "width": 330,
+  "height": 628
  },
  {
   "type": "wah",
   "category": "stomp",
   "name": "Wah",
   "description": "Classic swept wah, played by pedal or by your picking (Auto).",
-  "width": 372,
-  "height": 890
+  "width": 412,
+  "height": 897
+ },
+ {
+  "type": "overdrive",
+  "category": "stomp",
+  "name": "Overdrive",
+  "description": "Warm, mid-forward drive that stacks well into an amp.",
+  "width": 330,
+  "height": 630
+ },
+ {
+  "type": "fuzz.octave",
+  "category": "stomp",
+  "name": "Octave Fuzz",
+  "description": "Fuzz with a ringing octave above; best on single high notes.",
+  "width": 330,
+  "height": 662
+ },
+ {
+  "type": "vibe",
+  "category": "stomp",
+  "name": "Orbit Vibe",
+  "description": "A lopsided, throbbing swirl from four uneven stages.",
+  "width": 331,
+  "height": 799
  },
  {
   "type": "chorus",
   "category": "stomp",
   "name": "Chorus",
   "description": "Lush stereo chorus.",
-  "width": 332,
-  "height": 660
+  "width": 330,
+  "height": 664
  },
  {
   "type": "delay",
   "category": "stomp",
   "name": "Delay",
   "description": "Echo with tempo sync, tone and ping-pong.",
-  "width": 464,
-  "height": 800
+  "width": 462,
+  "height": 801
  },
  {
-  "type": "reverb",
+  "type": "spring",
   "category": "stomp",
-  "name": "Reverb",
-  "description": "Stereo room-to-hall reverb.",
-  "width": 400,
-  "height": 541
+  "name": "Spring Reverb",
+  "description": "The splash and boing of an amp's spring tank.",
+  "width": 330,
+  "height": 658
  },
  {
-  "type": "volume",
-  "category": "stomp",
-  "name": "Volume Pedal",
-  "description": "Volume pedal with audio or linear taper.",
-  "width": 372,
-  "height": 890
- },
- {
-  "type": "amp.clearwater",
+  "type": "amp.silverbell",
   "category": "amp",
-  "name": "Clearwater",
-  "description": "Sparkling, open clean with lots of headroom.",
-  "width": 1300,
-  "height": 387
+  "name": "Silverbell",
+  "description": "Big, loud and glassy: a tall-headroom combo that stays clean on stage.",
+  "width": 1537,
+  "height": 588
  },
  {
-  "type": "amp.amberline",
+  "type": "amp.chimewood",
   "category": "amp",
-  "name": "Amberline",
-  "description": "Mid-rich crunch that cleans up with your guitar's volume.",
-  "width": 1500,
-  "height": 447
+  "name": "Chimewood",
+  "description": "Chiming, ringing upper mids that compress sweetly when driven.",
+  "width": 1537,
+  "height": 588
  },
  {
-  "type": "amp.redline",
+  "type": "amp.larkspur",
   "category": "amp",
-  "name": "Redline",
-  "description": "Singing high-gain lead with plenty of sustain.",
-  "width": 1300,
-  "height": 387
+  "name": "Larkspur",
+  "description": "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.",
+  "width": 1537,
+  "height": 588
  },
  {
   "type": "amp.ironclad",
   "category": "amp",
   "name": "Ironclad",
   "description": "Tight, aggressive modern high gain for heavy riffs.",
-  "width": 1300,
-  "height": 387
+  "width": 1537,
+  "height": 588
  },
  {
-  "type": "amp.deepwell",
+  "type": "amp.foghorn",
   "category": "amp",
-  "name": "Deepwell",
-  "description": "Round, punchy bass amp that growls when pushed.",
-  "width": 1300,
-  "height": 387
+  "name": "Foghorn",
+  "description": "A seventies transistor giant: deep and hollow, with a rude fuzz as Gain comes up.",
+  "width": 1537,
+  "height": 588
  },
  {
-  "type": "cab.open112",
-  "category": "cab",
-  "name": "Open 1x12",
-  "description": "Open-back combo cab: airy and loose, with a wide sound.",
-  "width": 560,
-  "height": 601
+  "type": "amp.amberline",
+  "category": "amp",
+  "name": "Amberline",
+  "description": "Mid-rich crunch that cleans up with your guitar's volume.",
+  "width": 1537,
+  "height": 588
  },
  {
-  "type": "cab.studio212",
+  "type": "cab.tweed112",
   "category": "cab",
-  "name": "Studio 2x12",
-  "description": "Closed 2x12: balanced and focused, a studio favourite.",
-  "width": 560,
-  "height": 357
+  "name": "Tweed 1x12",
+  "description": "A thin old pine box: warm, woody and rattling along with you.",
+  "width": 808,
+  "height": 881
+ },
+ {
+  "type": "cab.chime212",
+  "category": "cab",
+  "name": "Chime 2x12",
+  "description": "Open 2x12 with ringing upper mids and a sweet, airy top.",
+  "width": 1210,
+  "height": 784
  },
  {
   "type": "cab.vintage412",
   "category": "cab",
   "name": "Vintage 4x12",
   "description": "Classic closed 4x12 with a warm, mid-forward voice.",
-  "width": 560,
-  "height": 560
+  "width": 1008,
+  "height": 1066
  },
  {
-  "type": "cab.modern412",
+  "type": "cab.slant412",
   "category": "cab",
-  "name": "Modern 4x12",
-  "description": "Tight low end and a scooped, cutting top for high gain.",
-  "width": 560,
-  "height": 560
+  "name": "Slant 4x12",
+  "description": "Angled front: more spread and a rougher, throatier midrange.",
+  "width": 1008,
+  "height": 1066
  },
  {
-  "type": "cab.bass410",
+  "type": "cab.horn118",
   "category": "cab",
-  "name": "Bass 4x10",
-  "description": "Punchy bass cab with clear mids.",
-  "width": 560,
-  "height": 560
- },
- {
-  "type": "cab.bass115",
-  "category": "cab",
-  "name": "Bass 1x15",
-  "description": "Deep, round single 15-inch bass cab.",
-  "width": 560,
-  "height": 601
- },
- {
-  "type": "ircab",
-  "category": "cab",
-  "name": "IR Loader",
-  "description": "Loads your own cabinet impulse responses (.wav).",
-  "width": 560,
-  "height": 560
+  "name": "Folded Horn 1x18",
+  "description": "An eighteen firing through a folded horn: a deep, hollow honk that carries.",
+  "width": 808,
+  "height": 881
  },
  {
   "type": "rack.fet",
   "category": "rack",
   "name": "FET Compressor",
   "description": "Fast, punchy compressor with fixed threshold and an all-ratios mode.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -180,7 +164,7 @@
   "category": "rack",
   "name": "Opto Leveler",
   "description": "Smooth optical leveling with a program-dependent release.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -188,7 +172,7 @@
   "category": "rack",
   "name": "Vari-Mu Compressor",
   "description": "Tube bus compressor whose ratio rises as it works.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -196,7 +180,7 @@
   "category": "rack",
   "name": "Bus Limiter",
   "description": "Look-ahead brickwall limiter for the master bus.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -204,7 +188,7 @@
   "category": "rack",
   "name": "Parametric EQ",
   "description": "Four bands plus low and high cut filters.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -212,7 +196,7 @@
   "category": "rack",
   "name": "Graphic EQ 10",
   "description": "Ten-band octave graphic EQ.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -220,7 +204,7 @@
   "category": "rack",
   "name": "Program EQ",
   "description": "Passive tube program EQ: boost and cut the same lows at once.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -228,7 +212,7 @@
   "category": "rack",
   "name": "Multi Filter",
   "description": "Resonant multimode filter swept by an LFO or your playing.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -236,7 +220,7 @@
   "category": "rack",
   "name": "Studio Phaser",
   "description": "Four to twelve stage stereo phaser with feedback.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -244,7 +228,7 @@
   "category": "rack",
   "name": "Studio Flanger",
   "description": "Stereo through-zero style flanger with positive or negative feedback.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -252,7 +236,7 @@
   "category": "rack",
   "name": "Ensemble",
   "description": "Multi-voice stereo chorus ensemble.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -260,7 +244,7 @@
   "category": "rack",
   "name": "Rotary Speaker",
   "description": "Spinning horn and drum with slow, fast and brake.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -268,7 +252,7 @@
   "category": "rack",
   "name": "Auto-Pan",
   "description": "Auto-pan or tremolo, free or synced to tempo.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -276,7 +260,7 @@
   "category": "rack",
   "name": "Ring Modulator",
   "description": "Ring modulation with a swept carrier.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -284,7 +268,7 @@
   "category": "rack",
   "name": "Stereo Delay",
   "description": "Independent left and right delays with cross-feedback.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -292,7 +276,7 @@
   "category": "rack",
   "name": "Tape Echo",
   "description": "Three-head tape echo with wow, flutter and saturation.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -300,7 +284,7 @@
   "category": "rack",
   "name": "Plate Reverb",
   "description": "Dense, bright studio plate.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -308,7 +292,7 @@
   "category": "rack",
   "name": "Hall Reverb",
   "description": "Large concert hall with bass multiplier and width.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -316,7 +300,7 @@
   "category": "rack",
   "name": "Room Reverb",
   "description": "Small to medium room with early reflections.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -324,7 +308,7 @@
   "category": "rack",
   "name": "Shimmer Reverb",
   "description": "Long reverb whose tail climbs in pitch.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -332,7 +316,7 @@
   "category": "rack",
   "name": "Reverse Reverb",
   "description": "A swell of reflections that stops dead.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -340,7 +324,7 @@
   "category": "rack",
   "name": "Pitch Shifter",
   "description": "Shift up or down two octaves, with feedback.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -348,7 +332,7 @@
   "category": "rack",
   "name": "Tape Machine",
   "description": "Tape saturation, head bump and roll-off by tape speed.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -356,7 +340,7 @@
   "category": "rack",
   "name": "Stereo Enhancer",
   "description": "Width, mono lows and Haas widening.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -364,7 +348,7 @@
   "category": "rack",
   "name": "Bit Crusher",
   "description": "Lowers the sample rate and the word length for a gritty, digital sound.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -372,7 +356,7 @@
   "category": "rack",
   "name": "Transient Shaper",
   "description": "Louder or softer pick attack, longer or shorter tails, at any playing level.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -380,7 +364,7 @@
   "category": "rack",
   "name": "Rhythm Gate",
   "description": "Chops the sound in time with the tempo.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -388,7 +372,7 @@
   "category": "rack",
   "name": "Noise Floor",
   "description": "Adds hiss and mains hum at a level you set.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -396,7 +380,7 @@
   "category": "rack",
   "name": "Resonator",
   "description": "Six tuned resonators that ring at the notes of a chord.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -404,7 +388,7 @@
   "category": "rack",
   "name": "Grain Delay",
   "description": "A delay whose repeats are cut into grains: pitched, scattered, reversed or frozen.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -412,7 +396,7 @@
   "category": "rack",
   "name": "Grain Scrub",
   "description": "Hold the last moment and play it over, backwards or forwards, at any speed and pitch.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -420,7 +404,7 @@
   "category": "rack",
   "name": "Slicer",
   "description": "Plays each bar's eight steps in another order, in time with the tempo.",
-  "width": 382,
+  "width": 380,
   "height": 1000
  },
  {
@@ -428,7 +412,55 @@
   "category": "rack",
   "name": "Stutter",
   "description": "Catches the next beat when switched on and repeats it until switched off.",
-  "width": 382,
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.console",
+  "category": "rack",
+  "name": "Console EQ",
+  "description": "A mixing desk's channel: stepped, broad curves and a warm drive.",
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.stepfilter",
+  "category": "rack",
+  "name": "Step Filter",
+  "description": "A filter that jumps through eight cutoffs in time.",
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.formant",
+  "category": "rack",
+  "name": "Formant Filter",
+  "description": "Makes the sound talk, from one vowel to another.",
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.modulator",
+  "category": "rack",
+  "name": "Audio Modulator",
+  "description": "Amplitude or frequency modulation at audio rates: bells, growls and robots.",
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.saturator",
+  "category": "rack",
+  "name": "Saturator",
+  "description": "Tube, transistor, transformer or folded harmonics.",
+  "width": 380,
+  "height": 1000
+ },
+ {
+  "type": "rack.cassette",
+  "category": "rack",
+  "name": "Cassette Deck",
+  "description": "A worn tape deck: narrow, wavering, with hiss and dropouts.",
+  "width": 380,
   "height": 1000
  }
 ]

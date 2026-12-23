@@ -6,16 +6,16 @@ export const Captures = () => (
     <div className="own__amp relative mx-auto mt-[clamp(60px,8vw,130px)] w-[min(1080px,100%)] ride:order-2 ride:mt-[3svh] ride:w-[min(100%,106svh)]" data-in="">
       <img
         src="gear/nam.webp"
-        width="1300"
-        height="535"
+        width="1537"
+        height="759"
         alt="The Capture Amp, which plays .nam files"
         loading="lazy"
         className="w-full [filter:drop-shadow(0_40px_34px_rgb(14_4_44/0.55))]"
       />
       <img
         src="gear/nam_loaded.webp"
-        width="1300"
-        height="535"
+        width="1537"
+        height="759"
         alt=""
         loading="lazy"
         className="absolute inset-0 w-full opacity-0 shown:opacity-100 shown:[transition:opacity_0.6s_1.95s]"
@@ -123,7 +123,7 @@ export const Download = () => (
       ))}
     </ul>
     <div className="mt-56 flex flex-wrap items-center justify-between gap-24 ride:mt-[3svh]">
-      <p className="say">Version 1.0. The installer isn’t signed by Apple yet, which is why your Mac asks.</p>
+      <p className="say">Version 1.0.1. The installer isn’t signed by Apple yet, which is why your Mac asks.</p>
       <a className={BUTTON} href={GITHUB}>
         <Roll>Source on GitHub</Roll>
       </a>
@@ -150,12 +150,17 @@ export const Download = () => (
 const FOOT = 'inline-flex min-h-44 items-center';
 export const Footer = () => (
   <footer className="flex flex-wrap items-center gap-x-28 gap-y-6 bg-ink px-pad py-30 text-[16px] text-bone">
-    <p className="mr-auto">OpenRig is free software under the AGPL-3.0.</p>
+    <p className="mr-auto max-w-[70ch]">
+      OpenRig is free software under the AGPL-3.0. Product names in the app and its pictures belong to their owners, who have nothing to do with OpenRig.
+    </p>
     <a className={FOOT} href={`${GITHUB}/blob/main/LICENSE`}>
       Licence
     </a>
     <a className={FOOT} href={`${GITHUB}/blob/main/THIRD_PARTY_NOTICES.md`}>
       Third-party notices
+    </a>
+    <a className={FOOT} href={`${GITHUB}/blob/main/TRADEMARKS.md`}>
+      Trademarks
     </a>
     <a className={FOOT} href={`${GITHUB}/issues`}>
       Report a problem

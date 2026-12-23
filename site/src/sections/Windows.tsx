@@ -15,9 +15,9 @@ const VIEWS = [
     id: 'pedals',
     name: 'Pedalboard',
     colour: 'yellow',
-    text: 'Every stomp has its own footswitch, and a menu to swap it for another without leaving the board.',
+    text: 'Every stomp has its own footswitch, and the bar below swaps each one for another without leaving the board.',
   },
-  { id: 'cab', name: 'Cab and mics', colour: 'violet', text: 'Two microphones to drag, a room to mix in, and seven kinds of speaker to fit in the box.' },
+  { id: 'cab', name: 'Cab and mics', colour: 'violet', text: 'Two microphones to drag, a room to mix in, and nineteen kinds of speaker to fit in the box.' },
   {
     id: 'mixer',
     name: 'Mixer',

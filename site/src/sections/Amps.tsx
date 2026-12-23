@@ -4,11 +4,11 @@ import { chooseStep, steppers } from '../engine/ride';
 import { gearNamed, Picture, pictureOf, vars } from '../text';
 
 const AMPS: { gear: string; wall: Wall }[] = [
-  { gear: 'amp.clearwater', wall: 'blue' },
-  { gear: 'amp.amberline', wall: 'violet' },
-  { gear: 'amp.redline', wall: 'yellow' },
+  { gear: 'amp.silverbell', wall: 'blue' },
+  { gear: 'amp.chimewood', wall: 'violet' },
+  { gear: 'amp.larkspur', wall: 'yellow' },
   { gear: 'amp.ironclad', wall: 'red' },
-  { gear: 'amp.deepwell', wall: 'mint' },
+  { gear: 'amp.foghorn', wall: 'mint' },
 ];
 // A wall waits off to the right until ride.ts places it.
 export const WALL = 'melt absolute inset-0 -right-1 overflow-clip not-first:transform-[translateX(130vw)]';

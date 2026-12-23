@@ -33,7 +33,7 @@ export const Hero = () => (
       </p>
       <div>
         <p className="font-talk text-[clamp(17px,1.3vw,20px)]/[1.45] font-medium tracking-[-0.006em] text-pretty short:text-[15px]/[1.35]">
-          Plug in a guitar or bass and play through five amps, seven cabs, nine pedals and thirty-three rack units, all in one window.
+          Plug in a guitar or bass and play through thirty-four amps, twenty-nine cabs, fifty-four pedals and thirty-nine rack units, all in one window.
         </p>
         <p className="mt-10 text-[16px]/[1.4] max-md:text-[15px] short:hidden">
           For macOS, with Windows and Linux coming soon. As a VST3, AU or CLAP plugin, or as its own app.
