@@ -117,23 +117,30 @@ void DrivePedal::updateFilters() noexcept
 
 void DrivePedal::clipSamples(float* d, int n, std::size_t c, dsp::Ramp& gain) noexcept
 {
-    auto& ch = channels[c];
+    // Local copies: written through `d`, the compiler can't tell that the
+    // filters and traits stay put, and goes back to memory for every sample.
+    auto ch = channels[c];
+    auto ramp = gain;
+    const Clip clip = pedal.clip;
     const float second = pedal.secondStageDb > 0.0f ? dsp::dbToGain(pedal.secondStageDb) : 0.0f;
     const float room = pedal.headroom, perRoom = 1.0f / pedal.headroom;
+    const float lowsKept = pedal.lowsKept, clean = pedal.clean;
     for (int i = 0; i < n; ++i)
     {
         const float x = d[i];
         const float lows = ch.highPass.lowPass(x);
-        float v = ch.push.process(ch.dark.lowPass(x - lows + pedal.lowsKept * lows));
+        float v = ch.push.process(ch.dark.lowPass(x - lows + lowsKept * lows));
         // Folding the wave over doubles its pitch. It has to happen before
         // the clipping: a square wave folded over is nothing at all.
-        if (pedal.clip == Clip::Octave)
+        if (clip == Clip::Octave)
             v = ch.between.highPass(std::abs(v)) + 0.12f * v;
-        float y = clipSample(pedal.clip, v * gain.next() * perRoom);
+        float y = clipSample(clip, v * ramp.next() * perRoom);
         if (second > 0.0f)
             y = std::tanh(second * ch.between.lowPass(y));
-        d[i] = room * y + pedal.clean * x;
+        d[i] = room * y + clean * x;
     }
+    channels[c] = ch;
+    gain = ramp;
 }
 
 void DrivePedal::process(float* const* io, int numChannels, int numSamples) noexcept
@@ -159,14 +166,17 @@ void DrivePedal::process(float* const* io, int numChannels, int numSamples) noex
     const auto levelStart = level;
     for (int c = 0; c < numChannels; ++c)
     {
-        level = levelStart;
-        auto& ch = channels[static_cast<std::size_t>(c)];
+        auto ramp = levelStart;
+        auto ch = channels[static_cast<std::size_t>(c)]; // a local copy, as above
+        float* d = io[c];
         for (int i = 0; i < numSamples; ++i)
         {
             const float y =
-                ch.body.process(ch.high.process(ch.low.process(ch.scoop.process(ch.dcBlock.highPass(io[c][i])))));
-            io[c][i] = ch.fizz.process(ch.tone.lowPass(y)) * level.next();
+                ch.body.process(ch.high.process(ch.low.process(ch.scoop.process(ch.dcBlock.highPass(d[i])))));
+            d[i] = ch.fizz.process(ch.tone.lowPass(y)) * ramp.next();
         }
+        channels[static_cast<std::size_t>(c)] = ch;
+        level = ramp;
     }
 }
 
