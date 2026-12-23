@@ -81,9 +81,42 @@ export interface RigApi {
 
 const RigContext = createContext<RigApi | null>(null);
 
+// What is selected, and the rig as shown with it.
+function useSelection(latest: RigSnapshot | null) {
+  const [selection, select] = useState<Selection>({ kind: 'zone', zone: 'b0.amp' });
+  // Start on the amp, like the reference app. When the selected block goes away (a
+  // preset loaded, an undo), go back to the amp.
+  // A block just added is selected as soon as the engine answers, which is
+  // before the engine's next picture of the rig arrives with the block in
+  // it. Until then it is awaited, not gone.
+  const awaited = useRef<number | null>(null);
+  useEffect(() => {
+    if (!latest) return;
+    const missing = selection.kind === 'node' && !latest.nodes[String(selection.id)];
+    if (missing && selection.kind === 'node' && selection.id === awaited.current) {
+      // It never came: stop waiting for it.
+      const late = window.setTimeout(() => {
+        awaited.current = null;
+        select({ ...selection });
+      }, 1000);
+      return () => window.clearTimeout(late);
+    }
+    awaited.current = null; // it has arrived, or the selection has moved on
+    const gone = missing;
+    if (!gone && (selection.kind !== 'zone' || selection.zone !== 'b0.amp')) return;
+    const amp = latest.zones.find((z) => z.id === 'b0.amp')?.nodes[0];
+    if (amp !== undefined) select({ kind: 'node', id: amp });
+    else if (gone) select({ kind: 'zone', zone: 'b0.amp' });
+  }, [latest, selection]);
+
+  // Until the selection and the rig agree, everything shows them as they last did, so nothing is drawn without its gear.
+  const agreed = useRef({ rig: latest, selection });
+  if (selection.kind !== 'node' || latest?.nodes[String(selection.id)]) agreed.current = { rig: latest, selection };
+  return { ...agreed.current, select, awaited };
+}
+
 export function RigProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, { rig: null, gear: [] });
-  const [selection, select] = useState<Selection>({ kind: 'zone', zone: 'b0.amp' });
   const [lastError, setLastError] = useState('');
   const [presetsVersion, setPresetsVersion] = useState(0);
   const [importReport, setImportReport] = useState<ImportReport | null>(null);
@@ -102,23 +135,7 @@ export function RigProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Start on the amp, like the reference app. When the selected block goes away (a
-  // preset loaded, an undo), go back to the amp.
-  // A block just added is selected as soon as the engine answers, which is
-  // before the engine's next picture of the rig arrives with the block in
-  // it. Until then it is awaited, not gone.
-  const awaited = useRef<number | null>(null);
-  useEffect(() => {
-    if (!state.rig) return;
-    const missing = selection.kind === 'node' && !state.rig.nodes[String(selection.id)];
-    if (missing && selection.kind === 'node' && selection.id === awaited.current) return;
-    awaited.current = null; // it has arrived, or the selection has moved on
-    const gone = missing;
-    if (!gone && (selection.kind !== 'zone' || selection.zone !== 'b0.amp')) return;
-    const amp = state.rig.zones.find((z) => z.id === 'b0.amp')?.nodes[0];
-    if (amp !== undefined) select({ kind: 'node', id: amp });
-    else if (gone) select({ kind: 'zone', zone: 'b0.amp' });
-  }, [state.rig, selection]);
+  const { rig, selection, select, awaited } = useSelection(state.rig);
 
   // An import (or any load) changes the current preset: refresh lists.
   const presetId = state.rig?.session?.preset.id ?? '';
@@ -143,7 +160,6 @@ export function RigProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo<RigApi>(() => {
-    const rig = state.rig;
     const zoneOf = (id: number) => rig?.zones.find((z) => z.nodes.includes(id))?.id;
     return {
       rig,
@@ -227,7 +243,7 @@ export function RigProvider({ children }: { children: ReactNode }) {
       copyAb: () => void run('copyAb', {}),
       presetsVersion,
     };
-  }, [state, selection, lastError, importReport, run, presetsVersion]);
+  }, [state.gear, rig, selection, select, awaited, lastError, importReport, run, presetsVersion]);
 
   return <RigContext.Provider value={api}>{children}</RigContext.Provider>;
 }

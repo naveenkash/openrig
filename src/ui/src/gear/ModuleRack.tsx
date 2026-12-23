@@ -71,7 +71,7 @@ export function OpenBay({ slot, onPick, armed }: { slot: number; onPick: (e: { x
         onPick(e.detail ? { x: e.clientX, y: e.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 3 });
       }}
     >
-      <img className="bay-board" src={artUrl('bay')} alt="" draggable={false} />
+      <img className="bay-board" src={artUrl('bay')} alt="" draggable={false} decoding="sync" />
     </button>
   );
 }

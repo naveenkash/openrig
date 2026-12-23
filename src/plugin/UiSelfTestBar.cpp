@@ -104,4 +104,36 @@ void UiSelfTest::checkSettingsMenu()
     });
 }
 
+// Changing the amp, then a pedal: the stage must never be drawn empty, or with a picture still to load.
+void UiSelfTest::checkGearSwitch()
+{
+    at(815, [this] {
+        run(R"js((() => {
+            const view = document.querySelector('.gear-view');
+            const seen = (window.gearSwitch = { drawn: 0, bad: [] });
+            const look = () => {
+                seen.drawn++;
+                const art = [...view.querySelectorAll('.stage__content .gear-art')];
+                const late = [...view.querySelectorAll('.stage__content img')].filter((i) => !i.complete || !i.naturalWidth);
+                if (!art.length) seen.bad.push('an empty stage');
+                late.forEach((i) => seen.bad.push(i.getAttribute('src')));
+            };
+            document.querySelector('[data-zone="b0.amp"] [data-thumb]').click();
+            setTimeout(() => {
+                new MutationObserver(look).observe(view, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+                document.querySelector('.gear-view [aria-label="Next model"]').click();
+            }, 400);
+            setTimeout(() => document.querySelector('[data-zone="pre"] [data-thumb]').click(), 900);
+            setTimeout(() => document.querySelector('[aria-label=Units] [aria-label="Next model"]').click(), 1200);
+        })())js");
+    });
+    at(870, [this] {
+        ask("(() => !window.gearSwitch.drawn ? 'nothing changed' : window.gearSwitch.bad.slice(0, 3).join(', '))()",
+            [this](const juce::var& v) {
+                if (v.toString().isNotEmpty())
+                    fail("changing gear showed: " + v.toString());
+            });
+    });
+}
+
 } // namespace openrig

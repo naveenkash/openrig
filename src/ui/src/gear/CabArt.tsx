@@ -3,7 +3,7 @@
 import { artUrl } from '../components/art';
 
 export function SpeakerArt({ index }: { index: number }) {
-  return <img className="speaker-art" src={artUrl(`speaker${index}`)} alt="" draggable={false} decoding="async" />;
+  return <img className="speaker-art" src={artUrl(`speaker${index}`)} alt="" draggable={false} decoding="sync" />;
 }
 
 export function RoomArt({ index }: { index: number }) {

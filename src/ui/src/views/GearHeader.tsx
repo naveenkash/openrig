@@ -1,8 +1,9 @@
-// The bar under the Gear View: what is shown, its model menu and presets.
+// The bar under an amp, a cab or a panel: what is shown, its model menu and presets.
+// Racks and the pedalboard have a strip per unit there instead (ModuleStrip).
 import { btnClass, iconBtnClass } from '../ui/classes';
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from '../components/icons';
 import { useState } from 'react';
-import type { GearInfo, NodeInfo, ZoneInfo } from '../bridge/types';
+import type { GearInfo, NodeInfo } from '../bridge/types';
 import { zoneAccepts } from '../bridge/slots';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu } from '../components/ContextMenu';
@@ -26,11 +27,9 @@ export function GearHeader({ title }: { title: string }) {
     const next = options[(index + d + options.length) % options.length]!;
     void rig.replaceGear(node.id, next.type);
   };
-  const manyUnits = zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1;
   return (
     <div className="gear-header [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]">
       <div className="flex items-center gap-10 min-w-0">
-        {manyUnits && <BypassAll zone={zone} />}
         {basedOn && (
           <span className="ml-auto min-w-0 line-clamp-2 text-right text-[12px] leading-[14px] text-muted" title={`Based on: ${basedOn}`}>
             Based on {basedOn}
@@ -136,24 +135,6 @@ function HeaderMenu({ node }: { node: NodeInfo }) {
       </button>
       {menu && <ContextMenu x={menu.x} y={menu.y} items={modelMenuItems(node, clipboardType)} onClose={() => setMenu(null)} />}
     </>
-  );
-}
-
-// Stomp View: switch every unit in the zone off, or back on.
-function BypassAll({ zone }: { zone: ZoneInfo }) {
-  const rig = useRig();
-  const units = zone.nodes.map((id) => rig.node(id)).filter((n): n is NodeInfo => !!n);
-  const anyOn = units.some((n) => !n.bypass);
-  return (
-    <button
-      type="button"
-      className={`${btnClass} is-small is-icon`}
-      title={anyOn ? 'Bypass every unit in this section' : 'Switch every unit in this section on'}
-      onClick={() => units.forEach((n) => rig.setBypass(n.id, anyOn))}
-    >
-      <PowerIcon />
-      {anyOn ? 'Bypass all' : 'All on'}
-    </button>
   );
 }
 

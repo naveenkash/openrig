@@ -41,6 +41,7 @@ private:
     void checkRecorderBar();
     void checkMetronome();
     void checkSettingsMenu();
+    void checkGearSwitch();
     float playSilence(int blocks);
     void checkLive();
 

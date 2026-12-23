@@ -8,12 +8,14 @@ import { CaptureAmp } from '../gear/AmpHead';
 import { GearFace } from '../gear/Cabinet';
 import { Pedal } from '../gear/Pedal';
 import { BlankPanel, CarrierModule, OpenBay, RackEnd } from '../gear/ModuleRack';
+import { picturesOf } from '../gear/pictures';
 import { isRackUnit, RackModule } from '../gear/RackModule';
 import { RackPedal } from '../gear/RackPedal';
 import { zoneAccepts } from '../bridge/slots';
 import { currentDrag, endDrag, markDropped, startDrag, useDrag } from '../state/dnd';
 import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { MidiNode } from '../components/MidiLearn';
+import { useWhenLoaded } from '../components/pictures';
 import { dropAt, dropInto, landing, type Drop } from '../state/drop';
 import { useRig } from '../state/rig';
 import { EditOverlay } from './EditOverlay';
@@ -51,12 +53,17 @@ export function GearView() {
   const sel = rig.selection;
 
   let content: ReactNode = null;
+  let pictures: string[] = [];
+  let strips: ReactNode = null; // a rack's or pedalboard's bar, in place of the header
   let title = '';
   if (sel.kind === 'node') {
     const node = rig.node(sel.id);
     const zone = rig.rig.zones.find((z) => z.nodes.includes(sel.id));
     if (node && zone) {
       title = node.name;
+      const units = zone.role === 'stomps' || zone.role === 'inserts' ? unitsOf(rig, zone) : [];
+      pictures = [node, ...units].flatMap(picturesOf);
+      if (units.length > 0) strips = units.map((n) => <ModuleStrip key={n.id} node={n} zone={zone} selected={n.id === node.id} />);
       content = <NodeStage node={node} zone={zone} editing={editing} onEditing={setEditing} />;
     }
   } else if (sel.kind === 'zone') {
@@ -80,9 +87,19 @@ export function GearView() {
 
   return (
     <div className="gear-view [grid-column:1] [grid-row:2]">
-      <Stage>{content}</Stage>
-      <GearHeader title={title} />
+      <Shown gear={{ content, strips, title }} pictures={pictures} />
     </div>
+  );
+}
+
+// Leaves the gear that was there on the stage until the pictures of what comes next are loaded.
+function Shown({ gear, pictures }: { gear: { content: ReactNode; strips: ReactNode; title: string }; pictures: string[] }) {
+  const { content, strips, title } = useWhenLoaded(gear, pictures);
+  return (
+    <>
+      <Stage strips={strips}>{content}</Stage>
+      {!strips && <GearHeader title={title} />}
+    </>
   );
 }
 
@@ -313,12 +330,9 @@ function Board({
               n,
               i,
               'module-slot',
-              <>
-                <div className="module-slot__bay">
-                  <MidiNode id={n.id}>{isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => open(n)} />}</MidiNode>
-                </div>
-                <ModuleStrip node={n} zone={zone} selected={n.id === selected?.id} />
-              </>,
+              <div className="module-slot__bay">
+                <MidiNode id={n.id}>{isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => open(n)} />}</MidiNode>
+              </div>,
             ),
           )}
           <FreeBays taken={units.length} capacity={zone.capacity} armed={can.insert} onPick={setPicking} />

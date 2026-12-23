@@ -1,7 +1,8 @@
 // Main window, laid out like the reference app: Top Bar, Gear View, Chain View
 // and Bottom Bar on the left, the Gear Selector down the right side. The
 // Preset Browser opens over the middle of the window.
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { loadPicture, loadSharedPictures } from './components/pictures';
 import { Tooltips } from './components/Tooltips';
 import { useMode } from './state/mode';
 import { useRecorder } from './state/recorder';
@@ -26,6 +27,12 @@ export function App() {
   const [browserOpen, setBrowserOpen] = useState(false);
   const mode = useMode();
   const { tracksOpen } = useRecorder();
+  // The small pictures are in the chain and the browser at once, so they are all loaded ahead.
+  useEffect(() => {
+    if (rig.gear.length === 0) return;
+    loadSharedPictures();
+    rig.gear.forEach((g) => void loadPicture(`${g.type}.small`));
+  }, [rig.gear]);
   const closeBrowser = useCallback(() => setBrowserOpen(false), []);
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_256px] grid-rows-[46px_minmax(0,1fr)_auto_auto] h-[100vh] [background:var(--bg)]">

@@ -14,7 +14,7 @@ export function GearArt({ name, shape }: { name: string; shape: ArtShape }) {
       src={artUrl(small ? `${name}.small` : name)}
       alt=""
       draggable={false}
-      decoding="async"
+      decoding="sync"
       style={{ left: -left, top: -top, width: `calc(100% + ${left + right}px)`, height: `calc(100% + ${top + bottom}px)` }}
     />
   );
