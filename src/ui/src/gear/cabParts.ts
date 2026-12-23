@@ -1,6 +1,7 @@
 // A speaker, microphone or room dragged from a list onto the cab room, and how each one is fitted.
 // The number is its place in the cab's own list of them.
 import type { NodeInfo } from '../bridge/types';
+import { dragPicture } from '../state/dnd';
 
 export interface CabPiece {
   kind: 'speaker' | 'mic' | 'room';
@@ -14,8 +15,7 @@ export const partDrag = {
     dragging = { kind, index };
     e.dataTransfer.setData('text/plain', kind);
     e.dataTransfer.effectAllowed = 'copy';
-    const picture = e.currentTarget.querySelector('svg');
-    if (picture) e.dataTransfer.setDragImage(picture, picture.clientWidth / 2, picture.clientHeight / 2);
+    dragPicture(e);
   },
   end() {
     dragging = null;

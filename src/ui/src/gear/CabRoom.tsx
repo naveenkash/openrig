@@ -147,7 +147,9 @@ function SpeakerPage({ node, cones }: { node: NodeInfo; cones: number }) {
               for (let c = 1; c <= cones; c++) set(`speaker${c}`)(i);
             }}
           >
-            <SpeakerArt index={i} />
+            <span data-drag-picture>
+              <SpeakerArt index={i} />
+            </span>
             <span className="cab-tile__name">{sp.name}</span>
           </button>
         ))}

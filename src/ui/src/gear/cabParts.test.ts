@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { NodeInfo } from '../bridge/types';
-import { fitMic, fitRoom, roomIsOn } from './cabParts';
+import { fitMic, fitRoom, partDrag, roomIsOn } from './cabParts';
 
 const cab = (values: Record<string, number>) => ({ params: Object.entries(values).map(([id, value]) => ({ id, value })) }) as unknown as NodeInfo;
 const writes = (run: (write: (id: string, value: number) => void) => void) => {
@@ -19,4 +19,21 @@ describe('fitting parts in the cab room', () => {
     expect(writes((w) => fitRoom(cab({ 'room.mute': 0, 'room.level': -6 }), 1, w))).toEqual({ 'room.type': 1 });
     expect(roomIsOn(cab({ 'room.mute': 0, 'room.level': -6 }))).toBe(true);
   });
+});
+
+it('a part is dragged by its picture, held in the middle', () => {
+  const picture = { offsetWidth: 62, offsetHeight: 50 };
+  const setDragImage = vi.fn();
+  partDrag.start(
+    {
+      currentTarget: { querySelector: (s: string) => (s === '[data-drag-picture]' ? picture : null) },
+      dataTransfer: { setData: vi.fn(), setDragImage },
+    } as unknown as React.DragEvent,
+    'speaker',
+    3,
+  );
+  expect(setDragImage).toHaveBeenCalledWith(picture, 31, 25);
+  expect(partDrag.current()).toEqual({ kind: 'speaker', index: 3 });
+  partDrag.end();
+  expect(partDrag.current()).toBeNull();
 });

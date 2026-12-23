@@ -64,7 +64,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
                   for (let c = 1; c <= cones; c++) set(`speaker${c}`, i);
                 }}
               >
-                <span className={`${cabPartArtClass} is-speaker`}>
+                <span className={`${cabPartArtClass} is-speaker`} data-drag-picture>
                   <SpeakerArt index={i} />
                 </span>
                 <span className="flex flex-col min-w-0 gap-1">
@@ -100,7 +100,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
               onDragStart={(e) => partDrag.start(e, 'mic', i)}
               onDragEnd={partDrag.end}
             >
-              <span className={`${cabPartArtClass} is-mic`}>
+              <span className={`${cabPartArtClass} is-mic`} data-drag-picture>
                 <MicThumb index={i} />
               </span>
               <span className={selectorNameClass}>{name}</span>
@@ -145,7 +145,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
               onDragEnd={partDrag.end}
               onClick={() => fitRoom(cab, i, set)}
             >
-              <span className={`${cabPartArtClass} is-room`}>
+              <span className={`${cabPartArtClass} is-room`} data-drag-picture>
                 <RoomArt index={i} />
               </span>
               <span className="flex flex-col min-w-0 gap-1">
