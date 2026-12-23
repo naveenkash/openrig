@@ -231,7 +231,7 @@ class WahBlock final : public engine::Block
 {
 public:
     static constexpr const char* typeName = "wah";
-    static constexpr double lowHz = 450.0, highHz = 1600.0;
+    static constexpr double lowHz = 450.0, highHz = 2200.0;
     enum Param { Pedal, Mode, Sensitivity, Resonance, Level };
 
     WahBlock();

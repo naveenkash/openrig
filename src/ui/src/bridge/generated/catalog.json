@@ -58,7 +58,7 @@
         "unit": ""
       },
       {
-        "default": 8.0,
+        "default": 1.0,
         "id": "attack",
         "kind": "continuous",
         "max": 50.0,
@@ -1474,7 +1474,7 @@
         "unit": ""
       },
       {
-        "default": 5.0,
+        "default": 4.0,
         "id": "resonance",
         "kind": "continuous",
         "max": 12.0,

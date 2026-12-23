@@ -26,7 +26,7 @@ const std::vector<EchoModel>& echoModels()
     static const std::vector<EchoModel> models{
         // Its sister pedal is filtered at 1.9 kHz on the way out.
         {"echo.analog", "Analog Echo", "Dark, warm repeats that sink behind your playing.", 800.0f, 320.0f, 1900.0f,
-         90.0f, 1.2f, 0.7f, 0.0f, 1.6f, 0.0f},
+         72.0f, 1.2f, 0.7f, 0.0f, 1.6f, 0.0f},
         // 550 ms at most, 3 dB down at 3.2 kHz, and a clock that swings by a tenth just under once a second.
         {"echo.drift", "Drift Echo", "Clearer analog repeats that drift in and out of tune, like a chorus behind you.",
          550.0f, 380.0f, 3200.0f, 70.0f, 0.8f, 0.95f, 0.0f, 10.0f, 0.0f},

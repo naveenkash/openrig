@@ -25,9 +25,10 @@ const std::vector<DriveModel> models{
     // Two gain stages into red LEDs, then an amp's own dip.
     {"drive.stack", "Stack Drive", "A cranked rock amp in a pedal: open, loud mids and a hard edge.",
      Clip::Hard, 723, 900, 0, 16, 52, 0, 0.9f, 0, 1200, -5, 9000, 150, -8, 0.12f},
-    // Germanium diodes, a peak at 1 kHz, and clean lows mixed back under it.
+    // Germanium diodes, a peak at 1 kHz, 23 dB up at noon and 47 at most, and clean mixed
+    // back under it: solved from the parts, 7 dB more with Drive down and 3 less with it up.
     {"drive.gold", "Gold Drive", "Smooth, sweet lead overdrive with a rounded top.",
-     Clip::Hard, 300, 1000, 5, 12, 40, 0, 0.35f, 0.35f, 700, 0, 7500, 200, -9, 0.1f},
+     Clip::Hard, 300, 1000, 5, -6, 42, 0, 0.35f, 0.35f, 700, 0, 7500, 200, -9, 0.1f, 0, 20000, 0, {}, {}, 0.7f, 7, -3},
     // 928 Hz, but only a step down to unity; hard and a little lopsided.
     {"drive.wide", "Wide Drive", "Big and open: hits like a loud combo and keeps all of your low end.",
      Clip::Uneven, 928, 1100, 0, 19, 46, 0, 0.6f, 0.05f, 1100, 0, 9000, 140, -11.5f, 0.12f, 40},
@@ -46,17 +47,19 @@ const std::vector<DriveModel> models{
     // 1.5 kHz and 60 Hz gain legs, and a slow chip that dulls it at full gain.
     {"dist.grit", "Grit Distortion", "Gnarly, compressed distortion that turns into a fuzz at the top.",
      Clip::Hard, 1539, 1400, 0, 14, 56, 0, 0.65f, 0, 1200, 0, 6000, 180, -7, 0.12f, 0, 3000},
-    // A 1 kHz push into the diodes; peaks at 105 Hz and 4.9 kHz after, mids down.
+    // 36 dB at 950 Hz and dark above 677 Hz into the diodes, then peaks at 105 Hz and
+    // 4.9 kHz, as simulated. The dip at 650 Hz is its Mid knob turned down.
     {"dist.scoop", "Scooped Metal", "Heavy, hollowed-out metal: big lows, no mids, cutting top.",
-     Clip::Hard, 106, 1000, 12, 12, 50, 0, 0.65f, 0, 650, -12, 9000, 110, -8, 0, 0, 7200, 0, {105, 8, 1.4f}, {4900, 7, 2.2f}},
+     Clip::Hard, 106, 950, 36, 0, 42, 0, 0.65f, 0, 650, -12, 9000, 110, -8, 0, 0, 677, 0, {105, 4.8f, 1.5f}, {4900, 9.8f, 1.4f}, 1.7f},
     {"dist.tight", "Tight Metal", "Precise high gain with trimmed lows, for fast palm mutes.",
      Clip::Hard, 320, 1500, 6, 18, 54, 8, 0.35f, 0, 1600, 3, 7500, 130, -7.5f},
     // +20 dB at 87 Hz and again from 950 to 1300 Hz.
     {"dist.saw", "Buzzsaw Metal", "Everything up full: the tearing, chainsaw grind of old-school death metal.",
      Clip::Hard, 185, 900, 0, 28, 58, 12, 0.6f, 0, 1100, 0, 9000, 95, -24, 0, 0, 3200, 0, {87, 20, 3.6f}, {1100, 22, 1.6f}},
-    // An 800 Hz scoop that belongs to the driven path, and Blend.
+    // A notch at 750 Hz before the clipping and a speaker-like dip at 470 Hz after it, from
+    // simulations of the circuit and a near copy; Blend keeps the clean lows.
     {"dist.bass", "Bass Drive", "Growl on top, with your clean low end kept underneath.",
-     Clip::Uneven, 350, 900, 3, 10, 44, 0, 0.35f, 0.7f, 800, -7, 7000, 90, -5},
+     Clip::Uneven, 72, 750, -24, 12.5f, 40, 0, 0.35f, 0.7f, 470, -11, 6000, 90, -5, 0, 0, 4800},
     // Nearly all the lows, 19 dB and up, two transistors.
     {"fuzz.round", "Round Fuzz", "Sixties fuzz: warm, woolly, and it cleans up as you play softer.",
      Clip::Uneven, 14, 500, 0, 19, 52, 0, 0.4f, 0, 500, 0, 6500, 150, -4.5f},

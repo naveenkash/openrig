@@ -271,7 +271,7 @@ TEST_CASE("Compressor narrows the dynamic range", "[stomps]")
 {
     using C = gear::CompressorBlock;
     CHECK(C::gainReductionDb(-60.0f, 5.0f) == 0.0f);
-    CHECK(C::gainReductionDb(-7.0f, 5.0f) == Catch::Approx((1.0f / 7.0f - 1.0f) * 20.0f));
+    CHECK(C::gainReductionDb(-7.0f, 5.0f) == Catch::Approx((1.0f / 20.0f - 1.0f) * 28.5f));
 
     auto measure = [](float levelDb) {
         auto comp = make<gear::CompressorBlock>();
@@ -509,7 +509,7 @@ TEST_CASE("Wah sweeps from heel to toe and follows the picking in Auto", "[stomp
     constexpr double heel = gear::WahBlock::lowHz, toe = gear::WahBlock::highHz;
     CHECK(gainAt(0.0f, heel) > gainAt(0.0f, toe) + 10.0f);
     CHECK(gainAt(100.0f, toe) > gainAt(100.0f, heel) + 10.0f);
-    CHECK(gainAt(0.0f, heel) == Catch::Approx(7.0f).margin(1.5));            // sqrt(Q) boost at the peak
+    CHECK(gainAt(0.0f, heel) == Catch::Approx(10.0f).margin(1.5));           // sqrt(Q), sharpest here
     CHECK(gainAt(0.0f, toe, 1, 0.5f) > gainAt(0.0f, toe, 1, 0.005f) + 6.0f); // Auto: harder picking opens it
 }
 

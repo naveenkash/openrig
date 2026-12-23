@@ -49,7 +49,9 @@ private:
     struct Voice
     {
         std::array<dsp::OnePole, 2> track;
+        // What takes the edges off each octave down: a one-pole into a resonant pair.
         std::array<dsp::OnePole, 2> smooth;
+        std::array<dsp::Biquad, 2> round;
         dsp::OnePole upDc;
         dsp::EnvelopeFollower envelope;
         bool high = false;

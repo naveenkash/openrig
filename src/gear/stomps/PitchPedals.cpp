@@ -21,8 +21,11 @@ void OctaverPedal::prepare(const PrepareSpec& spec)
     {
         for (auto& f : v.track)
             f.setLowPass(sampleRate, 280.0);
-        for (auto& f : v.smooth)
-            f.setLowPass(sampleRate, 700.0);
+        // From the parts: 3 dB down at 568 Hz for one octave, at 181 for two.
+        v.smooth[0].setLowPass(sampleRate, 329.0);
+        v.round[0].set(dsp::Biquad::Type::LowPass, sampleRate, 474.0, 2.31);
+        v.smooth[1].setLowPass(sampleRate, 154.0);
+        v.round[1].set(dsp::Biquad::Type::LowPass, sampleRate, 152.5, 1.58);
         v.upDc.setLowPass(sampleRate, 60.0);
         v.envelope.prepare(sampleRate, 0.002, 0.03);
     }
@@ -38,6 +41,8 @@ void OctaverPedal::reset() noexcept
         for (auto* set : {&v.track, &v.smooth})
             for (auto& f : *set)
                 f.reset();
+        for (auto& f : v.round)
+            f.reset();
         v.upDc.reset();
         v.envelope.reset();
         v.high = false;
@@ -73,8 +78,11 @@ void OctaverPedal::process(float* const* io, int numChannels, int numSamples) no
                 v.high = false;
             v.one += edge * (((v.divider & 1) != 0 ? 1.0f : -1.0f) - v.one);
             v.two += edge * (((v.divider & 2) != 0 ? 1.0f : -1.0f) - v.two);
-            // The dry signal's own level, turned over every cycle (or two).
-            const float below = v.smooth[1].lowPass(v.smooth[0].lowPass(low * (down1 * v.one + down2 * v.two)));
+            // The signal itself, turned over every cycle; and that turned
+            // over again, every other one.
+            const float octave = v.round[0].process(v.smooth[0].lowPass(x * v.one));
+            const float below =
+                0.55f * down1 * octave + 0.9f * down2 * v.round[1].process(v.smooth[1].lowPass(octave * v.two));
             const float above = v.upDc.highPass(std::abs(x));
             io[c][i] = dry * x + 1.8f * below + 1.6f * up * above;
         }

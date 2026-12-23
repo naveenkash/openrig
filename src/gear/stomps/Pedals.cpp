@@ -53,7 +53,7 @@ void VolumePedalBlock::process(float* const* io, int numChannels, int numSamples
 WahBlock::WahBlock()
     : Block(typeName,
             {continuous("pedal", "Pedal", 0.0f, 100.0f, 50.0f, "%"), choice("mode", "Mode", {"Manual", "Auto"}, 0),
-             continuous("sensitivity", "Sens", 0.0f, 10.0f, 5.0f), continuous("resonance", "Q", 1.0f, 12.0f, 5.0f),
+             continuous("sensitivity", "Sens", 0.0f, 10.0f, 5.0f), continuous("resonance", "Q", 1.0f, 12.0f, 4.0f),
              continuous("level", "Level", -12.0f, 12.0f, 0.0f, "dB")})
 {}
 
@@ -89,9 +89,9 @@ void WahBlock::process(float* const* io, int numChannels, int numSamples) noexce
     position.setTarget(params().get(Pedal) * 0.01f);
     level.setTarget(dsp::dbToGain(params().get(Level)));
 
-    // Band output scaled to a resonance boost of sqrt(Q) at the peak
-    // (+7 dB at Q 5), so the swept peak stands out like a real wah's.
-    const float peakGain = static_cast<float>(1.0 / std::sqrt(q));
+    // Band output scaled to a resonance boost of sqrt(Q) at the peak, so the
+    // swept peak stands out like a real wah's.
+    float peakGain = 1.0f;
     constexpr int controlRate = 4; // update the filter every 4 samples
     for (int i = 0; i < numSamples; ++i)
     {
@@ -104,8 +104,11 @@ void WahBlock::process(float* const* io, int numChannels, int numSamples) noexce
         {
             const float pos = autoMode ? std::min(1.0f, env * sensitivity) : manual;
             const double freq = frequencyFor(pos);
+            // Measured on a real one: twice as sharp at the heel, half at the toe.
+            const double sharp = q * std::exp2(1.0 - 2.0 * static_cast<double>(pos));
+            peakGain = static_cast<float>(1.0 / std::sqrt(sharp));
             for (int ch = 0; ch < numChannels; ++ch)
-                filters[static_cast<std::size_t>(ch)].set(sampleRate, freq, q);
+                filters[static_cast<std::size_t>(ch)].set(sampleRate, freq, sharp);
         }
         const float g = level.next();
         for (int ch = 0; ch < numChannels; ++ch)

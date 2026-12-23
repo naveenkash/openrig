@@ -44,9 +44,9 @@ inline constexpr ToneEq untouched{120, 4, 500, 3, 2500, 5};     // the real one 
 inline constexpr ToneEq pawnShop{160, 5, 700, 4, 1400, 9};      // a blend between a 3 nF and a 10 nF path
 inline constexpr ToneEq wideBaxandall{70, 11, 600, 4, 500, 11}; // solved from its Baxandall network
 inline constexpr ToneEq flipTop{80, 12, 500, 4, 1000, 12};      // the same, with 470 pF and 4.7 nF for Treble
-inline constexpr ToneEq bassStack{110, 12, 800, 12, 4500, 10};  // the same, with 47 pF and 470 pF, and an active mid
+inline constexpr ToneEq bassStack{110, 12, 800, 20, 2400, 12};  // its manual: 12 dB at 40 Hz and 4 kHz, 20 at 800 Hz
 inline constexpr ToneEq studioBass{50, 14, 400, 12, 710, 12};
-inline constexpr ToneEq folded{90, 12, 411, 10, 1500, 12};
+inline constexpr ToneEq folded{90, 12, 411, 12.5f, 1500, 12};
 inline constexpr ToneEq punch{60, 10, 500, 8, 1400, 13, -5};
 
 } // namespace openrig::gear::stacks

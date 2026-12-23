@@ -56,6 +56,8 @@ struct DriveModel
     float darkHz = 20000.0f; // the top end's limit before the clipping
     float thinHz = 0.0f;     // lows cut after it
     DrivePeak low{}, high{};
+    float midQ = 0.7f;
+    float cleanMinDb = 0.0f, cleanMaxDb = 0.0f; // how the clean signal moves with Drive off and full; 0 at noon
 };
 
 const std::vector<DriveModel>& driveModels();
@@ -78,9 +80,10 @@ public:
 
 private:
     void updateFilters() noexcept;
-    void clipSamples(float* d, int n, std::size_t ch, dsp::Ramp& gain) noexcept;
+    void clipSamples(float* d, int n, std::size_t ch, dsp::Ramp& gain, dsp::Ramp& clean) noexcept;
     float driveGain() const noexcept;
     float levelGain() const noexcept;
+    float cleanGain() const noexcept;
 
     const DriveModel& pedal;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampling;
@@ -93,7 +96,7 @@ private:
         dsp::Biquad push, scoop, low, high, body, fizz;
     };
     std::array<Channel, 2> channels;
-    dsp::Ramp gainRamp, level;
+    dsp::Ramp gainRamp, cleanRamp, level;
     float lastTone = -1.0f, lastBody = -1.0f, lastDrive = -1.0f;
 };
 

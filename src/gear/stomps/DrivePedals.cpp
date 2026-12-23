@@ -49,6 +49,12 @@ float DrivePedal::driveGain() const noexcept
     return dsp::dbToGain(pedal.gainMinDb + (pedal.gainMaxDb - pedal.gainMinDb) * params().get(Drive) * 0.1f);
 }
 
+float DrivePedal::cleanGain() const noexcept
+{
+    const float fromNoon = params().get(Drive) * 0.2f - 1.0f;
+    return pedal.clean * dsp::dbToGain(fromNoon < 0.0f ? -fromNoon * pedal.cleanMinDb : fromNoon * pedal.cleanMaxDb);
+}
+
 float DrivePedal::levelGain() const noexcept { return dsp::dbToGain(params().get(Level) + pedal.outputDb); }
 
 void DrivePedal::prepare(const PrepareSpec& spec)
@@ -62,7 +68,7 @@ void DrivePedal::prepare(const PrepareSpec& spec)
     for (auto& ch : channels)
     {
         ch.dark.setLowPass(osRate, pedal.darkHz);
-        ch.push.set(Filter::Peak, osRate, pedal.midHz, 0.7, pedal.midDb);
+        ch.push.set(Filter::Peak, osRate, pedal.midHz, pedal.midQ, pedal.midDb);
         ch.between.setLowPass(osRate, pedal.clip == Clip::Octave ? 120.0 : 5000.0);
         ch.scoop.set(Filter::Peak, sampleRate, pedal.scoopHz, 0.7, pedal.scoopDb);
         ch.low.set(Filter::Peak, sampleRate, pedal.low.hz, pedal.low.q, pedal.low.db);
@@ -71,6 +77,7 @@ void DrivePedal::prepare(const PrepareSpec& spec)
         ch.dcBlock.setLowPass(sampleRate, std::max(14.0f, pedal.thinHz));
     }
     gainRamp.prepare(osRate, 0.02);
+    cleanRamp.prepare(osRate, 0.02);
     level.prepare(sampleRate, 0.02);
     lastTone = lastBody = lastDrive = -100.0f;
     updateFilters();
@@ -89,6 +96,7 @@ void DrivePedal::reset() noexcept
             f->reset();
     }
     gainRamp.reset(driveGain());
+    cleanRamp.reset(cleanGain());
     level.reset(levelGain());
 }
 
@@ -115,16 +123,16 @@ void DrivePedal::updateFilters() noexcept
     }
 }
 
-void DrivePedal::clipSamples(float* d, int n, std::size_t c, dsp::Ramp& gain) noexcept
+void DrivePedal::clipSamples(float* d, int n, std::size_t c, dsp::Ramp& gain, dsp::Ramp& clean) noexcept
 {
     // Local copies: written through `d`, the compiler can't tell that the
     // filters and traits stay put, and goes back to memory for every sample.
     auto ch = channels[c];
-    auto ramp = gain;
+    auto ramp = gain, cleanRamped = clean;
     const Clip clip = pedal.clip;
     const float second = pedal.secondStageDb > 0.0f ? dsp::dbToGain(pedal.secondStageDb) : 0.0f;
     const float room = pedal.headroom, perRoom = 1.0f / pedal.headroom;
-    const float lowsKept = pedal.lowsKept, clean = pedal.clean;
+    const float lowsKept = pedal.lowsKept;
     for (int i = 0; i < n; ++i)
     {
         const float x = d[i];
@@ -137,10 +145,11 @@ void DrivePedal::clipSamples(float* d, int n, std::size_t c, dsp::Ramp& gain) no
         float y = clipSample(clip, v * ramp.next() * perRoom);
         if (second > 0.0f)
             y = std::tanh(second * ch.between.lowPass(y));
-        d[i] = room * y + clean * x;
+        d[i] = room * y + cleanRamped.next() * x;
     }
     channels[c] = ch;
     gain = ramp;
+    clean = cleanRamped;
 }
 
 void DrivePedal::process(float* const* io, int numChannels, int numSamples) noexcept
@@ -150,16 +159,18 @@ void DrivePedal::process(float* const* io, int numChannels, int numSamples) noex
     numChannels = std::min(numChannels, 2);
     updateFilters();
     gainRamp.setTarget(driveGain());
+    cleanRamp.setTarget(cleanGain());
     level.setTarget(levelGain());
 
     juce::dsp::AudioBlock<float> block(io, static_cast<std::size_t>(numChannels), static_cast<std::size_t>(numSamples));
     auto up = oversampling->processSamplesUp(block);
-    const auto gainStart = gainRamp;
+    const auto gainStart = gainRamp, cleanStart = cleanRamp;
     for (int c = 0; c < numChannels; ++c)
     {
+        cleanRamp = cleanStart;
         gainRamp = gainStart; // both channels follow the same moving knob
         clipSamples(up.getChannelPointer(static_cast<std::size_t>(c)), static_cast<int>(up.getNumSamples()),
-                    static_cast<std::size_t>(c), gainRamp);
+                    static_cast<std::size_t>(c), gainRamp, cleanRamp);
     }
     oversampling->processSamplesDown(block);
 

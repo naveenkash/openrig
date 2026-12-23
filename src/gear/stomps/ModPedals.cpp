@@ -109,6 +109,7 @@ const std::vector<PhaserModel>& phaserModels()
          0.0f,
          true},
         // Four matched stages, which put the notches at 0.41 and 2.41 times the sweep.
+        // Colour feeds back 0.78 of it, from the parts.
         {"phaser.pebble",
          "Pebble Phaser",
          "Liquid and vocal: a deep sweep that turns sharp and wet with Colour.",
@@ -117,7 +118,7 @@ const std::vector<PhaserModel>& phaserModels()
          110.0f,
          3900.0f,
          1.0f,
-         0.9f,
+         0.78f,
          true},
         // Six stages move; the two at each end stand at 796 Hz (10 nF and 20k).
         {"phaser.ten",
@@ -215,9 +216,10 @@ const std::vector<SweptDelayModel>& sweptDelayModels()
     static const std::vector<SweptDelayModel> models{
         {"flanger", "Flanger", "Jet-plane sweeps, from a gentle shimmer to a metal ring.", 0.6f, 6.0f, 0.3f, 6.0f, 1.0f,
          0.9f, 9000.0f},
-        // Two filters near 6.7 kHz are 3 dB down together at 4.3; a triangle, up to 3.5 Hz.
+        // Two filters are 3 dB down together at 5.8 kHz; a triangle, up to 3.5 Hz. The delay is
+        // longer than the real one's 4 to 7 ms, because one that short cancels low notes.
         {"chorus.analog", "Analog Chorus", "Warm, dark bucket-brigade chorus with a slow wobble.", 9.0f, 6.0f, 0.7f,
-         3.5f, 1.0f, 0.0f, 4300.0f, true},
+         3.5f, 1.0f, 0.0f, 5800.0f, true},
         // 0.8 to 6 ms, half fed back, everything delayed upside down.
         {"flanger.liquid", "Liquid Flanger", "A slow, glassy sweep with an airy top: more shimmer than jet.", 0.8f,
          5.2f, 0.12f, 10.0f, 1.0f, 0.5f, 14000.0f, true, true},

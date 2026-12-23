@@ -77,13 +77,19 @@ void NoiseGateBlock::process(float* const* io, int numChannels, int numSamples) 
 
 namespace {
 constexpr float kneeDb = 6.0f;
-float thresholdDb(float sustain) noexcept { return -6.0f - 4.2f * sustain; }
-float ratio(float sustain) noexcept { return 2.0f + sustain; }
+// Measured on the real pedal: Sustain moves the threshold by 25 dB, and
+// above it the output stays level to a tenth of a dB.
+float thresholdDb(float sustain) noexcept { return -23.0f - 2.5f * sustain; }
+constexpr float slope = 1.0f / 20.0f - 1.0f;
+constexpr float heldDb = -12.0f; // where loud notes come out
+// A pick gets past before the gain comes down, but the circuit runs out of
+// room at 2.3 times the level it holds.
+const float ceiling = 2.3f * dsp::dbToGain(heldDb);
 } // namespace
 
 CompressorBlock::CompressorBlock()
     : Block(typeName, {continuous("sustain", "Sustain", 0.0f, 10.0f, 5.0f),
-                       continuous("attack", "Attack", 0.5f, 50.0f, 8.0f, "ms", 8.0f),
+                       continuous("attack", "Attack", 0.5f, 50.0f, 1.0f, "ms", 8.0f),
                        continuous("level", "Level", -20.0f, 12.0f, 0.0f, "dB"),
                        continuous("blend", "Blend", 0.0f, 100.0f, 100.0f, "%")})
 {}
@@ -91,7 +97,6 @@ CompressorBlock::CompressorBlock()
 float CompressorBlock::gainReductionDb(float inputDb, float sustain) noexcept
 {
     const float over = inputDb - thresholdDb(sustain);
-    const float slope = 1.0f / ratio(sustain) - 1.0f;
     if (2.0f * over < -kneeDb)
         return 0.0f;
     if (2.0f * std::abs(over) <= kneeDb)
@@ -102,17 +107,14 @@ float CompressorBlock::gainReductionDb(float inputDb, float sustain) noexcept
     return slope * over;
 }
 
-// Half of the gain lost at the threshold's far end, so typical guitar
-// levels come out near where they went in.
-float CompressorBlock::makeupDb(float sustain) noexcept
-{
-    return -thresholdDb(sustain) * (1.0f - 1.0f / ratio(sustain)) * 0.5f;
-}
+// Loud notes come out at the same level wherever Sustain is; it lifts the
+// quiet ones.
+float CompressorBlock::makeupDb(float sustain) noexcept { return heldDb - thresholdDb(sustain); }
 
 void CompressorBlock::prepare(const PrepareSpec& spec)
 {
     sampleRate = spec.sampleRate;
-    releaseCoef = dsp::onePoleCoefficient(sampleRate, 0.15);
+    releaseCoef = dsp::onePoleCoefficient(sampleRate, 0.4);
     level.prepare(sampleRate, 0.02);
     blend.prepare(sampleRate, 0.02);
     reset();
@@ -138,11 +140,14 @@ void CompressorBlock::process(float* const* io, int numChannels, int numSamples)
         const float inDb = dsp::gainToDb(linkedPeak(io, numChannels, i), -120.0f);
         const float target = gainReductionDb(inDb, sustain);
         reductionDb += (target < reductionDb ? attackCoef : releaseCoef) * (target - reductionDb);
-        const float wet = std::pow(10.0f, (reductionDb + makeup + level.next()) * 0.05f);
+        const float wet = std::pow(10.0f, (reductionDb + makeup) * 0.05f);
+        const float out = dsp::dbToGain(level.next());
         const float b = blend.next();
-        const float g = (1.0f - b) + wet * b;
         for (int ch = 0; ch < numChannels; ++ch)
-            io[ch][i] *= g;
+        {
+            const float x = io[ch][i];
+            io[ch][i] = (1.0f - b) * x + b * out * ceiling * dsp::hardClip(wet * x / ceiling);
+        }
     }
 }
 
