@@ -9,7 +9,7 @@ import { SlotMenu } from './SlotMenu';
 const stripButtonClass =
   'grid place-items-center p-0 border-0 [background:none] cursor-pointer hover:enabled:text-ink hover:enabled:[background:rgba(255,255,255,0.05)] disabled:opacity-30 disabled:cursor-default';
 
-// Under each unit in a rack or on the pedalboard: its power, its name, and arrows to the model before and after it in the list.
+// Under each unit in a rack: its power, its name, and arrows to the model before and after it in the list.
 export function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
   const rig = useRig();
   const options = rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node));
@@ -21,7 +21,7 @@ export function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: Zo
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   return (
     <div
-      className={`group/strip h-40 w-0 min-w-[calc(100%_-_6px)] mx-3 mt-7 flex items-stretch rounded-[4px] overflow-hidden text-muted [background:linear-gradient(#26272c,#17181b)] [box-shadow:0_0_0_1px_#000,inset_0_1px_0_rgba(255,255,255,0.09),0_3px_6px_rgba(0,0,0,0.5)] [&.is-selected]:[box-shadow:0_0_0_1px_var(--select),inset_0_1px_0_rgba(255,255,255,0.09),0_3px_6px_rgba(0,0,0,0.5)] in-[.pedal-slot]:mx-[-8px] in-[.pedal-slot]:mt-26 in-[.pedal-slot]:min-w-[calc(100%_+_16px)] ${selected ? 'is-selected' : ''} ${node.bypass ? 'is-bypassed' : ''}`}
+      className={`group/strip h-40 w-0 min-w-[calc(100%_-_6px)] mx-3 mt-7 flex items-stretch rounded-[4px] overflow-hidden text-muted [background:linear-gradient(#26272c,#17181b)] [box-shadow:0_0_0_1px_#000,inset_0_1px_0_rgba(255,255,255,0.09),0_3px_6px_rgba(0,0,0,0.5)] [&.is-selected]:[box-shadow:0_0_0_1px_var(--select),inset_0_1px_0_rgba(255,255,255,0.09),0_3px_6px_rgba(0,0,0,0.5)] ${selected ? 'is-selected' : ''} ${node.bypass ? 'is-bypassed' : ''}`}
     >
       <button
         type="button"

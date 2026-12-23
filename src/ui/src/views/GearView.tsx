@@ -290,7 +290,6 @@ function Board({
     if (n.type === 'nam') return <CaptureAmp node={n} unit={unitProps(n)} />;
     return isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <Pedal {...unitProps(n)} />;
   };
-  const strip = (n: NodeInfo) => <ModuleStrip node={n} zone={zone} selected={n.id === selected?.id} />;
   const over = (
     <>
       {opened && stage && (
@@ -318,7 +317,7 @@ function Board({
                 <div className="module-slot__bay">
                   <MidiNode id={n.id}>{isRackUnit(n) ? <RackModule {...unitProps(n)} /> : <CarrierModule {...unitProps(n)} onEdit={() => open(n)} />}</MidiNode>
                 </div>
-                {strip(n)}
+                <ModuleStrip node={n} zone={zone} selected={n.id === selected?.id} />
               </>,
             ),
           )}
@@ -337,14 +336,9 @@ function Board({
               n,
               i,
               'pedal-slot',
-              <>
-                <div className="pedal-slot__unit">
-                  <MidiNode id={n.id}>
-                    {isRackUnit(n) ? <RackPedal {...unitProps(n)} onEdit={() => open(n)} editing={n.id === opened?.id} /> : faceplate(n)}
-                  </MidiNode>
-                </div>
-                {strip(n)}
-              </>,
+              <MidiNode id={n.id}>
+                {isRackUnit(n) ? <RackPedal {...unitProps(n)} onEdit={() => open(n)} editing={n.id === opened?.id} /> : faceplate(n)}
+              </MidiNode>,
             ),
           )}
         </div>

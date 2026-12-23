@@ -48,12 +48,12 @@ function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
 const AT_ONCE = 5;
 const EDGE = 32; // room either side of them
 const STOMP = 286;
-const AROUND = 116; // the plugs above, the name strip below
+const AROUND = 84; // the plugs above, the shadow below
 
 function fillWithBoard(stage: HTMLElement, board: HTMLElement): Placement | null {
   const row = board.querySelector<HTMLElement>('.pedalboard__row');
   if (!row?.offsetWidth) return null;
-  const units = [...row.querySelectorAll<HTMLElement>('.pedal-slot__unit > :not(.pedal-rocker)')];
+  const units = [...row.querySelectorAll<HTMLElement>('.pedal-slot > :not(.pedal-rocker)')];
   const height = Math.max(STOMP, ...units.map((unit) => unit.offsetHeight)) + AROUND;
   const next = row.children[AT_ONCE];
   const first = row.children[0];

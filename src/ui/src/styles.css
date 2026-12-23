@@ -535,13 +535,12 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* The floor the pedals stand on, from above: boards running away, a pool of light over the row. */
 .stage[data-scene='board']::before { background: linear-gradient(rgba(0, 0, 0, 0.3), transparent 18%), url('/art/boards.webp') 50% 50% / cover #17100a; }
 .pedalboard { display: flex; justify-content: center; }
-.pedalboard__row { flex: none; display: flex; gap: 26px; padding: 0 32px 12px; }
-.pedal-slot { flex-direction: column; }
-/* Each unit in the middle of its slot, or from the top down when it is taller: a wah runs off the bottom, under its strip. */
-.pedal-slot__unit { flex: 1; min-height: 0; display: flex; padding-top: 46px; }
-.pedal-slot__unit > * { margin: auto; }
-.pedal-slot__unit + * { position: relative; z-index: 2; }
-.pedal-slot.is-target::after { bottom: 58px; }
+.pedalboard__row { flex: none; display: flex; gap: 26px; padding: 0 32px; }
+/* Each unit in the middle of its slot, or from the top down when it is taller: a wah runs off the bottom. */
+.pedal-slot { padding: 46px 0 38px; }
+.pedal-slot > * { margin: auto; }
+/* The slot is as tall as the stage, so a drop is marked round the pedal itself. */
+.pedal-slot.is-target > * { outline: 2.5px solid #fff; outline-offset: 11px; }
 
 .pedal { position: relative; width: 166px; min-height: 270px; border-radius: 13px; padding: 5px; color: var(--ink); cursor: default; box-shadow: 0 0 12px rgba(0, 0, 0, 0.55), 9px 14px 9px rgba(0, 0, 0, 0.65), 20px 26px 24px rgba(0, 0, 0, 0.75); }
 .pedal--wide { width: 232px; }
@@ -660,7 +659,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* Drag and drop in the Gear View. */
 .board-slot { position: relative; display: flex; border-radius: 14px; transition: opacity 0.15s, transform 0.2s var(--ease-out); }
 .board-slot.is-dragging { opacity: 0.4; }
-.board-slot.is-target::after {
+.module-slot.is-target::after {
   content: ''; position: absolute; inset: -8px; border-radius: 18px; pointer-events: none;
   border: 2.5px solid #fff; box-shadow: 0 0 18px rgba(255, 255, 255, 0.5), inset 0 0 18px rgba(255, 255, 255, 0.15);
 }
