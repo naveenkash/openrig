@@ -33,8 +33,8 @@
           "type": "compressor",
           "bypass": false,
           "params": {
-            "sustain": 6.5,
-            "attack": 3,
+            "sustain": 5,
+            "attack": 1,
             "level": 1,
             "blend": 80
           }
@@ -63,7 +63,7 @@
             "mic1.model": 0,
             "mic1.x": 3,
             "mic1.distance": 1,
-            "volume": -1.1
+            "volume": -3.0
           }
         }
       ]

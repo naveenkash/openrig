@@ -187,24 +187,29 @@ TEST_CASE("Factory presets load, use only known gear and play at sane levels", "
     CHECK(bass);
 }
 
-// One note can be a lucky one: this preset's peaks move by 3 dB with the
-// note, the echoes it lands on and where the chorus is in its sweep.
-TEST_CASE("Night Swells keeps its headroom whatever note is played", "[presets][factory]")
+// One note can be a lucky one: a clean preset's peaks move by several dB with
+// the note, the echoes it lands on and where a chorus is in its sweep.
+TEST_CASE("Factory presets keep their headroom whatever note is played", "[presets][factory]")
 {
     test::ScopedJuce juce;
     ScopedDir userDir("OPENRIG_PRESETS_DIR");
     OpenRigProcessor proc;
     prepare(proc);
-    std::string error;
-    REQUIRE(proc.core().session().loadPreset("factory/night-swells", error));
-    for (unsigned note = 1; note <= 12; ++note)
+    for (const auto& e : proc.core().session().presetLibrary().list())
     {
-        INFO("note " << note);
-        REQUIRE(settle(proc));
-        const auto out = play(proc, test::pluckedString(48000.0, 2.0, 110.0, note));
-        const float peak = test::peak(out.getReadPointer(0), out.getNumSamples());
-        CHECK(peak > juce::Decibels::decibelsToGain(-12.0f));
-        CHECK(peak < juce::Decibels::decibelsToGain(-2.0f));
+        if (!e.factory)
+            continue;
+        std::string error;
+        REQUIRE(proc.core().session().loadPreset(e.id, error));
+        for (unsigned note = 1; note <= 12; ++note)
+        {
+            REQUIRE(settle(proc)); // a pause: the loudest note is the first one a compressor hears
+            const auto out = play(proc, test::pluckedString(48000.0, 2.0, 110.0, note));
+            const float peak = juce::Decibels::gainToDecibels(test::peak(out.getReadPointer(0), out.getNumSamples()));
+            INFO(e.id << ", note " << note << ": " << peak << " dBFS");
+            CHECK(peak > -12.0f);
+            CHECK(peak < -2.0f);
+        }
     }
 }
 

@@ -41,7 +41,7 @@
             "room.mute": 0,
             "room.type": 1,
             "room.level": -14,
-            "volume": -8.6
+            "volume": -9.0
           }
         }
       ],
@@ -50,7 +50,7 @@
       ],
       "master": [
         { "type": "rack.plate", "bypass": false, "params": { "mix": 14, "decay": 1.8 } },
-        { "type": "rack.limiter", "bypass": false, "params": {} }
+        { "type": "rack.limiter", "bypass": false, "params": { "ceiling": -2.5 } }
       ]
     },
     "mixer": {

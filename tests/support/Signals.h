@@ -71,14 +71,16 @@ inline juce::AudioBuffer<float> pluckedString(double sr, double seconds, double 
 {
     juce::AudioBuffer<float> b(2, static_cast<int>(sr * seconds));
     std::mt19937 rng(seed);
-    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+    // Not std::uniform_real_distribution: each standard library has its own,
+    // and the note would differ between Mac, Linux and Windows.
+    const auto noise = [&] { return static_cast<float>(rng()) * 0x1p-31f - 1.0f; };
     const int period = static_cast<int>(sr / hz);
     std::vector<float> ring(static_cast<std::size_t>(period));
     for (int i = 0; i < b.getNumSamples(); ++i)
     {
         if (i % static_cast<int>(sr / 2) == 0)
             for (auto& v : ring)
-                v = dist(rng);
+                v = noise();
         const auto k = static_cast<std::size_t>(i % period);
         const float out = ring[k];
         ring[k] = 0.996f * 0.5f * (ring[k] + ring[(k + 1) % ring.size()]);
