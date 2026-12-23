@@ -8,6 +8,9 @@
 # Tools downloaded by scripts
 /tools/bin/
 
+# Python
+__pycache__/
+
 # UI
 node_modules/
 /src/ui/dist/
