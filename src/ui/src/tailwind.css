@@ -28,6 +28,14 @@
   --font-weight-black: 900;
 }
 
+/* The Bottom Bar stays on one row down to the smallest window (900px), so it gives things up in two
+   steps. The first comes sooner while the quick tuner's readout is in it. */
+@custom-variant snug-bar {
+  @media (max-width: 1180px) { @slot; }
+  @media (max-width: 1280px) { .bottomBar.is-tuning & { @slot; } }
+}
+@custom-variant tight-bar (@media (max-width: 1100px));
+
 @keyframes learn-led {
   50% { background: radial-gradient(circle at 40% 35%, #fff8e6, #f2c14e 50%, #8a6210); box-shadow: 0 0 7px 2px rgba(242, 193, 78, 0.75); }
 }

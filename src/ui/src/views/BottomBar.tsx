@@ -23,7 +23,7 @@ export function Meter({ which, vertical }: { which: 'in' | 'out'; vertical?: boo
   const levels = meters[which];
   return (
     <div
-      className={`group/meter flex flex-col gap-2 w-120 group-[.is-recorder]/bottomBar:w-48 [@media_(max-width:_1000px)]:w-70 [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
+      className={`group/meter flex flex-col gap-2 w-120 snug-bar:w-70 group-[.is-recorder]/bottomBar:w-48 [&&]:snug-bar:group-[.is-recorder]/bottomBar:w-28 [&&&]:tight-bar:group-[.is-recorder]/bottomBar:w-24 [&&]:tight-bar:group-[.is-recorder.is-tuning]/bottomBar:hidden [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
       aria-hidden="true"
     >
       {levels.map((v, i) => {
@@ -63,13 +63,15 @@ function GlobalKnob({ id, label }: { id: string; label: string }) {
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
+const isTunerOn = (rig: ReturnType<typeof useRig>) => (rig.rig?.globals.find((g) => g.id === 'global.tuner')?.value ?? 0) >= 0.5;
+
 // The reference app's quick tuner: the button switches the tuner on and off (the
 // same switch as on the tuner itself); while it's on, a small readout
 // shows the note, and clicking it opens the full tuner.
 function QuickTuner() {
   const rig = useRig();
   const reading = useMeters().tuner;
-  const on = (rig.rig?.globals.find((g) => g.id === 'global.tuner')?.value ?? 0) >= 0.5;
+  const on = isTunerOn(rig);
   const pitched = on && !!reading?.pitched && !!reading.note;
   const cents = pitched ? (reading!.cents ?? 0) : 0;
   const inTune = pitched && Math.abs(cents) <= IN_TUNE_CENTS;
@@ -89,14 +91,14 @@ function QuickTuner() {
       {on && (
         <button
           type="button"
-          className={`group/quickTunerReadout flex items-center gap-8 h-26 py-0 px-9 border-0 rounded-[5px] cursor-pointer [background:var(--well)] [box-shadow:var(--recess)] text-ink ${inTune ? 'is-in-tune' : ''}`}
+          className={`group/quickTunerReadout flex items-center gap-8 h-26 py-0 px-9 tight-bar:gap-6 tight-bar:px-6 border-0 rounded-[5px] cursor-pointer [background:var(--well)] [box-shadow:var(--recess)] text-ink ${inTune ? 'is-in-tune' : ''}`}
           title="Open the tuner"
           onClick={() => rig.select({ kind: 'tuner' })}
         >
           <span className="min-w-20 font-display text-[17px] font-bold text-center group-[.is-in-tune]/quickTunerReadout:text-[#8dffb6] group-[.is-in-tune]/quickTunerReadout:[text-shadow:0_0_8px_rgba(67,209,122,0.7)]">
             {pitched ? reading!.note!.replace('#', '♯') : '–'}
           </span>
-          <span className="flex gap-3" aria-hidden="true">
+          <span className="flex gap-3 snug-bar:hidden" aria-hidden="true">
             {[-20, -10, 0, 10, 20].map((c) => (
               <span
                 key={c}
@@ -153,31 +155,38 @@ function MidiLight({ onClick }: { onClick: () => void }) {
   );
 }
 
+// The knob and meter at either end.
+const endClass = `flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6`;
+
 export function BottomBar() {
   const rig = useRig();
   const recorder = useMode() === 'recorder';
   return (
     <footer
-      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex flex-wrap items-center gap-x-18 gap-y-6 min-h-48 py-5 px-14 [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-x-8 [&.is-recorder]:px-10 ${recorder ? 'is-recorder' : ''}`}
+      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-6 [&&]:tight-bar:[&.is-recorder]:px-8 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
     >
-      <div className="flex items-center gap-10">
+      <div className={endClass}>
         <GlobalKnob id="global.inputTrim" label="Input" />
         <Meter which="in" />
       </div>
-      <div className="flex items-center gap-10">
+      <div className="flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6">
         <MidiButton />
         <QuickTuner />
       </div>
       {recorder && <RecorderBar />}
-      <div className="flex items-center gap-10">
+      <div className="flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6">
         {rig.rig?.isStandalone && <Metronome />}
         <TempoControl />
       </div>
-      <div className="flex items-center gap-10 ml-auto">
+      <div className={`${endClass} ml-auto`}>
         {!recorder && (
-          <span className="text-muted text-[11px] tabular-nums">
+          <span
+            className="text-muted text-[11px] tabular-nums tight-bar:in-[.is-tuning]:hidden"
+            title="Sample rate, and the latency of the gear in the rig in samples"
+          >
             {rig.rig ? `${(rig.rig.sampleRate / 1000).toFixed(1)} kHz` : ''}
-            {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp latency` : ''}
+            {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp` : ''}
+            {rig.rig && rig.rig.latency > 0 && <span className="tight-bar:hidden"> latency</span>}
           </span>
         )}
         <Meter which="out" />

@@ -35,7 +35,7 @@ export function RecorderBar() {
   return (
     <>
       {project && (
-        <div className="recorder flex items-center gap-10" onKeyDown={(e) => onRecorderKeys(e, project, status)}>
+        <div className="recorder flex items-center gap-10 tight-bar:gap-6" onKeyDown={(e) => onRecorderKeys(e, project, status)}>
           <div className="flex items-center gap-6">
             <button
               type="button"
@@ -88,7 +88,7 @@ function TrackButtons({ project }: { project: RecProject }) {
         <button
           key={k}
           type="button"
-          className={`relative w-22 h-17 p-0 border-0 rounded-[3px] cursor-pointer font-display text-[11px] font-bold tabular-nums text-muted bg-[#1b1c20] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.06)] hover:text-ink [&.is-on]:bg-[#08090a] [&.is-on]:text-[#ffc44d] [&.is-on]:[box-shadow:var(--recess)] ${k === project.selected ? 'is-on' : ''}`}
+          className={`relative w-22 tight-bar:w-20 h-17 p-0 border-0 rounded-[3px] cursor-pointer font-display text-[11px] font-bold tabular-nums text-muted bg-[#1b1c20] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.06)] hover:text-ink [&.is-on]:bg-[#08090a] [&.is-on]:text-[#ffc44d] [&.is-on]:[box-shadow:var(--recess)] ${k === project.selected ? 'is-on' : ''}`}
           aria-label={`Track ${k + 1}`}
           aria-pressed={k === project.selected}
           title={`${t.name}${t.arm ? ' (armed to record)' : ''}: select the track and its rig`}
@@ -166,7 +166,7 @@ function DeckButton({
     <button
       type="button"
       data-kind={kind}
-      className={`w-34 h-30 grid place-items-center p-0 cursor-pointer border-0 text-[#c9ccd2] [background:linear-gradient(#4a4d55,#2f3238_55%,#26282d)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.35),0_1px_0_#000] [transition:color_0.08s,filter_0.08s] first:[border-radius:5px_2px_2px_5px] last:[border-radius:2px_5px_5px_2px] [&&]:hover:not-disabled:[filter:brightness(1.12)] active:not-disabled:[transform:translateY(1px)] active:not-disabled:[box-shadow:inset_0_2px_3px_rgba(0,0,0,0.55)] disabled:opacity-35 disabled:cursor-default focus-visible:[outline:2px_solid_rgba(242,193,78,0.7)] focus-visible:[outline-offset:1px] focus-visible:relative focus-visible:z-1 [&.is-play.is-on]:text-[#4dff8e] [&.is-play.is-on]:[background:linear-gradient(#2f4a39,#1f3328_55%,#1a2a21)] [&.is-loop.is-on]:text-[#ffc44d] [&.is-loop.is-on]:[background:linear-gradient(#4a4129,#332c1b_55%,#2a2416)] [&.is-rec]:text-[#c4423a] [&.is-rec.is-on]:text-[#ff5a48] [&.is-rec.is-on]:[background:linear-gradient(#5a2a26,#3c1c1a_55%,#321715)] [&.is-rec.is-on]:[animation:rec-pulse_1s_ease-in-out_infinite] motion-reduce:[&.is-rec.is-on]:[animation:none] ${kind ? `is-${kind}` : ''} ${on ? 'is-on' : ''}`}
+      className={`w-34 tight-bar:w-26 h-30 grid place-items-center p-0 cursor-pointer border-0 text-[#c9ccd2] [background:linear-gradient(#4a4d55,#2f3238_55%,#26282d)] [box-shadow:inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.35),0_1px_0_#000] [transition:color_0.08s,filter_0.08s] first:[border-radius:5px_2px_2px_5px] last:[border-radius:2px_5px_5px_2px] [&&]:hover:not-disabled:[filter:brightness(1.12)] active:not-disabled:[transform:translateY(1px)] active:not-disabled:[box-shadow:inset_0_2px_3px_rgba(0,0,0,0.55)] disabled:opacity-35 disabled:cursor-default focus-visible:[outline:2px_solid_rgba(242,193,78,0.7)] focus-visible:[outline-offset:1px] focus-visible:relative focus-visible:z-1 [&.is-play.is-on]:text-[#4dff8e] [&.is-play.is-on]:[background:linear-gradient(#2f4a39,#1f3328_55%,#1a2a21)] [&.is-loop.is-on]:text-[#ffc44d] [&.is-loop.is-on]:[background:linear-gradient(#4a4129,#332c1b_55%,#2a2416)] [&.is-rec]:text-[#c4423a] [&.is-rec.is-on]:text-[#ff5a48] [&.is-rec.is-on]:[background:linear-gradient(#5a2a26,#3c1c1a_55%,#321715)] [&.is-rec.is-on]:[animation:rec-pulse_1s_ease-in-out_infinite] motion-reduce:[&.is-rec.is-on]:[animation:none] ${kind ? `is-${kind}` : ''} ${on ? 'is-on' : ''}`}
       aria-label={label}
       aria-pressed={kind ? !!on : undefined}
       title={label}
@@ -185,7 +185,7 @@ function Counter({ project, status, timeDisplay }: { project: RecProject; status
   return (
     <button
       type="button"
-      className={`flex-none grid place-items-center w-104 h-34 p-0 cursor-pointer [border:1px_solid_#000] rounded-[6px] [background:linear-gradient(#0b0a06,#14110a)] [box-shadow:inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)] font-display text-[19px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#ffc44d] [text-shadow:0_0_10px_rgba(255,196,77,0.45)] [&.is-recording]:text-[#ff6b5a] [&.is-recording]:[text-shadow:0_0_10px_rgba(255,90,72,0.5)] ${status?.recording ? 'is-recording' : ''}`}
+      className={`flex-none grid place-items-center w-104 tight-bar:w-90 h-34 p-0 cursor-pointer [border:1px_solid_#000] rounded-[6px] [background:linear-gradient(#0b0a06,#14110a)] [box-shadow:inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)] font-display text-[19px] tight-bar:text-[17px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#ffc44d] [text-shadow:0_0_10px_rgba(255,196,77,0.45)] [&.is-recording]:text-[#ff6b5a] [&.is-recording]:[text-shadow:0_0_10px_rgba(255,90,72,0.5)] ${status?.recording ? 'is-recording' : ''}`}
       title={`Position in ${timeDisplay === 'bars' ? 'bars and beats' : 'minutes and seconds'}: click to switch`}
       onClick={() => update({ timeDisplay: timeDisplay === 'bars' ? 'time' : 'bars' })}
     >
@@ -210,8 +210,8 @@ function Practice({ project }: { project: RecProject }) {
     void rec.set({ speed: next }).then(report);
   };
   return (
-    <div className="flex items-center gap-10" role="group" aria-label="Practice">
-      <div className="flex flex-col items-center gap-7 w-100">
+    <div className="flex items-center gap-10 tight-bar:gap-6" role="group" aria-label="Practice">
+      <div className="flex flex-col items-center gap-7 w-100 tight-bar:w-64">
         <button
           type="button"
           className={`${captionClass} [&.is-on]:text-[#ffc44d] [&.is-on]:cursor-pointer ${shown !== 1 ? 'is-on' : ''}`}

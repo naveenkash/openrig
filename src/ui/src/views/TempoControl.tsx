@@ -17,7 +17,7 @@ export function TempoControl() {
   const fromPreset = useSetting('tempoSource', 'global')[0] === 'preset';
   return (
     <div className="flex items-center gap-6" title={rig.rig?.isStandalone ? 'Tempo' : 'Tempo (the host’s tempo is used when it sends one)'}>
-      <span className="font-display text-[11px] font-bold tracking-[0.12em] text-faint group-[.is-recorder]/bottomBar:hidden">BPM</span>
+      <span className="font-display text-[11px] font-bold tracking-[0.12em] text-faint tight-bar:hidden group-[.is-recorder]/bottomBar:hidden">BPM</span>
       <DragValue
         label="Tempo"
         value={rig.rig?.tempo ?? 120}

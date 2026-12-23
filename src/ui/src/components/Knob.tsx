@@ -127,7 +127,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
         )}
         {(hover || active) && <div className="knob__value">{text}</div>}
       </div>
-      {!hideLabel && <div className={`knob__label ${knobLabelClass}`}>{name}</div>}
+      {!hideLabel && <div className={`knob__label snug-bar:in-[.bottomBar.is-recorder]:hidden ${knobLabelClass}`}>{name}</div>}
       {learn.menu}
     </div>
   );
