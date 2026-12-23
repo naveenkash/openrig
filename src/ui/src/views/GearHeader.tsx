@@ -20,6 +20,7 @@ export function GearHeader({ title }: { title: string }) {
   const zone = node ? rig.rig?.zones.find((z) => z.nodes.includes(node.id)) : undefined;
   const options = node && zone ? rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node)) : [];
   const index = options.findIndex((g) => g.type === node?.type);
+  const basedOn = rig.gear.find((g) => g.type === node?.type)?.basedOn;
   const step = (d: number) => {
     if (!node || options.length < 2) return;
     const next = options[(index + d + options.length) % options.length]!;
@@ -28,7 +29,14 @@ export function GearHeader({ title }: { title: string }) {
   const manyUnits = zone && (zone.role === 'stomps' || zone.role === 'inserts') && zone.nodes.length > 1;
   return (
     <div className="gear-header [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]">
-      <div className="flex items-center gap-6">{manyUnits && <BypassAll zone={zone} />}</div>
+      <div className="flex items-center gap-10 min-w-0">
+        {manyUnits && <BypassAll zone={zone} />}
+        {basedOn && (
+          <span className="ml-auto min-w-0 line-clamp-2 text-right text-[12px] leading-[14px] text-muted" title={`Based on: ${basedOn}`}>
+            Based on {basedOn}
+          </span>
+        )}
+      </div>
       <div className="flex items-center gap-6">
         {node && (
           <button
