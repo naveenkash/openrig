@@ -1,27 +1,19 @@
 // A rack effect as it stands in a bay: its own upright front panel, one bay
 // wide, with every control on it live. It is also what its picture shows
 // and what opens from a pedal box, so there is one drawing of each unit.
-import type { MouseEvent } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ChoiceSelector, ParamControl, ToggleSwitch } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { GearArt } from '../components/GearArt';
 import { formatValue } from '../components/paramMath';
 import { useRig } from '../state/rig';
-import { styleFor, UnitName } from './faceParts';
+import { styleFor, UnitName, type UnitProps } from './faceParts';
 import { lookFor } from './looks';
 import { moduleLayout } from './moduleLayout';
 
-export interface ModuleProps {
-  node: NodeInfo;
-  selected?: boolean;
-  onSelect?: () => void;
-  onMenu?: (e: MouseEvent) => void;
-}
-
 export const isRackUnit = (node: NodeInfo) => node.type !== 'nam' && lookFor(node.type, node.category).shape === 'rack';
 
-export function RackModule({ node, selected, onSelect, onMenu }: ModuleProps) {
+export function RackModule({ node, selected, onSelect, onMenu }: UnitProps) {
   const rig = useRig();
   const look = lookFor(node.type, node.category);
   const set = (p: ParamInfo) => (v: number) => rig.setParam(node.id, p.id, v);

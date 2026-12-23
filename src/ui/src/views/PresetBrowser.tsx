@@ -13,6 +13,7 @@ import {
   segBtnClass,
   segClass,
   selectorSearchClass,
+  frameClass,
 } from '../ui/classes';
 import { useMemo, useState, type MouseEvent } from 'react';
 import type { PresetSummary } from '../bridge/types';
@@ -102,7 +103,7 @@ export function PresetBrowser({ list, onClose }: { list: PresetList; onClose: ()
       className="presets [grid-column:1_/_-1] [grid-row:2_/_4] z-2 min-h-0 flex flex-col bg-[#111215] [box-shadow:0_10px_30px_rgba(0,0,0,0.6)] [animation:rise-in_0.18s_var(--ease-out)]"
       aria-label="Preset Browser"
     >
-      <header className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-8 h-40 py-0 pr-8 pl-14 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]">
+      <header className={`${frameClass} flex items-center gap-8 h-40 py-0 pr-8 pl-14 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]`}>
         <h2 className="m-0 font-display font-bold text-[16px] tracking-[0.08em] uppercase">Presets</h2>
         <span className="text-faint text-[11.5px] tabular-nums">
           {results.length === list.presets.length ? `${list.presets.length} presets` : `${results.length} of ${list.presets.length}`}

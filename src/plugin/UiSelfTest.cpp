@@ -353,22 +353,13 @@ void UiSelfTest::checkLooper()
     at(490, [this] {
         // Nothing feeds the processor here, so run blocks to move the
         // looper along.
-        juce::AudioBuffer<float> buffer(2, 256);
-        juce::MidiBuffer midi;
-        for (int i = 0; i < 40; ++i)
-        {
-            buffer.clear();
-            processor.processBlock(buffer, midi);
-        }
+        playSilence(40);
         if (core.looper().engine().status().tracks[0].state != engine::Looper::State::Recording)
             return fail("looper: pressing track 1 didn't start recording");
         run("document.querySelector('[aria-label^=\"Track 1:\"]').click()");
     });
     at(510, [this] {
-        juce::AudioBuffer<float> buffer(2, 256);
-        juce::MidiBuffer midi;
-        buffer.clear();
-        processor.processBlock(buffer, midi);
+        playSilence(1);
         const auto s = core.looper().engine().status();
         if (s.tracks[0].state != engine::Looper::State::Overdubbing || s.cycle < 40 * 256)
             return fail("looper: pressing track 1 again didn't close the loop");
@@ -431,10 +422,7 @@ void UiSelfTest::startRecording()
 void UiSelfTest::checkTake()
 {
     at(650, [this] {
-        juce::AudioBuffer<float> buffer(2, 256);
-        juce::MidiBuffer midi;
-        buffer.clear();
-        processor.processBlock(buffer, midi);
+        playSilence(1);
         if (core.recorder().status().recording)
             return fail("recorder: pressing Stop didn't stop recording");
     });

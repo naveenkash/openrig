@@ -2,10 +2,9 @@ import { useState } from 'react';
 import type { NodeInfo, ZoneInfo } from '../bridge/types';
 import { ContextMenu } from '../components/ContextMenu';
 import { ChevronIcon, PowerIcon } from '../components/icons';
-import { zoneAccepts } from '../bridge/slots';
 import { useRig } from '../state/rig';
-import { sameFamily } from './GearHeader';
 import { SlotMenu } from './SlotMenu';
+import { useModels } from './useModels';
 import { useUnitMenu } from './useUnitMenu';
 
 const partClass =
@@ -16,13 +15,7 @@ const partClass =
 export function ModuleStrip({ node, zone, selected }: { node: NodeInfo; zone: ZoneInfo; selected: boolean }) {
   const rig = useRig();
   const unitMenu = useUnitMenu();
-  const options = rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node));
-  const index = options.findIndex((g) => g.type === node.type);
-  const basedOn = rig.gear.find((g) => g.type === node.type)?.basedOn;
-  const step = (d: number) => {
-    if (options.length < 2 || index < 0) return;
-    void rig.replaceGear(node.id, options[(index + d + options.length) % options.length]!.type);
-  };
+  const { options, basedOn, step } = useModels(node, zone);
   const [models, setModels] = useState<{ x: number; y: number } | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   return (

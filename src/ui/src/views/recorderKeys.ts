@@ -3,7 +3,8 @@
 // ⌘C/⌘X/⌘V/⌘D, Delete.
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { backend } from '../bridge/backend';
-import type { RecProject, RecorderStatus } from '../bridge/types';
+import type { RecProject } from '../bridge/types';
+import { metersNow } from '../state/meters';
 import { clipAt, rec, recorderStore, report } from '../state/recorder';
 
 function isTyping(t: EventTarget | null) {
@@ -11,10 +12,10 @@ function isTyping(t: EventTarget | null) {
   return t instanceof HTMLElement && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 }
 
-export function onRecorderKeys(e: ReactKeyboardEvent, project: RecProject, status: RecorderStatus | undefined) {
+export function onRecorderKeys(e: ReactKeyboardEvent, project: RecProject) {
   if (isTyping(e.target)) return;
   const { selection } = recorderStore();
-  const position = status?.position ?? 0;
+  const position = metersNow().recorder?.position ?? 0;
   const key = e.key.toLowerCase();
   const mod = e.metaKey || e.ctrlKey;
   const done = () => {

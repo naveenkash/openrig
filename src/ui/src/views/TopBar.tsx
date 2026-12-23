@@ -6,7 +6,7 @@
 //
 // Shortcuts: Cmd/Ctrl+Z undo, Shift+Cmd/Ctrl+Z or Ctrl+Y redo, Cmd/Ctrl+S
 // save (straight over a user preset, through the dialog otherwise).
-import { btnClass, iconBtnClass, menuClass, menuHeadingClass, menuItemClass, toolBtnClass, topBarGroupClass } from '../ui/classes';
+import { btnClass, iconBtnClass, menuClass, menuHeadingClass, menuItemClass, toolBtnClass, topBarGroupClass, frameClass } from '../ui/classes';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PresetSummary } from '../bridge/types';
@@ -44,6 +44,8 @@ const MODE_TIPS: Record<string, string> = {
   recorder: 'Recorder: eight tracks, with editing and export',
   live: 'Live: a big stage view driven by a foot controller',
 };
+
+const barClass = `[grid-column:1_/_-1] [grid-row:1] ${frameClass} flex items-center gap-14 py-0 px-12 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel),0_2px_6px_rgba(0,0,0,0.5)] relative z-3 [@media_(max-width:_1180px)]:gap-10`;
 
 export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetList; browserOpen: boolean; onToggleBrowser: () => void }) {
   const rig = useRig();
@@ -92,7 +94,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
   }, []);
 
   return (
-    <header className="[grid-column:1_/_-1] [grid-row:1] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-14 py-0 px-12 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel),0_2px_6px_rgba(0,0,0,0.5)] relative z-3 [@media_(max-width:_1180px)]:gap-10">
+    <header className={barClass}>
       <div
         className="font-display font-extrabold text-[19px] tracking-[0.06em] uppercase flex items-center gap-7 [background:linear-gradient(#fdfbf6,#a9a59c)] [-webkit-background-clip:text] [&&]:[background-clip:text] text-transparent"
         aria-label="OpenRig"

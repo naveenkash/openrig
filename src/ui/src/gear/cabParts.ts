@@ -24,7 +24,7 @@ export const partDrag = {
 };
 
 type Write = (id: string, value: number) => void;
-const valueOf = (cab: NodeInfo, id: string) => cab.params.find((p) => p.id === id)?.value ?? 0;
+export const valueOf = (cab: NodeInfo, id: string) => cab.params.find((p) => p.id === id)?.value ?? 0;
 
 export const roomIsOn = (cab: NodeInfo) => valueOf(cab, 'room.mute') < 0.5 && valueOf(cab, 'room.level') > -59.9;
 

@@ -19,7 +19,7 @@ import { ContextMenu, type MenuItem } from '../components/ContextMenu';
 import { Led } from '../components/Controls';
 import { Confirm, Modal } from '../components/Modal';
 import { live, switchRoles } from '../state/live';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { padNumber } from '../state/presets';
 import { PlusIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
@@ -50,7 +50,7 @@ export function tapSwitch(s: LiveState, i: number) {
 }
 
 function useDown(): boolean[] {
-  return useMeters().live?.down ?? [false, false, false, false];
+  return useMeter((m) => m.live?.down) ?? [false, false, false, false];
 }
 
 export function PresetRow({ state }: { state: LiveState }) {
@@ -206,7 +206,7 @@ const LOOP_LABELS: Record<LoopTrack['state'], string> = {
 
 export function LooperRow({ state }: { state: LiveState }) {
   const down = useDown();
-  const looper = useMeters().looper;
+  const looper = useMeter((m) => m.looper);
   const roles = switchRoles('looper', state.gestures);
   const tracks = looper?.tracks;
   const running = tracks?.some((t) => t.state === 'playing' || t.state === 'recording' || t.state === 'overdubbing') ?? false;

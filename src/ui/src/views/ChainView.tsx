@@ -4,7 +4,7 @@
 // orange; the DI path leaves its blue box and runs underneath [M 3.7]. Click to show a block in the Gear View, drag gear in from the
 // browser, drag blocks to reorder or off the strip to remove them,
 // right-click for a menu. While gear is dragged, the line turns white where it fits.
-import { chainClass, chainIconClass } from '../ui/classes';
+import { chainClass, chainIconClass, frameClass } from '../ui/classes';
 import { useState, type ReactNode } from 'react';
 import type { ChainType, NodeInfo, ZoneInfo } from '../bridge/types';
 import { useRig } from '../state/rig';
@@ -118,7 +118,7 @@ export function ChainView() {
   return (
     <div className={`chain ${chainClass} is-${type} ${compact ? 'is-compact' : ''}`}>
       <div
-        className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex flex-col justify-center gap-4 py-8 px-12 [border-right:1px_solid_#000] [box-shadow:var(--bevel)]"
+        className={`${frameClass} flex flex-col justify-center gap-4 py-8 px-12 [border-right:1px_solid_#000] [box-shadow:var(--bevel)]`}
         role="radiogroup"
         aria-label="Chain type"
       >

@@ -10,7 +10,6 @@
 :root {
   --bg: #0c0c0e;
   --frame-1: #1e1f23;
-  --frame-2: #15161a;
   --well: #0a0a0c;
   --line: #2a2c32;
   --line-soft: rgba(255, 255, 255, 0.06);
@@ -163,7 +162,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedal .knob__picture--pedal { background-image: url('/art/knob.pedal.pedal.webp'); }
 .pedal .knob__picture--chrome { background-image: url('/art/knob.chrome.pedal.webp'); }
 .knob__inlay { stroke: color-mix(in srgb, var(--accent, #4fc3f7) 72%, #fff); filter: drop-shadow(0 0 2px var(--accent, #4fc3f7)); }
-/* The chicken-head reaches past its pot: no round shadow under it. */
 /* A rack's lettering is close under its knobs. */
 .module .knob__shadow { bottom: -10%; }
 .knob--cream .knob__shadow { inset: 22% 14% 10% 22%; }
@@ -184,8 +182,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* Its picture holds the bat down, then up. */
 .toggle__art { position: absolute; inset: 0; display: block; background: url('/art/toggle.webp') 0 0 / 200% 100%; filter: drop-shadow(2px 4px 2px rgba(0, 0, 0, 0.5)); }
 .toggle__switch.is-on .toggle__art { background-position: 100% 0; }
-/* The bat pivots in the bushing: thrown up when on, down when off. Passing
-   through flat is the handle swinging past the eye. */
 
 .choice__buttons {
   display: flex; background: #08090a; border-radius: 5px; overflow: hidden; padding: 2px; gap: 2px;
@@ -234,29 +230,15 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* Its picture holds it up, then held down. */
 .footswitch__art { position: absolute; inset: 0; display: block; background: url('/art/footswitch.webp') 0 0 / 200% 100%; filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.5)); }
 .footswitch:active .footswitch__art { background-position: 100% 0; }
-/* Held down, the plunger sinks into its collar and loses the light. */
-
-.readout { font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------- logos */
 
 .logo { white-space: nowrap; line-height: 1; }
-.logo--script {
-  font-family: var(--script); font-size: 46px; padding: 0 6px 4px;
-  background: linear-gradient(#ffffff, #d8dbe0 45%, #8f949b 55%, #e9ebee);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.75));
-}
 .logo--block {
   font-family: var(--display); font-weight: 800; font-size: 30px; letter-spacing: 0.22em; text-transform: uppercase;
   background: linear-gradient(#ffffff, #c9ccd1 48%, #7c8188 52%, #dfe2e6);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.8));
-}
-.logo--stencil {
-  font-family: var(--display); font-weight: 800; font-size: 32px; letter-spacing: 0.3em; text-transform: uppercase;
-  color: transparent; -webkit-text-stroke: 1.5px var(--accent);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 50%, transparent));
 }
 
 /* ------------------------------------------------------------- amp head */
@@ -264,7 +246,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-stack { display: flex; flex-direction: column; align-items: center; }
 .amp-head { position: relative; width: 880px; color: var(--ink); padding-top: 26px; }
 .amp-head__grille .unit-name { gap: 10px; }
-/* One SVG (AmpHead.tsx): its bottom edge is the amp's top edge. */
 .amp-head__box { position: relative; padding: 16px; }
 .amp-head__front { position: relative; }
 .amp-head__grille { height: 104px; display: grid; place-items: center; position: relative; }
@@ -274,7 +255,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-panel--silver { --ink: #16181c; }
 .amp-panel--black { --ink: #e6e1d4; }
 .amp-panel--red { --ink: #fff3ee; }
-.amp-panel--display { --ink: #e8e2d0; }
 .amp-panel__jacks { display: flex; flex-direction: column; gap: 14px; align-items: center; }
 .amp-panel__jacks::after {
   content: 'INPUT'; font-family: var(--display); font-weight: 700; font-size: 10px; letter-spacing: 0.15em; color: var(--ink); opacity: 0.8;
@@ -345,7 +325,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .cab-box--3 { width: 520px; height: 520px; }
 .cab-box--2 { width: 600px; height: 380px; }
 .cab-box--1 { width: 400px; height: 430px; }
-.cab-box--compact { transform: scale(0.6); margin-top: -40px; }
 .cab-box__front { position: relative; height: 100%; }
 .cab-box__before { position: absolute; inset: 20px; }
 .cab-box__grille { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; display: grid; padding: 6%; gap: 6%; background: #0b0a09; }
@@ -368,7 +347,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .cab-box__cone--fitted { background: none; mix-blend-mode: normal; filter: brightness(1.5); }
 .speaker-art { display: block; width: 100%; height: 100%; }
 .cab-box.is-bypassed > .cab-box__front, .cab-box.is-bypassed > .gear-art { filter: brightness(0.55) saturate(0.6); }
-.cab-box--compact::after { display: none; }
 
 /* The mics on their floor stands: one drawing laid over the cab's front and the floor either side of it. */
 .mic-scene { position: absolute; left: -190px; top: -40px; overflow: visible; filter: drop-shadow(4px 8px 6px rgba(0, 0, 0, 0.55)); }
@@ -545,7 +523,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .pedal { position: relative; width: 166px; min-height: 270px; border-radius: 13px; padding: 5px; color: var(--ink); cursor: default; box-shadow: 0 0 12px rgba(0, 0, 0, 0.55), 9px 14px 9px rgba(0, 0, 0, 0.65), 20px 26px 24px rgba(0, 0, 0, 0.75); }
 .pedal--wide { width: 232px; }
 .pedal__face { position: relative; height: 100%; min-height: 260px; padding: 22px 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-/* Paint that has been on a few stages: fine scratches and dull patches, different on each pedal. */
 .pedal__face > :not(.screw) { position: relative; }
 .pedal .knob__dial { filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); }
 .pedal.is-bypassed .pedal__knobs, .pedal.is-bypassed .pedal__switches { filter: brightness(0.8); }
@@ -686,19 +663,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 /* --------------------------------------------------------- module rack */
 
 /* The frame: an end plate, then one bay per slot. Each bay draws its own
-   stretch of the two mounting rails, so any number of them joins up. The
-   frame is seen from slightly above: its top face shows as a lip. */
-.lunchbox { position: relative; display: flex; align-items: flex-start; filter: drop-shadow(0 34px 30px rgba(0, 0, 0, 0.8)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6)); }
-.lunchbox::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -13px; height: 13px; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 100%, 0 100%);
-  background-color: #2c2e33;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 30%, rgba(0, 0, 0, 0.45)), var(--tex-powder);
-  background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
-}
-/* In the Gear View a rack is the whole stage: no room behind it, no shadow to cast, and its spare bays cut off at the stage's edge. */
+   stretch of the two mounting rails, so any number of them joins up. In the
+   Gear View it is the whole stage, its spare bays cut off at the edge. */
+.lunchbox { position: relative; display: flex; align-items: flex-start; overflow: hidden; }
+/* No room behind it. */
 .stage[data-scene='rack']::before { background: #060607; }
-.lunchbox--fill { overflow: hidden; filter: none; }
-.lunchbox--fill::before { display: none; }
 
 .lunchbox__end {
   position: relative; width: 162px; height: 532px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 18px;
@@ -717,7 +686,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.13) 32%, transparent 44%);
 }
-/* Cooling louvres pressed into the plate. */
 /* Its lamp and switch stand on the plate drawn under the louvres. */
 .lunchbox__power { height: 122px; margin-top: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .lunchbox__brand { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--display); text-transform: uppercase; text-align: center; }
@@ -752,10 +720,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.12), 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 .module__title { font: inherit; letter-spacing: inherit; text-transform: inherit; text-wrap: balance; text-shadow: inherit; }
-.knob__ticks circle { fill: var(--ink); opacity: 0.78; }
 
 /* ---- a rack effect's own panel ---- */
-/* Glass: a dark, deep panel behind a pane, with a reflection across the top. */
+.knob__ticks circle { fill: var(--ink); opacity: 0.78; }
 
 .module.is-bypassed .module__body { filter: brightness(0.6) saturate(0.75); }
 /* The controls sit in a field milled a little into the plate. */
@@ -766,7 +733,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module__dials--1 { row-gap: 18px; }
 .module__dials--1 .module__control, .module__control--lead { flex-basis: 100%; }
 .module__dials--3 .module__control { flex-basis: 33.33%; }
-.module__switches { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 6px 10px; width: 100%; }
+.module__switches { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px; width: 100%; }
 .module .knob__label, .module .choice .knob__label { color: var(--ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.3); }
 .module .knob__label { white-space: nowrap; font-size: 11px; letter-spacing: 0.07em; }
 .module__dials--3 .knob__label { font-size: 9.5px; letter-spacing: 0.03em; }
@@ -778,13 +745,10 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module__dials--3 .module__lcd { font-size: 10px; padding: 2px; }
 /* A knob stands off the plate: its shadow falls down and to the right. */
 .module .knob__dial { filter: drop-shadow(2.5px 5px 3.5px rgba(0, 0, 0, 0.5)); }
-.knob__ticks circle { fill: var(--ink); opacity: 0.78; }
 /* A selector takes a row of the module to itself, its options on one line: two side by side would run into each other. */
 .module__switches .choice { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
 .module .choice__buttons { flex-wrap: wrap; justify-content: center; max-width: 100%; }
-.module .choice__button { flex: 1 0 auto; }
-.module .choice__button { font-size: 9.5px; padding: 4px 5px; white-space: nowrap; letter-spacing: 0.02em; }
-.module__switches { row-gap: 10px; }
+.module .choice__button { flex: 1 0 auto; font-size: 9.5px; padding: 4px 5px; white-space: nowrap; letter-spacing: 0.02em; }
 /* A graphic EQ's sliders, each on its side beside its name. */
 .module__sliders { align-self: stretch; display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; padding: 0 9px 0 6px; }
 .module__slider { display: flex; align-items: center; gap: 8px; }
@@ -827,12 +791,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .module--carrier { --ink: #cfcbc1; --accent: #ff4b3e; align-items: center; gap: 14px; }
 .module--carrier .module__head { align-self: stretch; }
 .module__window {
-  width: 144px; height: 170px; flex: none; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; border-radius: 9px;
+  width: 144px; height: 170px; flex: none; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; border-radius: 9px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 25%, #1c1d21, #030304 78%);
   box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 4px #121315, 0 0 0 5px rgba(255, 255, 255, 0.1), 0 2px 0 5px rgba(0, 0, 0, 0.5);
 }
 .module__window:hover { box-shadow: inset 0 4px 12px #000, inset 0 0 0 1px #000, 0 0 0 4px #121315, 0 0 0 5px var(--select); }
-.module__window { overflow: hidden; }
 /* There is room for the leads here. */
 .module__window .gear-picture :is(.pedal__lead, .pedal-rocker__lead) { display: block; }
 /* Something drawn smaller than it is (FitInside): the box is the shrunk size, the content keeps its own layout. */
@@ -853,7 +816,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* Past the last slot: a blank panel of perforated steel in two fields. */
 .module--blank {
-  --body: #1e1f22; gap: 0; padding: 22px 12px;
+  gap: 0; padding: 22px 12px;
   background-image: linear-gradient(rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.3)), var(--tex-powder); background-size: auto, 96px 96px; background-blend-mode: normal, overlay;
 }
 .module__vent {
@@ -876,12 +839,11 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 26px); pointer-events: none;
 }
 .module-slot--open:not(:has(+ .module-slot--open)) .open-bay::before { background: linear-gradient(270deg, rgba(0, 0, 0, 0.75), transparent 20px); }
-.bay-board { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bay-board { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter 0.15s; }
 /* It is one board: each bay laps the one before by a pixel, so no seam shows when the rack is scaled. */
 .module-slot--open + .module-slot--open .module-slot__bay { margin-left: -1px; }
 .module-slot--open + .module-slot--open .open-bay { width: 191px; }
 /* Under the pointer or the keyboard's focus, a little more light falls in. */
-.bay-board { transition: filter 0.15s; }
 .open-bay:hover .bay-board, .open-bay:focus-visible .bay-board { filter: brightness(1.35); }
 /* While gear that fits is being dragged, the bays it can land in light up. */
 .open-bay.is-armed { box-shadow: inset 0 0 0 2.5px #f4f4f4; }
@@ -897,7 +859,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 @media (prefers-reduced-motion: reduce) { .edit-over { animation: none; } }
 
 /* A rack effect on the pedalboard: a plain black box, a window onto the unit, two footswitches. */
-.rack-pedal { --body: #1b1c1f; --ink: #d6d2c8; width: 214px; }
+.rack-pedal { --ink: #d6d2c8; width: 214px; }
 .rack-pedal .pedal__face { padding: 16px 12px 14px; gap: 9px; }
 .rack-pedal__window {
   width: 170px; height: 192px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; cursor: pointer; overflow: hidden;
@@ -908,8 +870,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .rack-pedal__feet { display: flex; justify-content: space-between; align-self: stretch; padding: 0 12px; }
 .rack-pedal__foot { display: flex; flex-direction: column; align-items: center; gap: 7px; font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 
-/* A rocker power switch in its bezel, held by two screws. On: the top is pressed in and its lamp shows through. */
-/* Its picture holds the paddle off and on, then the same with a lamp in it. */
+/* A rocker power switch. Its picture holds the paddle off and on, then the same with a lamp in it. */
 .rocker {
   width: 50px; height: 74px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; background: url('/art/rocker.webp') 0 0 / 400% 100%;
   filter: drop-shadow(1px 4px 3px rgba(0, 0, 0, 0.6));
@@ -1054,8 +1015,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .strobe__facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .strobe__facts dt { color: rgba(236, 232, 223, 0.4); font-weight: 600; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; padding-top: 2px; }
 .strobe__facts dd { margin: 0; color: rgba(236, 232, 223, 0.85); white-space: nowrap; }
-
-/* Easy and Advanced: two keys under the case. */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }

@@ -20,7 +20,7 @@ import { segBtnClass, segClass } from '../ui/classes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
 import type { TunerReading, TunerSettings } from '../bridge/types';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { useRig } from '../state/rig';
 import { useSetting } from '../state/settings';
 import { NOTE_NAMES, TEMPERAMENTS, transposeLabel, useTunerSettings } from '../state/tuner';
@@ -29,7 +29,7 @@ import { HISTORY, IN_TUNE_CENTS, PitchHistory, TunerWindow } from './TunerDispla
 
 export function TunerView() {
   const rig = useRig();
-  const reading = useMeters().tuner;
+  const reading = useMeter((m) => m.tuner);
   const [mode, setMode] = useSetting<'easy' | 'advanced'>('tunerMode', 'easy');
   const [settings, updateSettings] = useTunerSettings();
   const on = (rig.rig?.globals.find((g) => g.id === 'global.tuner')?.value ?? 0) >= 0.5;

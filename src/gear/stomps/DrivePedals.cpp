@@ -19,6 +19,7 @@ inline float clipSample(Clip clip, float v) noexcept
     case Clip::Soft:
         return std::tanh(v);
     case Clip::Hard:
+    case Clip::Octave:
         return dsp::hardClip(v);
     case Clip::Uneven:
         return v >= 0.0f ? std::tanh(v) : 0.45f * std::tanh(v * (1.0f / 0.45f));
@@ -28,8 +29,6 @@ inline float clipSample(Clip clip, float v) noexcept
         const float over = std::abs(v) - 0.6f;
         return over <= 0.0f ? 0.0f : std::copysign(dsp::hardClip(over), v);
     }
-    case Clip::Octave:
-        return dsp::hardClip(v);
     }
     return v;
 }

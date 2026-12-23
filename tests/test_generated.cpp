@@ -3,13 +3,17 @@
 // changing gear, slots, chain types or the mixer:
 //   OPENRIG_UPDATE_CATALOG=1 ./build/tests/openrig_tests "[generated]"
 #include "app/RigView.h"
+#include "dsp/CabSynth.h"
 #include "engine/Rig.h"
+#include "gear/BasedOn.h"
+#include "gear/Registry.h"
 #include "presets/RigState.h"
 
 #include <juce_core/juce_core.h>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cstdlib>
 
 using namespace openrig;
@@ -62,4 +66,18 @@ TEST_CASE("The UI's examples of changing chain type match the engine", "[ui][gen
                                     {"to", engine::chainTypeName(to)},
                                     {"result", presets::convertChainType(fullRig(from), to)}});
     checkGenerated("chainTypeExamples.json", examples, -1);
+}
+
+TEST_CASE("Everything in the based-on list is something OpenRig has", "[gear]")
+{
+    const auto known = [](const std::string& name) {
+        return gear::Registry::instance().find(name) != nullptr ||
+               std::ranges::find(dsp::micNames(), name) != dsp::micNames().end() ||
+               std::ranges::any_of(dsp::speakers(), [&](const auto& speaker) { return speaker.name == name; });
+    };
+    for (const auto& [ours, theirs] : gear::basedOnList())
+    {
+        CAPTURE(ours, theirs);
+        CHECK(known(std::string(ours)));
+    }
 }

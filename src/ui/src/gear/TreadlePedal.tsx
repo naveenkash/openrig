@@ -7,6 +7,7 @@ import { useMidiLearn, useParamTarget } from '../components/MidiLearn';
 import { formatValue, fromNormalised, toNormalised } from '../components/paramMath';
 import { useRig } from '../state/rig';
 import { UnitName, type UnitProps, useNodeActions } from './faceParts';
+import { isDial } from './moduleLayout';
 
 // A slide switch: a thumb in a slot, one stop under each legend.
 function SlideSwitch({ stops, at, onPick, label }: { stops: string[]; at: number; onPick: (i: number) => void; label: string }) {
@@ -101,7 +102,7 @@ export function TreadlePedal({ node, selected, onSelect, onMenu }: UnitProps) {
   const taper = p('taper');
   const auto = !!mode && mode.value >= 0.5;
   // The knobs on the toe plate: every dial but the one under the foot.
-  const trims = node.params.filter((x) => x !== rocker && (x.kind === 'continuous' || (x.choices?.length ?? 0) > 4));
+  const trims = node.params.filter((x) => x !== rocker && isDial(x));
   return (
     <div className={`pedal-rocker${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>
       {(['in', 'out'] as const).map((side) => (

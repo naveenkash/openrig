@@ -189,10 +189,16 @@ void Saturator::process(float* const* io, int numChannels, int numSamples) noexc
     {
         drive = driveStart;
         auto* d = up.getChannelPointer(static_cast<std::size_t>(c));
+        float last = 0.0f, makeUp = 1.0f; // worked out again only while Drive moves
         for (std::size_t i = 0; i < up.getNumSamples(); ++i)
         {
             const float g = drive.next();
-            d[i] = saturate(curve, g * d[i]) / std::pow(g, 0.6f); // more drive, not much louder
+            if (g != last)
+            {
+                last = g;
+                makeUp = std::pow(g, 0.6f); // more drive, not much louder
+            }
+            d[i] = saturate(curve, g * d[i]) / makeUp;
         }
     }
     oversampling->processSamplesDown(block);

@@ -10,7 +10,6 @@ import { Knob } from '../components/Knob';
 import { GearArt } from '../components/GearArt';
 import { CloseIcon, FolderIcon } from '../components/icons';
 import { useRig } from '../state/rig';
-import { CabBox } from './CabBox';
 import { powerParam, statusText, styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
 import { lookFor, type Look } from './looks';
 
@@ -90,7 +89,7 @@ function PowerSection({ node, look }: { node: NodeInfo; look: Look }) {
   );
 }
 
-export function AmpHead({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
+export function AmpHead({ node }: { node: NodeInfo }) {
   const look = lookFor(node.type, node.category);
   const { set } = useNodeActions(node);
   const knobs = node.params.filter((p) => p.kind === 'continuous');
@@ -121,13 +120,12 @@ export function AmpHead({ node, cab }: { node: NodeInfo; cab?: NodeInfo }) {
           <PowerSection node={node} look={look} />
         </div>
       </AmpBox>
-      {cab && <CabBox node={cab} compact />}
     </div>
   );
 }
 
 // A capture amp: the same head, with a glass display instead of a panel print.
-export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo; unit?: Omit<UnitProps, 'node'> }) {
+export function CaptureAmp({ node, unit }: { node: NodeInfo; unit?: Omit<UnitProps, 'node'> }) {
   const rig = useRig();
   const look = lookFor(node.type, node.category);
   const { set } = useNodeActions(node);
@@ -197,7 +195,6 @@ export function CaptureAmp({ node, cab, unit }: { node: NodeInfo; cab?: NodeInfo
         </div>
         <CaptureStrip node={node} look={look} />
       </AmpBox>
-      {cab && <CabBox node={cab} compact />}
     </div>
   );
 }

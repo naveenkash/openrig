@@ -1,7 +1,6 @@
 #include "gear/BasedOn.h"
 
 #include <algorithm>
-#include <utility>
 
 namespace openrig::gear {
 
@@ -110,6 +109,8 @@ constexpr std::pair<std::string_view, std::string_view> sources[] = {
     {"Bullet", "Shure 520DX Green Bullet"},
 };
 } // namespace
+
+std::span<const std::pair<std::string_view, std::string_view>> basedOnList() noexcept { return sources; }
 
 std::string basedOn(std::string_view gear)
 {

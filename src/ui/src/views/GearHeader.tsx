@@ -1,15 +1,15 @@
 // The bar under an amp, a cab or a panel: what is shown, its model menu and presets.
 // Racks and the pedalboard have a strip per unit there instead (ModuleStrip).
-import { btnClass, iconBtnClass } from '../ui/classes';
+import { btnClass, iconBtnClass, frameClass } from '../ui/classes';
 import { ChevronIcon, LinkIcon, PowerIcon, ResetIcon, SlidersIcon } from '../components/icons';
 import { useState } from 'react';
 import type { GearInfo, NodeInfo } from '../bridge/types';
-import { zoneAccepts } from '../bridge/slots';
 import { modelMenuItems, useModelClipboard } from '../components/ModelMenu';
 import { ContextMenu } from '../components/ContextMenu';
 import { useSetting } from '../state/settings';
 import { useRig } from '../state/rig';
 import { Dropdown } from '../components/Dropdown';
+import { useModels } from './useModels';
 
 // Model menu with previous/next arrows, as on the reference app's gear views.
 export function GearHeader({ title }: { title: string }) {
@@ -19,16 +19,9 @@ export function GearHeader({ title }: { title: string }) {
   const [cabBypass] = useSetting('cabBypass', false);
   const node = sel.kind === 'node' ? rig.node(sel.id) : undefined;
   const zone = node ? rig.rig?.zones.find((z) => z.nodes.includes(node.id)) : undefined;
-  const options = node && zone ? rig.gear.filter((g) => zoneAccepts(zone, g.category) && sameFamily(g, node)) : [];
-  const index = options.findIndex((g) => g.type === node?.type);
-  const basedOn = rig.gear.find((g) => g.type === node?.type)?.basedOn;
-  const step = (d: number) => {
-    if (!node || options.length < 2) return;
-    const next = options[(index + d + options.length) % options.length]!;
-    void rig.replaceGear(node.id, next.type);
-  };
+  const { options, basedOn, step } = useModels(node, zone);
   return (
-    <div className="gear-header [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]">
+    <div className={`gear-header ${frameClass}`}>
       <div className="flex items-center gap-10 min-w-0">
         {basedOn && (
           <span className="ml-auto min-w-0 line-clamp-2 text-right text-[12px] leading-[14px] text-muted" title={`Based on: ${basedOn}`}>
@@ -136,12 +129,6 @@ function HeaderMenu({ node }: { node: NodeInfo }) {
       {menu && <ContextMenu x={menu.x} y={menu.y} items={modelMenuItems(node, clipboardType)} onClose={() => setMenu(null)} />}
     </>
   );
-}
-
-export function sameFamily(g: GearInfo, node: NodeInfo) {
-  // Amps swap with amps, stomps with stomps, racks with racks.
-  if (node.category === 'capture' || node.category === 'amp') return g.category === 'amp' || g.category === 'capture';
-  return g.category === node.category;
 }
 
 function groupBy(items: GearInfo[]): [string, GearInfo[]][] {

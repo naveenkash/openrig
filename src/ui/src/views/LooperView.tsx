@@ -28,7 +28,7 @@ import { Led } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { TempoControl } from './TempoControl';
 import { Dropdown } from '../components/Dropdown';
 
@@ -50,7 +50,7 @@ const dbParam = (id: string, name: string, value: number): ParamInfo => ({
 });
 
 export function LooperView() {
-  const looper = useMeters().looper;
+  const looper = useMeter((m) => m.looper);
   const [error, setError] = useState('');
   useEffect(() => {
     void backend.invoke('looperEnable').then((r) => !r.ok && setError(r.error ?? 'The looper could not start'));

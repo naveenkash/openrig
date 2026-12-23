@@ -12,7 +12,7 @@ import { backend } from '../bridge/backend';
 import type { LiveModeName, LiveState } from '../bridge/types';
 import { Led } from '../components/Controls';
 import { comboHint, live, useLive } from '../state/live';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { padNumber } from '../state/presets';
 import { setMode as setAppMode } from '../state/mode';
 import { TunerDisplay } from './TunerDisplay';
@@ -187,7 +187,7 @@ export function LiveView() {
 // ------------------------------------------------------------- rows
 
 function LiveTuner() {
-  const reading = useMeters().tuner;
+  const reading = useMeter((m) => m.tuner);
   return (
     <div className={`${liveTakeoverClass} is-tuner`}>
       <TunerDisplay reading={reading} muted />
@@ -215,7 +215,7 @@ function LiveTap({ tempo }: { tempo: number }) {
 }
 
 function ExpressionGauge({ state }: { state: LiveState }) {
-  const raw = useMeters().live?.expression ?? -1;
+  const raw = useMeter((m) => m.live?.expression) ?? -1;
   const value = state.expression?.value ?? 0;
   return (
     <aside

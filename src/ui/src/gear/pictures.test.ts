@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import catalog from '../bridge/generated/catalog.json';
 import type { GearInfo, NodeInfo } from '../bridge/types';
-import { picturesOf } from './pictures';
+import { picturesOf, sharedParts } from './pictures';
 
 const files = import.meta.glob('../../public/art/*.webp');
 const gear = catalog as unknown as GearInfo[];
@@ -10,7 +10,7 @@ const atDefaults = (g: GearInfo) =>
 
 describe('the pictures loaded before gear is shown', () => {
   it('are all there, for every model', () => {
-    const missing = gear.flatMap((g) => picturesOf(atDefaults(g))).filter((name) => !(`../../public/art/${name}.webp` in files));
+    const missing = [...sharedParts, ...gear.flatMap((g) => picturesOf(atDefaults(g)))].filter((name) => !(`../../public/art/${name}.webp` in files));
     expect(missing).toEqual([]);
   });
 

@@ -6,7 +6,7 @@ import { aboutGear, matchesSearch, type Described } from '../gear/about';
 import { cabPartArtClass, cabPartClass, cabPartWhereClass, selectorDescClass, selectorItemClass, selectorNameClass, selectorRowClass } from '../ui/classes';
 import type { NodeInfo } from '../bridge/types';
 import { RoomArt, SpeakerArt } from '../gear/CabArt';
-import { fitMic, fitRoom, partDrag, roomIsOn } from '../gear/cabParts';
+import { fitMic, fitRoom, partDrag, roomIsOn, valueOf } from '../gear/cabParts';
 import { MicThumb } from '../gear/MicArt';
 import { useRig } from '../state/rig';
 
@@ -34,7 +34,7 @@ export function CabParts({ part, query }: { part: CabPart; query: string }) {
         Add one of OpenRig’s cabinets to choose its speakers, mics and room. An IR Loader’s are part of its file.
       </div>
     );
-  const value = (id: string) => cab.params.find((p) => p.id === id)?.value ?? 0;
+  const value = (id: string) => valueOf(cab, id);
   const set = (id: string, v: number) => rig.setParam(cab.id, id, v);
   const cones = Number(cab.status.cones ?? 1);
   const matches = (i: Described) => matchesSearch(i, query);

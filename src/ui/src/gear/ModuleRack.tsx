@@ -8,14 +8,13 @@ import { Led, Rocker } from '../components/Controls';
 import { artUrl } from '../components/art';
 import { GearArt } from '../components/GearArt';
 import { useRig } from '../state/rig';
-import { UnitName } from './faceParts';
+import { UnitName, type UnitProps } from './faceParts';
 import { GearPicture } from './GearPicture';
-import type { ModuleProps } from './RackModule';
 
 // A pedal or a capture in a rack bay. The window shows the unit itself, with its
 // controls where they are set; Edit opens it at full size; Power is its
 // on/off switch.
-export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: ModuleProps & { onEdit: () => void }) {
+export function CarrierModule({ node, selected, onSelect, onMenu, onEdit }: UnitProps & { onEdit: () => void }) {
   const rig = useRig();
   return (
     <div className={`module module--carrier${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>

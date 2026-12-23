@@ -198,7 +198,8 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
                 if (s == amp.stackAfter)
                     x = toneControls(x);
                 const auto k = static_cast<std::size_t>(s);
-                x -= shelfCut[k] * ch.shelf[k].lowPass(x);
+                if (shelfCut[k] != 0.0f) // most stages have none
+                    x -= shelfCut[k] * ch.shelf[k].lowPass(x);
                 // Each stage inverts the signal.
                 x = -(clip(amp.preamp[k], x * stageGain[k] + amp.preamp[k].bias) - stageOffset[k]);
                 x = ch.dark[k].lowPass(ch.coupling[k].highPass(x));

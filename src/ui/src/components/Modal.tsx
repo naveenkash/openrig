@@ -1,6 +1,6 @@
 // A dialog over the whole window: Escape or a click outside closes it,
 // focus starts on the first field and stays inside while it's open.
-import { btnClass, iconBtnClass, modalMessageClass } from '../ui/classes';
+import { btnClass, iconBtnClass, modalMessageClass, frameClass } from '../ui/classes';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CloseIcon } from './icons';
@@ -60,7 +60,7 @@ export function Modal({
         aria-label={title}
         style={{ width }}
       >
-        <header className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center h-40 py-0 pr-8 pl-16 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]">
+        <header className={`${frameClass} flex items-center h-40 py-0 pr-8 pl-16 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]`}>
           <h2 className="m-0 flex-1 font-display font-bold text-[16px] tracking-[0.08em] uppercase">{title}</h2>
           <button type="button" className={`${iconBtnClass} modal__close`} aria-label="Close" title="Close (Esc)" onClick={onClose}>
             <CloseIcon />

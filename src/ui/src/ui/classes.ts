@@ -212,7 +212,6 @@ export const menuClass = `
   in-[.slotMenu]:relative`;
 
 export const knobLabelClass = `
-  in-[.recMaster]:text-[9px]
   group-[.is-four]/micChannelKnobs:text-[8px] group-[.is-four]/micChannelKnobs:tracking-[0.06em]`;
 
 export const menuHeadingClass = 'px-10 pt-8 pb-3 font-display text-[11.5px] font-bold tracking-[0.14em] uppercase text-faint';
@@ -460,3 +459,6 @@ export const tunerDisplayMutedClass = 'text-[#ff6b5e] text-[10.5px] tracking-[0.
 
 export const tunerDisplayGlassClass =
   'absolute inset-0 pointer-events-none rounded-[inherit] [background:linear-gradient(158deg,rgba(255,255,255,0.075),rgba(255,255,255,0)_36%),radial-gradient(ellipse_at_15%_-20%,rgba(255,255,255,0.07),transparent_55%)]';
+
+// The window's frame: the bars, the headers and the column down the side.
+export const frameClass = '[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]';

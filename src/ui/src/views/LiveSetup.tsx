@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { LiveProfile, LiveState } from '../bridge/types';
 import { Modal } from '../components/Modal';
 import { live } from '../state/live';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { midi, useMidi } from '../state/midi';
 import { LearnIcon } from '../components/icons';
 import { Dropdown } from '../components/Dropdown';
@@ -155,7 +155,7 @@ export function LiveSetup({ state, onClose }: { state: LiveState; onClose: () =>
 
 // How far the pedal travels, and calibrating it by rocking it.
 function PedalRange({ profile, calibrating }: { profile: LiveProfile; calibrating: boolean }) {
-  const raw = useMeters().live?.expression ?? -1;
+  const raw = useMeter((m) => m.live?.expression) ?? -1;
   const [seen, setSeen] = useState<[number, number] | null>(null);
   useEffect(() => {
     if (calibrating && raw >= 0) setSeen((s) => (s ? [Math.min(s[0], raw), Math.max(s[1], raw)] : [raw, raw]));

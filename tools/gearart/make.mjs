@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Makes the pictures of the gear in src/ui/public/art with Blender.
 //
-//   node tools/gearart/make.mjs                      everything (about 15 minutes)
+//   node tools/gearart/make.mjs                      everything (about half an hour)
 //   node tools/gearart/make.mjs amp.amberline knob.  only what starts with one of these
 //
 // What a piece looks like comes from src/ui/src/gear/looks.ts, and where its

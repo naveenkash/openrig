@@ -44,8 +44,7 @@ export function GearView() {
     const sel = rig.selection;
     if (sel.kind === 'node') {
       const zone = rig.rig.zones.find((z) => z.nodes.includes(sel.id));
-      if (!zone) return; // just added: the engine's next picture of the rig will have it
-      if (zone.id === editing.zone && zone.nodes[editing.index] === sel.id) return;
+      if (zone?.id === editing.zone && zone.nodes[editing.index] === sel.id) return;
     }
     setEditing(null);
   }, [editing, rig.rig, rig.selection]);

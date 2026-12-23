@@ -1,10 +1,10 @@
 // Stomp boxes.
-import type { ParamInfo } from '../bridge/types';
 import { ChoiceSelector, Footswitch, Led, ToggleSwitch } from '../components/Controls';
 import { GearArt } from '../components/GearArt';
 import { Knob } from '../components/Knob';
 import { styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
 import { lookFor } from './looks';
+import { isDial } from './moduleLayout';
 import { PedalMotif } from './PedalArt';
 import { TreadlePedal } from './TreadlePedal';
 
@@ -16,8 +16,6 @@ export function PedalLeads() {
 function Stompbox({ node, selected, onSelect, onMenu }: UnitProps) {
   const look = lookFor(node.type, node.category);
   const { set, toggleBypass } = useNodeActions(node);
-  // Many-position choices are rotary switches, so they sit with the knobs.
-  const isDial = (p: ParamInfo) => p.kind === 'continuous' || (p.kind === 'choice' && (p.choices?.length ?? 0) > 4);
   const knobs = node.params.filter(isDial);
   const others = node.params.filter((p) => !isDial(p));
   const wide = knobs.length > 4;

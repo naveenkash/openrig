@@ -22,7 +22,12 @@ public:
     void tick(bool pageConnected);
 
 private:
-    void at(int step, std::function<void()> action) { steps.emplace(step, std::move(action)); }
+    void at(int step, std::function<void()> action)
+    {
+        // Two at the same step: the second would never run, and the test would pass without it.
+        if (!steps.emplace(step, std::move(action)).second)
+            steps[0] = [this, step] { fail("two checks share step " + juce::String(step)); };
+    }
     void run(const juce::String& script) { browser.evaluateJavascript(script); }
     void ask(const juce::String& script, std::function<void(const juce::var&)> answer);
     void finish(bool ok, const juce::String& detail);

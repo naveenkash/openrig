@@ -9,7 +9,7 @@ import { Led } from '../components/Controls';
 import { formatValue, toNormalised } from '../components/paramMath';
 import { zoneAccepts } from '../bridge/slots';
 import { currentDrag, markDropped, useDrag } from '../state/dnd';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { useRig } from '../state/rig';
 
 const FADER_HEIGHT = 188;
@@ -132,7 +132,7 @@ function StripButton({
 type MeterSource = number | 'out' | { cab: number; channel: 0 | 1 | 2 };
 
 function StripMeter({ which, scale }: { which?: MeterSource; scale: ParamInfo }) {
-  const meters = useMeters();
+  const meters = useMeter((m) => m); // all of it: the fall-back needs every update
   const shown = useRef<number[]>([0, 0]);
   // Mic and room channels play as one IR; the engine measures each one's
   // own signal for its meter.

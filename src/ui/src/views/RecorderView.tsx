@@ -18,7 +18,7 @@ import { Led } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { Confirm } from '../components/Modal';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { rec, report, useRecorder } from '../state/recorder';
 import { Timeline } from './RecTimeline';
 import { TRACK_COLORS } from './recView';
@@ -39,11 +39,11 @@ const param = (id: string, name: string, min: number, max: number, value: number
 
 export function RecorderView() {
   const { project, startError } = useRecorder();
-  const status = useMeters().recorder;
+  const status = useMeter((m) => m.recorder);
   if (!project) return <section className={`recorder ${recorderClass} is-loading`}>{startError || 'Starting the recorder…'}</section>;
 
   return (
-    <section className={`recorder ${recorderClass}`} tabIndex={-1} aria-label="Recorder" onKeyDown={(e) => onRecorderKeys(e, project, status)}>
+    <section className={`recorder ${recorderClass}`} tabIndex={-1} aria-label="Recorder" onKeyDown={(e) => onRecorderKeys(e, project)}>
       <RecorderTop project={project} status={status} />
       {!project.rateOk && (
         <div

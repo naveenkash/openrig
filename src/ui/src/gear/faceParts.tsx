@@ -10,8 +10,6 @@ export function styleFor(look: Look): CSSProperties {
     '--body': look.body,
     '--ink': look.ink,
     '--accent': look.accent,
-    '--piping': look.piping ?? '#cfcfcf',
-    '--grille': look.grille ?? '#3a3a3a',
   } as CSSProperties;
 }
 

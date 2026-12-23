@@ -4,7 +4,7 @@
 // lengths change with the mic's place, are drawn here.
 import { useId } from 'react';
 import { artUrl } from '../components/art';
-import { micBodies, micLooks, type MicLook } from './mics';
+import { micBodies, micLook, type MicLook } from './mics';
 
 // A tube's shine across its width.
 function Tube({ id }: { id: string }) {
@@ -50,7 +50,7 @@ function Cable({ d, width = 4 }: { d: string; width?: number }) {
 export function MicThumb({ index }: { index: number }) {
   return (
     <svg viewBox="-34 -52 68 190" aria-hidden="true">
-      <MicArt look={micLooks[index] ?? 'dynamic'} />
+      <MicArt look={micLook(index)} />
     </svg>
   );
 }

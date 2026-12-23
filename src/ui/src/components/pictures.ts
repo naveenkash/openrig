@@ -30,9 +30,9 @@ export function loadPicture(name: string): Promise<void> {
   return picture.wait;
 }
 
-// The parts every piece of gear shares: a rack's blank panel, carrier and empty bay, and whatever pictures the styles name.
-export function loadSharedPictures(): Promise<unknown> {
-  const names = new Set(['plate', 'box', 'bay']);
+// `parts`, and whatever pictures the styles name.
+export function loadSharedPictures(parts: string[]): Promise<unknown> {
+  const names = new Set(parts);
   for (const sheet of document.styleSheets)
     for (const rule of sheet.cssRules) for (const [, name] of rule.cssText.matchAll(/\/art\/([^"')]+)\.webp/g)) names.add(name!);
   return Promise.all([...names].map(loadPicture));

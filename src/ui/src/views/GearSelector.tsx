@@ -2,7 +2,7 @@
 // grouped by type or by collection, favourites, search, collapsible groups
 // (Cmd/Ctrl-click collapses or expands all). With the same kind of gear on show, a
 // click swaps it; otherwise drag it onto the chain or the Gear View, or double-click.
-import { iconBtnClass, segBtnClass, segClass, selectorCaretClass, selectorSearchClass } from '../ui/classes';
+import { iconBtnClass, segBtnClass, segClass, selectorCaretClass, selectorSearchClass, frameClass } from '../ui/classes';
 import { useMemo, useState } from 'react';
 import type { Category, GearInfo } from '../bridge/types';
 import { matchesSearch } from '../gear/about';
@@ -111,10 +111,7 @@ export function GearSelector() {
       aria-label="Gear browser"
     >
       <SearchBox value={query} onChange={setQuery} />
-      <div
-        className="[background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] grid grid-cols-[repeat(4,1fr)] gap-3 p-6 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]"
-        role="tablist"
-      >
+      <div className={`${frameClass} grid grid-cols-[repeat(4,1fr)] gap-3 p-6 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel)]`} role="tablist">
         {tabs.map((t) => (
           <button
             key={t.id}

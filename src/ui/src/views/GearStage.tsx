@@ -1,5 +1,6 @@
 // The stage gear stands on: how a pedal, a rack or a pedalboard is scaled and
 // placed to fill it.
+import { frameClass } from '../ui/classes';
 import { createContext, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 // How the stage's content is placed: its scale, and how far its base is
@@ -170,8 +171,7 @@ function alignStrips(bar: HTMLElement, stage: HTMLElement, content: HTMLElement,
   });
 }
 
-const barClass =
-  'relative z-2 flex-none h-46 overflow-hidden [border-top:1px_solid_#000] [box-shadow:var(--bevel)] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))]';
+const barClass = `relative z-2 flex-none h-46 overflow-hidden [border-top:1px_solid_#000] [box-shadow:var(--bevel)] ${frameClass}`;
 
 // Shade at an edge of the stage with more pedals past it.
 const moreClass = 'absolute inset-y-0 w-46 z-3 pointer-events-none opacity-0 [transition:opacity_0.2s]';

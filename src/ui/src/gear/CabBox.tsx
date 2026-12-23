@@ -6,7 +6,7 @@ import { SpeakerArt } from './CabArt';
 import { styleFor } from './faceParts';
 import { conesFor, lookFor } from './looks';
 
-export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: boolean; children?: ReactNode }) {
+export function CabBox({ node, children }: { node: NodeInfo; children?: ReactNode }) {
   const look = lookFor(node.type, node.category);
   const cones = conesFor(node.status);
   const on = node.params.find((p) => p.id === 'on');
@@ -14,7 +14,7 @@ export function CabBox({ node, compact, children }: { node: NodeInfo; compact?: 
   // The speaker fitted in each cone. An IR file's is part of the file, so its cones stay plain.
   const speakers = Array.from({ length: cones }, (_, i) => node.params.find((p) => p.id === `speaker${i + 1}`));
   return (
-    <div className={`cab-box cab-box--${cones}${compact ? ' cab-box--compact' : ''}${off ? ' is-bypassed' : ''}`} style={styleFor(look)}>
+    <div className={`cab-box cab-box--${cones}${off ? ' is-bypassed' : ''}`} style={styleFor(look)}>
       {/* The speakers stand behind the picture, whose cloth lets them show through. */}
       <div className="cab-box__front">
         <div className="cab-box__grille">

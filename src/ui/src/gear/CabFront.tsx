@@ -6,7 +6,7 @@ import { CabBox } from './CabBox';
 import { coneGains, geometryOf } from './cabGeometry';
 import { fitMic, fitRoom, partDrag } from './cabParts';
 import { MicArt, OverheadArt, StandArt } from './MicArt';
-import { micLooks } from './mics';
+import { micLook } from './mics';
 
 // How far to each side of the cab the stands' scene reaches, and how far below the cab's front the floor is.
 const STAND_REACH = 190;
@@ -125,7 +125,7 @@ function MicScene({ front, mics }: { front: { w: number; h: number }; mics: Retu
             <StandArt drop={g.drop} turn={g.turn} />
           </g>
           <g transform={`translate(${g.mx} ${g.my}) rotate(${g.turn}) scale(${g.scale})`}>
-            <MicArt look={micLooks[g.model] ?? 'dynamic'} boom={g.reach / g.scale} />
+            <MicArt look={micLook(g.model)} boom={g.reach / g.scale} />
           </g>
         </g>
       ))}

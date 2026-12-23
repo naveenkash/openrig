@@ -4,12 +4,11 @@
 import { Footswitch, Led } from '../components/Controls';
 import { GearArt } from '../components/GearArt';
 import { useRig } from '../state/rig';
-import { UnitName } from './faceParts';
+import { UnitName, type UnitProps } from './faceParts';
 import { PedalLeads } from './Pedal';
 import { GearPicture } from './GearPicture';
-import type { ModuleProps } from './RackModule';
 
-export function RackPedal({ node, selected, onSelect, onMenu, onEdit, editing }: ModuleProps & { onEdit: () => void; editing: boolean }) {
+export function RackPedal({ node, selected, onSelect, onMenu, onEdit, editing }: UnitProps & { onEdit: () => void; editing: boolean }) {
   const rig = useRig();
   return (
     <div className={`pedal rack-pedal${selected ? ' is-selected' : ''}${node.bypass ? ' is-bypassed' : ''}`} onPointerDown={onSelect}>

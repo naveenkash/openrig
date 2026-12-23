@@ -145,6 +145,6 @@ for item in job["items"]:
     studio.render(path, w, h, item["scale"], job["samples"], 74 if kind in ("unit", "room") else 88)
     if item.get("shape") == "cab":
         round_alpha(path)
-    if kind in ("unit", "room") or item["type"] in ("box", "plate"):
+    if kind == "unit" or (kind == "room" and item["type"] != "studio"):
         small(path)
     print("done", item["type"], flush=True)

@@ -1,5 +1,5 @@
 // The bass amps. The notes say what each circuit
-// follows; SOURCES.md has the drawings, and which numbers are estimates.
+// does; SOURCES.md has the drawings, and which numbers are estimates.
 #include "gear/amps/AmpBlock.h"
 #include "gear/amps/AmpStacks.h"
 
@@ -17,7 +17,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 1, .stack = bassy,
      .powerGainDb = 10.0f, .sag = 0.3f, .presenceHz = 4000.0f, .depthHz = 60.0f,
      .outputDb = 3.0f},
-    // B-15N, 1968: a Baxandall network after soft octal tubes.
+    // A Baxandall network after soft octal tubes.
     {.type = "amp.undertow", .name = "Undertow", .group = "Bass",
      .description = "Vintage flip-top warmth: round, soft and woody.", .defaultCab = "cab.open115",
      .gainMinDb = -14.0f, .gainMaxDb = 20.0f, .inputHighPassHz = 10.0f, .brightDb = 2.0f,
@@ -25,7 +25,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 1, .eq = &flipTop,
      .powerGainDb = 12.0f, .sag = 0.6f, .presenceHz = 2500.0f, .depthHz = 75.0f,
      .outputDb = 3.6f},
-    // SVT: a Baxandall network and an 800 Hz midrange; unbypassed tubes and a stiff supply.
+    // A Baxandall network and an 800 Hz midrange; unbypassed tubes and a stiff supply.
     {.type = "amp.groundswell", .name = "Groundswell", .group = "Bass",
      .description = "Big tube rock bass: huge lows and a growl that fills the room.", .defaultCab = "cab.bass810",
      .gainMinDb = -14.0f, .gainMaxDb = 22.0f, .inputHighPassHz = 10.0f, .brightDb = 4.0f,
@@ -33,7 +33,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 2, .eq = &bassStack,
      .powerGainDb = 13.0f, .sag = 0.15f, .presenceHz = 3200.0f, .depthHz = 55.0f,
      .outputDb = -1.0f},
-    // SM-400: a tube, then active EQ and a transistor power stage.
+    // A tube, then active EQ and a transistor power stage.
     {.type = "amp.longwave", .name = "Longwave", .group = "Bass",
      .description = "Modern, fast and clean bass with an extended, even range.", .defaultCab = "cab.bass212",
      .gainMinDb = -20.0f, .gainMaxDb = 17.0f, .inputHighPassHz = 5.0f, .brightDb = 4.0f,
@@ -41,7 +41,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 1, .eq = &studioBass,
      .powerGainDb = 5.0f, .sag = 0.0f, .presenceHz = 5000.0f, .depthHz = 50.0f,
      .outputDb = 11.4f},
-    // Acoustic 360, from a second-hand description of its drawings: 34 Hz low cut, transistors.
+    // 34 Hz low cut, transistors.
     {.type = "amp.foghorn", .name = "Foghorn", .group = "Bass",
      .description = "A seventies transistor giant: deep and hollow, with a rude fuzz as Gain comes up.", .defaultCab = "cab.horn118",
      .gainMinDb = -16.0f, .gainMaxDb = 27.0f, .inputHighPassHz = 34.0f, .brightDb = 0.0f,
@@ -49,7 +49,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 2, .eq = &folded,
      .powerGainDb = 7.0f, .sag = 0.05f, .presenceHz = 2200.0f, .depthHz = 58.0f,
      .outputDb = -1.2f},
-    // 800RB: active EQ whose mids sit 6 dB down at noon.
+    // Active EQ whose mids sit 6 dB down at noon.
     {.type = "amp.switchback", .name = "Switchback", .group = "Bass",
      .description = "Fast, punchy transistor bass: growling mids and a hard, clean edge.", .defaultCab = "cab.bass210",
      .gainMinDb = -18.0f, .gainMaxDb = 20.0f, .inputHighPassHz = 45.0f, .brightDb = 5.0f,

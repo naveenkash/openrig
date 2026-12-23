@@ -8,6 +8,16 @@
 
 namespace openrig::gear {
 
+namespace {
+nlohmann::json listOf(const auto& things, const auto& describe)
+{
+    auto list = nlohmann::json::array();
+    for (const auto& thing : things)
+        list.push_back(describe(thing));
+    return list;
+}
+} // namespace
+
 void BuiltInCabBlock::describe(nlohmann::json& j) const
 {
     IrCabBlock::describe(j);
@@ -20,15 +30,19 @@ void BuiltInCabBlock::describe(nlohmann::json& j) const
     for (const auto& c : dsp::coneCentres(cab))
         centres.push_back({c.x, c.y});
     j["coneRadius"] = dsp::coneRadiusInches(cab);
-    auto& speakers = j["speakers"] = nlohmann::json::array();
-    for (const auto& sp : dsp::speakers())
-        speakers.push_back({{"name", sp.name}, {"description", sp.description}, {"basedOn", basedOn(sp.name)}});
-    auto& mics = j["mics"] = nlohmann::json::array();
-    for (const auto& name : dsp::micNames())
-        mics.push_back({{"name", name}, {"basedOn", basedOn(name)}});
-    auto& rooms = j["rooms"] = nlohmann::json::array();
-    for (const auto& r : dsp::rooms())
-        rooms.push_back({{"name", r.name}, {"description", r.description}});
+    // The same for every cab, and asked for 30 times a second, so each list is made once.
+    static const auto speakers = listOf(dsp::speakers(), [](const auto& s) {
+        return nlohmann::json{{"name", s.name}, {"description", s.description}, {"basedOn", basedOn(s.name)}};
+    });
+    static const auto mics = listOf(dsp::micNames(), [](const auto& name) {
+        return nlohmann::json{{"name", name}, {"basedOn", basedOn(name)}};
+    });
+    static const auto rooms = listOf(dsp::rooms(), [](const auto& r) {
+        return nlohmann::json{{"name", r.name}, {"description", r.description}};
+    });
+    j["speakers"] = speakers;
+    j["mics"] = mics;
+    j["rooms"] = rooms;
 }
 
 } // namespace openrig::gear

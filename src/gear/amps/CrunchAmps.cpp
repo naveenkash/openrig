@@ -1,5 +1,5 @@
 // The crunch amps. The notes say what each circuit
-// follows; SOURCES.md has the drawings, and which numbers are estimates.
+// does; SOURCES.md has the drawings, and which numbers are estimates.
 #include "gear/amps/AmpBlock.h"
 #include "gear/amps/AmpStacks.h"
 
@@ -10,15 +10,15 @@ using namespace stacks;
 namespace {
 // clang-format off: one amp is six short lines, not thirty
 const std::vector<AmpModel> models{
-    // JTM45: 500 pF across the mixer resistor lifts the highs before the gain.
+    // 500 pF across the mixer resistor lifts the highs before the gain.
     {.type = "amp.amberline", .name = "Amberline", .group = "Crunch",
      .description = "Mid-rich crunch that cleans up with your guitar's volume.", .defaultCab = "cab.vintage412",
      .gainMinDb = -12.0f, .gainMaxDb = 24.0f, .inputHighPassHz = 8.0f, .brightDb = 5.0f,
      .stages = 2, .preamp = {{{.gainDb = 10.0f, .bias = 0.2f, .couplingHz = 8.0f, .darkHz = 9000.0f, .shelfHz = 1400.0f, .shelfDb = 5.0f}, {.gainDb = 6.0f, .bias = 0.15f, .couplingHz = 8.0f, .darkHz = 9000.0f}}},
-     .stackAfter = 2, .stack = jtm,
+     .stackAfter = 2, .stack = earlyBritish,
      .powerGainDb = 12.0f, .sag = 0.5f, .presenceHz = 3200.0f, .depthHz = 95.0f,
      .outputDb = -4.5f},
-    // AC30 Top Boost: 470 pF into the volume knob cuts everything below 600 Hz; the stack then puts lows back. No feedback.
+    // 470 pF into the volume knob cuts everything below 600 Hz; the stack then puts lows back. No feedback.
     {.type = "amp.chimewood", .name = "Chimewood", .group = "Crunch",
      .description = "Chiming, ringing upper mids that compress sweetly when driven.", .defaultCab = "cab.chime212",
      .gainMinDb = -12.0f, .gainMaxDb = 24.0f, .inputHighPassHz = 600.0f, .brightDb = 3.0f,
@@ -26,15 +26,14 @@ const std::vector<AmpModel> models{
      .stackAfter = 2, .stack = chime,
      .powerGainDb = 13.0f, .sag = 0.6f, .presenceHz = 4500.0f, .depthHz = 120.0f,
      .outputDb = -4.3f},
-    // Bassman 5F6-A.
     {.type = "amp.bramble", .name = "Bramble", .group = "Crunch",
      .description = "Raw, early breakup with a loose, woolly low end.", .defaultCab = "cab.open410",
      .gainMinDb = -10.0f, .gainMaxDb = 26.0f, .inputHighPassHz = 8.0f, .brightDb = 3.0f,
      .stages = 2, .preamp = {{{.gainDb = 9.0f, .bias = 0.25f, .couplingHz = 8.0f, .darkHz = 9000.0f}, {.gainDb = 6.0f, .bias = 0.2f, .couplingHz = 8.0f, .darkHz = 9000.0f}}},
-     .stackAfter = 2, .stack = bassman,
+     .stackAfter = 2, .stack = tweedCrunch,
      .powerGainDb = 13.0f, .sag = 0.5f, .presenceHz = 2600.0f, .depthHz = 85.0f,
      .outputDb = -5.7f},
-    // 1959, 1988 drawing: 2.7k and 0.68 uF under the first tube, 470 pF across the mixer.
+    // 2.7k and 0.68 uF under the first tube, 470 pF across the mixer.
     {.type = "amp.foxglove", .name = "Foxglove", .group = "Crunch",
      .description = "Loud, open rock stack: thick lows, a sharp pick attack and a bark in the mids.", .defaultCab = "cab.vintage412",
      .gainMinDb = -14.0f, .gainMaxDb = 24.0f, .inputHighPassHz = 8.0f, .brightDb = 7.0f,
@@ -42,15 +41,15 @@ const std::vector<AmpModel> models{
      .stackAfter = 2, .stack = superLead,
      .powerGainDb = 14.0f, .sag = 0.25f, .presenceHz = 3400.0f, .depthHz = 80.0f,
      .outputDb = -3.9f},
-    // OR120: a Baxandall network after the first tube, and the FAC switch wide open.
+    // A Baxandall network after the first tube, and the FAC switch wide open.
     {.type = "amp.rustwater", .name = "Rustwater", .group = "Crunch",
      .description = "Thick, fuzzy midrange for slow, heavy riffs.", .defaultCab = "cab.slant412",
      .gainMinDb = -10.0f, .gainMaxDb = 28.0f, .inputHighPassHz = 29.0f, .brightDb = 2.0f,
      .stages = 2, .preamp = {{{.gainDb = 11.0f, .bias = 0.2f, .couplingHz = 15.0f, .darkHz = 5000.0f}, {.gainDb = 8.0f, .bias = 0.3f, .couplingHz = 10.0f, .darkHz = 5000.0f}}},
-     .stackAfter = 0, .eq = &orange,
+     .stackAfter = 0, .eq = &wideBaxandall,
      .powerGainDb = 14.0f, .sag = 0.5f, .presenceHz = 2400.0f, .depthHz = 75.0f,
      .outputDb = -5.1f},
-    // Champ 5F1: no tone controls at all, so ours are gentle; one 6V6, and a tiny transformer that loses the lows.
+    // No tone controls at all, so ours are gentle; one 6V6, and a tiny transformer that loses the lows.
     {.type = "amp.littleember", .name = "Little Ember", .group = "Crunch",
      .description = "A tiny practice amp turned right up: boxy, rude and full of character.", .defaultCab = "cab.practice108",
      .gainMinDb = -8.0f, .gainMaxDb = 26.0f, .inputHighPassHz = 10.0f, .brightDb = 0.0f,
@@ -58,7 +57,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 0, .eq = &untouched,
      .powerGainDb = 15.0f, .sag = 0.3f, .presenceHz = 2200.0f, .depthHz = 140.0f, .singleEnded = true,
      .outputDb = -4.5f},
-    // Deluxe 5E3: one Tone knob, almost no low cut, no feedback, soft 5Y3 supply.
+    // One Tone knob, almost no low cut, no feedback, soft 5Y3 supply.
     {.type = "amp.haystack", .name = "Haystack", .group = "Crunch",
      .description = "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.", .defaultCab = "cab.tweed112",
      .gainMinDb = -8.0f, .gainMaxDb = 28.0f, .inputHighPassHz = 10.0f, .brightDb = 0.0f,
@@ -66,7 +65,7 @@ const std::vector<AmpModel> models{
      .stackAfter = 0, .eq = &tweed,
      .powerGainDb = 15.0f, .sag = 1.0f, .presenceHz = 1900.0f, .depthHz = 150.0f,
      .outputDb = -2.3f},
-    // 18 Watt: a single tube, then the phase inverter; no feedback.
+    // A single tube, then the phase inverter; no feedback.
     {.type = "amp.larkspur", .name = "Larkspur", .group = "Crunch",
      .description = "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.", .defaultCab = "cab.heavy212",
      .gainMinDb = -6.0f, .gainMaxDb = 30.0f, .inputHighPassHz = 58.0f, .brightDb = 0.0f,
@@ -74,15 +73,15 @@ const std::vector<AmpModel> models{
      .stackAfter = 0, .eq = &tweed,
      .powerGainDb = 17.0f, .sag = 0.7f, .presenceHz = 3900.0f, .depthHz = 115.0f,
      .outputDb = -4.3f},
-    // Express: 2 nF into 150k, then a cold 10k stage. That is the bite.
+    // 2 nF into 150k, then a cold 10k stage. That is the bite.
     {.type = "amp.quickthorn", .name = "Quickthorn", .group = "Crunch",
      .description = "All in your hands: clean when you play softly, on fire when you dig in.", .defaultCab = "cab.heavy212",
      .gainMinDb = -26.0f, .gainMaxDb = 22.0f, .inputHighPassHz = 20.0f, .brightDb = 5.0f,
      .stages = 3, .preamp = {{{.gainDb = 10.0f, .bias = 0.12f, .couplingHz = 420.0f, .darkHz = 12500.0f}, {.gainDb = 8.0f, .bias = -0.7f, .couplingHz = 30.0f, .darkHz = 12500.0f}, {.gainDb = 5.0f, .bias = 0.1f, .couplingHz = 30.0f, .darkHz = 12500.0f}}},
-     .stackAfter = 0, .stack = express,
+     .stackAfter = 0, .stack = brightLead,
      .powerGainDb = 14.0f, .sag = 0.45f, .presenceHz = 4300.0f, .depthHz = 100.0f,
      .outputDb = -3.1f},
-    // 1624T and S6420: small coupling caps, 1 nF across the plate, an uneven phase inverter.
+    // Small coupling caps, 1 nF across the plate, an uneven phase inverter.
     {.type = "amp.dustbowl", .name = "Dustbowl", .group = "Crunch",
      .description = "A pawn-shop combo: raw, barking mids and a ragged edge for slide and garage rock.", .defaultCab = "cab.combo110",
      .gainMinDb = -6.0f, .gainMaxDb = 27.0f, .inputHighPassHz = 68.0f, .brightDb = 0.0f,
@@ -90,7 +89,6 @@ const std::vector<AmpModel> models{
      .stackAfter = 0, .eq = &pawnShop,
      .powerGainDb = 16.0f, .sag = 0.95f, .presenceHz = 1700.0f, .depthHz = 130.0f,
      .outputDb = -2.0f},
-    // Model T, 1973.
     {.type = "amp.tarpit", .name = "Tarpit", .group = "Crunch",
      .description = "Slow, crushing doom: enormous lows and a thick, fuzzy roar.", .defaultCab = "cab.stage412",
      .gainMinDb = -6.0f, .gainMaxDb = 32.0f, .inputHighPassHz = 10.0f, .brightDb = 4.0f,

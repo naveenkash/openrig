@@ -4,7 +4,7 @@ import { backend } from '../bridge/backend';
 import { DragValue } from '../components/DragValue';
 import { Dropdown } from '../components/Dropdown';
 import { MetronomeIcon, TempoIcon } from '../components/icons';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { useMode } from '../state/mode';
 import { rec, report, useRecorder } from '../state/recorder';
 import { useRig } from '../state/rig';
@@ -83,7 +83,9 @@ function TimeSignature({ beats, onChange }: { beats: number; onChange: (beats: n
 export function Metronome() {
   const mode = useMode();
   const { project } = useRecorder();
-  const looper = useMeters().looper;
+  const hasLooper = useMeter((m) => !!m.looper);
+  const on = useMeter((m) => m.looper?.metronome) ?? false;
+  const beats = useMeter((m) => m.looper?.beatsPerBar);
   const saved = useSetting<{ beatsPerBar?: number }>('looper', {})[0];
   if (mode === 'recorder') {
     if (!project) return null;
@@ -94,16 +96,15 @@ export function Metronome() {
       </div>
     );
   }
-  const on = looper?.metronome ?? false;
   // The looper only runs once it's been asked for.
   const set = async (change: Record<string, unknown>) => {
-    if (!looper) await backend.invoke('looperEnable');
+    if (!hasLooper) await backend.invoke('looperEnable');
     await backend.invoke('setLooper', change);
   };
   return (
     <div className="flex items-center gap-6">
       <MetronomeButton on={on} onClick={() => void set(on ? { metronome: false } : { metronome: true, metronomeMute: false })} />
-      <TimeSignature beats={looper?.beatsPerBar ?? saved.beatsPerBar ?? 4} onChange={(beatsPerBar) => void set({ beatsPerBar })} />
+      <TimeSignature beats={beats ?? saved.beatsPerBar ?? 4} onChange={(beatsPerBar) => void set({ beatsPerBar })} />
     </div>
   );
 }

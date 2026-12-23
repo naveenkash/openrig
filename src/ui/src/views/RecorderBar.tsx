@@ -4,18 +4,16 @@
 import { btnClass } from '../ui/classes';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { backend } from '../bridge/backend';
-import type { RecProject, RecorderStatus } from '../bridge/types';
+import type { RecProject } from '../bridge/types';
 import { DragValue } from '../components/DragValue';
 import { TracksIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
-import { useMeters } from '../state/meters';
+import { metersNow, useMeter } from '../state/meters';
 import { enableRecorder, formatPosition, onRecorderError, rec, report, update, useRecorder } from '../state/recorder';
 import { onRecorderKeys } from './recorderKeys';
 
 export function RecorderBar() {
   const { project, tracksOpen, timeDisplay } = useRecorder();
-  const meters = useMeters();
-  const status = meters.recorder;
   const [toast, setToast] = useState('');
   const toastTimer = useRef(0);
   onRecorderError((message) => {
@@ -23,19 +21,17 @@ export function RecorderBar() {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(''), 5000);
   });
-  // The recorder has its own click: the looper's would sound on top of it.
-  const looperClicks = useRef(false);
-  looperClicks.current = meters.looper?.metronome ?? false;
   useEffect(() => {
     void enableRecorder();
-    if (looperClicks.current) void backend.invoke('setLooper', { metronome: false });
+    // The recorder has its own click: the looper's would sound on top of it.
+    if (metersNow().looper?.metronome) void backend.invoke('setLooper', { metronome: false });
     return () => void backend.invoke('recorderView', { open: false });
   }, []);
 
   return (
     <>
       {project && (
-        <div className="recorder flex items-center gap-10 tight-bar:gap-6" onKeyDown={(e) => onRecorderKeys(e, project, status)}>
+        <div className="recorder flex items-center gap-10 tight-bar:gap-6" onKeyDown={(e) => onRecorderKeys(e, project)}>
           <div className="flex items-center gap-6">
             <button
               type="button"
@@ -49,8 +45,8 @@ export function RecorderBar() {
             </button>
             <TrackButtons project={project} />
           </div>
-          <Transport project={project} status={status} />
-          <Counter project={project} status={status} timeDisplay={timeDisplay} />
+          <Transport project={project} />
+          <Counter project={project} timeDisplay={timeDisplay} />
           <Practice project={project} />
         </div>
       )}
@@ -102,9 +98,12 @@ function TrackButtons({ project }: { project: RecProject }) {
   );
 }
 
-function Transport({ project, status }: { project: RecProject; status: RecorderStatus | undefined }) {
-  const running = status !== undefined && status.transport !== 'stopped';
-  const recording = (status?.recording ?? false) || status?.transport === 'countIn';
+function Transport({ project }: { project: RecProject }) {
+  const transport = useMeter((m) => m.recorder?.transport) ?? 'stopped';
+  const taking = useMeter((m) => m.recorder?.recording) ?? false;
+  const practice = useMeter((m) => m.recorder?.practice) ?? false;
+  const running = transport !== 'stopped';
+  const recording = taking || transport === 'countIn';
   const hasLoop = project.loop.end > project.loop.start;
   return (
     <div
@@ -113,10 +112,10 @@ function Transport({ project, status }: { project: RecProject; status: RecorderS
       aria-label="Transport"
     >
       <DeckButton
-        label={status?.practice ? 'Record (off while the speed or pitch is changed)' : 'Record'}
+        label={practice ? 'Record (off while the speed or pitch is changed)' : 'Record'}
         on={recording}
         kind="rec"
-        disabled={status?.practice}
+        disabled={practice}
         onClick={() => void rec.transport('record').then(report)}
       >
         <circle cx="8" cy="8" r="5" fill="currentColor" />
@@ -180,7 +179,8 @@ function DeckButton({
   );
 }
 
-function Counter({ project, status, timeDisplay }: { project: RecProject; status: RecorderStatus | undefined; timeDisplay: 'bars' | 'time' }) {
+function Counter({ project, timeDisplay }: { project: RecProject; timeDisplay: 'bars' | 'time' }) {
+  const status = useMeter((m) => m.recorder);
   const counting = status?.transport === 'countIn';
   return (
     <button

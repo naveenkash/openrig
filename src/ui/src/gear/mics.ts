@@ -21,3 +21,4 @@ export const micBodies = {
 export type MicLook = keyof typeof micBodies;
 
 export const micLooks = Object.keys(micBodies) as MicLook[];
+export const micLook = (index: number): MicLook => micLooks[index] ?? 'dynamic';

@@ -1,14 +1,14 @@
 // Bottom bar (the reference app's Bottom Bar): input trim and meter, MIDI light,
 // quick tuner, metronome, tempo, output level and meter; in Recorder mode also
 // the tracks and the transport.
-import { btnClass } from '../ui/classes';
+import { btnClass, frameClass } from '../ui/classes';
 import { TuningForkIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { Knob } from '../components/Knob';
 import { useMidi } from '../state/midi';
 import { useMode } from '../state/mode';
 import { MidiPanel } from './MidiPanel';
-import { useMeters } from '../state/meters';
+import { useMeter } from '../state/meters';
 import { useRig } from '../state/rig';
 import { RecorderBar, RecorderMaster } from './RecorderBar';
 import { Metronome, TempoControl } from './TempoControl';
@@ -19,8 +19,7 @@ function toDb(x: number) {
 }
 
 export function Meter({ which, vertical }: { which: 'in' | 'out'; vertical?: boolean }) {
-  const meters = useMeters();
-  const levels = meters[which];
+  const levels = useMeter((m) => m[which]);
   return (
     <div
       className={`group/meter flex flex-col gap-2 w-120 snug-bar:w-70 group-[.is-recorder]/bottomBar:w-48 [&&]:snug-bar:group-[.is-recorder]/bottomBar:w-28 [&&&]:tight-bar:group-[.is-recorder]/bottomBar:w-24 [&&]:tight-bar:group-[.is-recorder.is-tuning]/bottomBar:hidden [&.is-vertical]:flex-row [&.is-vertical]:w-auto [&.is-vertical]:h-160 [&.is-vertical]:gap-3 ${vertical ? 'is-vertical' : ''}`}
@@ -70,7 +69,7 @@ const isTunerOn = (rig: ReturnType<typeof useRig>) => (rig.rig?.globals.find((g)
 // shows the note, and clicking it opens the full tuner.
 function QuickTuner() {
   const rig = useRig();
-  const reading = useMeters().tuner;
+  const reading = useMeter((m) => m.tuner);
   const on = isTunerOn(rig);
   const pitched = on && !!reading?.pitched && !!reading.note;
   const cents = pitched ? (reading!.cents ?? 0) : 0;
@@ -126,7 +125,7 @@ function MidiButton() {
 }
 
 function MidiLight({ onClick }: { onClick: () => void }) {
-  const count = useMeters().midi ?? 0;
+  const count = useMeter((m) => m.midi) ?? 0;
   const { state, learning } = useMidi();
   const [lit, setLit] = useState(false);
   const last = useRef(count);
@@ -155,30 +154,30 @@ function MidiLight({ onClick }: { onClick: () => void }) {
   );
 }
 
-// The knob and meter at either end.
-const endClass = `flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6`;
+// Things that stand together in the bar.
+const groupClass = `flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6`;
 
 export function BottomBar() {
   const rig = useRig();
   const recorder = useMode() === 'recorder';
   return (
     <footer
-      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] [background-color:var(--frame-1)] [background-image:linear-gradient(rgba(255,255,255,0.035),rgba(0,0,0,0.18))] flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-6 [&&]:tight-bar:[&.is-recorder]:px-8 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
+      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] ${frameClass} flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-6 [&&]:tight-bar:[&.is-recorder]:px-8 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
     >
-      <div className={endClass}>
+      <div className={groupClass}>
         <GlobalKnob id="global.inputTrim" label="Input" />
         <Meter which="in" />
       </div>
-      <div className="flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6">
+      <div className={groupClass}>
         <MidiButton />
         <QuickTuner />
       </div>
       {recorder && <RecorderBar />}
-      <div className="flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6">
+      <div className={groupClass}>
         {rig.rig?.isStandalone && <Metronome />}
         <TempoControl />
       </div>
-      <div className={`${endClass} ml-auto`}>
+      <div className={`${groupClass} ml-auto`}>
         {!recorder && (
           <span
             className="text-muted text-[11px] tabular-nums tight-bar:in-[.is-tuning]:hidden"

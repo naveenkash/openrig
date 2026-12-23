@@ -84,6 +84,8 @@ const RigContext = createContext<RigApi | null>(null);
 // What is selected, and the rig as shown with it.
 function useSelection(latest: RigSnapshot | null) {
   const [selection, select] = useState<Selection>({ kind: 'zone', zone: 'b0.amp' });
+  // The selected block, if the rig hasn't got it.
+  const lost = selection.kind === 'node' && !latest?.nodes[String(selection.id)] ? selection.id : null;
   // Start on the amp, like the reference app. When the selected block goes away (a
   // preset loaded, an undo), go back to the amp.
   // A block just added is selected as soon as the engine answers, which is
@@ -92,8 +94,7 @@ function useSelection(latest: RigSnapshot | null) {
   const awaited = useRef<number | null>(null);
   useEffect(() => {
     if (!latest) return;
-    const missing = selection.kind === 'node' && !latest.nodes[String(selection.id)];
-    if (missing && selection.kind === 'node' && selection.id === awaited.current) {
+    if (lost !== null && lost === awaited.current) {
       // It never came: stop waiting for it.
       const late = window.setTimeout(() => {
         awaited.current = null;
@@ -102,16 +103,15 @@ function useSelection(latest: RigSnapshot | null) {
       return () => window.clearTimeout(late);
     }
     awaited.current = null; // it has arrived, or the selection has moved on
-    const gone = missing;
-    if (!gone && (selection.kind !== 'zone' || selection.zone !== 'b0.amp')) return;
+    if (lost === null && (selection.kind !== 'zone' || selection.zone !== 'b0.amp')) return;
     const amp = latest.zones.find((z) => z.id === 'b0.amp')?.nodes[0];
     if (amp !== undefined) select({ kind: 'node', id: amp });
-    else if (gone) select({ kind: 'zone', zone: 'b0.amp' });
-  }, [latest, selection]);
+    else if (lost !== null) select({ kind: 'zone', zone: 'b0.amp' });
+  }, [latest, selection, lost]);
 
   // Until the selection and the rig agree, everything shows them as they last did, so nothing is drawn without its gear.
   const agreed = useRef({ rig: latest, selection });
-  if (selection.kind !== 'node' || latest?.nodes[String(selection.id)]) agreed.current = { rig: latest, selection };
+  if (lost === null) agreed.current = { rig: latest, selection };
   return { ...agreed.current, select, awaited };
 }
 

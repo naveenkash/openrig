@@ -3,7 +3,7 @@
 // Preset Browser opens over the middle of the window.
 import { useCallback, useEffect, useState } from 'react';
 import { hideLoadingScreen, loadPicture, loadSharedPictures } from './components/pictures';
-import { picturesOf } from './gear/pictures';
+import { picturesOf, sharedParts } from './gear/pictures';
 import { Tooltips } from './components/Tooltips';
 import { useMode } from './state/mode';
 import { useRecorder } from './state/recorder';
@@ -34,7 +34,7 @@ export function App() {
     if (!isReady) return;
     const first = Object.values(rig.rig!.nodes).flatMap(picturesOf);
     const small = rig.gear.map((g) => `${g.type}.small`);
-    void Promise.all([loadSharedPictures(), ...[...first, ...small].map(loadPicture)]).then(hideLoadingScreen);
+    void Promise.all([loadSharedPictures(sharedParts), ...[...first, ...small].map(loadPicture)]).then(hideLoadingScreen);
     // Only once: gear changed later loads its own (useWhenLoaded).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReady]);
