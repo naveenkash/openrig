@@ -184,7 +184,7 @@ scripts/bench.sh build Release      # CPU benchmark
 ```sh
 packaging/macos/make-pkg.sh build Release dist        # dist/OpenRig-<version>-macOS.pkg
 packaging/linux/make-tarball.sh build Release dist    # dist/OpenRig-<version>-Linux-<arch>.tar.gz
-iscc /DVersion=1.0.1 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
+iscc /DVersion=1.0.2 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
 ```
 
 The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release.
@@ -203,7 +203,7 @@ build/tools/render/openrig_render --preset my-tone.openrig --demo auto --output 
 
 - `--input` takes WAV, AIFF, FLAC or OGG. `--demo` uses a synthesised performance instead (`rock`, `clean`, `lead`, `bass`, or `auto` to match the preset's tags).
 - The output format follows the extension: `.wav`, `.flac` or `.ogg`.
-- `scripts/make-demos.sh` makes the clips above again, in `site/public/audio/`, from the dry recordings in `media/audio/`. It needs ffmpeg.
+- `scripts/make-demos.sh` makes the clips above again, in `site/public/audio/`, and the waveforms the landing page draws, from the dry recordings in `media/audio/`. It needs ffmpeg and Node.
 
 ## Built with
 

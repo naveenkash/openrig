@@ -123,7 +123,7 @@ export const Download = () => (
       ))}
     </ul>
     <div className="mt-56 flex flex-wrap items-center justify-between gap-24 ride:mt-[3svh]">
-      <p className="say">Version 1.0.1. The installer isn’t signed by Apple yet, which is why your Mac asks.</p>
+      <p className="say">Version 1.0.2. The installer isn’t signed by Apple yet, which is why your Mac asks.</p>
       <a className={BUTTON} href={GITHUB}>
         <Roll>Source on GitHub</Roll>
       </a>
