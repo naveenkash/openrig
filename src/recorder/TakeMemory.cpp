@@ -24,7 +24,7 @@ void TakeMemory::prepare(double sampleRate, int numInputs)
     rate = sampleRate;
     rings.assign(channels, std::vector<float>(static_cast<std::size_t>((seconds + spareSeconds) * sampleRate)));
     // The rings are written from their start again.
-    claimed = written = validFrom = 0;
+    claimed = written = keptUpTo = 0;
 }
 
 void TakeMemory::push(const float* left, const float* right, int numSamples) noexcept
@@ -49,14 +49,13 @@ void TakeMemory::push(const float* left, const float* right, int numSamples) noe
     written.store(end, std::memory_order_release);
 }
 
-juce::AudioBuffer<float> TakeMemory::recall() const
+juce::AudioBuffer<float> TakeMemory::since(std::uint64_t first) const
 {
     if (rings.empty() || rings.front().empty())
         return {};
     const auto size = rings.front().size();
     const auto end = written.load(std::memory_order_acquire);
-    const auto longest = std::min<std::uint64_t>(
-        end - validFrom.load(std::memory_order_relaxed), static_cast<std::uint64_t>(seconds * rate));
+    const auto longest = std::min<std::uint64_t>(end - first, static_cast<std::uint64_t>(seconds * rate));
     const auto start = end - longest;
     const int length = static_cast<int>(longest);
     juce::AudioBuffer<float> out(static_cast<int>(rings.size()), length);

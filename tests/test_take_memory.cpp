@@ -74,11 +74,12 @@ TEST_CASE("The take memory holds the last three minutes, and only what is new", 
 
     memory.prepare(rate, 1); // the device restarted: nothing is lost
     CHECK(memory.recall().getNumSamples() == 1000);
-    memory.forget();
-    CHECK(memory.recall().getNumSamples() == 0);
+    memory.markKept();
+    CHECK(memory.recallNew().getNumSamples() == 0);
+    CHECK(memory.recall().getNumSamples() == 1000); // kept, but still what was played last
     count(memory, 1000, 300);
-    CHECK(memory.recall().getNumSamples() == 300);
-    CHECK(memory.recall().getSample(0, 0) == 1000.0f);
+    CHECK(memory.recallNew().getNumSamples() == 300);
+    CHECK(memory.recallNew().getSample(0, 0) == 1000.0f);
 
     // Five minutes in: the last three.
     const int total = static_cast<int>(300 * rate), kept = static_cast<int>(TakeMemory::seconds * rate);
@@ -204,6 +205,8 @@ TEST_CASE("Keep that! puts what was just played on an empty track with the rig i
     for (const int i : {0, 1, 5000, 400 * Studio::block - 1})
         CHECK(s.sourceAt(first.clips[0], lead + i) == ramp(start + i));
     CHECK(keep()["ok"] == false); // kept already
+    // The tone match can still hear it.
+    CHECK(recorder::takeFrom(core.takeMemory().recall(), 48000.0).has_value());
 
     // It plays back as the rig sounds, and the rig can be changed afterwards.
     REQUIRE(s.waitFrozen());

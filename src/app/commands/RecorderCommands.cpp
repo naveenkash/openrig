@@ -73,14 +73,14 @@ json RecorderCommands::keep(const json& args)
 {
     if (core.recorder().status().recording)
         return fail("You're already recording this");
-    auto take = recorder::takeFrom(core.takeMemory().recall(), core.sampleRate());
+    auto take = recorder::takeFrom(core.takeMemory().recallNew(), core.sampleRate());
     if (!take)
         return fail("There's nothing new to keep: play something first");
     // Reopening the last project loads its rig: keep the one this was played with.
     const auto rig = core.session().captureTrackRig();
     enable(args);
     const auto clip = core.recorderSession()->keep(std::move(*take), core.sampleRate(), rig);
-    core.takeMemory().forget();
+    core.takeMemory().markKept();
     sentRevision = core.recorderSession()->revision();
     return ok({{"clip", clip}, {"project", project()}});
 }

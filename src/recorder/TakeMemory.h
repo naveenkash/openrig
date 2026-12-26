@@ -26,17 +26,21 @@ public:
     // Audio thread. right may be null.
     void push(const float* left, const float* right, int numSamples) noexcept;
 
-    // Message thread: what was played since the last forget(), oldest first.
-    juce::AudioBuffer<float> recall() const;
-    void forget() noexcept { validFrom.store(written.load(std::memory_order_acquire), std::memory_order_relaxed); }
+    // Message thread, oldest first: everything it still holds, or only what
+    // was played since the last take was kept.
+    juce::AudioBuffer<float> recall() const { return since(0); }
+    juce::AudioBuffer<float> recallNew() const { return since(keptUpTo.load(std::memory_order_relaxed)); }
+    void markKept() noexcept { keptUpTo.store(written.load(std::memory_order_acquire), std::memory_order_relaxed); }
 
 private:
+    juce::AudioBuffer<float> since(std::uint64_t first) const;
+
     std::vector<std::vector<float>> rings; // one per input
     double rate = 0.0;
     // Samples being written and samples complete: a copy whose oldest part
     // was overtaken by the first loses that part.
     std::atomic<std::uint64_t> claimed{0}, written{0};
-    std::atomic<std::uint64_t> validFrom{0};
+    std::atomic<std::uint64_t> keptUpTo{0};
 };
 
 // What to keep of it: everything from the first note to the last, and within
