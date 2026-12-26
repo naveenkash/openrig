@@ -13,6 +13,7 @@ import { LiveView } from './views/LiveView';
 import { RecorderView } from './views/RecorderView';
 import { MidiLearnBanner } from './components/MidiLearn';
 import { ImportReportDialog } from './views/ImportReportDialog';
+import { ToneMatchDialog } from './views/ToneMatchDialog';
 import { BottomBar } from './views/BottomBar';
 import { ChainView } from './views/ChainView';
 import { GearSelector } from './views/GearSelector';
@@ -65,6 +66,7 @@ export function App() {
       <MidiLearnBanner />
       <ModelPresetsDialog />
       <ImportReportDialog />
+      <ToneMatchDialog />
     </div>
   );
 }

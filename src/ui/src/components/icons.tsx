@@ -245,6 +245,14 @@ export const KeepIcon = () => (
   </Icon>
 );
 
+// One wave laid over another.
+export const MatchIcon = () => (
+  <Icon>
+    <path d="M1.500 8c1.600-5.300 3.200-5.300 4.800 0s3.200 5.300 4.800 0 2.400-4 3.400-2.500" />
+    <path d="M1.500 10.500c1.600-5.300 3.200-5.300 4.800 0s3.200 5.300 4.800 0 2.400-4 3.400-2.500" opacity="0.5" />
+  </Icon>
+);
+
 export const SlidersIcon = GearIcon;
 
 // Radio waves from a point: learn from the controller.

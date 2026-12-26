@@ -188,7 +188,7 @@ export const toolBtnClass = `
   [&.is-on]:text-path [&.is-on]:[background:linear-gradient(#1b1c20,#24262b)] [&.is-on]:[box-shadow:inset_0_1px_3px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.05)]
   [&.is-on]:[&_svg]:[filter:drop-shadow(0_0_4px_rgba(242,193,78,0.6))]
   [&.is-text]:font-display [&.is-text]:font-bold [&.is-text]:text-[12.5px] [&.is-text]:tracking-[0.06em]
-  [@media_(max-width:_1180px)]:[&.is-text]:[&_span]:hidden`;
+  [@media_(max-width:_1215px)]:[&.is-text]:[&_span]:hidden`;
 
 export const tunerArrowClass = `
   size-0 [border-top:11px_solid_transparent] [border-bottom:11px_solid_transparent] [transition:filter_0.1s]
@@ -451,7 +451,7 @@ export const slotMenuRuleClass = 'h-1 my-4 mx-8 bg-[rgba(255,255,255,0.12)]';
 export const topBarGroupClass = `
   topBarGroup flex items-center gap-6
   [.topBarGroup+&]:pl-14 [.topBarGroup+&]:[border-left:1px_solid_rgba(0,0,0,0.55)] [.topBarGroup+&]:[box-shadow:inset_1px_0_0_rgba(255,255,255,0.045)]
-  [@media_(max-width:_1180px)]:[.topBarGroup+&]:pl-10`;
+  [@media_(max-width:_1215px)]:[.topBarGroup+&]:pl-10`;
 
 export const tunerDisplayIdleClass = '[font-family:Inter,sans-serif] text-[13px] font-semibold tracking-[0.12em] uppercase text-faint';
 

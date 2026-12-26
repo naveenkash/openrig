@@ -231,6 +231,24 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 - **History** (`presets/History`): undo and redo stacks of session snapshots (rig plus A/B slots) with labels. Edits with the same merge key within 1.5 s fold into one step. The processor's `beginEdit(key, label)` records a step before a parameter edit. `recordEdit(before, …)` records a structural edit after it succeeds, so failures leave nothing behind.
 - **Session** (`app/RigSession`): the current preset (id, info, modified), the A/B slots and the history. The plugin state stores everything except the history. `UiController` sends it to the UI as `session` in `rig` and `values` events. Values events carry only what changed, so the UI deep-merges `session`. The same merge applies to a block's `status`, so something that goes away (a cleared capture) is sent as `null`, not left out. A value the window itself set is not sent back to it (`RigView::alreadyShown`) unless the block changed it: an echo arriving mid-drag would pull the control back.
 
+## Tone match
+
+*Match a recording* finds a rig that sounds like a recording of an electric guitar on its own. Everything runs on the computer.
+
+- **What it hears** (`presets/ToneFeatures`): each moment of 4096 samples at 48 kHz as 21 third-octave bands from 100 Hz to 10 kHz, how flat the spectrum is inside the bands from 800 Hz to 4 kHz (*fill*: distortion fills the gaps between harmonics), its level and its pitch. Moments more than 30 dB under the loudest are left out.
+- **The search** (`presets/ToneMatch`): dry playing goes through every guitar amp at five gains, with the other knobs at their defaults. A cab is linear, so its response is only added in dB: every guitar cab at three mic positions. The pair with the least difference in curve, fill and level spread wins. Dry moments are weighed by how much of the recording is near their pitch, because comparing different notes was the biggest error in the experiments, and only the five closest pieces of 1.6 s are played. It uses all cores but one and takes two to three seconds in a release build on the Mac it was written on.
+- **The dry playing** is one of two things. The player's own last part (`TakeMemory`, standalone only), if they say it is the part in the recording: what is left over then goes to a Graphic EQ in the path's rack. Or the five clips in `media/audio` (compiled in as `OpenRigPlayingData`): no EQ then, since it would fit the notes and made matches worse.
+- **How close it gets**, measured on 20 made-up targets a row: a random amp, cab, mic and knobs playing one of the five clips, then the same clip through the match. The figures are the average difference of the third-octave curve; the default rig is 6.4 dB away.
+
+  | Playing | Difference |
+  | --- | --- |
+  | The other four clips | 3.2 dB (15 targets) |
+  | The other four, with reverb on the recording | 2.9 dB |
+  | The same clip | 1.7 dB |
+
+  The last is the best case: a player never plays a part exactly the same. Real records, through other amps, mics and a mix, haven't been measured. Pedals, echo and reverb aren't matched, and there is no telling a full song from a guitar.
+- **Around it**: `app/ToneMatching` runs one match on its own thread, `app/commands/ToneMatchCommands` reports it in the `toneMatch` event and puts the finished rig on as one undo step, and `views/ToneMatchDialog.tsx` shows both curves.
+
 ## Tools and packaging
 
 - **Gear pictures** (`tools/gearart/`, needs Blender 5): `node tools/gearart/make.mjs [names]` (a name is a prefix: `cab.` is every cab; everything takes about half an hour) models each unit from its look (`looks.ts`) and its measurements (`geometry.json`), and path-traces it. The materials are procedural and every design is OpenRig's own; no photographs. `amp.py`, `cab.py`, `mics.py`, `rooms.py` and the rest each model one kind of thing out of `parts.py` and `materials.py`. The camera has a shifted lens, so a unit's front is a true rectangle that the live controls line up with while its top or front wall still shows. After a change to a faceplate's layout, run `node tools/gearart/measure.mjs` first: it reads every unit's boxes off the development page `src/ui/gallery.html`. New gear needs a look, a measurement and a picture; a UI test names what is missing.

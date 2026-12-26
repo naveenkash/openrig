@@ -140,7 +140,7 @@ void GraphicEq10::process(float* const* io, int numChannels, int numSamples) noe
         lastGain[b] = g;
         active[b] = std::abs(g) > 0.01f && bandHz[b] < sampleRate * 0.45;
         for (auto& f : bands[b])
-            f.set(Type::Peak, sampleRate, bandHz[b], 1.4, g);
+            f.set(Type::Peak, sampleRate, bandHz[b], bandQ, g);
     }
     runFilters(bands, active, io, numChannels, numSamples);
     level.setTarget(dsp::dbToGain(params().get(10)));

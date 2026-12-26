@@ -13,6 +13,7 @@ import './presets';
 import './recorder';
 import './recorderEdit';
 import './rigCommands';
+import './toneMatch';
 
 export function createMockBackend(): Backend {
   startMeters();

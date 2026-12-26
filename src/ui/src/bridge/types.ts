@@ -130,6 +130,22 @@ export interface ImportLine {
   off?: boolean; // switched off in the file, and so here
 }
 
+// A tone match on its way, and then what it found.
+export type ToneMatchEvent =
+  | { state: 'working'; file: string; progress: number } // 0 to 1
+  | { state: 'failed'; file: string; error: string }
+  | {
+      state: 'done';
+      file: string;
+      amp: string;
+      gain: number;
+      cab: string;
+      eq: boolean; // a Graphic EQ was added
+      difference: number; // dB, between the two curves
+      recording: number[]; // dB in third octaves from 100 Hz to 10 kHz
+      rig: number[];
+    };
+
 export interface GearInfo {
   type: string;
   name: string;

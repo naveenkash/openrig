@@ -148,6 +148,7 @@ public:
     static constexpr const char* typeName = "rack.graphic10";
     static constexpr std::array<float, 10> bandHz{
         31.0f, 62.0f, 125.0f, 250.0f, 500.0f, 1000.0f, 2000.0f, 4000.0f, 8000.0f, 16000.0f};
+    static constexpr double bandQ = 1.4;
     GraphicEq10();
     void prepare(const engine::PrepareSpec& spec) override;
     void reset() noexcept override;
@@ -161,8 +162,7 @@ private:
     dsp::Ramp level;
 };
 
-// Passive tube program EQ: boost and cut on the same low frequency (the
-// famous bump-and-dip), a high peak with bandwidth, a high shelf cut.
+// Passive tube program EQ: boost and cut at one low frequency (bump-and-dip), a high peak, a high shelf cut.
 class ProgramEq final : public engine::Block
 {
 public:

@@ -26,6 +26,15 @@ juce_add_binary_data(OpenRigPresetData
     SOURCES ${OPENRIG_FACTORY_PRESETS})
 set_target_properties(OpenRigPresetData PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# Dry guitar playing for the tone match to try the amps with (CC BY 4.0,
+# THIRD_PARTY_NOTICES.md).
+file(GLOB OPENRIG_PLAYING CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/media/audio/di-*.flac")
+juce_add_binary_data(OpenRigPlayingData
+    HEADER_NAME OpenRigPlayingData.h
+    NAMESPACE OpenRigPlayingData
+    SOURCES ${OPENRIG_PLAYING})
+set_target_properties(OpenRigPlayingData PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 add_library(openrig_core INTERFACE)
 target_include_directories(openrig_core INTERFACE "${CMAKE_SOURCE_DIR}/src")
 target_compile_definitions(openrig_core INTERFACE OPENRIG_VERSION="${PROJECT_VERSION}")
@@ -48,6 +57,7 @@ endif()
 target_link_libraries(openrig_core INTERFACE
     "$<LINK_LIBRARY:WHOLE_ARCHIVE,nam_core>"
     OpenRigPresetData
+    OpenRigPlayingData
     juce::juce_audio_utils
     juce::juce_cryptography
     juce::juce_audio_processors
@@ -62,7 +72,7 @@ target_compile_definitions(openrig_core INTERFACE
 # of the module sources that come with it.
 add_library(openrig_objects OBJECT ${OPENRIG_CORE_SOURCES})
 openrig_strict_sources(${OPENRIG_CORE_SOURCES})
-add_dependencies(openrig_objects OpenRigPresetData nam_core)
+add_dependencies(openrig_objects OpenRigPresetData OpenRigPlayingData nam_core)
 set_target_properties(openrig_objects PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     CXX_VISIBILITY_PRESET hidden

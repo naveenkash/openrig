@@ -17,5 +17,7 @@ juce::AudioBuffer<float> resampled(juce::AudioBuffer<float> audio, double fromRa
 // Reads a whole audio file (any format JUCE knows), resampled to the given
 // rate if it differs. Returns an empty buffer and sets the error on failure.
 juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate, std::string& error);
+// The same from a file held in memory.
+juce::AudioBuffer<float> readAudioData(const void* data, std::size_t size, double sampleRate, std::string& error);
 
 } // namespace openrig

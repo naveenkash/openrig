@@ -116,7 +116,8 @@ sudo ./install.sh --system # for everyone: /usr/local/lib/vst3, /usr/local/lib/c
 5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.
    - **See it.** Press **Scope** in the bottom bar to watch your guitar and your sound as a wave or a spectrum while you turn the knobs.
 6. **Keep what you just played.** In the standalone app, press **Keep that!** after playing something good. It saves what you just played as a take, though nothing was recording, and you can change the amp and pedals afterwards. It remembers up to the last three minutes, in memory only.
-7. **Compare and keep it.**
+7. **Match a recording.** Have a recording of an electric guitar on its own? Press the **Match a recording** button in the top bar and choose the file. OpenRig tries its amps and cabs, all on your computer, and sets up the closest one. In the standalone app, play the same part first and it gets closer still. It's a starting point to finish by ear: echo and reverb aren't matched, and a full song with drums or singing throws it off.
+8. **Compare and keep it.**
    - Press **B**, change something, and switch between **A** and **B** to compare.
    - **Cmd/Ctrl+Z** undoes any step.
    - **Cmd/Ctrl+S** saves to your presets in `Documents/OpenRig/Presets`.

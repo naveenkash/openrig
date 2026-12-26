@@ -34,7 +34,7 @@ OpenRig is licensed under AGPL-3.0 (see [LICENSE](LICENSE)). It includes the com
 | Barlow, Barlow Condensed (fonts), © The Barlow Project Authors | SIL Open Font License 1.1 | `site/public/fonts` |
 | Instrument Sans (font), © The Instrument Sans Project Authors | SIL Open Font License 1.1 | `site/public/fonts` |
 | Yellowtail (font) | Apache-2.0 | `site/public/fonts` |
-| Guitar-TECHS recordings, excerpted (Pedroza, Abreu, Corey and Roman, ICASSP 2025) | CC BY 4.0 | `site/public/audio` |
+| Guitar-TECHS recordings, excerpted (Pedroza, Abreu, Corey and Roman, ICASSP 2025) | CC BY 4.0 | `site/public/audio`, `media/audio` (in the app) |
 
 ## Used only for testing
 
@@ -50,7 +50,7 @@ The dry guitar recordings in `media/audio/di-*.flac`, and the guitar playing hea
 
 > Hegel Pedroza, Wallace Abreu, Ryan M. Corey and Iran R. Roman. "Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical Excerpts, Chords and Scales Using a Diverse Array of Hardware." ICASSP 2025. <https://zenodo.org/records/14963133>
 
-Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Changes made: five direct-input takes from `P3_music` (02, 05, 06, 09 and 10) were cut to 16 seconds, faded in and out, set to a common peak level, reduced to mono and stored as 16-bit FLAC. They are not part of the plugin or app.
+Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Changes made: five direct-input takes from `P3_music` (02, 05, 06, 09 and 10) were cut to 16 seconds, faded in and out, set to a common peak level, reduced to mono and stored as 16-bit FLAC. The five dry recordings are also inside the plugin and app, where the tone match plays them through the amps.
 
 ## License texts
 

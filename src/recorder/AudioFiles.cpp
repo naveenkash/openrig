@@ -75,26 +75,46 @@ juce::AudioBuffer<float> resampled(juce::AudioBuffer<float> audio, double fromRa
     return out;
 }
 
-juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate, std::string& error)
+namespace {
+
+// name: what to call it in an error.
+juce::AudioBuffer<float> readAll(std::unique_ptr<juce::AudioFormatReader> reader, const std::string& name,
+                                 double sampleRate, std::string& error)
 {
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
-    std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(file));
     if (reader == nullptr)
     {
-        error = "Can't read " + file.getFileName().toStdString();
+        error = "Can't read " + name;
         return {};
     }
     const auto length = reader->lengthInSamples;
     if (length <= 0 || length > static_cast<juce::int64>(reader->sampleRate * 60.0 * 30.0))
     {
-        error = file.getFileName().toStdString() + " is empty or longer than 30 minutes";
+        error = name + " is empty or longer than 30 minutes";
         return {};
     }
     const int channels = static_cast<int>(std::min<unsigned int>(2, reader->numChannels));
     juce::AudioBuffer<float> raw(channels, static_cast<int>(length));
     reader->read(&raw, 0, static_cast<int>(length), 0, true, channels > 1);
     return resampled(std::move(raw), reader->sampleRate, sampleRate);
+}
+
+} // namespace
+
+juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate, std::string& error)
+{
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    return readAll(std::unique_ptr<juce::AudioFormatReader>(formats.createReaderFor(file)),
+                   file.getFileName().toStdString(), sampleRate, error);
+}
+
+juce::AudioBuffer<float> readAudioData(const void* data, std::size_t size, double sampleRate, std::string& error)
+{
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    return readAll(std::unique_ptr<juce::AudioFormatReader>(
+                       formats.createReaderFor(std::make_unique<juce::MemoryInputStream>(data, size, false))),
+                   "the recording", sampleRate, error);
 }
 
 } // namespace openrig

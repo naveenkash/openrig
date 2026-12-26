@@ -15,6 +15,7 @@ import { setMode, useMode } from '../state/mode';
 import { useMidi } from '../state/midi';
 import { folderOf, padNumber, programOf, stepPreset } from '../state/presets';
 import { useRig } from '../state/rig';
+import { openToneMatch } from '../state/toneMatch';
 import type { PresetList } from '../state/usePresetList';
 import {
   AmpIcon,
@@ -24,6 +25,7 @@ import {
   ExportIcon,
   LiveIcon,
   LoopIcon,
+  MatchIcon,
   PencilIcon,
   RecordIcon,
   RedoIcon,
@@ -45,7 +47,7 @@ const MODE_TIPS: Record<string, string> = {
   live: 'Live: a big stage view driven by a foot controller',
 };
 
-const barClass = `[grid-column:1_/_-1] [grid-row:1] ${frameClass} flex items-center gap-14 py-0 px-12 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel),0_2px_6px_rgba(0,0,0,0.5)] relative z-3 [@media_(max-width:_1180px)]:gap-10`;
+const barClass = `[grid-column:1_/_-1] [grid-row:1] ${frameClass} flex items-center gap-14 py-0 px-12 [border-bottom:1px_solid_#000] [box-shadow:var(--bevel),0_2px_6px_rgba(0,0,0,0.5)] relative z-3 [@media_(max-width:_1215px)]:gap-10`;
 
 export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetList; browserOpen: boolean; onToggleBrowser: () => void }) {
   const rig = useRig();
@@ -102,7 +104,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         <span className="size-14 rounded-[50%] text-[length:0] [background:radial-gradient(circle_at_40%_35%,#fff2c4,var(--path)_45%,#8f6410)] [box-shadow:0_0_10px_rgba(242,193,78,0.55),inset_0_-1px_1px_rgba(0,0,0,0.4)]">
           ◉
         </span>
-        <span className="[@media_(max-width:_1180px)]:hidden">OpenRig</span>
+        <span className="[@media_(max-width:_1215px)]:hidden">OpenRig</span>
       </div>
 
       <div className={topBarGroupClass}>
@@ -117,7 +119,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         >
           <FolderIcon />
         </button>
-        <div className="flex items-center gap-2 [background:linear-gradient(#08090a,#111215)] [border:1px_solid_#000] rounded-[6px] py-2 px-3 w-[clamp(240px,24vw,400px)] [box-shadow:var(--recess)] [@media_(max-width:_1180px)]:w-[clamp(200px,24vw,300px)]">
+        <div className="flex items-center gap-2 [background:linear-gradient(#08090a,#111215)] [border:1px_solid_#000] rounded-[6px] py-2 px-3 w-[clamp(240px,24vw,400px)] [box-shadow:var(--recess)] [@media_(max-width:_1215px)]:w-[clamp(200px,24vw,300px)]">
           <button
             type="button"
             className={iconBtnClass}
@@ -167,6 +169,15 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         >
           <ExportIcon />
         </button>
+        <button
+          type="button"
+          className={toolBtnClass}
+          aria-label="Match a recording"
+          title="Match a recording: set the rig up to sound like a guitar you recorded"
+          onClick={() => void openToneMatch()}
+        >
+          <MatchIcon />
+        </button>
       </div>
 
       <div className={topBarGroupClass} aria-label="A/B compare">
@@ -197,28 +208,7 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
         </button>
       </div>
 
-      <div className={topBarGroupClass}>
-        <button
-          type="button"
-          className={toolBtnClass}
-          aria-label={session?.undo.can ? `Undo ${session.undo.label}` : 'Undo'}
-          title={session?.undo.can ? `Undo ${session.undo.label} (⌘Z)` : 'Nothing to undo'}
-          disabled={!session?.undo.can}
-          onClick={rig.undo}
-        >
-          <UndoIcon />
-        </button>
-        <button
-          type="button"
-          className={toolBtnClass}
-          aria-label={session?.redo.can ? `Redo ${session.redo.label}` : 'Redo'}
-          title={session?.redo.can ? `Redo ${session.redo.label} (⇧⌘Z)` : 'Nothing to redo'}
-          disabled={!session?.redo.can}
-          onClick={rig.redo}
-        >
-          <RedoIcon />
-        </button>
-      </div>
+      <UndoButtons />
 
       <div className="flex-1" />
       {standalone && <ModeButtons />}
@@ -263,6 +253,35 @@ export function TopBar({ list, browserOpen, onToggleBrowser }: { list: PresetLis
   );
 }
 
+function UndoButtons() {
+  const rig = useRig();
+  const session = rig.rig?.session;
+  return (
+    <div className={topBarGroupClass}>
+      <button
+        type="button"
+        className={toolBtnClass}
+        aria-label={session?.undo.can ? `Undo ${session.undo.label}` : 'Undo'}
+        title={session?.undo.can ? `Undo ${session.undo.label} (⌘Z)` : 'Nothing to undo'}
+        disabled={!session?.undo.can}
+        onClick={rig.undo}
+      >
+        <UndoIcon />
+      </button>
+      <button
+        type="button"
+        className={toolBtnClass}
+        aria-label={session?.redo.can ? `Redo ${session.redo.label}` : 'Redo'}
+        title={session?.redo.can ? `Redo ${session.redo.label} (⇧⌘Z)` : 'Nothing to redo'}
+        disabled={!session?.redo.can}
+        onClick={rig.redo}
+      >
+        <RedoIcon />
+      </button>
+    </div>
+  );
+}
+
 function ModeButtons() {
   const mode = useMode();
   return (
@@ -271,7 +290,7 @@ function ModeButtons() {
         <button
           key={m}
           type="button"
-          className={`[background:none] border-0 py-5 px-13 rounded-[4px] cursor-pointer text-muted font-display font-semibold text-[14px] tracking-[0.06em] uppercase inline-flex items-center gap-6 [&_svg]:size-14 [&_svg]:flex-none [&_svg]:opacity-80 [&.is-on]:[&_svg]:text-path [&.is-on]:[&_svg]:opacity-100 [&.is-on]:[background:linear-gradient(#3a3d45,#2a2c32)] [&.is-on]:text-ink [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.6)] disabled:opacity-35 disabled:cursor-default [@media_(max-width:_1180px)]:py-5 [@media_(max-width:_1180px)]:px-8 [@media_(max-width:_1180px)]:text-[13px] ${mode === m ? 'is-on' : ''}`}
+          className={`[background:none] border-0 py-5 px-13 rounded-[4px] cursor-pointer text-muted font-display font-semibold text-[14px] tracking-[0.06em] uppercase inline-flex items-center gap-6 [&_svg]:size-14 [&_svg]:flex-none [&_svg]:opacity-80 [&.is-on]:[&_svg]:text-path [&.is-on]:[&_svg]:opacity-100 [&.is-on]:[background:linear-gradient(#3a3d45,#2a2c32)] [&.is-on]:text-ink [&.is-on]:[box-shadow:inset_0_1px_0_rgba(255,255,255,0.1),0_1px_2px_rgba(0,0,0,0.6)] disabled:opacity-35 disabled:cursor-default [@media_(max-width:_1215px)]:py-5 [@media_(max-width:_1215px)]:px-8 [@media_(max-width:_1215px)]:text-[13px] ${mode === m ? 'is-on' : ''}`}
           aria-label={MODE_NAMES[m]}
           aria-pressed={mode === m}
           title={MODE_TIPS[m]}

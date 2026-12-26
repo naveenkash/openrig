@@ -46,6 +46,8 @@ std::vector<UiController::Event> UiController::poll()
     events.push_back({"meters", std::move(levels)});
     if (auto project = recorder.changed())
         events.push_back({"recorder", std::move(*project)});
+    if (auto match = toneMatch.changed())
+        events.push_back({"toneMatch", std::move(*match)});
     if (auto setup = midi.changed())
         events.push_back({"midi", std::move(*setup)});
     return events;

@@ -10,6 +10,7 @@
 #include "app/commands/PresetCommands.h"
 #include "app/commands/RecorderCommands.h"
 #include "app/commands/RigCommands.h"
+#include "app/commands/ToneMatchCommands.h"
 
 #include <nlohmann/json.hpp>
 
@@ -30,6 +31,7 @@ class AppCore;
 //   "values"  changed parameter values, bypass states and block status
 //   "meters"  input/output peak levels, the tuner, the scope, MIDI activity
 //   "midi"    the MIDI setup (sent when bindings change or learn ends)
+//   "toneMatch"  how far a tone match is, and then what it found
 class UiController
 {
 public:
@@ -76,6 +78,7 @@ private:
     LiveCommands live{context, commands};
     LooperCommands looper{context, commands};
     RecorderCommands recorder{context, commands};
+    ToneMatchCommands toneMatch{context, commands};
     AppCommands app{context, commands};
     bool connected = false;
 };
