@@ -11,7 +11,6 @@
     "src/presets/NgrrImport.cpp": 1134,
     "src/recorder/Project.cpp": 638,
     "src/recorder/Recorder.cpp": 756,
-    "src/recorder/Session.cpp": 550,
     "tests/test_midi.cpp": 520,
     "tests/test_ngrr_import.cpp": 557,
     "tests/test_racks.cpp": 633,
