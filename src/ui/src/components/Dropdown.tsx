@@ -160,7 +160,7 @@ export function Dropdown({ value, onChange, children, className, disabled, title
         createPortal(
           <div
             ref={list}
-            className={`menu ${menuClass} selectMenu overflow-y-auto [&_[role='presentation']+[role='presentation']]:mt-3`}
+            className={`menu ${menuClass} selectMenu [&&]:z-210 overflow-y-auto [&_[role='presentation']+[role='presentation']]:mt-3`}
             role="listbox"
             aria-label={ariaLabel}
             style={{ left: place.left, top: place.top, bottom: place.bottom, minWidth: place.width, maxHeight: place.maxHeight }}
