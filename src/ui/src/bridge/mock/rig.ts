@@ -62,7 +62,7 @@ export const snapshot = (): RigSnapshot => ({
   mixer: { id: MIXER_ID, type: mixer.type },
   nodes: Object.fromEntries([...nodes.values()].map((n) => [String(n.id), structuredClone(n)])),
   globals: structuredClone(globals),
-  latency: 0,
+  latency: 3,
   tempo,
   sampleRate: 48000,
   isStandalone: true,

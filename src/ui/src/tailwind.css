@@ -29,11 +29,10 @@
 }
 
 /* The Bottom Bar stays on one row down to the smallest window (900px), so it gives things up in two
-   steps. The first comes sooner while the quick tuner's readout or the recorder is in it. */
+   steps. The first comes sooner while the quick tuner's readout is in it. */
 @custom-variant snug-bar {
-  @media (max-width: 1180px) { @slot; }
-  @media (max-width: 1280px) { .bottomBar.is-tuning & { @slot; } }
-  @media (max-width: 1240px) { .bottomBar.is-recorder & { @slot; } }
+  @media (max-width: 1240px) { @slot; }
+  @media (max-width: 1350px) { .bottomBar.is-tuning & { @slot; } }
   @media (max-width: 1355px) { .bottomBar.is-recorder.is-tuning & { @slot; } }
 }
 @custom-variant tight-bar {

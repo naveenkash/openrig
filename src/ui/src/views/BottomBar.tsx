@@ -232,8 +232,7 @@ export function BottomBar() {
             title="Sample rate, and the latency of the gear in the rig in samples"
           >
             {rig.rig ? `${(rig.rig.sampleRate / 1000).toFixed(1)} kHz` : ''}
-            {rig.rig && rig.rig.latency > 0 ? ` · ${rig.rig.latency} smp` : ''}
-            {rig.rig && rig.rig.latency > 0 && <span className="tight-bar:hidden"> latency</span>}
+            {rig.rig && rig.rig.latency > 0 && <span className="tight-bar:hidden">{` · ${rig.rig.latency} smp latency`}</span>}
           </span>
         )}
         <Meter which="out" />
