@@ -161,11 +161,12 @@ std::vector<double> likeness(const std::vector<ToneMoment>& dry, const std::vect
 }
 
 // The parts of the dry playing most like the recording, about eight seconds
-// of them: trying them through every amp takes long enough.
+// of them: trying them through every amp takes long enough. Short ones, so
+// that each is mostly the notes wanted.
 Playing choosePlaying(const std::vector<std::vector<float>>& clips, const std::vector<ToneMoment>& recording,
                       const std::atomic<bool>& cancelled)
 {
-    constexpr std::size_t moments = 36, most = 5; // of a piece; pieces
+    constexpr std::size_t moments = 9, most = 20; // of a piece; pieces
     struct Piece
     {
         std::vector<float> audio;
@@ -326,9 +327,28 @@ std::array<float, 10> equalise(const ToneCurve& from, const ToneCurve& to)
 
 // ------------------------------------------------------------- the choice
 
-double difference(const AmpChoice& amp, const CabChoice& cab, const ToneSummary& recording)
+// Which notes are played changes the tone by up to 10 dB in the bands the
+// notes themselves are in, below 300 Hz, and by about 4 dB above. So those
+// bands count for less when the recording is of something else.
+double curveDifference(const ToneCurve& a, const ToneCurve& b, bool samePart)
 {
-    const double curve = rms(centred(plus(amp.heard.bands, cab.response)), centred(recording.bands)) / curveScale;
+    constexpr std::size_t noteBands = 5;
+    const auto weight = [&](std::size_t band) { return band < noteBands && !samePart ? 0.2 : 1.0; };
+    double total = 0.0, mean = 0.0, sum = 0.0;
+    for (std::size_t i = 0; i < a.size(); ++i)
+    {
+        total += weight(i);
+        mean += weight(i) * (a[i] - b[i]);
+    }
+    mean /= total;
+    for (std::size_t i = 0; i < a.size(); ++i)
+        sum += weight(i) * (a[i] - b[i] - mean) * (a[i] - b[i] - mean);
+    return std::sqrt(sum / total);
+}
+
+double difference(const AmpChoice& amp, const CabChoice& cab, const ToneSummary& recording, bool samePart)
+{
+    const double curve = curveDifference(plus(amp.heard.bands, cab.response), recording.bands, samePart) / curveScale;
     const double fill = (amp.heard.fill - recording.fill) / fillScale;
     const double spread = (amp.heard.spread - recording.spread) / spreadScale;
     return curve * curve + fill * fill + spread * spread;
@@ -416,7 +436,7 @@ std::optional<ToneMatch> matchTone(const ToneMatchJob& job, std::string& error, 
     double least = std::numeric_limits<double>::max();
     for (const auto& amp : amps)
         for (const auto& cab : cabs)
-            if (const double d = difference(amp, cab, wanted); d < least)
+            if (const double d = difference(amp, cab, wanted, job.samePart); d < least)
             {
                 least = d;
                 bestAmp = &amp;

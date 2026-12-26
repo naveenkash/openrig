@@ -236,17 +236,17 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 *Match a recording* finds a rig that sounds like a recording of an electric guitar on its own. Everything runs on the computer.
 
 - **What it hears** (`presets/ToneFeatures`): each moment of 4096 samples at 48 kHz as 21 third-octave bands from 100 Hz to 10 kHz, how flat the spectrum is inside the bands from 800 Hz to 4 kHz (*fill*: distortion fills the gaps between harmonics), its level and its pitch. Moments more than 30 dB under the loudest are left out.
-- **The search** (`presets/ToneMatch`): dry playing goes through every guitar amp at five gains, with the other knobs at their defaults. A cab is linear, so its response is only added in dB: every guitar cab at three mic positions. The pair with the least difference in curve, fill and level spread wins. Dry moments are weighed by how much of the recording is near their pitch, because comparing different notes was the biggest error in the experiments, and only the five closest pieces of 1.6 s are played. It uses all cores but one and takes two to three seconds in a release build on the Mac it was written on.
+- **The search** (`presets/ToneMatch`): dry playing goes through every guitar amp at five gains, with the other knobs at their defaults. A cab is linear, so its response is only added in dB: every guitar cab at three mic positions. The pair with the least difference in curve, fill and level spread wins. Dry moments are weighed by how much of the recording is near their pitch, because comparing different notes was the biggest error in the experiments, and only the twenty closest pieces of about half a second are played. When the playing isn't the same part, the bands below 300 Hz count for a fifth: the notes themselves move those by up to 10 dB. It uses all cores but one and takes two to three seconds in a release build on the Mac it was written on.
 - **The dry playing** is one of two things. The player's own last part (`TakeMemory`, standalone only), if they say it is the part in the recording: what is left over then goes to a Graphic EQ in the path's rack. Or the five clips in `media/audio` (compiled in as `OpenRigPlayingData`): no EQ then, since it would fit the notes and made matches worse.
-- **How close it gets**, measured on 20 made-up targets a row: a random amp, cab, mic and knobs playing one of the five clips, then the same clip through the match. The figures are the average difference of the third-octave curve; the default rig is 6.4 dB away.
+- **How close it gets**, measured on eleven Neural Amp Modeler captures of real amps with their cabs, clean to high gain, each playing the five clips of `media/audio` (55 targets). The matched rig then plays the same clip through the real processor, and the figures are the average difference of the two curves in sixth octaves.
 
-  | Playing | Difference |
-  | --- | --- |
-  | The other four clips | 3.2 dB (15 targets) |
-  | The other four, with reverb on the recording | 2.9 dB |
-  | The same clip | 1.7 dB |
+  | Rig | Difference | Worst | Further off than the default rig |
+  | --- | --- | --- | --- |
+  | Default | 8.0 dB | 13.9 dB | |
+  | Matched with the other four clips | 3.9 dB | 7.9 dB | 5 of 55 |
+  | Matched with the other half of the same clip, and an EQ | 3.3 dB | 6.9 dB | 1 of 55 |
 
-  The last is the best case: a player never plays a part exactly the same. Real records, through other amps, mics and a mix, haven't been measured. Pedals, echo and reverb aren't matched, and there is no telling a full song from a guitar.
+  High single notes against clean amps are the weak spot. Commercial records, with a mix around the guitar, haven't been measured. Pedals, echo and reverb aren't matched, and there is no telling a full song from a guitar: the window only says so when the closest rig is still more than 6 dB away.
 - **Around it**: `app/ToneMatching` runs one match on its own thread, `app/commands/ToneMatchCommands` reports it in the `toneMatch` event and puts the finished rig on as one undo step, and `views/ToneMatchDialog.tsx` shows both curves.
 
 ## Tools and packaging
