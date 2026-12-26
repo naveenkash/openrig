@@ -89,6 +89,9 @@ function Working({ match }: { match: ToneMatchEvent & { state: 'working' } }) {
   );
 }
 
+// In dB. Guitar through a real amp comes out at 4 or less, noise at 11.
+const FAR_OFF = 6;
+
 const WIDTH = 480;
 const HEIGHT = 130;
 const RANGE = 30; // dB either side
@@ -151,7 +154,11 @@ function Found({ match }: { match: ToneMatchEvent & { state: 'done' } }) {
       <Curves recording={match.recording} rig={match.rig} />
       <p className="mt-10 mb-0 text-[12px] leading-[1.5] text-[#a9a59c] text-pretty">
         On average the tone is <b className="text-[#f1ede4] tabular-nums">{match.difference.toFixed(1)} dB</b> from the recording
-        {match.eq ? '.' : ', part of which is the notes being different.'} It&rsquo;s a starting point: finish it by ear.
+        {match.difference > FAR_OFF ? (
+          <>. That&rsquo;s far off: is it an electric guitar on its own?</>
+        ) : (
+          <>{match.eq ? '.' : ', part of which is the notes being different.'} It&rsquo;s a starting point: finish it by ear.</>
+        )}
       </p>
     </>
   );
