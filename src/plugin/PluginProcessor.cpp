@@ -102,6 +102,8 @@ void OpenRigProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     auto& scope = appCore.scope();
     scope.pushInput(buffer.getReadPointer(0), numIn > 1 ? buffer.getReadPointer(1) : nullptr, numSamples);
 
+    appCore.takeMemory().push(buffer.getReadPointer(0), numIn > 1 ? buffer.getReadPointer(1) : nullptr, numSamples);
+
     auto& meters = appCore.meters();
     meters.note(PeakMeters::InL, buffer.getMagnitude(0, 0, numSamples));
     meters.note(PeakMeters::InR, buffer.getMagnitude(numIn > 1 ? 1 : 0, 0, numSamples));

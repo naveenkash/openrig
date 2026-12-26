@@ -185,7 +185,7 @@ function Counter({ project, timeDisplay }: { project: RecProject; timeDisplay: '
   return (
     <button
       type="button"
-      className={`flex-none grid place-items-center w-104 tight-bar:w-90 h-34 p-0 cursor-pointer [border:1px_solid_#000] rounded-[6px] [background:linear-gradient(#0b0a06,#14110a)] [box-shadow:inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)] font-display text-[19px] tight-bar:text-[17px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#ffc44d] [text-shadow:0_0_10px_rgba(255,196,77,0.45)] [&.is-recording]:text-[#ff6b5a] [&.is-recording]:[text-shadow:0_0_10px_rgba(255,90,72,0.5)] ${status?.recording ? 'is-recording' : ''}`}
+      className={`flex-none grid place-items-center w-104 tight-bar:w-82 h-34 p-0 cursor-pointer [border:1px_solid_#000] rounded-[6px] [background:linear-gradient(#0b0a06,#14110a)] [box-shadow:inset_0_2px_5px_rgba(0,0,0,0.9),0_1px_0_rgba(255,255,255,0.08)] font-display text-[19px] tight-bar:text-[17px] font-semibold leading-none tracking-[0.04em] tabular-nums text-[#ffc44d] [text-shadow:0_0_10px_rgba(255,196,77,0.45)] [&.is-recording]:text-[#ff6b5a] [&.is-recording]:[text-shadow:0_0_10px_rgba(255,90,72,0.5)] ${status?.recording ? 'is-recording' : ''}`}
       title={`Position in ${timeDisplay === 'bars' ? 'bars and beats' : 'minutes and seconds'}: click to switch`}
       onClick={() => update({ timeDisplay: timeDisplay === 'bars' ? 'time' : 'bars' })}
     >
@@ -211,7 +211,7 @@ function Practice({ project }: { project: RecProject }) {
   };
   return (
     <div className="flex items-center gap-10 tight-bar:gap-6" role="group" aria-label="Practice">
-      <div className="flex flex-col items-center gap-7 w-100 tight-bar:w-64">
+      <div className="flex flex-col items-center gap-7 w-100 tight-bar:w-54">
         <button
           type="button"
           className={`${captionClass} [&.is-on]:text-[#ffc44d] [&.is-on]:cursor-pointer ${shown !== 1 ? 'is-on' : ''}`}

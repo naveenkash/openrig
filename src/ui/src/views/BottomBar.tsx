@@ -2,11 +2,13 @@
 // quick tuner, metronome, tempo, output level and meter; in Recorder mode also
 // the tracks and the transport.
 import { btnClass, frameClass } from '../ui/classes';
-import { ScopeIcon, TuningForkIcon } from '../components/icons';
+import { KeepIcon, ScopeIcon, TuningForkIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { Knob } from '../components/Knob';
 import { useMidi } from '../state/midi';
-import { useMode } from '../state/mode';
+import type { RecProject } from '../bridge/types';
+import { showKept } from '../state/recorder';
+import { setMode, useMode } from '../state/mode';
 import { MidiPanel } from './MidiPanel';
 import { useMeter } from '../state/meters';
 import { useRig } from '../state/rig';
@@ -114,7 +116,7 @@ function QuickTuner() {
 }
 
 // In the narrowest window the recorder leaves no room to spare.
-const tightIconClass = '[&&&]:tight-bar:in-[.is-recorder]:px-6';
+const tightIconClass = '[&&&]:tight-bar:in-[.is-recorder]:px-4';
 
 function ScopeButton() {
   const open = useScopeOpen();
@@ -129,6 +131,29 @@ function ScopeButton() {
     >
       <ScopeIcon />
       <span className="snug-bar:hidden group-[.is-recorder]/bottomBar:hidden">Scope</span>
+    </button>
+  );
+}
+
+// For something good played while nothing was recording.
+function KeepButton() {
+  const rig = useRig();
+  const keep = async () => {
+    const r = await rig.keepThat();
+    if (!r.ok) return;
+    showKept(r.project as RecProject, Number(r.clip));
+    setMode('recorder');
+  };
+  return (
+    <button
+      type="button"
+      className={`${btnClass} is-small is-icon ${tightIconClass}`}
+      aria-label="Keep that!"
+      title="Keep that! Saves what you just played as a take, even though nothing was recording (up to the last 3 minutes)"
+      onClick={() => void keep()}
+    >
+      <KeepIcon />
+      <span className="snug-bar:hidden group-[.is-recorder]/bottomBar:hidden">Keep that!</span>
     </button>
   );
 }
@@ -183,7 +208,7 @@ export function BottomBar() {
   const recorder = useMode() === 'recorder';
   return (
     <footer
-      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] ${frameClass} flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-4 [&&]:tight-bar:[&.is-recorder]:px-6 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
+      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] ${frameClass} flex items-center gap-18 tight-bar:gap-12 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-4 [&&]:tight-bar:[&.is-recorder]:px-6 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
     >
       <div className={groupClass}>
         <GlobalKnob id="global.inputTrim" label="Input" />
@@ -193,6 +218,7 @@ export function BottomBar() {
         <MidiButton />
         <QuickTuner />
         <ScopeButton />
+        {rig.rig?.isStandalone && <KeepButton />}
       </div>
       {recorder && <RecorderBar />}
       <div className={groupClass}>

@@ -67,6 +67,8 @@ export interface RigApi {
   deletePreset(id: string): Promise<CommandResult>;
   importPreset(): void;
   exportPreset(): void;
+  // Makes a take of what was just played, on the recorder's tracks.
+  keepThat(): Promise<CommandResult>;
   undo(): void;
   redo(): void;
   selectAb(slot: 0 | 1): void;
@@ -237,6 +239,7 @@ export function RigProvider({ children }: { children: ReactNode }) {
       },
       importPreset: () => void run('importPreset', {}),
       exportPreset: () => void run('exportPreset', {}),
+      keepThat: () => run('recorderKeep', {}),
       undo: () => void backend.invoke('undo'),
       redo: () => void backend.invoke('redo'),
       selectAb: (slot) => void run('selectAb', { slot }),

@@ -90,6 +90,21 @@ commands.recorderEnable = () => {
   }
   return { ok: true, project: structuredClone(recProject) };
 };
+commands.recorderKeep = () => {
+  if (recStatus.recording) return { ok: false, error: "You're already recording this" };
+  commands.recorderEnable!({});
+  const empty = recProject.tracks.findIndex((t) => !t.clips.length);
+  const track = empty < 0 ? recProject.selected : empty;
+  const start = recProject.length;
+  // Twelve seconds, after another riff that can be dragged out.
+  const id = recSource(`Take ${recNextSource}`, 30 * recSr, 1, (t) => (t > 10 && t < 17.9 ? 0 : 0.2 + 0.6 * Math.exp(-(t % 0.4) * 4)));
+  recCheckpoint('Keep');
+  const clip = recPlace(track, { source: id, start, offset: 18 * recSr, length: 12 * recSr, gainDb: 0, fadeIn: 0, fadeOut: 0, curve: 'smooth' });
+  recProject.selected = track;
+  Object.assign(recStatus, { transport: 'stopped', position: start });
+  recChanged();
+  return { ok: true, clip, project: structuredClone(recProject) };
+};
 commands.recorderView = () => ({ ok: true });
 commands.recorder = (a) => {
   const s = recStatus;

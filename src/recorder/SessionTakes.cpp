@@ -1,5 +1,7 @@
-// The Session's half that makes takes: from what the audio thread recorded.
+// The Session's half that makes takes: from what the audio thread recorded,
+// and from what was played while nothing was recording.
 
+#include "recorder/AudioFiles.h"
 #include "recorder/Session.h"
 
 #include <algorithm>
@@ -113,6 +115,41 @@ void Session::finishTake(std::int64_t frames)
             }
     }
     changed(true);
+}
+
+std::uint32_t Session::keep(KeptTake kept, double rate, const nlohmann::json& trackRig)
+{
+    const auto toProject = [&](int samples) {
+        return static_cast<std::int64_t>(static_cast<double>(samples) * doc.sampleRate / rate);
+    };
+    Clip c;
+    c.start = doc.length();
+    c.offset = toProject(kept.from);
+    auto audio =
+        std::make_shared<const juce::AudioBuffer<float>>(resampled(std::move(kept.audio), rate, doc.sampleRate));
+    c.length = std::min<std::int64_t>(toProject(kept.to), audio->getNumSamples()) - c.offset;
+    c.source = doc.addSource("Take " + std::to_string(++takeCount), std::move(audio), kept.input);
+
+    doc.checkpoint("Keep");
+    const auto empty =
+        std::find_if(doc.tracks.begin(), doc.tracks.end(), [](const Track& t) { return t.clips.empty(); });
+    if (empty != doc.tracks.end())
+    {
+        const int track = static_cast<int>(empty - doc.tracks.begin());
+        if (track != doc.selected)
+            followLiveRig(); // the outgoing track keeps its last tweaks
+        empty->rig = trackRig;
+        empty->rigBypass = false;
+        empty->mute = false;
+        doc.selected = track;
+        host->restoreTrackRig(trackRig);
+        liveRigDump = host->captureRig().dump();
+    }
+    const auto id = doc.place(doc.selected, c);
+    engine.post({Recorder::Op::Stop, 0});
+    engine.post({Recorder::Op::Locate, c.start});
+    changed(true);
+    return id;
 }
 
 } // namespace openrig::recorder

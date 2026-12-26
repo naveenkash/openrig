@@ -43,6 +43,12 @@ export async function enableRecorder() {
   if (r.ok) accept(r.project as RecProject);
 }
 
+// "Keep that!" made this clip: show it.
+export function showKept(project: RecProject, clip: number) {
+  accept(project);
+  update({ selection: [clip], tracksOpen: true });
+}
+
 function subscribe(fn: () => void) {
   listeners.add(fn);
   return () => listeners.delete(fn);

@@ -25,6 +25,7 @@ std::int64_t position(const json& args, const char* key)
 RecorderCommands::RecorderCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
     table.add("recorderEnable", this, &RecorderCommands::enable);
+    table.add("recorderKeep", this, &RecorderCommands::keep);
     const auto add = [&](const char* name, json (RecorderCommands::*command)(const json&)) {
         table.add(name, [this, command](const json& args) {
             return core.recorderSession() != nullptr ? (this->*command)(args) : fail("The recorder isn't on");
@@ -66,6 +67,22 @@ json RecorderCommands::enable(const json& args)
     session.setViewOpen(true);
     sentRevision = session.revision();
     return ok({{"project", project()}});
+}
+
+json RecorderCommands::keep(const json& args)
+{
+    if (core.recorder().status().recording)
+        return fail("You're already recording this");
+    auto take = recorder::takeFrom(core.takeMemory().recall(), core.sampleRate());
+    if (!take)
+        return fail("There's nothing new to keep: play something first");
+    // Reopening the last project loads its rig: keep the one this was played with.
+    const auto rig = core.session().captureTrackRig();
+    enable(args);
+    const auto clip = core.recorderSession()->keep(std::move(*take), core.sampleRate(), rig);
+    core.takeMemory().forget();
+    sentRevision = core.recorderSession()->revision();
+    return ok({{"clip", clip}, {"project", project()}});
 }
 
 json RecorderCommands::setView(const json& args)

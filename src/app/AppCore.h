@@ -10,6 +10,7 @@
 #include "engine/Scope.h"
 #include "engine/Tuner.h"
 #include "recorder/Recorder.h"
+#include "recorder/TakeMemory.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -60,6 +61,9 @@ public:
 
     // ---- The recorder (F22), standalone app.
     recorder::Recorder& recorder() noexcept { return recorderAudio; }
+    // The last minutes of the guitar, for keeping something after it was
+    // played. Only the standalone app fills it.
+    recorder::TakeMemory& takeMemory() noexcept { return lastTakes; }
     // Starts the recorder (a new project, or the last one) on first use.
     recorder::Session& enableRecorder();
     recorder::Session* recorderSession() noexcept { return recording.get(); }
@@ -94,6 +98,7 @@ private:
     engine::Scope scopeTap;
     LooperControl looperControl;
     recorder::Recorder recorderAudio;
+    recorder::TakeMemory lastTakes;
     MidiControl midiControl;
     HostParameters hostParams;
     LiveControl liveMode;

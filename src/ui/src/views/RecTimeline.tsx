@@ -15,7 +15,6 @@ export function Timeline({ project, status }: { project: RecProject; status: Rec
   const scroller = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(800);
   const position = status?.position ?? 0;
-  const playing = status?.transport === 'playing';
 
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -25,13 +24,15 @@ export function Timeline({ project, status }: { project: RecProject; status: Rec
     return () => ro.disconnect();
   }, []);
 
-  // Keep the playhead in sight while playing.
+  // Keep the playhead in sight as it moves: playing, rewound, or sent to a take that was just kept.
+  const shownPosition = useRef<number | null>(null);
   useEffect(() => {
     const el = scroller.current;
-    if (!el || !playing) return;
+    if (!el || position === shownPosition.current) return;
+    shownPosition.current = position;
     const x = view.toX(position);
     if (x > el.scrollLeft + el.clientWidth - HEAD_W - 40 || x < el.scrollLeft) el.scrollLeft = Math.max(0, x - 80);
-  }, [position, playing, view]);
+  }, [position, view]);
 
   // ⌘/Ctrl + wheel zooms about the pointer.
   const pps = useRef(pxPerSecond);

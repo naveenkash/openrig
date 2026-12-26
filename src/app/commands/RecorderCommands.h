@@ -24,6 +24,8 @@ public:
 
 private:
     nlohmann::json enable(const nlohmann::json& args);
+    // "Keep that!": what was just played, as a take. It switches the recorder on.
+    nlohmann::json keep(const nlohmann::json& args);
     nlohmann::json setView(const nlohmann::json& args);
     nlohmann::json transport(const nlohmann::json& args);
     nlohmann::json set(const nlohmann::json& args);

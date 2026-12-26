@@ -115,7 +115,8 @@ sudo ./install.sh --system # for everyone: /usr/local/lib/vst3, /usr/local/lib/c
 4. **Pick a preset.** Use the arrows next to the preset name, or open the Preset Browser (the folder icon) to filter by style and character. Double-click a preset to load it.
 5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.
    - **See it.** Press **Scope** in the bottom bar to watch your guitar and your sound as a wave or a spectrum while you turn the knobs.
-6. **Compare and keep it.**
+6. **Keep what you just played.** In the standalone app, press **Keep that!** after playing something good. It saves what you just played as a take, though nothing was recording, and you can change the amp and pedals afterwards. It remembers up to the last three minutes, in memory only.
+7. **Compare and keep it.**
    - Press **B**, change something, and switch between **A** and **B** to compare.
    - **Cmd/Ctrl+Z** undoes any step.
    - **Cmd/Ctrl+S** saves to your presets in `Documents/OpenRig/Presets`.

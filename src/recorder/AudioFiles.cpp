@@ -52,6 +52,29 @@ bool writeAudioFile(const juce::File& file, const juce::AudioBuffer<float>& audi
     return true;
 }
 
+juce::AudioBuffer<float> resampled(juce::AudioBuffer<float> audio, double fromRate, double toRate)
+{
+    if (std::abs(fromRate - toRate) < 0.5)
+        return audio;
+    // ResamplingAudioSource low-passes when it downsamples, so a 96 kHz
+    // file doesn't alias at 48 kHz.
+    const double ratio = fromRate / toRate;
+    const int channels = audio.getNumChannels();
+    const int outLength = static_cast<int>(std::ceil(static_cast<double>(audio.getNumSamples()) / ratio));
+    juce::MemoryAudioSource source(audio, false);
+    juce::ResamplingAudioSource resampler(&source, false, channels);
+    resampler.setResamplingRatio(ratio);
+    constexpr int chunk = 8192;
+    resampler.prepareToPlay(chunk, toRate);
+    juce::AudioBuffer<float> out(channels, outLength);
+    for (int at = 0; at < outLength; at += chunk)
+    {
+        juce::AudioSourceChannelInfo info(&out, at, std::min(chunk, outLength - at));
+        resampler.getNextAudioBlock(info);
+    }
+    return out;
+}
+
 juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate, std::string& error)
 {
     juce::AudioFormatManager formats;
@@ -71,24 +94,7 @@ juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate
     const int channels = static_cast<int>(std::min<unsigned int>(2, reader->numChannels));
     juce::AudioBuffer<float> raw(channels, static_cast<int>(length));
     reader->read(&raw, 0, static_cast<int>(length), 0, true, channels > 1);
-    if (std::abs(reader->sampleRate - sampleRate) < 0.5)
-        return raw;
-    // ResamplingAudioSource low-passes when it downsamples, so a 96 kHz
-    // file doesn't alias at 48 kHz.
-    const double ratio = reader->sampleRate / sampleRate;
-    const int outLength = static_cast<int>(std::ceil(static_cast<double>(length) / ratio));
-    juce::MemoryAudioSource source(raw, false);
-    juce::ResamplingAudioSource resampler(&source, false, channels);
-    resampler.setResamplingRatio(ratio);
-    constexpr int chunk = 8192;
-    resampler.prepareToPlay(chunk, sampleRate);
-    juce::AudioBuffer<float> out(channels, outLength);
-    for (int at = 0; at < outLength; at += chunk)
-    {
-        juce::AudioSourceChannelInfo info(&out, at, std::min(chunk, outLength - at));
-        resampler.getNextAudioBlock(info);
-    }
-    return out;
+    return resampled(std::move(raw), reader->sampleRate, sampleRate);
 }
 
 } // namespace openrig

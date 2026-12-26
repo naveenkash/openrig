@@ -49,6 +49,8 @@ void AppCore::prepare(double sampleRate, int maximumBlockSize)
     host.setLatencySamples(rigSession.engine().latencySamples());
     looperControl.prepare(sampleRate);
     recorderAudio.prepare(sampleRate, std::max(16, maximumBlockSize));
+    if (isStandalone())
+        lastTakes.prepare(sampleRate, inputChannels());
     if (recording != nullptr)
         recording->rateChanged();
 }

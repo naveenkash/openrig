@@ -17,6 +17,7 @@
 #include "recorder/Host.h"
 #include "recorder/Project.h"
 #include "recorder/Recorder.h"
+#include "recorder/TakeMemory.h"
 
 #include <juce_audio_basics/juce_audio_basics.h>
 #include <juce_core/juce_core.h>
@@ -57,6 +58,10 @@ public:
     bool save(const juce::File& folder, std::string& error);
     bool open(const juce::File& projectFile, std::string& error);
     bool import(const juce::File& file, int track, std::int64_t at, std::string& error);
+    // Puts what was just played after everything else, on the first empty
+    // track with this rig (or, with none empty, on the selected track with
+    // its own), selects it and moves there. Returns the clip.
+    std::uint32_t keep(KeptTake take, double rate, const nlohmann::json& trackRig);
     // The mix as it plays (no speed or pitch, no metronome), over the loop
     // if it's on, otherwise the whole project. Fails while tracks freeze.
     juce::AudioBuffer<float> bounce(std::string& error);

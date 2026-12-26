@@ -11,6 +11,9 @@ namespace openrig {
 bool writeAudioFile(const juce::File& file, const juce::AudioBuffer<float>& audio, double sampleRate, int bits,
                     std::string& error);
 
+// The audio at another rate, unchanged in pitch and length.
+juce::AudioBuffer<float> resampled(juce::AudioBuffer<float> audio, double fromRate, double toRate);
+
 // Reads a whole audio file (any format JUCE knows), resampled to the given
 // rate if it differs. Returns an empty buffer and sets the error on failure.
 juce::AudioBuffer<float> readAudioFile(const juce::File& file, double sampleRate, std::string& error);

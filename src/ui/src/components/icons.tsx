@@ -237,6 +237,14 @@ export const RackIcon = () => (
   </Icon>
 );
 
+// Back round to what was just played, and hold on to it.
+export const KeepIcon = () => (
+  <Icon>
+    <path d="M3 8a5 5 0 1 0 1.600-3.700M2.600 2.400l1.700 2.200 2.500-.9" />
+    <circle cx="8" cy="8" r="1.700" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
 export const SlidersIcon = GearIcon;
 
 // Radio waves from a point: learn from the controller.
