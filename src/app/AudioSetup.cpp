@@ -21,6 +21,20 @@ json bits(const juce::BigInteger& set)
     return out;
 }
 
+bool has(const juce::String& name, std::initializer_list<const char*> words)
+{
+    for (const auto* w : words)
+        if (name.containsIgnoreCase(w))
+            return true;
+    return false;
+}
+
+// A computer's own, as far as its name tells.
+bool isMicrophone(const juce::String& device)
+{
+    return has(device, {"microphone", "built-in", "internal", "webcam", "camera", "mic array"});
+}
+
 // One or two channels, from a list of indices.
 bool channelsFrom(const json& list, int available, juce::BigInteger& set)
 {
@@ -47,15 +61,21 @@ AudioSetup::AudioSetup(juce::AudioDeviceManager& m, juce::Value mute, std::funct
 
 bool AudioSetup::wouldFeedBack(const juce::String& inputDevice, const juce::String& outputDevice)
 {
-    const auto has = [](const juce::String& name, std::initializer_list<const char*> words) {
-        for (const auto* w : words)
-            if (name.containsIgnoreCase(w))
-                return true;
-        return false;
-    };
-    const bool microphone = has(inputDevice, {"microphone", "built-in", "internal", "webcam", "camera", "mic array"});
-    const bool speakers = has(outputDevice, {"speaker", "built-in", "internal", "display"});
-    return microphone && speakers;
+    return isMicrophone(inputDevice) && has(outputDevice, {"speaker", "built-in", "internal", "display"});
+}
+
+juce::String AudioSetup::unusedInterface() const
+{
+    auto* type = manager.getCurrentDeviceTypeObject();
+    if (type == nullptr || !isMicrophone(manager.getAudioDeviceSetup().inputDeviceName))
+        return {};
+    const auto outputs = type->getDeviceNames(false);
+    for (const auto& name : type->getDeviceNames(true))
+        // An audio interface plays as well as listens. So do headsets, and what other programs install.
+        if (outputs.contains(name) && !isMicrophone(name) &&
+            !has(name, {"airpods", "buds", "headset", "headphone", "teams", "zoom", "blackhole", "loopback"}))
+            return name;
+    return {};
 }
 
 json AudioSetup::state() const
@@ -74,6 +94,7 @@ json AudioSetup::state() const
     const auto setup = manager.getAudioDeviceSetup();
     j["input"] = setup.inputDeviceName.toStdString();
     j["output"] = setup.outputDeviceName.toStdString();
+    j["unusedInterface"] = unusedInterface().toStdString();
     j["muteInput"] = static_cast<bool>(muteInput.getValue());
     j["error"] = lastError;
 
@@ -210,13 +231,21 @@ std::string AudioSetup::apply(const json& change)
         {
             return fail("Unknown audio setting");
         }
-        const auto error = manager.setAudioDeviceSetup(setup, true);
-        if (error.isNotEmpty())
-            lastError = error.toStdString();
+        open(setup);
     }
     if (save)
         save();
     return lastError;
+}
+
+void AudioSetup::open(const juce::AudioDeviceManager::AudioDeviceSetup& setup)
+{
+    const auto before = manager.getAudioDeviceSetup();
+    lastError = manager.setAudioDeviceSetup(setup, true).toStdString();
+    // Muted only so as not to howl: a guitar in the new device is meant to be heard.
+    if (lastError.empty() && wouldFeedBack(before.inputDeviceName, before.outputDeviceName) &&
+        !wouldFeedBack(setup.inputDeviceName, setup.outputDeviceName))
+        muteInput.setValue(false);
 }
 
 void AudioSetup::listenToFirstInput()
@@ -233,6 +262,8 @@ void AudioSetup::listenToFirstInput()
 
 void AudioSetup::applyFirstRunDefaults()
 {
+    if (const auto interface = unusedInterface(); interface.isNotEmpty())
+        apply({{"input", interface.toStdString()}});
     listenToFirstInput();
     const auto setup = manager.getAudioDeviceSetup();
     muteInput.setValue(wouldFeedBack(setup.inputDeviceName, setup.outputDeviceName));

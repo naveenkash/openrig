@@ -20,7 +20,7 @@
     "site/src/engine/ride.ts: startRide": 433,
     "site/src/engine/scenes.ts: SCENES": 203,
     "site/src/sections/Listen.tsx: Listen": 168,
-    "src/app/AudioSetup.cpp: AudioSetup::apply": 102,
+    "src/app/AudioSetup.cpp: AudioSetup::apply": 100,
     "src/dsp/CabSynth.cpp: synthesiseMic": 85,
     "src/dsp/PitchDetector.cpp: PitchDetector::analyse": 91,
     "src/dsp/RoomSynth.cpp: synthesiseRoom": 108,

@@ -33,14 +33,15 @@ const audio = {
     { id: 'kb', name: 'USB Keyboard', on: false },
   ],
 };
-commands.getAudio = () => ({ ok: true, audio: { ...audio } });
+const audioState = () => ({ ok: true, audio: { ...audio, unusedInterface: audio.input === 'Built-in Microphone' ? 'USB Interface' : '' } });
+commands.getAudio = audioState;
 commands.setAudio = (a) => {
   const midi = a.midiInput as { id: string; on: boolean } | undefined;
   if (midi) audio.midiInputs = audio.midiInputs.map((m) => (m.id === midi.id ? { ...m, on: midi.on } : m));
   for (const k of ['input', 'output', 'sampleRate', 'bufferSize', 'muteInput', 'type'] as const) if (k in a) (audio as Record<string, unknown>)[k] = a[k];
   if (Array.isArray(a.inputChannels)) audio.inputActive = a.inputChannels as number[];
   if (Array.isArray(a.outputChannels)) audio.outputActive = a.outputChannels as number[];
-  return { ok: true, audio: { ...audio } };
+  return audioState();
 };
 commands.getSettings = () => ({ ok: true, settings: JSON.parse(localStorage.getItem('openrig.settings') ?? '{}') });
 commands.setSetting = (args) => {

@@ -38,14 +38,19 @@ public:
     // Returns an empty string, or what the driver said went wrong.
     std::string apply(const nlohmann::json& change);
 
-    // For a first run: listen to the first input alone (a guitar is one
-    // channel; two would halve it into a mono rig), and unmute the input
+    // For a first run: use an audio interface if one is connected, listen to
+    // the first input alone (a guitar is one channel; two would halve it into
+    // a mono rig), and unmute the input
     // unless it is a computer's own microphone playing into its own
     // speakers, which would howl.
     void applyFirstRunDefaults();
+    // An audio interface that is connected while the app listens to the
+    // computer's own microphone; empty if there is none.
+    juce::String unusedInterface() const;
     static bool wouldFeedBack(const juce::String& inputDevice, const juce::String& outputDevice);
 
 private:
+    void open(const juce::AudioDeviceManager::AudioDeviceSetup& setup);
     // JUCE opens a device's first two inputs; a guitar is on one.
     void listenToFirstInput();
 

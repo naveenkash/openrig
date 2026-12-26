@@ -12,6 +12,7 @@ import { ModelPresetsDialog } from './components/ModelMenu';
 import { LiveView } from './views/LiveView';
 import { RecorderView } from './views/RecorderView';
 import { MidiLearnBanner } from './components/MidiLearn';
+import { InterfaceNotice } from './views/InterfaceNotice';
 import { ImportReportDialog } from './views/ImportReportDialog';
 import { ToneMatchDialog } from './views/ToneMatchDialog';
 import { BottomBar } from './views/BottomBar';
@@ -64,6 +65,7 @@ export function App() {
       <BottomBar />
       <ScopePanel />
       <MidiLearnBanner />
+      <InterfaceNotice />
       <ModelPresetsDialog />
       <ImportReportDialog />
       <ToneMatchDialog />

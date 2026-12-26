@@ -31,6 +31,8 @@ export interface AudioState {
   hasControlPanel?: boolean;
   rigLatency?: number;
   muteInput: boolean;
+  // An audio interface that is connected while the computer's own microphone is the input.
+  unusedInterface: string;
   error: string;
   midiInputs: { id: string; name: string; on: boolean }[];
 }

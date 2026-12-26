@@ -116,12 +116,14 @@ struct FakeDevice final : juce::AudioIODevice
 
 struct FakeType final : juce::AudioIODeviceType
 {
-    FakeType() : AudioIODeviceType("Fake") {}
+    explicit FakeType(const bool& interfaceConnected) : AudioIODeviceType("Fake"), connected(interfaceConnected) {}
     void scanForDevices() override {}
     juce::StringArray getDeviceNames(bool wantInputNames) const override
     {
-        return wantInputNames ? juce::StringArray{"Interface", "Laptop Microphone"}
-                              : juce::StringArray{"Interface", "Laptop Speakers"};
+        juce::StringArray names{wantInputNames ? "Laptop Microphone" : "Laptop Speakers"};
+        if (connected)
+            names.insert(0, "Interface");
+        return names;
     }
     int getDefaultDeviceIndex(bool) const override { return 0; }
     int getIndexOfDevice(juce::AudioIODevice* d, bool asInput) const override
@@ -133,18 +135,21 @@ struct FakeType final : juce::AudioIODeviceType
     {
         return new FakeDevice(out, in, in == "Interface" ? 4 : 1, out == "Interface" ? 4 : 2);
     }
+
+    const bool& connected;
 };
 
 struct Bench
 {
-    Bench()
+    explicit Bench(bool withInterface = true) : interfaceConnected(withInterface)
     {
-        manager.addAudioDeviceType(std::make_unique<FakeType>());
+        manager.addAudioDeviceType(std::make_unique<FakeType>(interfaceConnected));
         REQUIRE(manager.initialise(2, 2, nullptr, true).isEmpty());
     }
     FakeDevice& device() { return dynamic_cast<FakeDevice&>(*manager.getCurrentAudioDevice()); }
     std::string set(json change) { return audio.apply(change); }
 
+    bool interfaceConnected;
     test::ScopedJuce juce;
     juce::AudioDeviceManager manager;
     juce::Value mute{true};
@@ -273,10 +278,28 @@ TEST_CASE("Muting the input and the first run's defaults", "[audio]")
     CHECK(b.audio.state()["muteInput"] == false);
 
     // A laptop's microphone into its speakers would howl: that stays muted.
-    REQUIRE(b.set({{"input", "Laptop Microphone"}}).empty());
-    REQUIRE(b.set({{"output", "Laptop Speakers"}}).empty());
-    b.audio.applyFirstRunDefaults();
-    CHECK(b.audio.state()["muteInput"] == true);
+    Bench laptop(false);
+    laptop.audio.applyFirstRunDefaults();
+    CHECK(laptop.audio.state()["muteInput"] == true);
+
+    // An interface plugged in later is pointed out, and heard once it's chosen.
+    laptop.interfaceConnected = true;
+    CHECK(laptop.audio.state()["unusedInterface"] == "Interface");
+    REQUIRE(laptop.set({{"input", "Interface"}}).empty());
+    CHECK(laptop.audio.state()["unusedInterface"] == "");
+    CHECK(laptop.audio.state()["muteInput"] == false);
+    // A mute the player chose stays.
+    REQUIRE(laptop.set({{"muteInput", true}}).empty());
+    REQUIRE(laptop.set({{"bufferSize", 128}}).empty());
+    CHECK(laptop.audio.state()["muteInput"] == true);
+
+    // With the microphone as the computer's default, a first run still finds the interface.
+    Bench both;
+    REQUIRE(both.set({{"input", "Laptop Microphone"}}).empty());
+    REQUIRE(both.set({{"output", "Laptop Speakers"}}).empty());
+    both.audio.applyFirstRunDefaults();
+    CHECK(both.audio.state()["input"] == "Interface");
+    CHECK(both.audio.state()["muteInput"] == false);
 
     CHECK(AudioSetup::wouldFeedBack("MacBook Pro Microphone", "MacBook Pro Speakers"));
     CHECK(AudioSetup::wouldFeedBack("Built-in Microphone", "Built-in Output"));
