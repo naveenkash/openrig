@@ -28,6 +28,7 @@ UiSelfTest::UiSelfTest(OpenRigProcessor& p, juce::WebBrowserComponent& b) : proc
     checkMetronome();
     checkSettingsMenu();
     checkGearSwitch();
+    checkScope();
     checkLive();
 }
 
@@ -443,15 +444,15 @@ void UiSelfTest::checkTake()
 // pedalboard.
 void UiSelfTest::checkLive()
 {
-    at(880, [this] {
+    at(910, [this] {
         run("[...document.querySelectorAll('[aria-label=Mode] button')].find((b) => b.textContent === 'Live').click()");
     });
-    at(920, [this] {
+    at(950, [this] {
         if (!core.live().active())
             return fail("live: opening Live Mode didn't start it");
         run("document.querySelector('[data-use-all]')?.click()");
     });
-    at(950, [this] {
+    at(980, [this] {
         const auto& programs = core.midi().setup().programs;
         if (programs[1].empty())
             return fail("live: Use All Presets didn't fill the set list");
@@ -467,7 +468,7 @@ void UiSelfTest::checkLive()
         if (core.session().currentPreset().id != programs[1])
             return fail("live: footswitch 2 didn't load the bank's second preset");
     });
-    at(980, [this] {
+    at(1010, [this] {
         const char* script =
             R"js((() => document.querySelector('.is-current [data-pad-name]')?.textContent ?? '')())js";
         const auto expected = juce::String(core.session().currentPreset().info.name);

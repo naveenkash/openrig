@@ -1,6 +1,7 @@
 // Meters and the tuner, moving as if someone were playing.
 import { branchesOf } from '../routing';
 import type { TunerSettings } from '../types';
+import { scopeReading } from './scope';
 import { commands, emit } from './host';
 import { liveCalibrating, liveOn, liveSync } from './live';
 import { looper, looperOn, tickLooper } from './looper';
@@ -68,6 +69,8 @@ export function startMeters() {
         ...(pitched ? { note, octave, cents, hz: hz * 2 ** (cents / 1200), target: hz * (tunerSettings.reference / 440), strobe: strobeFor(cents) } : {}),
       };
     }
+    const scope = scopeReading(t, out);
+    if (scope) payload.scope = scope;
     payload.midi = midiCount;
     if (looperOn) {
       tickLooper(0.033);

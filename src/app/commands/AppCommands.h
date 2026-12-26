@@ -4,7 +4,7 @@
 
 namespace openrig {
 
-// The app around the rig: preferences, the audio device, the tuner, the tempo.
+// The app around the rig: preferences, the audio device, the tuner, the scope, the tempo.
 class AppCommands
 {
 public:
@@ -13,6 +13,7 @@ public:
     AppCommands& operator=(const AppCommands&) = delete;
 
     nlohmann::json tuner() const;
+    nlohmann::json scope();
 
 private:
     nlohmann::json getSettings(const nlohmann::json& args);
@@ -21,11 +22,14 @@ private:
     nlohmann::json setTunerView(const nlohmann::json& args);
     nlohmann::json getTunerSettings(const nlohmann::json& args);
     nlohmann::json setTunerSettings(const nlohmann::json& args);
+    nlohmann::json setScope(const nlohmann::json& args);
     nlohmann::json setTempo(const nlohmann::json& args);
     nlohmann::json tapTempo(const nlohmann::json& args);
 
     CommandContext& ctx;
     AppCore& core;
+    bool scopeSpectrum = false;
+    double scopeMs = 25.0;
 };
 
 } // namespace openrig

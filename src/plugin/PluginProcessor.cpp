@@ -99,6 +99,9 @@ void OpenRigProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     if (tuning || tuner.isWatched())
         tuner.push(buffer.getReadPointer(0), numIn > 1 ? buffer.getReadPointer(1) : nullptr, numSamples);
 
+    auto& scope = appCore.scope();
+    scope.pushInput(buffer.getReadPointer(0), numIn > 1 ? buffer.getReadPointer(1) : nullptr, numSamples);
+
     auto& meters = appCore.meters();
     meters.note(PeakMeters::InL, buffer.getMagnitude(0, 0, numSamples));
     meters.note(PeakMeters::InR, buffer.getMagnitude(numIn > 1 ? 1 : 0, 0, numSamples));
@@ -130,6 +133,7 @@ void OpenRigProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     applyGain(buffer, numOut, outputGain);
     tunerMuteGain.setTargetValue(tuning && appCore.tunerMuted() ? 0.0f : 1.0f);
     applyGain(buffer, numOut, tunerMuteGain);
+    scope.pushOutput(buffer.getReadPointer(0), numOut > 1 ? buffer.getReadPointer(1) : nullptr, numSamples);
     meters.note(PeakMeters::OutL, buffer.getMagnitude(0, 0, numSamples));
     meters.note(PeakMeters::OutR, buffer.getMagnitude(numOut > 1 ? 1 : 0, 0, numSamples));
 }

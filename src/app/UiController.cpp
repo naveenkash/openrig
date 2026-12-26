@@ -17,7 +17,11 @@ UiController::UiController(AppCore& c) : context(c), core(c)
     });
 }
 
-UiController::~UiController() { core.tuner().setWatched(false); }
+UiController::~UiController()
+{
+    core.tuner().setWatched(false);
+    core.scope().setWatched(false);
+}
 
 json UiController::handle(const std::string& command, const json& args) { return commands.run(command, args); }
 
@@ -68,6 +72,8 @@ json UiController::meters()
     }
     if (core.tunerOn() || core.tuner().isWatched())
         levels["tuner"] = app.tuner();
+    if (core.scope().isWatched())
+        levels["scope"] = app.scope();
     levels["midi"] = core.midi().activity();
     if (core.looper().engine().hasStorage())
         levels["looper"] = looper.state();

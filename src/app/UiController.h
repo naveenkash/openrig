@@ -28,7 +28,7 @@ class AppCore;
 // Events:
 //   "rig"     full snapshot (sent when the rig's structure changes)
 //   "values"  changed parameter values, bypass states and block status
-//   "meters"  input/output peak levels, the tuner, MIDI activity
+//   "meters"  input/output peak levels, the tuner, the scope, MIDI activity
 //   "midi"    the MIDI setup (sent when bindings change or learn ends)
 class UiController
 {

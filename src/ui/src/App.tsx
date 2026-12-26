@@ -18,6 +18,7 @@ import { ChainView } from './views/ChainView';
 import { GearSelector } from './views/GearSelector';
 import { GearView } from './views/GearView';
 import { PresetBrowser } from './views/PresetBrowser';
+import { ScopePanel } from './views/ScopePanel';
 import { TopBar } from './views/TopBar';
 import { useRig } from './state/rig';
 import { usePresetList } from './state/usePresetList';
@@ -60,6 +61,7 @@ export function App() {
         <div className="[grid-column:1_/_-1] [grid-row:2_/_4] grid place-items-center text-muted">Connecting to the audio engine…</div>
       )}
       <BottomBar />
+      <ScopePanel />
       <MidiLearnBanner />
       <ModelPresetsDialog />
       <ImportReportDialog />

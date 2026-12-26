@@ -47,6 +47,7 @@ private:
     void checkMetronome();
     void checkSettingsMenu();
     void checkGearSwitch();
+    void checkScope();
     float playSilence(int blocks);
     void checkLive();
 

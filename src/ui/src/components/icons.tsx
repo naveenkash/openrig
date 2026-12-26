@@ -119,6 +119,14 @@ export const TuningForkIcon = () => (
   </Icon>
 );
 
+// One wave across a screen.
+export const ScopeIcon = () => (
+  <Icon>
+    <rect x="1.600" y="2.800" width="12.800" height="10.400" rx="1.600" />
+    <path d="M4 8c1-3.600 2.400-3.600 4 0s3 3.600 4 0" />
+  </Icon>
+);
+
 export const MetronomeIcon = () => (
   <Icon>
     <path d="M5.6 2.500h4.800l2.3 11H3.300z" />

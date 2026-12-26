@@ -104,6 +104,33 @@ void UiSelfTest::checkSettingsMenu()
     });
 }
 
+// The scope opens from the bar, draws what the engine sends it, and closing it stops the engine sending.
+void UiSelfTest::checkScope()
+{
+    at(872, [this] {
+        run("document.querySelector('footer [aria-label=Scope]').click()");
+        run("[...document.querySelectorAll('[aria-label=\"Scope view\"] button')][1].click()");
+    });
+    at(882, [this] { playSilence(200); });
+    at(887, [this] {
+        if (!core.scope().isWatched())
+            return fail("scope: opening it didn't reach the engine");
+        ask(R"js((() => {
+            const c = document.querySelector('section[aria-label=Scope] canvas');
+            return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v > 60);
+        })())js",
+            [this](const juce::var& v) {
+                if (!static_cast<bool>(v))
+                    fail("scope: its screen is blank");
+            });
+        run("document.querySelector('[aria-label=\"Close the scope\"]').click()");
+    });
+    at(900, [this] {
+        if (core.scope().isWatched())
+            fail("scope: closing it didn't reach the engine");
+    });
+}
+
 // Changing the amp, then a pedal: the stage must never be drawn empty, or with a picture still to load.
 void UiSelfTest::checkGearSwitch()
 {

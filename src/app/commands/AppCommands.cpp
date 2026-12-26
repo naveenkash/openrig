@@ -3,11 +3,23 @@
 #include "app/AppCore.h"
 #include "app/AudioSetup.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace openrig {
 
 using nlohmann::json;
+
+namespace {
+// Fewer digits than a float has: these lists go to the page 30 times a second.
+json rounded(const std::vector<float>& values, float perUnit)
+{
+    auto list = json::array();
+    for (const float v : values)
+        list.push_back(static_cast<int>(std::clamp(v, -1000.0f, 1000.0f) * perUnit + (v < 0.0f ? -0.5f : 0.5f)));
+    return list;
+}
+} // namespace
 
 AppCommands::AppCommands(CommandContext& context, CommandTable& table) : ctx(context), core(context.core)
 {
@@ -18,6 +30,7 @@ AppCommands::AppCommands(CommandContext& context, CommandTable& table) : ctx(con
     table.add("setTunerView", this, &AppCommands::setTunerView);
     table.add("getTunerSettings", this, &AppCommands::getTunerSettings);
     table.add("setTunerSettings", this, &AppCommands::setTunerSettings);
+    table.add("setScope", this, &AppCommands::setScope);
     table.add("setTempo", this, &AppCommands::setTempo);
     table.add("tapTempo", this, &AppCommands::tapTempo);
 }
@@ -71,6 +84,18 @@ json AppCommands::setTunerSettings(const json& args)
     return ok({{"settings", core.tuner().settings().toJson()}});
 }
 
+json AppCommands::setScope(const json& args)
+{
+    const auto view = stringArg(args, "view");
+    if (view != "wave" && view != "spectrum" && view != "off")
+        return fail("The scope shows a wave or a spectrum");
+    scopeSpectrum = view == "spectrum";
+    if (const auto ms = args.find("ms"); ms != args.end() && ms->is_number())
+        scopeMs = std::clamp(ms->get<double>(), 5.0, 50.0);
+    core.scope().setWatched(view != "off");
+    return ok();
+}
+
 json AppCommands::setTempo(const json& args)
 {
     core.session().setTempo(args.value("bpm", core.session().tempo()));
@@ -104,6 +129,28 @@ json AppCommands::tuner() const
         t["strobe"] = std::move(strobe);
     }
     return t;
+}
+
+json AppCommands::scope()
+{
+    auto& tap = core.scope();
+    json s{{"view", scopeSpectrum ? "spectrum" : "wave"},
+           {"running", tap.isRunning(juce::Time::getMillisecondCounterHiRes() * 0.001)}};
+    if (scopeSpectrum)
+    {
+        const auto spectrum = tap.spectrum();
+        s["in"] = rounded(spectrum.in, 10.0f); // tenths of a dB
+        s["out"] = rounded(spectrum.out, 10.0f);
+        s["hz"] = {engine::Scope::lowestHz, engine::Scope::highestHz};
+        return s;
+    }
+    // With the selected recorder track's rig off, the guitar passes straight through.
+    const auto wave = tap.wave(scopeMs, core.recorder().monitorDry() ? 0 : core.latencySamples());
+    s["in"] = rounded(wave.in, 10000.0f); // ten-thousandths of full scale
+    s["out"] = rounded(wave.out, 10000.0f);
+    s["shift"] = wave.shift;
+    s["ms"] = scopeMs;
+    return s;
 }
 
 } // namespace openrig

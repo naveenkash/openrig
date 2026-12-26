@@ -2,7 +2,7 @@
 // quick tuner, metronome, tempo, output level and meter; in Recorder mode also
 // the tracks and the transport.
 import { btnClass, frameClass } from '../ui/classes';
-import { TuningForkIcon } from '../components/icons';
+import { ScopeIcon, TuningForkIcon } from '../components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { Knob } from '../components/Knob';
 import { useMidi } from '../state/midi';
@@ -10,6 +10,7 @@ import { useMode } from '../state/mode';
 import { MidiPanel } from './MidiPanel';
 import { useMeter } from '../state/meters';
 import { useRig } from '../state/rig';
+import { setScopeOpen, useScopeOpen } from '../state/scope';
 import { RecorderBar, RecorderMaster } from './RecorderBar';
 import { Metronome, TempoControl } from './TempoControl';
 import { IN_TUNE_CENTS } from './TunerDisplay';
@@ -78,7 +79,7 @@ function QuickTuner() {
     <div className="flex items-center gap-6">
       <button
         type="button"
-        className={`${btnClass} is-small is-icon ${on ? 'is-on' : ''}`}
+        className={`${btnClass} is-small is-icon ${tightIconClass} ${on ? 'is-on' : ''}`}
         aria-label="Tuner"
         aria-pressed={on}
         title={on ? 'Switch the tuner off' : 'Switch the tuner on: shows the note you play here'}
@@ -109,6 +110,26 @@ function QuickTuner() {
         </button>
       )}
     </div>
+  );
+}
+
+// In the narrowest window the recorder leaves no room to spare.
+const tightIconClass = '[&&&]:tight-bar:in-[.is-recorder]:px-6';
+
+function ScopeButton() {
+  const open = useScopeOpen();
+  return (
+    <button
+      type="button"
+      className={`${btnClass} is-small is-icon ${tightIconClass} ${open ? 'is-on' : ''}`}
+      aria-label="Scope"
+      aria-pressed={open}
+      title={open ? 'Close the scope' : 'Open the scope: see your guitar and your sound as a wave or a spectrum'}
+      onClick={() => setScopeOpen(!open)}
+    >
+      <ScopeIcon />
+      <span className="snug-bar:hidden group-[.is-recorder]/bottomBar:hidden">Scope</span>
+    </button>
   );
 }
 
@@ -155,14 +176,14 @@ function MidiLight({ onClick }: { onClick: () => void }) {
 }
 
 // Things that stand together in the bar.
-const groupClass = `flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-6`;
+const groupClass = `flex items-center gap-10 tight-bar:in-[.is-recorder]:gap-4`;
 
 export function BottomBar() {
   const rig = useRig();
   const recorder = useMode() === 'recorder';
   return (
     <footer
-      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] ${frameClass} flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-6 [&&]:tight-bar:[&.is-recorder]:px-8 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
+      className={`bottomBar group/bottomBar [grid-column:1_/_-1] [grid-row:4] ${frameClass} flex items-center gap-18 h-48 px-14 *:flex-none whitespace-nowrap [border-top:1px_solid_#000] [box-shadow:var(--bevel),0_-2px_6px_rgba(0,0,0,0.4)] relative z-3 [&.is-recorder]:gap-8 [&.is-recorder]:px-10 [&&]:tight-bar:[&.is-recorder]:gap-4 [&&]:tight-bar:[&.is-recorder]:px-6 ${recorder ? 'is-recorder' : ''} ${isTunerOn(rig) ? 'is-tuning' : ''}`}
     >
       <div className={groupClass}>
         <GlobalKnob id="global.inputTrim" label="Input" />
@@ -171,6 +192,7 @@ export function BottomBar() {
       <div className={groupClass}>
         <MidiButton />
         <QuickTuner />
+        <ScopeButton />
       </div>
       {recorder && <RecorderBar />}
       <div className={groupClass}>

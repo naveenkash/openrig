@@ -44,6 +44,7 @@ void AppCore::loadPreferences()
 void AppCore::prepare(double sampleRate, int maximumBlockSize)
 {
     tunerEngine.prepare(sampleRate);
+    scopeTap.prepare(sampleRate);
     rigSession.prepare(sampleRate, maximumBlockSize);
     host.setLatencySamples(rigSession.engine().latencySamples());
     looperControl.prepare(sampleRate);

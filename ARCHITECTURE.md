@@ -13,6 +13,7 @@ The repo is one npm workspace (`src/ui`, `site`) and one CMake project. `scripts
 | Audio (host callback) | `processBlock`: reads atomics and runs the current `ProcessSchedule` | – |
 | Message (UI) | Editor, web view, parameter changes, preset load/save | APVTS atomics, and an atomic pointer swap of the schedule |
 | Loader (background) | Loading `.nam` models and IRs, resampling, compiling rigs into schedules | Lock-free single-producer/single-consumer handoff |
+| Message (UI) | The scope panel's waves and spectra, 30 times a second while it is open | Lock-free ring buffers written by the audio thread |
 | Tuner (background) | Pitch detection every 20 ms while the tuner is on or its view is open | Lock-free ring buffer written by the audio thread |
 | Freezer (standalone, recorder on) | Renders each recorder track through a rig session of its own | Finished audio handed to the message thread, then to the audio thread as an immutable snapshot |
 
@@ -158,6 +159,13 @@ NeuralAmpModelerCore is compiled into the static library `nam_core` (`cmake/NamC
 - **Advanced settings** (`engine::TunerSettings`): reference A4 (415–466 Hz), transposition (−12 to +12 semitones), temperament and root. `dsp::temperedNoteFor()` finds the nearest note in the temperament (cent tables for a root of C, rotated to the root and shifted so A stays at the reference) and names it transposed. The settings are saved with the plugin state and as a user preference.
 - **View** (`views/TunerView.tsx`): a rack unit in a flight case. A row of bars on a canvas is the cents scale in Easy mode and the strobe in Advanced; Advanced adds a second unit with the settings, a pitch history and the exact figures. Live Mode keeps the LED-arc `TunerDisplay`. The chain strip (`views/ChainView.tsx`) draws every line in one SVG layer under the gear (`Wires`): it measures where the input, output, lanes, DI box, mixer, amp and loop zones are and routes rounded paths between them (main line, each extra lane leaving and rejoining, the effects loop dipping under its gear, the DI line from its box into the mixer). It measures again when the strip resizes or its contents change.
 - **Strobe**: with each pitched reading, the tuner thread folds the newest audio (up to 8 target periods) into 64 bins over two periods of the target pitch, by absolute sample time. So the shape stands still when the string is in tune and moves by the pitch difference. It's stored mirrored so a sharp string drifts right. The UI draws it into two strobe bands and keeps a 5 s pitch history itself.
+
+## Scope
+
+- **What it is** (`engine/Scope`, `views/ScopePanel.tsx`): a small window over the app, opened from the Bottom Bar, that shows the input (after the input trim) and the output (after the output level) as waves or as spectra. It is not a dialog: the knobs stay in use under it.
+- **Engine**: while the panel is open the audio thread copies both sides of the input and output into ring buffers. The message thread measures the newest of it on each 30 Hz poll and sends it in the `meters` event. A copy the audio thread overtook while it was being read is thrown away, and nothing from before the panel was opened, or from another sample rate, is shown.
+- **Wave**: the output is lined up with the input by the rig's latency. The window starts where the input (or the output, if nothing is played) rises through zero into one of its taller crests; of those, the one that looks most like the last picture, or a chord would jump about. Of a stereo pair the louder side is drawn, because the sum of two sides can cancel out. More than 512 samples are drawn as each column's lowest and highest, so no peak is missed.
+- **Spectrum**: 0.15 s or more through a Hann window and an FFT, as 160 points evenly spaced in octaves from 20 Hz to 20 kHz. A full-scale sine reads 0 dB; stereo is the average power of the sides. The page lets the lines fall slowly so they can be read.
 
 ## MIDI
 

@@ -7,6 +7,7 @@
 #include "app/MidiControl.h"
 #include "app/PeakMeters.h"
 #include "app/RigSession.h"
+#include "engine/Scope.h"
 #include "engine/Tuner.h"
 #include "recorder/Recorder.h"
 
@@ -54,6 +55,9 @@ public:
     // plugin state and as a user preference.
     void setTunerSettings(const engine::TunerSettings& s);
 
+    // The oscilloscope and spectrum panel's view of the input and output.
+    engine::Scope& scope() noexcept { return scopeTap; }
+
     // ---- The recorder (F22), standalone app.
     recorder::Recorder& recorder() noexcept { return recorderAudio; }
     // Starts the recorder (a new project, or the last one) on first use.
@@ -87,6 +91,7 @@ private:
 
     RigSession rigSession; // before what uses it
     engine::Tuner tunerEngine;
+    engine::Scope scopeTap;
     LooperControl looperControl;
     recorder::Recorder recorderAudio;
     MidiControl midiControl;

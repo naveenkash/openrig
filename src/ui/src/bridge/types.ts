@@ -161,6 +161,8 @@ export interface MetersEvent {
   cabs?: Record<string, [number, number, number]>;
   // Present while the tuner is on or its view is open.
   tuner?: TunerReading;
+  // Present while the scope panel is open.
+  scope?: ScopeReading;
   // Counts every MIDI message received: the activity light.
   midi?: number;
   // Present once the looper is on.
@@ -378,6 +380,20 @@ export interface LiveMeters {
   down: boolean[];
   expression: number; // the pedal's raw CC value, -1 before it moves
 }
+
+// What goes in and comes out, for the scope panel. The lists are empty until
+// there is enough audio to show.
+export type ScopeReading = { running: boolean; in: number[]; out: number[] } & (
+  | {
+      view: 'wave'; // ten-thousandths of full scale, left to right
+      ms: number; // how long the window is
+      shift: number; // how far into the first point the window starts, 0..1 points or so
+    }
+  | {
+      view: 'spectrum'; // tenths of a dB
+      hz: [number, number]; // the ends, evenly spaced in octaves between them
+    }
+);
 
 export interface TunerReading {
   on: boolean;
