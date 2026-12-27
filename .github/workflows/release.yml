@@ -102,7 +102,9 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           version="$(sed -n 's/^project(OpenRig VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
-          iscc //DVersion="$version" //DArtefacts="$PWD/build/src/OpenRig_artefacts/Release" //DOutDir="$PWD/dist" packaging/windows/OpenRig.iss
+          # Git Bash would rewrite the options' slashes and paths.
+          MSYS2_ARG_CONV_EXCL='*' iscc "/DVersion=$version" "/DArtefacts=$(cygpath -w "$PWD/build/src/OpenRig_artefacts/Release")" \
+            "/DOutDir=$(cygpath -w "$PWD/dist")" packaging/windows/OpenRig.iss
 
       # The installers have to work on a computer that never built OpenRig: install
       # what was just packaged, then run the app's own test in the installed app.
