@@ -65,8 +65,8 @@ curl -fsSL https://naveenkash.github.io/openrig/install.sh | bash
 On macOS with [Homebrew](https://brew.sh):
 
 ```sh
-brew tap naveenkash/openrig
-brew trust naveenkash/openrig   # Homebrew 7 and later ask for this before using a tap
+brew tap naveenkash/tap
+brew trust naveenkash/tap   # Homebrew 7 and later ask for this before using a tap
 brew install --cask openrig
 ```
 
@@ -206,7 +206,7 @@ packaging/linux/make-tarball.sh build Release dist    # dist/OpenRig-<version>-L
 iscc /DVersion=1.0.3 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
 ```
 
-The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release. After publishing a release, set `version` and `sha256` in the Homebrew tap's cask ([naveenkash/homebrew-openrig](https://github.com/naveenkash/homebrew-openrig)); the one-line install script finds the latest release by itself.
+The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release. After publishing a release, run `scripts/update-cask.sh`: it puts the new version and the installer's hash in the Homebrew cask ([naveenkash/homebrew-tap](https://github.com/naveenkash/homebrew-tap)). The one-line install script finds the latest release by itself.
 
 </details>
 

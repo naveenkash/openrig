@@ -258,7 +258,7 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
   - Windows: `packaging/windows/OpenRig.iss` (Inno Setup) installs the app, and VST3 and CLAP into Common Files, and checks for the WebView2 runtime. Microsoft's C++ runtime is built into the binaries (`CMAKE_MSVC_RUNTIME_LIBRARY` in `CMakeLists.txt`), so a clean computer needs nothing else.
   - Linux: `packaging/linux/make-tarball.sh` builds a tarball with `install.sh` (per user, `--system` or `--uninstall`).
   - `.github/workflows/release.yml` builds all three on a `v*` tag and drafts a release. It uploads each installer, then installs the Windows and Linux ones on a clean machine (Linux in an `ubuntu:24.04` container) and runs the installed app's self-test.
-  - From a terminal: `site/public/install.sh`, served by the landing page, downloads the latest release for macOS or Linux and runs its installer. The Homebrew cask is in its own repository, `naveenkash/homebrew-openrig`, and names one version and its hash.
+  - From a terminal: `site/public/install.sh`, served by the landing page, downloads the latest release for macOS or Linux and runs its installer. The Homebrew cask is in its own repository, `naveenkash/homebrew-tap`, and names one version and its hash; `scripts/update-cask.sh` sets both from a published release.
 - **Icon** (`packaging/icon/`): an original SVG (the front of a guitar amp) rendered to PNG with headless Chrome, used as the plugin's ICON_BIG/ICON_SMALL.
 
 ## Realtime checks
