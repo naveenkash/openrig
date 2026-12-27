@@ -3,8 +3,8 @@
 #   ./install.sh               for you only: ~/.vst3, ~/.clap, ~/.local
 #   sudo ./install.sh --system for everyone: /usr/local/lib/vst3, /usr/local/lib/clap, /usr/local
 #   ./install.sh --uninstall   (add --system to remove a system install)
-# Needs at run time: GTK 3, WebKitGTK 4.1 and ALSA (or JACK). On Debian and
-# Ubuntu: sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libasound2
+# Needs Ubuntu 24.04, Debian 13 or another Linux with glibc 2.38 or newer, and
+# GTK 3, WebKitGTK 4.1 and ALSA: sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0 libasound2t64
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -65,7 +65,7 @@ fi
 if [ -n "$missing" ]; then
   echo
   echo "Missing libraries:$missing"
-  echo "On Debian/Ubuntu: sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libasound2"
+  echo "On Debian/Ubuntu: sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0 libasound2t64"
 fi
 echo
 echo "Done. Rescan plug-ins in your DAW if OpenRig doesn't appear."

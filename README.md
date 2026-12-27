@@ -6,7 +6,7 @@
 
 **A free, open-source guitar and bass rig: amps, cabinets, pedals and studio effects in one window.**
 
-Plugin (VST3, AU, CLAP) and standalone app for macOS. Windows and Linux are coming soon.
+Plugin (VST3, AU, CLAP) and standalone app for macOS, Windows and Linux.
 
 **[Website](https://naveenkash.github.io/openrig/)** · **[Download for macOS](https://github.com/naveenkash/openrig/releases/latest)**
 
@@ -27,7 +27,7 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 - **For practising and playing live.** A looper, an 8-track recorder that can slow a song down, a strobe tuner, and a Live Mode you play from a MIDI pedalboard.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
 
-> **Status: v1.0 is out for macOS.** Installers for Windows and Linux are coming soon; until then you can [build it from source](#build-from-source). What comes next is content: more gear and more presets.
+> **Status: v1.0 is out for macOS, Windows and Linux.** Windows and Linux are new in 1.0.3 and have had less testing. What comes next is content: more gear and more presets.
 
 | Preset Browser | Tuner |
 | --- | --- |
@@ -54,7 +54,7 @@ The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.
 
 ## Install
 
-Download the macOS installer from the [Releases page](https://github.com/naveenkash/openrig/releases/latest). The Windows and Linux installers are coming soon; their steps below are for when they are out.
+Download the installer for your system from the [Releases page](https://github.com/naveenkash/openrig/releases/latest).
 
 <details open>
 <summary><b>macOS</b> (12 or later, Apple Silicon and Intel)</summary>
@@ -74,7 +74,7 @@ On first launch the standalone app asks for microphone access. That's how macOS 
 </details>
 
 <details>
-<summary><b>Windows</b> (10 or 11, 64-bit): coming soon</summary>
+<summary><b>Windows</b> (10 or 11, 64-bit)</summary>
 
 1. Run `OpenRig-<version>-Windows.exe`.
    - The VST3 and CLAP plugins go to `C:\Program Files\Common Files\VST3` and `...\CLAP`.
@@ -82,17 +82,17 @@ On first launch the standalone app asks for microphone access. That's how macOS 
 2. The installer isn't code-signed yet, so SmartScreen may warn you. Click **More info → Run anyway**.
 3. The editor needs the Microsoft Edge WebView2 Runtime. Windows 11 already has it. On Windows 10 the installer checks for it and gives you the download link if it's missing.
 
-For low latency in the standalone app, use your interface's ASIO driver.
+For low latency in the standalone app, open **Preferences → Audio & MIDI** and choose **Windows Audio (Exclusive Mode)** or **Windows Audio (Low Latency Mode)**. ASIO isn't supported in the app yet; in a DAW, use the DAW's ASIO settings.
 
 </details>
 
 <details>
-<summary><b>Linux</b> (x86-64): coming soon</summary>
+<summary><b>Linux</b> (x86-64)</summary>
 
-Install the runtime libraries first. On Debian and Ubuntu:
+You need Ubuntu 24.04, Debian 13 or another Linux with glibc 2.38 or newer. Install the runtime libraries first. On Debian and Ubuntu:
 
 ```sh
-sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libasound2
+sudo apt install libgtk-3-0t64 libwebkit2gtk-4.1-0 libasound2t64
 ```
 
 Then unpack `OpenRig-<version>-Linux-x86_64.tar.gz` and run the install script:
@@ -187,7 +187,7 @@ scripts/bench.sh build Release      # CPU benchmark
 ```sh
 packaging/macos/make-pkg.sh build Release dist        # dist/OpenRig-<version>-macOS.pkg
 packaging/linux/make-tarball.sh build Release dist    # dist/OpenRig-<version>-Linux-<arch>.tar.gz
-iscc /DVersion=1.0.2 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
+iscc /DVersion=1.0.3 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
 ```
 
 The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release.
