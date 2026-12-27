@@ -36,7 +36,7 @@ export const Hero = () => (
           Plug in a guitar or bass and play through thirty-four amps, twenty-nine cabs, fifty-four pedals and thirty-nine rack units, all in one window.
         </p>
         <p className="mt-10 text-[16px]/[1.4] max-md:text-[15px] short:hidden">
-          For macOS, with Windows and Linux coming soon. As a VST3, AU or CLAP plugin, or as its own app.
+          For macOS, Windows and Linux. As a VST3, AU or CLAP plugin, or as its own app.
         </p>
       </div>
       <div className="flex items-center gap-28">
