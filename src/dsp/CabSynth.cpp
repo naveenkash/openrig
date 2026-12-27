@@ -66,6 +66,15 @@ std::array<Ripple, 10> breakupRipples(const CabDesign& cab)
     return r;
 }
 
+// How a close mic's highs fall away as it leaves the cone's centre. Fitted to
+// four speakers of a real 4x12 measured every quarter inch out to 2 inches, a
+// position of 0.37 here; beyond that the same line carries on, unmeasured.
+double offCentreDb(double position, double f) noexcept
+{
+    constexpr double edgeDb = -13.5, middleHz = 2534.0, steepness = 1.7;
+    return edgeDb * position * 0.5 * (1.0 + std::tanh(steepness * std::log2(f / middleHz)));
+}
+
 double micDb(const MicSetup& m, double f) noexcept
 {
     const auto& t = micTraits(m.mic);
@@ -126,25 +135,20 @@ void addDelayed(std::vector<std::complex<double>>& total, const std::vector<std:
 
 double cabMagnitudeDb(const CabDesign& cab, const MicSetup& mic, double f)
 {
-    const double pos = std::clamp(mic.position, 0.0, 1.0);
-    // Moving towards the cone's edge darkens the sound and softens the peak.
-    const double top = cab.topHz * std::exp2(-1.3 * pos);
-    const double presence = cab.presenceDb * (1.0 - 0.55 * pos);
-
     double db = highPass2Db(f, cab.resonanceHz, cab.resonanceQ);
     if (cab.openBack) // rear-wave cancellation thins the lows
         db += -10.0 * std::log10(1.0 + std::pow(1.6 * cab.resonanceHz / f, 2.0));
     db += cab.midDipDb * bump(f, cab.midDipHz, 0.6);
-    db += presence * bump(f, cab.presenceHz, 0.55);
+    db += cab.presenceDb * bump(f, cab.presenceHz, 0.55);
     if (cab.valleyHz > 0.0)
         db += cab.valleyDb * bump(f, cab.valleyHz, 0.35);
     for (const auto& r : breakupRipples(cab))
         db += r.db * bump(f, r.centre, r.octaves) * (f > cab.breakupHz * 0.7 ? 1.0 : 0.0);
-    db += lowPassButterDb(f, top, 4) + lowPassButterDb(f, top * 2.2, 2);
+    db += lowPassButterDb(f, cab.topHz, 4) + lowPassButterDb(f, cab.topHz * 2.2, 2);
     // Several cones sum with slight comb filtering in the highs.
     if (cab.cones > 1)
         db += -1.5 * bump(f, 3.0 * cab.topHz / std::sqrt(static_cast<double>(cab.cones)), 0.4);
-    db -= 2.0 * pos * bump(f, 3000.0, 0.6);
+    db += offCentreDb(std::clamp(mic.position, 0.0, 1.0), f);
     db += micDb(mic, f);
     if (mic.angled) // off-axis: the presence peak and the top fall away
         db += -2.5 * bump(f, 3500.0, 0.8) + lowPassButterDb(f, 9000.0, 1);

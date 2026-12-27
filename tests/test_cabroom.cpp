@@ -74,9 +74,9 @@ TEST_CASE("A cabinet's ripples are the same on every system", "[cab]")
 {
     const auto& cab = designOf("cab.open112");
     const auto at = [&](double hz) { return dsp::cabMagnitudeDb(cab, {}, hz); };
-    CHECK(at(2000.0) - at(1000.0) == Catch::Approx(0.4773).margin(0.01));
-    CHECK(at(3000.0) - at(1000.0) == Catch::Approx(6.2195).margin(0.01));
-    CHECK(at(5000.0) - at(1000.0) == Catch::Approx(1.1910).margin(0.01));
+    CHECK(at(2000.0) - at(1000.0) == Catch::Approx(0.6644).margin(0.01));
+    CHECK(at(3000.0) - at(1000.0) == Catch::Approx(5.1050).margin(0.01));
+    CHECK(at(5000.0) - at(1000.0) == Catch::Approx(0.6119).margin(0.01));
 }
 
 TEST_CASE("Cones sit on the baffle and bleed into a mic by distance", "[cabroom]")
@@ -104,6 +104,30 @@ TEST_CASE("Cones sit on the baffle and bleed into a mic by distance", "[cabroom]
         CHECK(gFar[j] > gClose[j] * 4); // further back, they all join in
     }
     CHECK(gClose[3] < gClose[1]); // the diagonal cone is the furthest
+}
+
+TEST_CASE("Leaving the cone's centre costs the highs what a real cab loses", "[cabroom][cab]")
+{
+    // Mean change of nine bands from 2.5 to 10 kHz against 200 to 1200 Hz, on
+    // four speakers of the 4x12 in SOURCES.md.
+    const auto& cab = designOf("cab.heavy212");
+    const auto level = [&](double inches, std::initializer_list<double> bands) {
+        dsp::MicSetup mic;
+        mic.position = inches / dsp::coneRadiusInches(cab);
+        double sum = 0.0;
+        for (const double f : bands)
+            sum += dsp::cabMagnitudeDb(cab, mic, f);
+        return sum / static_cast<double>(bands.size());
+    };
+    const auto brightness = [&](double inches) {
+        return level(inches, {2500, 3000, 3600, 4200, 5000, 6000, 7000, 8000, 10000}) -
+               level(inches, {200, 400, 800, 1200});
+    };
+    for (const auto& [inches, lossDb] : {std::pair{1.0, 1.6}, {1.5, 3.4}, {2.0, 4.9}})
+    {
+        INFO(inches << " inches from the centre");
+        CHECK(brightness(0.0) - brightness(inches) == Catch::Approx(lossDb).margin(1.0));
+    }
 }
 
 TEST_CASE("Speakers and mics shape the cab's response", "[cabroom]")

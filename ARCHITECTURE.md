@@ -242,9 +242,9 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 
   | Rig | Difference | Worst | Further off than the default rig |
   | --- | --- | --- | --- |
-  | Default | 8.0 dB | 13.9 dB | |
-  | Matched with the other four clips | 3.9 dB | 7.9 dB | 5 of 55 |
-  | Matched with the other half of the same clip, and an EQ | 3.3 dB | 6.9 dB | 1 of 55 |
+  | Default | 7.3 dB | 13.1 dB | |
+  | Matched with the other four clips | 4.0 dB | 8.0 dB | 5 of 55 |
+  | Matched with the other half of the same clip, and an EQ | 3.2 dB | 6.7 dB | 1 of 55 |
 
   High single notes against clean amps are the weak spot. Commercial records, with a mix around the guitar, haven't been measured. Pedals, echo and reverb aren't matched, and there is no telling a full song from a guitar: the window only says so when the closest rig is still more than 6 dB away.
 - **Around it**: `app/ToneMatching` runs one match on its own thread, `app/commands/ToneMatchCommands` reports it in the `toneMatch` event and puts the finished rig on as one undo step, and `views/ToneMatchDialog.tsx` shows both curves.

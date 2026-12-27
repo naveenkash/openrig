@@ -32,7 +32,7 @@ std::vector<CabInfo> guitarCabs()
         {"cab.combo110", "Combo 1x10", "Small Combos", "One quick ten-inch speaker: snappy, with less low end.",
          design(1, 10, true, 120, 1.2, 520, -1.0, 2900, 4.5, 2000, 3.0, 5800, 21)},
         {"cab.studio212", "Studio 2x12", "2x12", "Closed 2x12: balanced and focused, a studio favourite.",
-         design(2, 12, false, 90, 1.4, 500, -2.0, 2300, 4.0, 2000, 2.5, 5200, 23)},
+         design(2, 12, false, 90, 1.4, 500, -3.0, 2710, 6, 2400, 1.5, 5600, 23, 1400, -5.3)},
         {"cab.open212", "Open 2x12", "2x12", "Big open-back combo: wide, clear and bright for cleans.",
          design(2, 12, true, 88, 1.1, 400, -2.5, 2700, 6, 2600, 2.0, 6500, 57, 1600, -3)},
         {"cab.chime212", "Chime 2x12", "2x12", "Open 2x12 with ringing upper mids and a sweet, airy top.",
