@@ -255,9 +255,10 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 - **openrig_render** (`tools/render/`): plays a WAV/AIFF/FLAC/OGG DI, or a synthesised performance (`DemoDi.cpp`: Karplus-Strong strings with pick and pickup position, palm mutes, bends and vibrato), through a preset, offline. It runs the real processor at 256-sample blocks and writes WAV, FLAC or OGG. `scripts/make-demos.sh` makes the landing page's clips (`site/public/audio/`) and their waveforms (`site/src/data/peaks.json`) from the dry recordings in `media/audio/`; the README links to the same clips. ctest's `render_demo` checks that a factory preset comes out audible and finite.
 - **Installers**:
   - macOS: `packaging/macos/make-pkg.sh` builds one productbuild package with a choice per format. It ad-hoc signs the bundles unless `OPENRIG_CODESIGN_IDENTITY` and `OPENRIG_SIGN_IDENTITY` are set.
-  - Windows: `packaging/windows/OpenRig.iss` (Inno Setup) installs VST3 and CLAP into Common Files and checks for the WebView2 runtime.
+  - Windows: `packaging/windows/OpenRig.iss` (Inno Setup) installs the app, and VST3 and CLAP into Common Files, and checks for the WebView2 runtime. Microsoft's C++ runtime is built into the binaries (`CMAKE_MSVC_RUNTIME_LIBRARY` in `CMakeLists.txt`), so a clean computer needs nothing else.
   - Linux: `packaging/linux/make-tarball.sh` builds a tarball with `install.sh` (per user, `--system` or `--uninstall`).
-  - `.github/workflows/release.yml` builds all three on a `v*` tag and drafts a release.
+  - `.github/workflows/release.yml` builds all three on a `v*` tag and drafts a release. It uploads each installer, then installs the Windows and Linux ones on a clean machine (Linux in an `ubuntu:24.04` container) and runs the installed app's self-test.
+  - From a terminal: `site/public/install.sh`, served by the landing page, downloads the latest release for macOS or Linux and runs its installer. The Homebrew cask is in its own repository, `naveenkash/homebrew-openrig`, and names one version and its hash.
 - **Icon** (`packaging/icon/`): an original SVG (the front of a guitar amp) rendered to PNG with headless Chrome, used as the plugin's ICON_BIG/ICON_SMALL.
 
 ## Realtime checks
@@ -273,6 +274,6 @@ One model's settings can be copied and pasted (`copyNode`, `pasteNode`) or saved
 - clap-validator on the CLAP
 - `auval -strict` on the AU (macOS). This installs the component into `~/Library/Audio/Plug-Ins/Components`, because `auval` only sees installed components.
 
-`scripts/ui-selftest.sh` opens the real editor in `openrig_uihost`. It checks the UI round trip in both directions, then loads a preset from the Preset Browser and undoes the load with the keyboard. After that it opens the MIDI panel, records and closes a loop in the looper, and records a take on track 1 of the recorder.
+`scripts/ui-selftest.sh` opens the real editor in `openrig_uihost`. It checks the UI round trip in both directions, then loads a preset from the Preset Browser and undoes the load with the keyboard. After that it opens the MIDI panel, records and closes a loop in the looper, and records a take on track 1 of the recorder. The installed app runs the same test with `OPENRIG_UI_SELFTEST=1`, but stops after the tuner: the steps after it need sound, which only the UI host plays (`UiSelfTest`'s `hostPlays`).
 
 `scripts/bench.sh` runs the CPU benchmark on an optimised build.

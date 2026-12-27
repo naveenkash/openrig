@@ -56,6 +56,20 @@ The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.
 
 Download the installer for your system from the [Releases page](https://github.com/naveenkash/openrig/releases/latest).
 
+Or install from a terminal. On macOS or Linux, this downloads the latest release and runs its installer:
+
+```sh
+curl -fsSL https://naveenkash.github.io/openrig/install.sh | bash
+```
+
+On macOS with [Homebrew](https://brew.sh):
+
+```sh
+brew tap naveenkash/openrig
+brew trust naveenkash/openrig   # Homebrew 7 and later ask for this before using a tap
+brew install --cask openrig
+```
+
 <details open>
 <summary><b>macOS</b> (12 or later, Apple Silicon and Intel)</summary>
 
@@ -102,6 +116,8 @@ Then unpack `OpenRig-<version>-Linux-x86_64.tar.gz` and run the install script:
 sudo ./install.sh --system # for everyone: /usr/local/lib/vst3, /usr/local/lib/clap
 ./install.sh --uninstall   # add --system to remove a system install
 ```
+
+The one-line install runs the same script, and takes the same options after `bash -s --`: for everyone, `curl -fsSL https://naveenkash.github.io/openrig/install.sh | sudo bash -s -- --system`.
 
 </details>
 
@@ -190,7 +206,7 @@ packaging/linux/make-tarball.sh build Release dist    # dist/OpenRig-<version>-L
 iscc /DVersion=1.0.3 /DArtefacts=%CD%\build\src\OpenRig_artefacts\Release packaging\windows\OpenRig.iss   # Windows, Inno Setup 6
 ```
 
-The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release.
+The macOS package is ad-hoc signed. To sign it properly, set `OPENRIG_CODESIGN_IDENTITY` (a Developer ID Application identity) and `OPENRIG_SIGN_IDENTITY` (a Developer ID Installer identity). Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds all three installers and drafts a release. After publishing a release, set `version` and `sha256` in the Homebrew tap's cask ([naveenkash/homebrew-openrig](https://github.com/naveenkash/homebrew-openrig)); the one-line install script finds the latest release by itself.
 
 </details>
 
