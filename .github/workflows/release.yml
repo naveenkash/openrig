@@ -106,6 +106,12 @@ jobs:
           MSYS2_ARG_CONV_EXCL='*' iscc "/DVersion=$version" "/DArtefacts=$(cygpath -w "$PWD/build/src/OpenRig_artefacts/Release")" \
             "/DOutDir=$(cygpath -w "$PWD/dist")" packaging/windows/OpenRig.iss
 
+      # Before trying them, so that a failed try leaves something to look at.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: dist/*
+
       # The installers have to work on a computer that never built OpenRig: install
       # what was just packaged, then run the app's own test in the installed app.
       - name: Install and run it (Linux)
@@ -139,11 +145,6 @@ jobs:
           done
           OPENRIG_UI_SELFTEST=1 OPENRIG_SETTINGS_DIR="$(cygpath -w "$(mktemp -d)")" timeout 180 "$app" | tee selftest.txt
           grep -q "OPENRIG_UI_SELFTEST PASS" selftest.txt
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: installer-${{ runner.os }}
-          path: dist/*
 
   release:
     needs: package

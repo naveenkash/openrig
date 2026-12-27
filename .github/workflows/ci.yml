@@ -112,7 +112,9 @@ jobs:
           OPENRIG_BENCH_REPORT_ONLY: ${{ runner.os == 'macOS' && '0' || '1' }}
         run: scripts/bench.sh build Release
 
+      # Also after a failed check: building again takes far longer than retesting.
       - name: Upload plugins
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: OpenRig-${{ runner.os }}

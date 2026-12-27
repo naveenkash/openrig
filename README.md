@@ -6,7 +6,7 @@
 
 **A free, open-source guitar and bass rig: amps, cabinets, pedals and studio effects in one window.**
 
-Plugin (VST3, AU, CLAP) and standalone app for macOS, Windows and Linux.
+Plugin (VST3, AU, CLAP) and standalone app for macOS. Windows and Linux are coming soon.
 
 **[Website](https://naveenkash.github.io/openrig/)** · **[Download for macOS](https://github.com/naveenkash/openrig/releases/latest)**
 
@@ -27,7 +27,7 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 - **For practising and playing live.** A looper, an 8-track recorder that can slow a song down, a strobe tuner, and a Live Mode you play from a MIDI pedalboard.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
 
-> **Status: v1.0 is out for macOS, Windows and Linux.** Windows and Linux are new in 1.0.3 and have had less testing. What comes next is content: more gear and more presets.
+> **Status: v1.0 is out for macOS.** Installers for Windows and Linux are coming soon; until then you can [build it from source](#build-from-source). What comes next is content: more gear and more presets.
 
 | Preset Browser | Tuner |
 | --- | --- |
@@ -54,7 +54,7 @@ The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.
 
 ## Install
 
-Download the installer for your system from the [Releases page](https://github.com/naveenkash/openrig/releases/latest).
+Download the macOS installer from the [Releases page](https://github.com/naveenkash/openrig/releases/latest). The Windows and Linux installers are coming soon; their steps below are for when they are out.
 
 <details open>
 <summary><b>macOS</b> (12 or later, Apple Silicon and Intel)</summary>
@@ -74,7 +74,7 @@ On first launch the standalone app asks for microphone access. That's how macOS 
 </details>
 
 <details>
-<summary><b>Windows</b> (10 or 11, 64-bit)</summary>
+<summary><b>Windows</b> (10 or 11, 64-bit): coming soon</summary>
 
 1. Run `OpenRig-<version>-Windows.exe`.
    - The VST3 and CLAP plugins go to `C:\Program Files\Common Files\VST3` and `...\CLAP`.
@@ -87,7 +87,7 @@ For low latency in the standalone app, open **Preferences → Audio & MIDI** and
 </details>
 
 <details>
-<summary><b>Linux</b> (x86-64)</summary>
+<summary><b>Linux</b> (x86-64): coming soon</summary>
 
 You need Ubuntu 24.04, Debian 13 or another Linux with glibc 2.38 or newer. Install the runtime libraries first. On Debian and Ubuntu:
 
