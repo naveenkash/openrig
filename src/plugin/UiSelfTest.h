@@ -13,11 +13,13 @@ namespace openrig {
 // bridge that needs no screen access. Each step runs at its tick (30 a second,
 // counted from when the page connected), clicks through JavaScript and checks
 // what reached the engine, or the other way round. Prints PASS or FAIL and
-// quits with a matching exit code.
+// quits with a matching exit code. The UI host plays the audio itself; an
+// installed app may have no sound card, so there (hostPlays false) the checks
+// that need sound are left out.
 class UiSelfTest
 {
 public:
-    UiSelfTest(OpenRigProcessor& processor, juce::WebBrowserComponent& browser);
+    UiSelfTest(OpenRigProcessor& processor, juce::WebBrowserComponent& browser, bool hostPlays);
 
     void tick(bool pageConnected);
 

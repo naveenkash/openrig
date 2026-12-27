@@ -12,7 +12,8 @@ namespace {
 nlohmann::json parse(const juce::var& v) { return nlohmann::json::parse(v.toString().toStdString(), nullptr, false); }
 } // namespace
 
-UiSelfTest::UiSelfTest(OpenRigProcessor& p, juce::WebBrowserComponent& b) : processor(p), core(p.core()), browser(b)
+UiSelfTest::UiSelfTest(OpenRigProcessor& p, juce::WebBrowserComponent& b, bool hostPlays)
+    : processor(p), core(p.core()), browser(b)
 {
     checkPage();
     checkPresets();
@@ -21,6 +22,11 @@ UiSelfTest::UiSelfTest(OpenRigProcessor& p, juce::WebBrowserComponent& b) : proc
     checkMixer();
     checkMidiLearn();
     checkTuner();
+    if (!hostPlays)
+    {
+        at(440, [this] { finish(true, pageDetail); });
+        return;
+    }
     checkLooper();
     startRecording();
     checkTake();

@@ -61,7 +61,7 @@ OpenRigEditor::OpenRigEditor(OpenRigProcessor& p)
     const auto size = rigProcessor.editorSize();
     setSize(size.x, size.y);
     if (selfTest || juce::SystemStats::getEnvironmentVariable("OPENRIG_UI_SELFTEST", {}).isNotEmpty())
-        selfTestRun = std::make_unique<UiSelfTest>(p, browser);
+        selfTestRun = std::make_unique<UiSelfTest>(p, browser, selfTest);
     startTimerHz(30);
 }
 

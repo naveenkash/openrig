@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <iterator>
 #include <limits>
 #include <string_view>
 #include <thread>
@@ -374,8 +375,9 @@ ToneMatch describe(const AmpChoice& amp, const CabChoice& cab, const ToneSummary
     }
     m.volumeDb = static_cast<float>(std::clamp(loudnessDb - amp.level - levelOf(curve), -12.0, 6.0));
     curve = centred(curve);
-    m.recording.assign(wanted.begin(), wanted.end());
-    m.rig.assign(curve.begin(), curve.end());
+    const auto narrow = [](double db) { return static_cast<float>(db); };
+    std::ranges::transform(wanted, std::back_inserter(m.recording), narrow);
+    std::ranges::transform(curve, std::back_inserter(m.rig), narrow);
     m.differenceDb = static_cast<float>(rms(curve, wanted));
     return m;
 }

@@ -21,7 +21,8 @@ public:
     void paint(juce::Graphics& g) override;
     void parentHierarchyChanged() override;
 
-    // Runs the UI self-test (plugin/UiSelfTest.h) even without OPENRIG_UI_SELFTEST.
+    // The UI host: runs the whole UI self-test (plugin/UiSelfTest.h). In an
+    // installed app, OPENRIG_UI_SELFTEST runs the part that needs no sound.
     static inline bool selfTest = false;
 
     static constexpr int defaultWidth = 1280;
