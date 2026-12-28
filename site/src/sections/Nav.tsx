@@ -46,8 +46,9 @@ function ModeSwitch() {
   );
 }
 
+// Once a tall section has moved up under the bar, the bar frosts over in the wall's own colour and fades out below, so there is no hard band.
 export const Nav = () => (
-  <header className="nav absolute inset-x-0 top-0 z-40 flex h-68 items-center justify-end px-pad text-bone ride:fixed ride:[&.is-over]:bg-[var(--nav-bg)]">
+  <header className="nav absolute inset-x-0 top-0 z-40 flex h-68 items-center justify-end px-pad text-bone ride:fixed before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-24 before:-z-10 before:opacity-0 before:content-[''] before:[transition:opacity_0.3s] before:[background:color-mix(in_srgb,var(--nav-bg)_62%,transparent)] before:[backdrop-filter:blur(14px)] before:[mask-image:linear-gradient(#000_55%,transparent)] ride:[&.is-over]:before:opacity-100">
     {/* Starts as the hero's title and goes into the corner, letter by letter, on the way to the next section (ride.ts). Its focus ring is in em because it shrinks too. */}
     <a
       className={`brand pointer-events-none absolute top-84 right-[calc(var(--pad)-0.1em)] left-[calc(var(--pad)-0.1em)] hidden origin-[0_0] no-underline [transition:color_0.3s] before:absolute before:inset-x-0 before:inset-y-[-0.5em] before:content-[''] focus-visible:[outline:0.125em_solid] focus-visible:outline-offset-[0.1em] ride:block ride:[&.is-small]:pointer-events-auto short:top-56 ${TITLE}`}

@@ -24,8 +24,8 @@ test('all the gear in the app is on the page, by the same name', () => {
 
 test('the numbers in the text are the numbers of things', () => {
   const count = (category: string) => catalog.filter((g) => g.category === category).length;
-  expect([count('amp'), count('cab'), count('stomp'), count('rack')]).toEqual([34, 29, 54, 39]);
-  expect(html).toContain('thirty-four amps, twenty-nine cabs, fifty-four pedals and thirty-nine rack units');
+  expect([count('amp'), count('cab'), count('stomp'), count('rack')]).toEqual([35, 29, 54, 39]);
+  expect(html).toContain('thirty-five amps, twenty-nine cabs, fifty-four pedals and thirty-nine rack units');
 });
 
 test('every section has a wall of its own colour behind it', () => {

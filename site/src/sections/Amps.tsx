@@ -13,6 +13,7 @@ const AMPS: { gear: string; wall: Wall }[] = [
 ];
 // A wall waits off to the right until ride.ts places it.
 export const WALL = 'melt absolute inset-0 -right-1 overflow-clip not-first:transform-[translateX(130vw)]';
+const shapeOf = (type: string) => (gearNamed(type).width / gearNamed(type).height).toFixed(3);
 const PAGE = 'grid [grid-template:minmax(0,1fr)/minmax(0,1fr)]'; // one cell, which the amp and its name share
 
 interface Slide {
@@ -96,11 +97,15 @@ export function Amps({ show: { slides, stage }, onSee }: { show: AmpShow; onSee:
     >
       <div className={`${PAGE} min-h-440 flex-1 max-md:min-h-300 ride:-mx-pad ride:min-h-300 ride:px-pad`} aria-live="polite" ref={stage}>
         {slides.map((s) => (
-          <div key={s.key} className={`${PAGE} justify-items-center [grid-area:1/1]`} style={{ color: textOn(AMPS[s.amp].wall) }}>
+          <div key={s.key} className={`${PAGE} justify-items-center [container-type:size] [grid-area:1/1]`} style={{ color: textOn(AMPS[s.amp].wall) }}>
             <h2 className="self-start text-[min(17.4vw,46svh)]/[0.8] tracking-[-0.02em] whitespace-nowrap [grid-area:1/1]">
               {gearNamed(AMPS[s.amp].gear).name}
             </h2>
-            <div className="amps__pic relative w-[min(900px,100%,118svh)] self-end [grid-area:1/1]">
+            {/* A combo is tall: it stops short of the top, so its name shows above it as a head's does. */}
+            <div
+              className="amps__pic relative w-[min(900px,100%,118svh,calc((100cqh-min(7.6vw,20svh))*var(--shape)))] self-end [grid-area:1/1]"
+              style={vars({ '--shape': shapeOf(AMPS[s.amp].gear) })}
+            >
               <Picture of={AMPS[s.amp].gear} eager className="w-full select-none [-webkit-user-drag:none] [filter:drop-shadow(0_34px_28px_rgb(0_0_0/0.38))]" />
             </div>
           </div>

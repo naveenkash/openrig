@@ -612,8 +612,8 @@
   "description": "Big, loud and glassy: a tall-headroom combo that stays clean on stage.",
   "basedOn": "Fender Twin Reverb",
   "wall": "red",
-  "width": 1537,
-  "height": 588
+  "width": 1545,
+  "height": 1299
  },
  {
   "type": "amp.glasswing",
@@ -623,8 +623,8 @@
   "description": "Solid-state clean: fast, flat and very hard to push into breakup.",
   "basedOn": "Roland JC-120",
   "wall": "yellow",
-  "width": 1537,
-  "height": 588
+  "width": 1770,
+  "height": 1578
  },
  {
   "type": "amp.hearthlight",
@@ -634,8 +634,8 @@
   "description": "Small, warm combo with soft edges that blooms when you dig in.",
   "basedOn": "Fender Princeton 5F2-A",
   "wall": "blue",
-  "width": 1537,
-  "height": 588
+  "width": 1064,
+  "height": 1065
  },
  {
   "type": "amp.porchlight",
@@ -645,8 +645,19 @@
   "description": "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.",
   "basedOn": "Fender Deluxe Reverb",
   "wall": "mint",
-  "width": 1537,
-  "height": 588
+  "width": 1430,
+  "height": 1107
+ },
+ {
+  "type": "amp.lamplight",
+  "category": "amp",
+  "group": "Clean",
+  "name": "Lamplight",
+  "description": "A little American combo with one ten: round, sweet cleans that go soft and furry early, with its own spring reverb and tremolo.",
+  "basedOn": "Fender Princeton Reverb",
+  "wall": "yellow",
+  "width": 1182,
+  "height": 1022
  },
  {
   "type": "amp.highmoor",
@@ -678,8 +689,8 @@
   "description": "Chiming, ringing upper mids that compress sweetly when driven.",
   "basedOn": "Vox AC30 Top Boost",
   "wall": "mint",
-  "width": 1537,
-  "height": 588
+  "width": 1636,
+  "height": 1462
  },
  {
   "type": "amp.bramble",
@@ -689,8 +700,8 @@
   "description": "Raw, early breakup with a loose, woolly low end.",
   "basedOn": "Fender Bassman 5F6-A",
   "wall": "violet",
-  "width": 1537,
-  "height": 588
+  "width": 1330,
+  "height": 1450
  },
  {
   "type": "amp.foxglove",
@@ -722,8 +733,8 @@
   "description": "A tiny practice amp turned right up: boxy, rude and full of character.",
   "basedOn": "Fender Champ 5F1",
   "wall": "violet",
-  "width": 1537,
-  "height": 588
+  "width": 798,
+  "height": 795
  },
  {
   "type": "amp.haystack",
@@ -733,8 +744,8 @@
   "description": "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.",
   "basedOn": "Fender Deluxe 5E3",
   "wall": "blue",
-  "width": 1537,
-  "height": 588
+  "width": 1182,
+  "height": 1033
  },
  {
   "type": "amp.larkspur",
@@ -744,8 +755,8 @@
   "description": "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.",
   "basedOn": "Marshall 18 Watt (1974)",
   "wall": "red",
-  "width": 1537,
-  "height": 588
+  "width": 1419,
+  "height": 1343
  },
  {
   "type": "amp.quickthorn",
