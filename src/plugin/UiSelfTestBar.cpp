@@ -72,7 +72,14 @@ void UiSelfTest::checkRecorderBar()
 // Outside the recorder the metronome sounds on its own.
 void UiSelfTest::checkMetronome()
 {
-    at(765, [this] { run("document.querySelector('footer [aria-label=Metronome]').click()"); });
+    at(765, [this] {
+        // The loop from before is still going round with the recorder's test
+        // tone on it, as loud as the rig's amp makes it: it would be heard
+        // as the click.
+        core.looper().engine().post({engine::Looper::Op::ClearAll});
+        playSilence(4);
+        run("document.querySelector('footer [aria-label=Metronome]').click()");
+    });
     at(780, [this] {
         if (!core.looper().engine().settings().metronome)
             return fail("bottom bar: the metronome button didn't switch the click on");
