@@ -2,9 +2,9 @@
 
 This page lists the published circuits and data behind OpenRig's gear, and says which numbers are estimates. The product names are trademarks of their owners; see [TRADEMARKS.md](TRADEMARKS.md).
 
-**How to read it.** A model here follows a circuit. It isn't a copy of one unit, and none of it has been compared with the real thing on a bench or by ear. Schematics were read by eye, some from poor scans, and several are redraws, clones or one version out of many. Speaker and microphone curves were read off data sheets.
+**How to read it.** A model here follows a circuit. It isn't a copy of one unit. Nothing here was measured on a bench or judged by ear against the real amp. Seven amps were compared with captures or recordings of real ones, each for one thing only (how low notes compress on five high-gain amps, Lamplight's level and drive, the upper limit of Porchlight's drive): the sections below say which. Schematics were read by eye, some from poor scans, and several are redraws, clones or one version out of many. Speaker and microphone curves were read off data sheets.
 
-**What is estimated everywhere:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence, depth and bright controls do. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
+**What is estimated everywhere:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence and depth controls do, and the bright control on every amp but the five below. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
 
 ## Amps
 
@@ -14,6 +14,7 @@ From the drawings: the tone circuit and where it sits, how many stages follow th
 |---|---|---|
 | Silverbell | Fender Twin Reverb AB763 | [el34world][e] `Fender/Fender_twin_reverb_ab763_schem.pdf` |
 | Porchlight | Fender Deluxe Reverb AB763 | [robrobinette.com](https://robrobinette.com/images/Guitar/Deluxe_Models/AB763_Deluxe_Reverb_Annotated_Schematic.jpg) |
+| Lamplight | Fender Princeton Reverb AA1164 | [el34world][e] `Fender/Fender_princeton_reverb_aa1164_schem.pdf`. Its own six knobs, with the spring reverb and the tremolo (below) |
 | Hearthlight | Fender Princeton 5F2-A | [el34world][e] `Fender/Fender_princeton_5f2a_schem.pdf` |
 | Little Ember | Fender Champ 5F1 | [el34world][e] `Fender/Fender_champ_5f1_schem.pdf` |
 | Haystack | Fender Deluxe 5E3 | [el34world][e] `Fender/Fender_deluxe_5e3.pdf`, [ampbooks](https://ampbooks.com/mobile/classic-circuits/fender-deluxe-5e3/) |
@@ -25,7 +26,7 @@ From the drawings: the tone circuit and where it sits, how many stages follow th
 | Larkspur | Marshall 18 Watt | [drtube.com](https://www.drtube.com/schematics/marshall/18w.gif) |
 | Nightjar | Marshall JCM800 2203 | [el34world][e] `Marshall/Marshall_jcm800_lead_mstvol_100w_2203.pdf` |
 | Redline | Marshall Silver Jubilee 2555 | [el34world][e] `Marshall/Marshall_25aniv_silverjubilee_50_100w_2555.pdf`. Its tone circuit isn't a standard one: ours is the nearest fit |
-| Chimewood | Vox AC30 Top Boost | [el34world][e] `Vox/Vox_ac30hwschematic.pdf` (a reissue) |
+| Chimewood | Vox AC30 Top Boost | [el34world][e] `Vox/Vox_ac30hwschematic.pdf` (a reissue); for the Normal and Vib-Trem channels the maker's 1960 drawing OS/065 (AC30/6) and the Top Boost unit's OS/010, from voxac30.org.uk and drtube.com |
 | Rustwater | Orange OR120 | [el34world][e] `Orange/Orange_graphic_mkii_or120.pdf` |
 | Quickthorn | Trainwreck Express | [ampgarage.com](https://ampgarage.com/forum/files/wreckxpr.pdf) (redraws, which disagree) |
 | Dustbowl | Supro 1624T and S6420 | [el34world][e] `Supro/` |
@@ -44,6 +45,134 @@ From the drawings: the tone circuit and where it sits, how many stages follow th
 | Foghorn | Acoustic 360 | **Weakest.** Second-hand, from [a description of the drawings](https://github.com/LuhOli42/OpenGuitarMultiFx/pull/144) and [a clone](https://aionfx.com/app/files/docs/360_preamp_documentation.pdf), which agree on the 411 Hz midrange. Its reach, 12.5 dB, is worked out from the parts |
 
 Clearwater, Ironclad, Evensong and Deepwell are OpenRig's own designs.
+
+**Low notes on the high-gain amps.** Most real high-gain heads drive low notes far less than the midrange, so a palm-muted low E stays tight. Read from the drawings alone, OpenRig's did not: low E began to compress only 2 to 8 dB later than a note at 880 Hz. Neural Amp Modeler captures of real amps, played and measured the same way, gave:
+
+| OpenRig amp | Captures of its kind | Low E later than 880 Hz, real | Before | Now |
+|---|---|---|---|---|
+| Thornback | Peavey 5150 and 6505+ ([pelennor2170/NAM_models](https://github.com/pelennor2170/NAM_models)); Bugera 333 and 6262 | 17 to 26 dB | 8 | 18 |
+| Nightjar | Marshall JMP 2203, four settings ([guitarlum/VoLum](https://github.com/guitarlum/VoLum)) | 9 to 16 dB | 3 | 8 |
+| Skylark | Soldano SLO-100, three settings (the same collection) | 11 to 22 dB | 4 | 11 |
+| Sawtooth | ENGL Powerball II, one capture ([AnthonySf/TheStringTheory](https://github.com/AnthonySf/TheStringTheory)) | 28 dB | 3 | 17 |
+| Blackthorn | Mesa/Boogie Single Rectifier 50, three gains ([SimD404/ToneHuntersDream](https://github.com/SimD404/ToneHuntersDream)) | 4 to 6 dB | 6 | 6 |
+
+The first stage of each amp but Blackthorn now gets that much less of the lows, and the gain knobs of Thornback, Nightjar and Sawtooth reach 6 dB further, because the captures were driven harder than the knob could go. On three recorded guitar parts, what an EQ cannot fix between each amp and the captures of its kind (best knob setting, mean) went from 3.8 to 3.2 dB for Thornback, 3.0 to 2.2 for Nightjar, 3.8 to 3.3 for Skylark and 4.3 to 3.5 for Sawtooth. How the captured amps' knobs were set is not known, the Rectifier is the single, not the dual, and the Powerball is one capture. The captures were only measured; none is in OpenRig. Redline has not been compared: no capture of a Jubilee was found.
+
+**Panels.** An amp that follows a real product is getting that product's own knobs, in its order and with its printed names, for the channel the model follows. A knob the real amp lacks isn't shown and stays where its circuit has it; where the circuit has a bright capacitor and the panel no switch, the capacitor is always in. Done so far:
+
+| Amp | Panel, left to right | Read from | Not shown, and why |
+|---|---|---|---|
+| Lamplight | Instruments sockets 1 and 2, Volume, Treble, Bass, Reverb, Speed, Intensity | The AA1164 drawing, and a photograph of a Princeton Reverb (Wikimedia Commons) for the word under the sockets | |
+| Nightjar | Presence, Bass, Middle, Treble, Master Volume, Preamp Volume | Marshall's 2203 manual | Depth (the amp has none); its bright capacitor has no switch |
+| Redline | Presence, Bass, Middle, Treble, Output Master, Input Gain | Marshall's 2555X manual; the order assumes the input is at the right, as on other Marshall heads | Depth; Lead Master and the pull switches (that channel isn't modelled) |
+| Highmoor | Normal Vol, Brill Vol, Bass, Treble, Middle, Presence, Master Vol | A photograph of an early-1970s four-input DR103 (hiwatt.org) | Depth |
+| Tarpit | Brite Volume, Normal Volume, Bass, Mid Range, Treble, Presence, Master Volume | A photograph of a 1973 Model T (Premier Guitar): it prints them in lower case | Depth |
+| Skylark | Preamp, Bass, Middle, Treble, Master, Presence | Soldano's SLO-100 manual, which says Depth was a later addition | Depth; the Normal channel and its switches |
+| Blackthorn | Master, Presence, Bass, Mid, Treble, Gain | Mesa's two-channel Dual Rectifier manual, the front-panel drawing: the socket is at the right, so the row reads from Master to Gain | Depth; the second channel; the switches on the back |
+| Thornback | Pre Gain, Low, Mid, High, Post Gain, Resonance, Presence | Peavey's 5150 manual: the set is confirmed, the order is not | The rhythm channel and its switches |
+| Porchlight | Sockets 1 and 2 for each channel. Normal: Volume, Treble, Bass. Vibrato: Volume, Treble, Bass, Reverb, Speed, Intensity | A photograph of a 1965 Deluxe Reverb (Wikimedia Commons) and Fender's manual for the reissue | Middle is a fixed 6.8k in both channels; the Vibrato channel's 47 pF bright capacitor has no switch |
+| Silverbell | Sockets 1 and 2 for each channel. Normal: Bright, Volume, Treble, Middle, Bass. Vibrato: Bright, Volume, Treble, Middle, Bass, Reverb, Speed, Intensity | A photograph of a 1965 Twin Reverb (Wikimedia Commons) and Fender's manual for the reissue | |
+| Glasswing | Bright, Volume, Treble, Middle, Bass | Roland's JC-120 manual | Distortion, Reverb and the chorus and vibrato: not modelled |
+| Hearthlight | Tone, Volume | The field guide, narrow-panel Princeton | The old Bright switch: on the real amp that capacitor is part of Tone |
+| Little Ember | Volume | The field guide, narrow-panel Champ | Everything else: the real amp has one knob |
+| Haystack | Tone, Volume 1, Volume 2 | A photograph of an original's chassis and Fender's layout drawing: Tone, Volume, Volume in that order. What an original prints over the two volumes wasn't read | |
+| Larkspur | Tone, Volume | Marshall's 1974X manual, channel 1 | The tremolo channel, with its Speed and Intensity |
+| Bramble | Presence, Middle, Bass, Treble, Vol. Bright, Vol. Normal | [Fender's '59 Bassman reissue manual](https://manualslib.mx/manual/340452/Fender-59-Bassman.html?page=6) numbers them Presence, Middle, Bass, Treble, Volume Bright, Volume Normal (the reissue, not an original) | |
+| Amberline | Presence, Bass, Middle, Treble, Loudness 1, Loudness 2 | Marshall's handbook for the reissue (2245): High Treble is printed over Loudness 1 and Normal over Loudness 2. No 1960s panel was checked | Its bright capacitor has no switch |
+| Foxglove | Presence, Bass, Middle, Treble, Loudness 1, Loudness 2 | Marshall's handbook for the reissue (1959SLP): the same row as the JTM45. No 1960s panel was checked | |
+| Chimewood | Speed, Vib-Trem, Vib-Trem Volume, Normal Volume, Brilliant Volume, Treble, Bass, Cut | a photograph of the top panel, and OS/065 | The six input sockets: the guitar is in all three channels at once, as with leads looped between them. The vibrato's foot pedal is a switch on the panel, off as a new amp stands |
+| Quickthorn | Bright, Volume, Treble, Mid, Bass, Presence | [The maker's brochure](https://trainwreck.com/brochure.html) numbers them in this order. The switch is drawn with the other switches at the right | The switch's third position |
+| Rustwater | Bass, Treble, HF Drive, Gain | [Orange Field Guide](http://www.orangefieldguide.com/graphic_page.htm): FAC, Bass, Treble, H.F. Drive (presence), Gain; no master | F.A.C.: its six capacitors are on the drawing (68 nF alone, then 4.4 nF, 2.3 nF, 1.1 nF, 530 pF and 200 pF in series), but not the resistance they work into |
+| Stormglass | Treble, Bass, Middle, Lead Drive, Lead Master, Presence | [Mesa's Mark IIC+ manual](https://www.gibson.com/cdn/shop/files/135420-MarkIICplus_241127_4fbb314e-10cd-4955-9a05-5882d432e5e0.pdf): Volume 1, Treble, Bass, Middle, Master 1, Lead Drive, Lead Master, then the equaliser | Volume 1, Master 1, the pull switches, and the graphic equaliser (80, 240, 750, 2200 and 6600 Hz, about 12 dB each way), which is a separate unit here |
+| Dustbowl | Volume, Tone | [Supro's Thunderbolt manual](https://www.suprousa.com/uploads/supro/2020/11/S6420_Thunderbolt_Manual.pdf) (a reissue); the original is described as two jacks, two knobs and a switch | |
+| Sawtooth | Gain, Bass, Middle, Treble, Presence, Depth Punch, Master | The first Powerball's manual (an archived copy), lead channel; Presence and Depth Punch are on the row above | The second gain channel, the Bottom and open/focused buttons, the lead volume |
+| Groundswell | Volume, Treble, Midrange, Bass, Ultra Hi, 1·2·3, Ultra Lo | Ampeg's SVT-VR manual (a reissue), channel one: the midrange switch's 220 Hz, 800 Hz and 3 kHz. Ultra Lo is two filters that meet the figures in [Ampeg's SVT-CL manual](https://ampeg.com/support/manuals/svt_cl) (+2 dB at 40 Hz, -10 dB at 500 Hz); the 1972 drawing's own network (150k, 150k and 2 nF beside 2 nF, 2 nF and 820k + 68k) could not be traced with certainty and, as read, does not give those figures | The switch's Bass Cut side (no published figure) |
+
+With the capacitor in and no Depth lift, Nightjar and Skylark were compared again with the captures of their kind on a guitar part: 2.11 to 1.98 dB and 3.98 to 3.86 dB (lower is closer). Highmoor and Tarpit have no capture to compare with.
+
+**Amps with no master volume.** With the Master knob gone the power stage is always driven as hard as `powerGainDb` says, so that number was measured: each amp was played at five power-stage drives and seven volumes, and compared with captures of its own kind on how much each input level is compressed and how strong the second and third harmonics are (lower is closer; the old Master position is given because that is how the drive was stepped).
+
+| Amp | Captures (from [namstack-oss](https://github.com/0xtam225/namstack-oss) unless said) | Score at Master 2, 4, 6, 8, 10 | Drive chosen |
+|---|---|---|---|
+| Amberline | A 1964 JTM45; a 1966 Bluesbreaker | 9.2, 8.3, **7.8**, 8.7, 10.0 and 9.5, 8.2, **6.2**, 6.3, 7.0 | −2.4 dB (was 12 at Master 10) |
+| Foxglove | A 1968 Super Lead; a 1959 reissue | 18.5, 17.8, 16.1, 13.1, **10.5** and 18.8, 18.1, 16.1, 12.9, **10.5** | 14 dB, unchanged. The 3 to 5 dB still between it and these captures is not a matter of drive: see below |
+| Bramble | A 5F6-A, channels jumpered | 8.2, 8.2, **7.2**, 7.3, 8.5 | −1.8 dB |
+| Haystack | A 1957 5E3 | 8.4, 7.7, 7.9, **7.4**, 7.5 | 7.2 dB. The scores are nearly level: weak evidence |
+| Chimewood | A 1964 AC30 Top Boost | 11.2, 9.5, 6.7, **6.6**, 7.0 | 5.6 dB |
+| Porchlight | A Deluxe Reverb reissue; the one used for Lamplight | 6.7, **6.6**, 6.9, 7.9, 8.8 and **7.4**, 7.6, 7.5, 8.0, 8.6 | −2.4 dB (Master 6). Both captures are clean, so they only say the drive is not higher than this |
+| Silverbell | A 1967 Twin Reverb (from the earlier set) | 6.9, 6.9, 6.4, **5.9**, 6.2 | 0.8 dB |
+| Groundswell | An SVT with its 8x10, driven | 10.7, 10.7, 10.4, **10.4**, 11.4 | 5.6 dB. A poor match at every setting: weak evidence |
+| Glasswing | A JC-120, miked | 12.9, 12.9, 12.9, 12.8, 12.8 | The drive makes no difference, as expected of a transistor power stage that isn't overdriven; left where Master 5 had it |
+
+**Foxglove against its captures, note by note.** With the old bright, the two captures compressed an 880 Hz note about 7 dB more than Foxglove at every level, a 3.5 kHz note 3 to 10 dB more, and an 82 Hz note 4 to 6 dB less. More drive doesn't close that: 6 dB more before the tubes scored 10.5 and 10.4 against 10.5 and 10.5, and 6 dB more into the power stage scored worse, 11.2 and 11.2. With the bright capacitor computed (below) the 82 Hz note is within 1 to 3 dB and the others are where they were. What is left depends on where those two amps' tone knobs stood and on whether a speaker is in the captures, and their pages say neither, so it was not fitted.
+
+**Bright capacitors.** On five amps the drawing has a capacitor across the upper part of the volume pot: 5 nF on Foxglove, 500 pF on Amberline, 100 pF on Bramble, 120 pF behind Silverbell's two Bright switches and 47 pF, with no switch, on Porchlight's Vibrato volume. These are now that circuit: the pot's lower part over its upper part and the capacitor side by side, a step that rises from 1 / (2π × the upper part × the capacitor) by exactly as much as the pot is turned down, so it is gone with the volume at 10. Before, each was a shelf at 1.2 kHz of a size that was chosen. Tests hold each amp to the computed figure at 110 Hz and 4 kHz. What the step takes from the model and not from a drawing: how much the pot passes at each number on the knob, which is the model's own volume range; the pots are taken as 1M and what they feed as no load. Scored against the captures before and after (lower is closer): Amberline 7.79 and 6.21, then 7.87 and 6.43; Foxglove 10.49 and 10.46, then 10.09 and 10.54; Bramble 7.20, then 7.19; Porchlight 8.15 and 7.55, then 8.07 and 7.56 with the treble step of its Vibrato channel as well; Silverbell 9.19, then 9.05. The captures can't tell the old from the new: most were best matched with the volume near 10, where the capacitor does nothing. Each of the five was trimmed again to −14 dBFS, and the nine factory presets that use Amberline were set again to −16 dBFS on the test guitar (they had dropped 2 to 5 dB).
+
+**Looked for and not found** (searched in December 2026): a measurement of how deep the tremolo of an AB763 amp or a Princeton Reverb goes at 10, or of its light-dependent resistor lit and dark; how loud the reverb is against the dry note at 10 (the tank's maker gives its coils, 8 to 10 Ω in and 2,250 to 2,575 Ω out, and its decay, 2.75 to 4 s, not its loss); the setting of the AC30 vibrato's preset, which one source says was chosen for each amp when it was built; and a measured clipping point or gain for a 1959 or a JTM45. So those four stay as they were, unverified. Captures of a real tweed Princeton, Champ, 18 Watt or Trainwreck were not found either (clones and replicas only); real ones of an OR120, a 1624T, a DR103 and a Model T are listed on tone3000.com, whose licence doesn't allow passing them on, and were not fetched.
+
+No capture of a tweed Princeton, a Champ, an 18 Watt or a Trainwreck was found in the collections searched, so Hearthlight, Little Ember, Larkspur and Quickthorn keep the drive they had with Master at 5, its old default: they sound as before, and that figure is not measured. Each changed amp was trimmed again to −14 dBFS at Volume 5.
+
+Porchlight's and Silverbell's tremolo oscillator has the same parts as Lamplight's (0.02 µF into the 3M Speed pot and 100k, then 0.01 µF and 1M twice), so the same 3.1 to 11.9 Hz. On the real amps it is a lamp and a light-dependent resistor that pull the signal down before the phase inverter; here it lowers the drive into the power stage at the same place. How deep it goes at 10, and how loud the springs are at 10, are not in the drawings.
+
+Six amps have a second volume for the channel their drawing calls Normal: Bramble, Amberline, Foxglove, Tarpit, Highmoor and Haystack. In each the two channels meet before the tubes they share, so the Normal one is the bright one with a filter and a level in front, and both overdrive together. The filter is what the drawing's parts give for Normal against bright with both volumes at noon (audio pots as a square law; Tarpit's are marked linear), fitted with two shelves to within 0.35 dB, and tests hold each amp to it at 110 Hz and 4 kHz:
+
+| Amp | Drawing | Normal against bright: 110 Hz, 1 kHz, 4 kHz | Why |
+|---|---|---|---|
+| Bramble | [el34world][e] `Fender/Fender_bassman_5f6a.pdf` | 0, 0, 0 dB, less the bright volume's 100 pF | The two halves are alike |
+| Amberline | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf` (the 2001 reissue drawing) | 0, −1.9, −6.3 dB, less the bright volume's 500 pF | 500 pF across the bright mixing resistor |
+| Foxglove | [el34world][e] `Marshall/Marshall_jmp_superlead_100w_1959.pdf`, the July 1970 sheet | +7.1, −4.0, −9.6 dB, less the bright volume's 5 nF | 820 Ω, 250 µF and 22 nF where the bright half has 2.7k, 0.68 µF and 2.2 nF; 500 pF across the bright mixer |
+| Tarpit | [el34world][e] `Sunn/Sunn_model_t.pdf`, 1973 | −0.1, −3.7, −8.1 dB | 470 pF across the bright mixing resistor |
+| Highmoor | [el34world][e] `Hiwatt/Hiwatt.pdf`, the 1979 preamp sheet, and the 1995 one | +9.2, +0.1, −3.0 dB | 22 nF into its volume against 1 nF; no capacitor under its second tube |
+| Haystack | [el34world][e] `Fender/Fender_deluxe_5e3.pdf` | −0.8, −5.3, −5.8 dB | The tone control's 500 pF goes to the other volume |
+
+What this leaves out: on the real amps the two volumes load each other, so turning one changes the other's level and tone (most of all on the 5E3); here each is the noon figure at every setting. The model's own brightness, which fades as the bright volume rises, stands for the capacitor on that volume; it was not refitted. The 12AY7 in the two tweed amps was first taken as gain 44 and 25k; [RCA's sheet](https://frank.pocnet.net/sheets/049/1/12AY7.pdf) gives 40 and 22.8k, and with those every figure in the table is the same to 0.1 dB. No recording of a real Normal channel was measured.
+
+Porchlight and Silverbell have their Normal channel, computed from the AB763 drawings ([el34world][e] `Fender/Fender_deluxe_reverb_ab763.pdf` and `Fender/Fender_twin_reverb_ab763.pdf`). It has the Vibrato channel's first tube, tone controls, volume and second tube, then goes through 47 nF and 220k straight to the phase inverter, upside down beside the other. The Vibrato channel instead loses 27 dB in the 3.3M that lets the reverb in (against 220k and 470k to ground) and gains 35 dB in the tube after it: with every knob alike the Normal channel is 8.3 dB under it at 1 kHz and 8.0 dB under at 110 Hz, the same in both amps, and a test holds the model there. Its tone controls are the same network with their own knobs; the Twin's has its own 120 pF bright switch. Left out: its two tubes are modelled clean, so it overdrives only in the power stage; the wiring's own capacitance, which no drawing gives. The 10 pF across the 3.3M lifts the Vibrato channel's treble against it, and the tube after the 3.3M takes some back through its own capacitances (1.7 pF grid to plate and 1.6 pF input, from [GE's 12AX7A sheet](https://frank.pocnet.net/sheets/093/1/12AX7A.pdf), multiplied by that stage's gain as the circuit gives it): 1.6 dB more at 4 kHz and 3.8 dB more at 8 kHz than at 1 kHz. The model has that step (from 4.8 kHz, levelling off at 11 kHz) and a test holds it at both frequencies. The Normal channel has the same top-end low-passes as the Vibrato one's first two tubes, so that the difference between them is the drawing's. On Lamplight the same 3.3M and 10 pF feed a tube with feedback around it and only 470k to ground: there the tube's capacitance cancels the lift to within 0.4 dB up to 16 kHz, so nothing was added. No recording of a real Normal channel was measured.
+
+On these three amps the lead goes in one socket, as on the real ones. The AB763 and AA1164 drawings give every channel the same input: socket 1 reaches the first tube through the two 68k in parallel with 1M to ground, and socket 2 through one 68k with the other to ground through socket 1's switch, which halves the signal (−6.0 dB, held by a test). A channel with no lead in it is silent whatever its volume. The Princeton drawing's two resistor values are too blurred to read; its wiring is the same. Left out: socket 2 loads the guitar with 136k where socket 1 loads it with 1M, which dulls a passive pickup by an amount that depends on the pickup. Their knobs are numbered 1 to 10 on the skirt and the only thing at the right of the panel is the pilot lamp, as in the photographs; the lamp is also the on-off switch here, since the real one is on the back.
+
+Chimewood's other two channels are computed from OS/065 and OS/010 (triodes as their data sheets give them: ECC83 gain 100 and 62.5k, ECC82 gain 17 and 7.7k), and tests hold the model to the results. With every volume alike and the tone controls at noon the Normal channel is 10.1 dB under the Brilliant one at 1 kHz and 4.5 dB under at 82 Hz; the Vib-Trem channel with its oscillator stopped is 6.4 dB under the Normal one at 1 kHz and 18.6 dB under at 82 Hz, its capacitors thinning the lows. The vibrato's two networks turn a 1 kHz note 105 degrees apart; the oscillator's three speeds come out at 6.4, 8.0 and 9.5 Hz. Three things are not from the drawing. How far the oscillator rocks the modulator is a trimmer inside the amp with no setting given: it is 0.8 of full here, a choice. Which network the Vib-Trem switch shorts couldn't be read: the first is kept. And the side channels are clean: their one tube stage each and the modulator are modelled as their gain and tone only, so they overdrive only in the power stage they share. No recording of a real one's Normal or Vib-Trem channel was measured.
+
+Chimewood's Cut is computed from its parts (4.7 nF and a 500k pot with 470k across it, between 100k plate loads and 220k grid leaks, from the reissue's drawing): a first-order cut whose corner is 246 Hz with the knob at 10, and 3.9 dB off the treble with it at 0. The drawing marks the pot A500K, an audio taper, which is modelled as a square law like the other audio pots here and the tubes' own output resistance is left out.
+
+Imported presets: a Marshall JCM800 in an AmpliTube or Guitar Rig file now becomes Nightjar, which follows that amp and has its master volume, where it used to become Amberline.
+
+Rustwater and Dustbowl have no master volume and no capture of their kind was found, so their drive is what Master at 5 gave: they sound as before, and that figure is not measured. Not done, and why: Undertow (with only the B-15N's Volume, Treble and Bass it measured 0.92 dB from Hearthlight, under the 1 dB the suite asks between any two amps, so it keeps the usual panel until its tone network at noon is checked against its drawing); Longwave, Foghorn and Cinderblock (the order of their controls was not found on any page that could be opened); Switchback (four tone bands and three voicing switches, where the model has three bands; the maker gives the bands as 60 Hz, 250 Hz, 1 kHz and 4 kHz but no ranges); Goldfinch (its drawings conflict and no panel was confirmed). Clearwater, Ironclad, Evensong and Deepwell follow no real amp and keep the usual panel too. Glasswing's distortion, reverb and chorus are not modelled: no drawing of that amp could be fetched (the one found is of a smaller, single-channel model).
+
+**Combos.** An amp whose real product has its speaker in the same box is drawn as that whole box, in its proportions; its speaker is still the cab unit that comes with it. Sizes are width by height in inches.
+
+| Amp | Size | Read from |
+|---|---|---|
+| Lamplight | 20 × 16 | The usual figure for a Princeton Reverb: not read from a source in this work |
+| Porchlight | 24.2 × 16.9 | [Mojotone's Fender field guide](https://mojotone.com/blogs/fender-field-guide/fender-blackface-deluxe-reverb), which lists three numbers without saying which is which; read as height, width, depth |
+| Silverbell | 26.1 × 20 | The same guide, Twin Reverb |
+| Hearthlight | 18 × 16.75 | The same guide, narrow-panel Princeton |
+| Little Ember | 13.5 × 12.5 | The same guide, narrow-panel Champ |
+| Haystack | 20 × 16 | The same guide, narrow-panel Deluxe |
+| Bramble | 22.5 × 23 | The same guide, narrow-panel Bassman |
+| Glasswing | 29.9 × 24.5 | Roland's JC-120 manual; the height includes its casters |
+| Larkspur | 24 × 21 | Marshall's 1974X manual (a reissue) |
+| Chimewood | 27.7 × 22.6 | [Vox's page](https://voxamps.com/en-gb/?p=13422) for its hand-wired reissue of the 1964 amp; the 1960s cabinet's size wasn't found |
+
+On Hearthlight, Little Ember, Haystack, Bramble, Larkspur and Chimewood the real controls are on a plate on top of the cabinet. Here they are drawn along the top of the front, where they can be seen and turned. Dustbowl stays a head: it follows a family of combos, not one cabinet. Undertow stays a head: the real one is played with its amp standing on top of the cabinet. Stormglass and Goldfinch were sold both ways.
+
+**Lamplight, number by number.** It has the real panel: Volume, Treble, Bass, Reverb, Speed, Intensity. Two captures of a '65 Princeton Reverb reissue with its speaker and a microphone, at volume 3 and volume 5 (from [tone3000](https://www.tone3000.com/tones/65-fender-princeton-with-various-mics-42319), by way of [EdHubbell/Namager.Sonulab](https://github.com/EdHubbell/Namager.Sonulab)), were played stepped notes at ten pitches, and compared with Lamplight for how much each note is compressed at each level and for its second and third harmonics. A reissue is not the 1965 amp, and the captures were only measured; neither is in OpenRig.
+
+| What | Value | Where it is from |
+|---|---|---|
+| Tone circuit, no bright capacitor, Middle fixed | 250 pF, 0.1 µF, 0.047 µF, 100k, 6.8k | The drawing |
+| Low corners of the input and both stages | 8 Hz | The drawing: 25 µF on 1.5k, 0.02 µF into 1M, 0.1 µF into 220k |
+| Second stage's gain | 14.6 dB | The drawing: the 3.3M and 470k mixing resistors leave an eighth of the signal, the tube after them needs 1.3 V to swing fully, and 2700 Ω of feedback takes 2.9 dB |
+| Volume's range | −35 to +40 dB | Measured: with it, the real amp at 3 and 5 is matched at 3.1 and 5.6 (the search moved in steps of 0.6) |
+| Bias of the two stages | 0.3, 0.5 | Measured: of seven pairs tried, the closest to the real amp's second harmonic. With none (0, 0) the second harmonic was 21 to 24 dB out; with these, 5 and 12 dB |
+| Power stage's drive | 0 dB | Measured: better than +4, +7 or +10. It trades against the second stage's gain, which the captures can't tell apart (8 dB with −6 scored the same), so the drawing's figure decides that one |
+| Sag | 0.7 | Partly measured: a loud note on the captures starts 1 to 2 dB above where it settles, within 50 ms. The captures can't hold anything slower than 85 ms, and the speed of the sag is one figure for every amp here |
+| Tremolo's speed | 3.1 to 11.9 Hz | The drawing: the oscillator's 0.02, 0.01 and 0.01 µF with Speed's 3M and 100k, 1M and 1M, taking the tube that drives them as ideal |
+| Reverb's place | after Volume, back in before the second stage | The drawing |
+| How loud the reverb is at 10, how deep the tremolo is at 10, the springs' own sound | | Not verified. The drawing doesn't give them and a capture can't hold reverb or tremolo; the springs are the Spring pedal's |
+| Top-end roll-off (11 kHz) | | Not verified: the captures include a speaker and microphone |
+
+What is still unlike the real amp: its second harmonic at volume 5 is 12 dB from Lamplight's. Looked at note by note, the captures have about 12 dB more second harmonic than Lamplight on an 82 Hz note at every level, and about 13 dB less on 220 Hz and 880 Hz notes until the amp is driven hard. A power stage that leans to one side was tried (five amounts, both ways) and every one scored worse (5.3 and 12.0 dB became 6.2 to 9.3 and 12.4 to 13.0), so it was taken out again. Distortion that is strong only on low notes is what a speaker or an output transformer makes, and both are inside these captures: which of them it is can't be told from a capture, and neither is modelled; compression is within 0.7 dB at volume 3 and 1.6 dB at 5.
 
 [e]: https://el34world.com/charts/Schematics/files
 

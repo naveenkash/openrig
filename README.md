@@ -23,6 +23,7 @@ Plugin (VST3, AU, CLAP) and standalone app for macOS, Windows and Linux.
 Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole signal chain on screen (pedals, amp, cabinet with microphones, studio effects and a mixer) and lets you drag gear in and out of it.
 
 - **Its own gear.** Amps, cabinets, pedals and studio effects, all original designs. Nothing to download.
+- **Amps that work like the ones they follow.** Each amp has the controls of the amp its circuit follows, in the same order: two volumes where the original has two channels, a vibrato channel, a Cut knob. On three of them you move the guitar lead between the input sockets. [SOURCES.md](SOURCES.md) says what each one was read from, and what could not be checked.
 - **Other people's gear too.** It plays community [Neural Amp Modeler](https://www.neuralampmodeler.com) captures of real amps and standard cabinet impulse responses.
 - **For practising and playing live.** A looper, an 8-track recorder that can slow a song down, a strobe tuner, and a Live Mode you play from a MIDI pedalboard.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
@@ -130,6 +131,8 @@ The one-line install runs the same script, and takes the same options after `bas
 3. **Tune.** Click the tuner icon at the start of the chain and play a string. Press **Power**, with **Mute** lit, to silence the output while you tune.
 4. **Pick a preset.** Use the arrows next to the preset name, or open the Preset Browser (the folder icon) to filter by style and character. Double-click a preset to load it.
 5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.
+   - **Combo amps.** A combo stands whole on the floor. Click its grille cloth to bring the panel close up, and again to step back.
+   - **Input sockets.** On Silverbell, Porchlight and Lamplight, click a socket to plug the lead into it. Only that channel is heard, and socket 2 is half as loud as socket 1.
    - **See it.** Press **Scope** in the bottom bar to watch your guitar and your sound as a wave or a spectrum while you turn the knobs.
 6. **Keep what you just played.** In the standalone app, press **Keep that!** after playing something good. It saves what you just played as a take, though nothing was recording, and you can change the amp and pedals afterwards. It remembers up to the last three minutes, in memory only.
 7. **Match a recording.** Have a recording of an electric guitar on its own? Press the **Match a recording** button in the top bar and choose the file. OpenRig tries its amps and cabs, all on your computer, and sets up the closest one. In the standalone app, play the same part first and it gets closer still. It's a starting point to finish by ear: echo and reverb aren't matched, and a full song with drums or singing throws it off.
