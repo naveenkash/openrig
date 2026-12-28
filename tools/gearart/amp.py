@@ -1,4 +1,6 @@
 """An amp head: a covered box, a baffle behind grille cloth, a control panel, a strap."""
+import bpy
+
 import materials as m
 import parts as p
 
@@ -87,11 +89,17 @@ def build(name, look, g, font, seed):
     for jx, jy, jw, _ in g["jacks"]:
         jack(jx + jw / 2, jy + jw / 2, jw / 2, steel)
     if g["jacks"]:
-        cable(g["jacks"][-1], g["size"][3])
+        # The guitar is in the socket the picture is for, or else the lower of a head's pair.
+        before = set(bpy.data.objects)
+        cable(g["jacks"][g.get("plug", -1)], g["size"][3])
+        # render.py cuts the lead out as a picture of its own, which the interface lays over the panel's print.
+        for part in set(bpy.data.objects) - before:
+            part["lead"] = True
     feet(g["box"])
     strap(g["box"][0] + g["box"][2] / 2, g["box"][1], m.rubber(), m.metal("#e6b463", 0.2) if look.get("panel") == "gold" else steel)
     if not g.get("strip"):  # a capture's name is a button, so the interface writes it
-        badge(name, look, gx + gw / 2, gy + gh / 2, font)
+        combo = look.get("combo")  # its badge is at the cloth's top corner
+        badge(name, look, gx + (200 if combo else gw / 2), gy + (76 if combo else gh / 2), font)
 
 
 def jack(x, y, r, metal):
@@ -119,7 +127,12 @@ def cable(at, bottom):
         p.turned(x, y, [(10.6, 0), (10.9, 0.6), (10.6, 1.2)], m.metal("#6d7076", 0.3), 96, -14 - i * 3)
     floor = bottom + FEET - 5
     fall = floor - y
-    points = [(x, y, -34), (x, y, -46), (x - 1, y + 4, -60), (x - 9, y + fall * 0.24, -68), (x - 24, y + fall * 0.56, -64), (x - 33, y + fall * 0.86, -54)]
+    # It swings clear of the word under the socket within a head's height, however far it then hangs down a combo.
+    swing = min(fall, 76)
+    points = [(x, y, -34), (x, y, -46), (x - 1, y + 4, -60), (x - 9, y + swing * 0.24, -68), (x - 24, y + swing * 0.56, -64), (x - 33, y + swing * 0.86, -54)]
+    if fall > swing:
+        rest = fall - swing
+        points += [(x - 37, y + swing + rest * 0.1, -52), (x - 40, y + swing + rest * 0.4, -51), (x - 42, y + swing + rest * 0.75, -50)]
     points += [(x - 44, floor - 1, -46), (22, floor, -36), (4, floor, -8), (2, floor, 50), (30, floor, 120)]
     p.tube(p.through(points), 5, black)
     p.tube(p.through([(x, y, -34), (x, y, -46), (x - 1, y + 4, -60)]), 6.8, m.rubber("#121213"))

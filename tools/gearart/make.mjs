@@ -37,8 +37,13 @@ const items = [
       const look = lookFor(gear.type, gear.category);
       const g = geometry[gear.type];
       const shape = g.rocker ? 'rocker' : look.shape;
-      return { kind: 'unit', type: gear.type, name: gear.name, shape, look, geometry: g, seed: i % 17, margin: overhang[shape], scale: shape === 'pedal' || shape === 'rocker' ? 2.5 : 2 };
-    }),
+      const unit = { kind: 'unit', type: gear.type, name: gear.name, shape, look, geometry: g, seed: i % 17, margin: overhang[shape], scale: shape === 'pedal' || shape === 'rocker' ? 2.5 : 2 };
+      // An amp whose lead can be moved: the plain picture has it in the socket it starts in, and there is one for each other.
+      const input = gear.params?.find((p) => p.id === 'input' && p.kind === 'choice');
+      if (!input) return [unit];
+      return input.choices.map((_, plug) => ({ ...unit, type: plug === input.default ? gear.type : `${gear.type}.in${plug}`, geometry: { ...g, plug } }));
+    })
+    .flat(),
 ];
 
 const wanted = process.argv.slice(2);

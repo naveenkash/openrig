@@ -134,6 +134,30 @@ def small(path):
     out.save(quality=80)
 
 
+def lead(path, w, h, scale):
+    """The guitar's lead alone, cut out of the picture just made: the interface lays it over the words it prints
+    on the panel, so the lead hangs in front of them as it does in front of the panel."""
+    if not any(o.get("lead") for o in bpy.data.objects):
+        return
+    for o in bpy.data.objects:
+        if o.type == "MESH" or o.type == "CURVE":
+            o.is_holdout = not o.get("lead")
+    cut = path.replace(".webp", ".cut.png")
+    studio.render(cut, w, h, scale, 24, 100, "PNG")
+    whole, shape = bpy.data.images.load(path), bpy.data.images.load(cut)
+    data, mask = (np.empty(whole.size[0] * whole.size[1] * 4, dtype=np.float32) for _ in range(2))
+    whole.pixels.foreach_get(data)
+    shape.pixels.foreach_get(mask)
+    data[3::4] *= np.round(mask[3::4] * 15) / 15
+    out = bpy.data.images.new("lead", whole.size[0], whole.size[1], alpha=True)
+    out.pixels.foreach_set(data)
+    out.file_format = "WEBP"
+    out.filepath_raw = path.replace(".webp", ".lead.webp")
+    out.save(quality=80)
+    os.remove(cut)
+    small(out.filepath_raw)
+
+
 with open(sys.argv[sys.argv.index("--") + 1]) as file:
     job = json.load(file)
 for item in job["items"]:
@@ -147,4 +171,6 @@ for item in job["items"]:
         round_alpha(path)
     if kind == "unit" or (kind == "room" and item["type"] != "studio"):
         small(path)
+    if kind == "unit":
+        lead(path, w, h, item["scale"])
     print("done", item["type"], flush=True)

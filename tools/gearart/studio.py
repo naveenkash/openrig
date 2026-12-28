@@ -126,7 +126,7 @@ def camera(left, top, right, bottom, rise=3.2, away=34.0, target_y=0.0):
     return w, h
 
 
-def render(path, width_px, height_px, scale, samples, quality):
+def render(path, width_px, height_px, scale, samples, quality, file_format="WEBP"):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "GPU" if use_gpu() else "CPU"
@@ -136,7 +136,7 @@ def render(path, width_px, height_px, scale, samples, quality):
     scene.render.film_transparent = True
     scene.render.resolution_x = round(width_px * scale)
     scene.render.resolution_y = round(height_px * scale)
-    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.file_format = file_format
     scene.render.image_settings.quality = quality
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Khronos PBR Neutral"
