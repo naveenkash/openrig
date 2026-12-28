@@ -97,6 +97,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 /* The rendered picture under a piece of gear (components/GearArt.tsx). The one that is picked is outlined, corners, handle and all. */
 .gear-art { position: absolute; max-width: none; pointer-events: none; user-select: none; }
+.gear-art--over { z-index: 4; }
 .is-selected > .gear-art { filter: drop-shadow(0 0 1px var(--select)) drop-shadow(0 0 1px var(--select)) drop-shadow(0 0 9px rgba(242, 193, 78, 0.45)); }
 
 .screw {
@@ -122,7 +123,7 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 
 .knob { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .knob__dial { position: relative; cursor: ns-resize; touch-action: none; border-radius: 50%; flex: none; }
-.knob__dial:focus-visible { outline-offset: 4px; }
+.knob__dial:focus-visible { outline: none; }
 .knob__dial svg { display: block; overflow: visible; }
 /* Positioned, so the knob's shadow falls under the lettering and not over it. */
 .knob__label {
@@ -138,9 +139,13 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .knob__scale {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; overflow: visible;
 }
+.knob__skirt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(1px 3px 3px rgba(0, 0, 0, 0.65)); }
+.knob__skirt-rim { fill: #3a3a3c; }
+.knob__skirt-face { fill: #101011; }
+.knob__skirt text { font-family: var(--display); font-weight: 700; fill: #f3f1ea; }
+.knob__skirt-mark { stroke: var(--ink); stroke-width: 1.2; opacity: 0.9; }
 .knob__scale text { font-family: var(--display); font-weight: 700; font-size: 9px; fill: var(--ink); opacity: 0.9; }
 .knob__scale line { stroke: var(--ink); stroke-width: 1.1; opacity: 0.85; }
-.knob.is-active .knob__label { color: var(--select); }
 
 /* Drawn knobs (components/KnobArt.tsx): a cast shadow, then the picture of the knob in its position. The
    picture reaches a little past the dial, as the knob in it is drawn smaller to leave room for its height. */
@@ -249,6 +254,12 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-head__box { position: relative; padding: 16px; }
 .amp-head__front { position: relative; }
 .amp-head__grille { height: 104px; display: grid; place-items: center; position: relative; }
+/* A combo's controls are along the top, over the cloth its speaker sits behind: the whole box, in its real proportions. */
+.amp-head--combo .amp-head__front { display: flex; flex-direction: column-reverse; }
+.amp-head--combo .amp-head__grille { height: var(--cloth); }
+.stage .amp-head--combo .amp-head__grille { cursor: zoom-in; }
+.stage.is-close-up .amp-head--combo .amp-head__grille { cursor: zoom-out; }
+.stage.is-eased .stage__content:has(.amp-head--combo) { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), bottom 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 .amp-panel { position: relative; display: flex; align-items: center; gap: 22px; padding: 18px 26px 16px 46px; min-height: 124px; }
 .amp-panel--gold { --ink: #2a1c0c; }
@@ -260,7 +271,56 @@ input, textarea { -webkit-user-select: text; user-select: text; }
   content: 'INPUT'; font-family: var(--display); font-weight: 700; font-size: 10px; letter-spacing: 0.15em; color: var(--ink); opacity: 0.8;
 }
 .amp-panel__knobs { display: flex; gap: 6px 10px; align-items: flex-start; flex-wrap: wrap; flex: 1; justify-content: center; }
+.amp-panel__knobs--crowded { gap: 6px 11px; flex-wrap: nowrap; }
+.amp-panel:has(.amp-panel__knobs--crowded) { gap: 14px; padding-right: 18px; }
+/* A boxed section: a printed line round its dials, broken at the bottom by its heading. */
+.amp-panel__section { position: relative; padding: 9px 9px 15px; }
+.amp-panel__section::before {
+  content: ''; position: absolute; inset: 0; border: 1px solid var(--ink); border-radius: 7px; opacity: 0.85; pointer-events: none;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 8px) no-repeat, linear-gradient(#000, #000) bottom left / calc(50% - var(--gap) / 2) 8px no-repeat,
+    linear-gradient(#000, #000) bottom right / calc(50% - var(--gap) / 2) 8px no-repeat;
+}
+.amp-panel__section-dials { display: flex; gap: 2px; align-items: flex-end; }
+.amp-panel__section .amp-panel__dial { min-width: 54px; display: flex; justify-content: center; }
+.amp-panel__section .amp-panel__dial .knob__label { white-space: nowrap; max-width: none; }
+.amp-panel__knobs:has(.amp-panel__section) { align-items: stretch; }
+/* Channels in a row: sockets and the channel's name, then its controls with their names underneath. */
+.amp-panel__channel { display: flex; align-items: flex-end; gap: 4px; padding: 4px 12px; }
+.amp-panel__channel + .amp-panel__channel { border-left: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+.amp-panel__channel-in { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-right: 8px; }
+.amp-panel__channel-jacks { display: flex; gap: 9px; }
+.amp-panel__socket { display: flex; flex-direction: column; align-items: center; gap: 5px; font-family: var(--display); font-weight: 700; font-size: 10px; color: var(--ink); }
+button.jack { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.jewel--switch { padding: 0; border: 0; cursor: pointer; }
+.amp-panel__channel:has(.knob__scale) .amp-panel__dial { min-width: 92px; }
+.amp-panel__channel-name { font-family: var(--display); font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+.amp-panel__channel .amp-panel__dial { min-width: 62px; display: flex; justify-content: center; }
+.amp-panel__channel .amp-panel__dial .knob { gap: 6px; }
+.amp-panel__channel .amp-panel__dial .knob__label { order: 0; white-space: nowrap; max-width: none; font-size: 9.5px; letter-spacing: 0.08em; }
+.amp-panel__channel .amp-panel__dial--switch { align-self: center; min-width: 40px; }
+.amp-panel__knobs:has(.amp-panel__channel) { align-items: center; flex-wrap: nowrap; gap: 0; justify-content: flex-start; }
+.amp-panel:has(.amp-panel__channel) { padding-left: 20px; gap: 10px; }
+.amp-panel__knobs--crowded .amp-panel__channel .amp-panel__dial { min-width: 54px; }
+.amp-panel__knobs--crowded .amp-panel__channel { gap: 0; padding-inline: 8px; }
+.amp-panel__knobs--packed .amp-panel__channel { gap: 0; padding-inline: 6px; }
+.amp-panel__knobs--packed .amp-panel__channel .amp-panel__dial { min-width: 45px; }
+.amp-panel__knobs--packed .amp-panel__channel .amp-panel__dial--switch { min-width: 36px; }
+.amp-panel__knobs--packed .amp-panel__channel-in { margin-right: 2px; }
+/* Thirteen controls: each a little narrower still, and a switch takes less room than a dial. */
+.amp-panel__knobs--packed .amp-panel__section .amp-panel__dial { min-width: 46px; }
+.amp-panel__knobs--packed .knob__label { font-size: 10px; letter-spacing: 0.08em; }
+.amp-panel:has(.amp-panel__knobs--packed) { gap: 9px; padding-left: 38px; padding-right: 14px; }
+.amp-panel:has(.amp-panel__knobs--packed) .amp-panel__power { padding-left: 10px; gap: 10px; }
+.amp-panel__knobs--packed .amp-panel__section .amp-panel__dial--switch { min-width: 36px; }
+.amp-panel__knobs--packed.amp-panel__knobs--crowded { gap: 6px 6px; }
+.amp-panel__knobs--packed .amp-panel__section { padding-inline: 5px; }
+.amp-panel__dial--switch .toggle { display: flex; flex-direction: column-reverse; align-items: center; gap: 15px; }
+.amp-panel__section-name {
+  position: absolute; left: 0; right: 0; bottom: -6px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 10px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--ink);
+}
 .amp-panel__switches { display: flex; gap: 14px; align-items: center; }
+.amp-panel__power:has(.jewel--switch) { border-left: 0; margin-left: auto; padding-right: 22px; }
 .amp-panel__power { display: flex; align-items: center; gap: 14px; padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
 .amp-panel .knob__label { color: var(--ink); }
 .amp-panel .rocker { width: 43px; height: 64px; }
@@ -268,6 +328,9 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 .amp-panel__dial { position: relative; }
 .amp-panel__dial .knob { gap: 15px; }
 .amp-panel__dial .knob__label { order: -1; }
+/* A long printed name takes two lines, and the knobs stay in one row. */
+.amp-panel__knobs { align-items: flex-end; }
+.amp-panel__dial .knob__label { max-width: 84px; white-space: normal; text-align: center; line-height: 1.15; }
 /* A printed line joins the tone controls, a stub up to each. */
 .amp-panel__dial--tone::before, .amp-panel__dial--tone::after { content: ''; position: absolute; background: var(--ink); opacity: 0.75; }
 .amp-panel__dial--tone::before { left: calc(50% - 0.5px); top: calc(100% + 1px); width: 1px; height: 12px; }

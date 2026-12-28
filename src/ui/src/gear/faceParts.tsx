@@ -10,6 +10,7 @@ export function styleFor(look: Look): CSSProperties {
     '--body': look.body,
     '--ink': look.ink,
     '--accent': look.accent,
+    '--cloth': look.combo ? `${look.combo}px` : undefined,
   } as CSSProperties;
 }
 

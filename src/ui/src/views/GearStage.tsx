@@ -25,6 +25,22 @@ function standOnFloor(stage: HTMLElement, content: HTMLElement): Placement | nul
   return { scale: Math.max(0.4, scale), bottom: `${FLOOR * 100}%`, scene: 'room' };
 }
 
+// A combo is far taller than its panel, and standing whole on the floor its knobs are small. A click on its
+// cloth brings it close up: as large as a head would be, its panel where a head's is, the rest of it running
+// down out of the picture.
+const HEAD_CLOTH = 104;
+function closeUpOn(stage: HTMLElement, content: HTMLElement, combo: HTMLElement): Placement | null {
+  const panel = combo.querySelector<HTMLElement>('.amp-panel');
+  const whole = standOnFloor(stage, content);
+  if (!panel || !whole) return whole;
+  // Measured on screen, where the content is already scaled, and taken back to its own size.
+  const box = combo.getBoundingClientRect();
+  const shown = ((panel.getBoundingClientRect().bottom - box.top) / box.height) * combo.offsetHeight + HEAD_CLOTH;
+  const floor = stage.clientHeight * FLOOR;
+  const scale = Math.max(whole.scale, Math.min((stage.clientWidth - 40) / content.scrollWidth, (stage.clientHeight - floor - 28) / shown, 1.6));
+  return { scale, bottom: `${floor - (content.scrollHeight - shown) * scale}px`, scene: 'room' };
+}
+
 // A module rack takes the whole stage, edge to edge, with no room behind it. It is as tall as the stage, and its
 // spare blank panels carry it to the far side. One with more slots than fit scrolls.
 function fillWithRack(stage: HTMLElement, rack: HTMLElement): Placement | null {
@@ -80,15 +96,24 @@ export function Stage({ strips, children }: { strips?: ReactNode; children: Reac
   const pan = useRef(0); // pixels the content is moved along by, when it is wider than the stage
   const seen = useRef<HTMLElement | null>(null);
   const lastRack = useRef<HTMLElement | null>(null);
+  const closeUp = useRef(false); // a combo seen close up, after a click on its cloth
   const fit = useCallback(() => {
     const stage = outer.current;
     const content = inner.current;
     if (!stage || !content) return;
     const rack = content.querySelector<HTMLElement>('.lunchbox--fill');
     const board = content.querySelector<HTMLElement>('.pedalboard');
-    const placed = rack ? fillWithRack(stage, rack) : board ? fillWithBoard(stage, board) : standOnFloor(stage, content);
+    const combo = closeUp.current ? content.querySelector<HTMLElement>('.amp-head--combo') : null;
+    const placed = rack
+      ? fillWithRack(stage, rack)
+      : board
+        ? fillWithBoard(stage, board)
+        : combo
+          ? closeUpOn(stage, content, combo)
+          : standOnFloor(stage, content);
     if (!placed) return;
     stage.dataset.scene = placed.scene;
+    stage.classList.toggle('is-close-up', !!combo);
     content.style.bottom = placed.bottom;
     const reach = (placed.overflow ?? 0) / 2;
     // A rack is seen from its end plate on.
@@ -127,6 +152,13 @@ export function Stage({ strips, children }: { strips?: ReactNode; children: Reac
       <div
         className="stage"
         ref={outer}
+        onClick={(e) => {
+          // A combo's cloth brings its panel close up, and steps back again.
+          if (!(e.target as Element).closest('.amp-head--combo .amp-head__grille')) return;
+          closeUp.current = !closeUp.current;
+          e.currentTarget.classList.add('is-eased'); // the move is eased; first placing it is not
+          fit();
+        }}
         onWheel={(e) => {
           // A knob under the pointer turns; anywhere else scrolls along the pedals.
           if (!(e.target as Element).closest('[role="slider"]')) scroll(Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY);

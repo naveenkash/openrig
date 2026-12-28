@@ -22,11 +22,13 @@ interface KnobProps {
   scale?: boolean;
   // Print a ring of dots around the knob: one for each position of a switch, eleven for a knob.
   ticks?: boolean;
+  // A skirt that turns with the knob, numbered 1 to 10, read against a mark on the panel.
+  skirt?: boolean;
 }
 
 const SWEEP = 270;
 
-export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', label, hideLabel, scale, ticks }: KnobProps) {
+export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', label, hideLabel, scale, ticks, skirt }: KnobProps) {
   const [active, setActive] = useState(false);
   const [hover, setHover] = useState(false);
   const drag = useRef<{ y: number; n: number } | null>(null);
@@ -92,7 +94,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
   return (
     <div
       className={`knob group/knob in-[.bottomBar]:flex-row in-[.bottomBar]:gap-7 in-[.bottomBar]:w-auto! in-[.metronome]:w-auto! in-[.recMetro]:w-auto! [&&&&]:in-[.recStripEq]:w-auto! [&&&]:in-[.recStripMix]:w-auto! knob--${look} ${active ? 'is-active' : ''} ${learn.learning ? 'is-learning' : ''}`}
-      style={{ width: Math.max(size + (scale ? 22 : ticks ? 18 : 0), 44) }}
+      style={{ width: Math.max(size + (skirt ? size * SKIRT * 2 : scale ? 22 : ticks ? 18 : 0), 44) }}
     >
       <div
         className="knob__dial group-[.is-learning]/knob:after:content-[''] group-[.is-learning]/knob:after:absolute group-[.is-learning]/knob:after:-inset-7 group-[.is-learning]/knob:after:z-5 group-[.is-learning]/knob:after:rounded-[50%] group-[.is-learning]/knob:after:pointer-events-none group-[.is-learning]/knob:after:[border:2px_solid_rgba(247,210,122,0.95)] group-[.is-learning]/knob:after:[animation:learn-ring_1.1s_ease-in-out_infinite] motion-reduce:group-[.is-learning]/knob:after:[animation:none]"
@@ -103,7 +105,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
         aria-valuemax={param.max}
         aria-valuenow={param.value}
         aria-valuetext={text}
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, margin: skirt ? `${size * SKIRT + 5}px 0 ${size * SKIRT}px` : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={end}
@@ -116,6 +118,7 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
       >
+        {skirt && <KnobSkirt size={size} angle={angle} />}
         {scale && <KnobScale size={size} />}
         {ticks && !scale && <KnobTicks size={size} count={param.kind === 'choice' ? (param.choices?.length ?? 2) : 11} />}
         {look === 'flat' ? (
@@ -130,6 +133,35 @@ export function Knob({ param, onChange, onGesture, size = 48, look = 'amp', labe
       {!hideLabel && <div className={`knob__label snug-bar:in-[.bottomBar.is-recorder]:hidden ${knobLabelClass}`}>{name}</div>}
       {learn.menu}
     </div>
+  );
+}
+
+// How far a skirt reaches past the knob, as a share of the knob's width.
+const SKIRT = 0.34;
+
+// The skirt of a numbered knob: 1 at the knob's lowest position and 10 at its highest come under the panel's mark.
+function KnobSkirt({ size, angle }: { size: number; angle: number }) {
+  const r = size * (0.5 + SKIRT);
+  const box = r * 2 + 12;
+  return (
+    <svg className="knob__skirt" width={box} height={box} viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} aria-hidden="true">
+      <line className="knob__skirt-mark" x1={0} y1={-r - 1.5} x2={0} y2={-r - 5.5} />
+      <g transform={`rotate(${angle})`}>
+        <circle className="knob__skirt-rim" r={r} />
+        <circle className="knob__skirt-face" r={r - 0.8} />
+        {Array.from({ length: 10 }, (_, i) => (
+          <text
+            key={i}
+            transform={`rotate(${SWEEP / 2 - (i * SWEEP) / 9}) translate(0 ${-(size / 2 + r) / 2})`}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize={size * 0.2}
+          >
+            {i + 1}
+          </text>
+        ))}
+      </g>
+    </svg>
   );
 }
 

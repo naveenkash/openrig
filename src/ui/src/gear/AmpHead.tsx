@@ -3,7 +3,7 @@
 // UI changes; looks.ts sets its colours and materials,
 // for the picture as well.
 import { btnClass } from '../ui/classes';
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { NodeInfo, ParamInfo } from '../bridge/types';
 import { ChoiceSelector, Led, ParamControl, Rocker, ToggleSwitch } from '../components/Controls';
 import { Knob } from '../components/Knob';
@@ -12,9 +12,50 @@ import { CloseIcon, FolderIcon } from '../components/icons';
 import { useRig } from '../state/rig';
 import { powerParam, statusText, styleFor, UnitName, type UnitProps, useNodeActions } from './faceParts';
 import { lookFor, type Look } from './looks';
+import { ampPicture, socketOf } from './pictures';
 
 function Jewel({ on }: { on: boolean }) {
   return <span className={`jewel${on ? ' is-on' : ''}`} aria-hidden="true" />;
+}
+
+// One channel of a panel printed in channels: its two numbered sockets over its name, then its controls.
+// The lead is in the socket the picture shows it in; pressing another moves it there.
+function Channel({
+  name,
+  first,
+  input,
+  onPlug,
+  children,
+}: {
+  name: string;
+  first: number;
+  input?: ParamInfo;
+  onPlug: (socket: number) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="amp-panel__channel">
+      <div className="amp-panel__channel-in">
+        <div className="amp-panel__channel-jacks">
+          {[0, 1].map((n) => (
+            <div key={n} className="amp-panel__socket">
+              <span aria-hidden="true">{n + 1}</span>
+              <button
+                type="button"
+                className="jack"
+                disabled={!input}
+                aria-label={`${name} input ${n + 1}`}
+                aria-pressed={input?.value === first + n}
+                onClick={() => onPlug(first + n)}
+              />
+            </div>
+          ))}
+        </div>
+        <div className="amp-panel__channel-name">{name}</div>
+      </div>
+      {children}
+    </div>
+  );
 }
 
 // The sockets are in the picture: this keeps their place and prints the word.
@@ -33,11 +74,11 @@ function InputJacks() {
 function AmpBox({ look, node, children, unit }: { look: Look; node: NodeInfo; children: ReactNode; unit?: Omit<UnitProps, 'node'> }) {
   return (
     <div
-      className={`amp-head${node.bypass ? ' is-bypassed' : ''}${unit?.selected ? ' is-selected' : ''}`}
+      className={`amp-head${look.combo ? ' amp-head--combo' : ''}${node.bypass ? ' is-bypassed' : ''}${unit?.selected ? ' is-selected' : ''}`}
       style={styleFor(look)}
       onPointerDown={unit?.onSelect}
     >
-      <GearArt name={node.type} shape="amp" />
+      <GearArt name={ampPicture(node)} shape="amp" />
       <div className="amp-head__box">
         <div className="amp-head__front">
           <div className="amp-head__grille">
@@ -51,6 +92,8 @@ function AmpBox({ look, node, children, unit }: { look: Look; node: NodeInfo; ch
           {children}
         </div>
       </div>
+      {/* The lead again, over everything printed on the panel: it hangs in front of the words, never behind them. */}
+      <GearArt name={`${ampPicture(node)}.lead`} shape="amp" over />
     </div>
   );
 }
@@ -68,13 +111,36 @@ function PanelRocker({ param, onChange, lamp }: { param: ParamInfo; onChange: (v
   );
 }
 
-// The knobs that shape tone, which a printed line joins.
+// Selectors that are rotary switches on the amp, and stand in the row with the knobs.
+const ROTARY = ['vibspeed', 'vibmode'];
+// The dials under each printed heading, in panel order.
+function sectionsOf(knobs: ParamInfo[], sections: [string, number][]) {
+  let from = 0;
+  return sections.map(([heading, count]) => ({ heading, dials: knobs.slice(from, (from += count)) }));
+}
+// "Vib-Trem Volume" under VOLUME is printed "Vib-Trem", and "Normal Treble" under NORMAL "Treble".
+const sectionLabel = (name: string, heading: string) => name.replace(new RegExp(`^${heading}\\s+|\\s+${heading}$`, 'i'), '') || name;
+
+// The knobs that shape tone, which a printed line joins, in whatever order the amp has them.
 const TONE = ['bass', 'middle', 'treble'];
-const dialClass = (id: string) =>
-  `amp-panel__dial${TONE.includes(id) ? ' amp-panel__dial--tone' : ''}${id === TONE[0] ? ' amp-panel__dial--first' : ''}${id === TONE.at(-1) ? ' amp-panel__dial--last' : ''}`;
+const dialClass = (id: string, tone: string[]) =>
+  `amp-panel__dial${tone.includes(id) ? ' amp-panel__dial--tone' : ''}${id === tone[0] ? ' amp-panel__dial--first' : ''}${id === tone.at(-1) ? ' amp-panel__dial--last' : ''}`;
 
 function PowerSection({ node, look }: { node: NodeInfo; look: Look }) {
   const { toggleBypass } = useNodeActions(node);
+  if (look.lamp)
+    return (
+      <div className="amp-panel__power">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!node.bypass}
+          aria-label="Power"
+          className={`jewel jewel--switch${node.bypass ? '' : ' is-on'}`}
+          onClick={toggleBypass}
+        />
+      </div>
+    );
   if (hasRockers(look))
     return (
       <div className="amp-panel__power">
@@ -92,19 +158,57 @@ function PowerSection({ node, look }: { node: NodeInfo; look: Look }) {
 export function AmpHead({ node }: { node: NodeInfo }) {
   const look = lookFor(node.type, node.category);
   const { set } = useNodeActions(node);
-  const knobs = node.params.filter((p) => p.kind === 'continuous');
-  const others = node.params.filter((p) => p.kind !== 'continuous');
+  // A panel in sections holds its switches in them too: everything, in panel order, up to the sections' count.
+  const sectioned = look.sections?.reduce((n, [, count]) => n + count, 0) ?? 0;
+  // Which socket the lead is in is set at the sockets, not by a control of its own.
+  const input = socketOf(node);
+  const controls = node.params.filter((p) => p !== input);
+  const knobs = controls.filter((p, i) => i < sectioned || p.kind === 'continuous' || ROTARY.includes(p.id));
+  const others = controls.filter((p) => !knobs.includes(p));
+  const tone = knobs.map((p) => p.id).filter((id) => TONE.includes(id));
+  // Eight dials share the row only if each is a little smaller.
+  const crowded = knobs.length > 7;
+  const packed = knobs.length > 10;
+  const dial = (p: ParamInfo, heading?: string) =>
+    p.kind === 'toggle' ? (
+      <div key={p.id} className="amp-panel__dial amp-panel__dial--switch">
+        <ToggleSwitch param={p} onChange={set(p)} label={sectionLabel(p.name, heading ?? '')} />
+      </div>
+    ) : (
+      <div key={p.id} className={heading ? 'amp-panel__dial' : dialClass(p.id, tone)}>
+        <Knob
+          param={p}
+          onChange={set(p)}
+          look={look.knob}
+          size={look.skirt ? (packed ? 26 : crowded ? 30 : 34) : packed ? 36 : crowded ? 40 : 46}
+          skirt={look.skirt}
+          // Under a heading the dial's own name drops that word, and it has a pointer and no numbers, as printed.
+          label={heading ? sectionLabel(p.name, heading) : undefined}
+          scale={!heading && !look.skirt && p.kind === 'continuous'}
+          ticks={!heading && p.kind !== 'continuous'}
+        />
+      </div>
+    );
   return (
     <div className="amp-stack">
       <AmpBox look={look} node={node}>
         <div className={`amp-panel amp-panel--${look.panel ?? 'black'}`}>
-          <InputJacks />
-          <div className="amp-panel__knobs">
-            {knobs.map((p) => (
-              <div key={p.id} className={dialClass(p.id)}>
-                <Knob param={p} onChange={set(p)} look={look.knob} size={46} scale />
-              </div>
-            ))}
+          {!look.channels && <InputJacks />}
+          <div className={`amp-panel__knobs${crowded ? ' amp-panel__knobs--crowded' : ''}${packed ? ' amp-panel__knobs--packed' : ''}`}>
+            {look.sections
+              ? sectionsOf(knobs, look.sections).map(({ heading, dials }, channel) =>
+                  look.channels ? (
+                    <Channel key={heading} name={heading} first={channel * 2} input={input} onPlug={(socket) => input && set(input)(socket)}>
+                      {dials.map((p) => dial(p, heading))}
+                    </Channel>
+                  ) : (
+                    <div key={heading} className="amp-panel__section" style={{ '--gap': `${heading.length * 0.72 + 0.9}em` } as CSSProperties}>
+                      <div className="amp-panel__section-dials">{dials.map((p) => dial(p, heading))}</div>
+                      <div className="amp-panel__section-name">{heading}</div>
+                    </div>
+                  ),
+                )
+              : knobs.map((p) => dial(p))}
           </div>
           {others.length > 0 && (
             <div className="amp-panel__switches">
