@@ -79,11 +79,11 @@ const SYSTEMS = [
   },
   {
     name: 'Windows',
-    text: '10 or 11, 64-bit. VST3, CLAP and the app. New in 1.0.3. If Windows warns you: More info, Run anyway.',
+    text: '10 or 11, 64-bit. VST3, CLAP and the app. If Windows warns you: More info, Run anyway.',
   },
   {
     name: 'Linux',
-    text: 'Ubuntu 24.04, Debian 13 or newer, x86-64. VST3, CLAP and the app. New in 1.0.3.',
+    text: 'Ubuntu 24.04, Debian 13 or newer, x86-64. VST3, CLAP and the app.',
   },
 ];
 const ROW =
@@ -115,7 +115,7 @@ export const Download = () => (
       ))}
     </ul>
     <div className="mt-56 flex flex-wrap items-center justify-between gap-24 ride:mt-[3svh]">
-      <p className="say">Version 1.0.3. The installers aren’t signed yet, which is why your Mac or Windows asks.</p>
+      <p className="say">Version 1.1.0. The installers aren’t signed yet, which is why your Mac or Windows asks.</p>
       <a className={BUTTON} href={GITHUB}>
         <Roll>Source on GitHub</Roll>
       </a>

@@ -28,7 +28,7 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 - **For practising and playing live.** A looper, an 8-track recorder that can slow a song down, a strobe tuner, and a Live Mode you play from a MIDI pedalboard.
 - **Free to use and to change.** The code is under the AGPL-3.0 licence.
 
-> **Status: v1.0 is out for macOS, Windows and Linux.** Windows and Linux are new in 1.0.3 and have had less testing. What comes next is content: more gear and more presets.
+> **Status: v1.0 is out for macOS, Windows and Linux.** Windows and Linux arrived in 1.0.3 and have had less testing. 1.1 gives each amp the controls of the amp it follows. What comes next is content: more gear and more presets.
 
 | Preset Browser | Tuner |
 | --- | --- |
