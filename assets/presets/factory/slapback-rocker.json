@@ -49,10 +49,7 @@
             "bass": 4,
             "middle": 6.5,
             "treble": 6.5,
-            "presence": 6,
-            "depth": 3,
-            "master": 6.5,
-            "bright": 1
+            "presence": 6
           }
         }
       ],
@@ -64,7 +61,7 @@
             "mic1.model": 0,
             "mic1.x": 2.5,
             "mic1.distance": 1,
-            "volume": -7.4
+            "volume": -4.0
           }
         }
       ],
@@ -77,10 +74,7 @@
             "bass": 4,
             "middle": 6.5,
             "treble": 6.5,
-            "presence": 6,
-            "depth": 3,
-            "master": 6.5,
-            "bright": 1
+            "presence": 6
           }
         }
       ],
@@ -105,7 +99,7 @@
             "mic1.model": 0,
             "mic1.x": 2.5,
             "mic1.distance": 1,
-            "volume": -7.4
+            "volume": -4.0
           }
         }
       ]

@@ -38,9 +38,7 @@
             "bass": 5,
             "middle": 6,
             "treble": 5,
-            "presence": 5,
-            "depth": 3,
-            "master": 6
+            "presence": 5
           }
         }
       ],
@@ -65,7 +63,7 @@
             "mic1.model": 2,
             "mic1.x": 4,
             "mic1.distance": 2,
-            "volume": -4.7
+            "volume": -1.4
           }
         }
       ]

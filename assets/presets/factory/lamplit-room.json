@@ -1,0 +1,75 @@
+{
+  "format": "openrig-preset",
+  "schemaVersion": 1,
+  "name": "Lamplit Room",
+  "author": "OpenRig",
+  "description": "A little combo on the edge of breakup, a mid-forward overdrive in front, in a large room.",
+  "tags": {
+    "instrument": "Guitar",
+    "style": [
+      "Blues",
+      "Rock"
+    ],
+    "character": [
+      "Crunch",
+      "Vintage"
+    ],
+    "other": []
+  },
+  "rig": {
+    "chainType": "single",
+    "zones": {
+      "pre": [
+        {
+          "type": "overdrive",
+          "bypass": false,
+          "params": {
+            "drive": 4,
+            "tone": 5,
+            "level": 5
+          }
+        }
+      ],
+      "b0.amp": [
+        {
+          "type": "amp.lamplight",
+          "bypass": false,
+          "params": {
+            "gain": 5,
+            "treble": 6,
+            "bass": 5,
+            "reverb": 0,
+            "speed": 5,
+            "intensity": 0
+          }
+        }
+      ],
+      "b0.cab": [
+        {
+          "type": "cab.combo110",
+          "bypass": false,
+          "params": {
+            "mic1.model": 0,
+            "mic1.x": 3,
+            "mic1.distance": 2,
+            "volume": -6.0
+          }
+        }
+      ],
+      "master": [
+        {
+          "type": "rack.room",
+          "bypass": false,
+          "params": {
+            "size": 10,
+            "decay": 1.6,
+            "preDelay": 15,
+            "early": 50,
+            "damping": 4,
+            "mix": 22
+          }
+        }
+      ]
+    }
+  }
+}
