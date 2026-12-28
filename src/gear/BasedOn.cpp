@@ -10,6 +10,7 @@ constexpr std::pair<std::string_view, std::string_view> sources[] = {
     {"amp.glasswing", "Roland JC-120"},
     {"amp.hearthlight", "Fender Princeton 5F2-A"},
     {"amp.porchlight", "Fender Deluxe Reverb"},
+    {"amp.lamplight", "Fender Princeton Reverb"},
     {"amp.highmoor", "Hiwatt DR103"},
     {"amp.amberline", "Marshall JTM45"},
     {"amp.chimewood", "Vox AC30 Top Boost"},

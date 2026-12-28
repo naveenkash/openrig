@@ -93,6 +93,45 @@ TEST_CASE("No two amps sound alike", "[amps][character]")
     checkAllDiffer(sounds, 1.0);
 }
 
+// The two small sixties combos share a preamp. What a player notices between them
+// is in the drawings and in captures of a real one (SOURCES.md).
+TEST_CASE("Lamplight is fuller and breaks up sooner than Porchlight, and has no Bright switch", "[amps][character]")
+{
+    const auto model = [](std::string_view type) -> const AmpModel& {
+        return *std::ranges::find(ampModels(), type, [](const AmpModel& m) { return std::string_view(m.type); });
+    };
+    // A steady note through the amp: its level, and its third harmonic beside it, in dB.
+    const auto played = [&](std::string_view type, float gain, double hz, float level) {
+        AmpBlock amp(model(type));
+        set(amp, "gain", gain);
+        // The circuits alone: no springs, and no lift from a Depth knob the real amps haven't got.
+        amp.params().set("reverb", 0.0f);
+        amp.params().set("depth", 0.0f);
+        Runner r(amp);
+        auto x = sine(hz, level, 1.0);
+        r.run(x);
+        const double note = toneBetween(x, 0, hz, 0.5, 1.0);
+        return std::pair{20.0 * std::log10(note), 20.0 * std::log10(toneBetween(x, 0, 3.0 * hz, 0.5, 1.0) / note)};
+    };
+    CHECK_FALSE(model("amp.lamplight").hasBright());
+    CHECK(model("amp.porchlight").hasBright());
+
+    // Played quietly, so both are clean: low E against the A two octaves up.
+    const auto lows = [&](std::string_view type) {
+        const double lowE = played(type, 3.0f, 82.5, 0.01f).first, a = played(type, 3.0f, 440.0, 0.01f).first;
+        CHECK(lowE > -80.0); // a note, not silence
+        return lowE - a;
+    };
+    CHECK(lows("amp.lamplight") > lows("amp.porchlight") + 1.0);
+
+    // A real one is clean at 3 and breaking up at 5; this one is by 7.
+    const float guitar = 0.1f;
+    CHECK(played("amp.lamplight", 3.0f, 220.0, guitar).second < -40.0);
+    CHECK(played("amp.lamplight", 7.0f, 220.0, guitar).second > -30.0);
+    CHECK(played("amp.lamplight", 7.0f, 220.0, guitar).second >
+          played("amp.porchlight", 7.0f, 220.0, guitar).second + 6.0);
+}
+
 TEST_CASE("No two drive pedals sound alike, and each sits near the guitar's own level", "[stomps][drive][character]")
 {
     std::vector<std::pair<std::string, Fingerprint>> sounds;

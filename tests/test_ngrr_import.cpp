@@ -204,7 +204,7 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
              "</component-data></component-container></component>" + component("Raum", {})),
         scratch.dir, boxed, error));
     CHECK(types(boxed.rig, "pre") == std::vector<std::string>{"overdrive", "dist.grit"});
-    CHECK(types(boxed.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+    CHECK(types(boxed.rig, "b0.amp") == std::vector<std::string>{"amp.nightjar"});
     CHECK(types(boxed.rig, "b0.loop") == std::vector<std::string>{"rack.hall"});
     presets::ImportedPreset banded;
     REQUIRE(presets::ngrrToRig(rack(component("CrossOver", {}) + component("Bass Pro", {}) +
@@ -241,7 +241,7 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         CHECK(types(global.rig, "b0.loop") == std::vector<std::string>{"rack.stereodelay"});
         CHECK(types(global.rig, "master") == std::vector<std::string>{"rack.hall"});
         CHECK(global.rig["zones"]["master"][0]["params"]["mix"].get<double>() == Approx(25.0));
-        CHECK(types(global.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+        CHECK(types(global.rig, "b0.amp") == std::vector<std::string>{"amp.nightjar"});
         CHECK(global.rig["zones"]["b0.amp"][0]["params"]["gain"].get<double>() ==
               Approx(7.0)); // this amp's gain is its Preamp
         CHECK(global.rig["zones"]["b0.amp"][0]["params"]["master"].get<double>() == Approx(3.0));
@@ -287,7 +287,7 @@ TEST_CASE("A single-path rack becomes the same kind of chain in the same order",
         CHECK_FALSE(jazz.contains("master")); // one knob in the file sets one knob here
         const auto rage = gainOf(component("Bass Rage", {{"Gain", 0.2}, {"Volume", 0.9}, {"Midrange", 0.3}}));
         CHECK(rage["gain"].get<double>() == Approx(2.0));
-        CHECK(rage["master"].get<double>() == Approx(9.0));
+        CHECK_FALSE(rage.contains("master")); // the amp it becomes has no master volume
         CHECK(rage["middle"].get<double>() == Approx(3.0));
     }
 

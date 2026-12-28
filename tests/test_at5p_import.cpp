@@ -135,7 +135,7 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     const auto& rig = out.rig;
     CHECK(rig["chainType"] == "single");
     CHECK(types(rig, "pre") == std::vector<std::string>{"gate", "overdrive", "rack.crusher", "rack.graphic10"});
-    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+    CHECK(types(rig, "b0.amp") == std::vector<std::string>{"amp.nightjar"});
     CHECK(types(rig, "b0.loop") == std::vector<std::string>{"delay", "delay"});
     CHECK(types(rig, "b0.cab").size() == 1);
     CHECK(types(rig, "b0.post") == std::vector<std::string>{"rack.parametric"});
@@ -206,7 +206,7 @@ TEST_CASE("A single-chain .at5p becomes the same chain, with settings in the sam
     REQUIRE(lineFor(out.report, "Crusher") != nullptr);
     CHECK(lineFor(out.report, "Crusher")->kind == K::Substituted);
     REQUIRE(lineFor(out.report, "JCM800AT4") != nullptr);
-    CHECK(lineFor(out.report, "JCM800AT4")->text.find("Gain, Bass, Middle, Treble, Presence, Master") !=
+    CHECK(lineFor(out.report, "JCM800AT4")->text.find("Preamp Volume, Bass, Middle, Treble, Presence, Master Volume") !=
           std::string::npos);
     REQUIRE(lineFor(out.report, "Cab A") != nullptr);
     CHECK(noted(out.report, "1 unit sits in a part of the chain this layout doesn't use (StompA2)"));
@@ -332,7 +332,7 @@ TEST_CASE("The other .at5p layouts: two in parallel, and one amp into two cabs",
     CHECK(types(parallel.rig, "inL") == std::vector<std::string>{"overdrive"});
     CHECK(types(parallel.rig, "inR") == std::vector<std::string>{"gate"});
     CHECK(types(parallel.rig, "b1.pre") == std::vector<std::string>{"rack.graphic10"});
-    CHECK(types(parallel.rig, "b0.amp") == std::vector<std::string>{"amp.amberline"});
+    CHECK(types(parallel.rig, "b0.amp") == std::vector<std::string>{"amp.nightjar"});
     CHECK(types(parallel.rig, "b1.amp") == std::vector<std::string>{"amp.groundswell"});
     // The table knows the model by one spelling and the file's settings use another: the knobs still come across.
     presets::ImportedPreset respelled;

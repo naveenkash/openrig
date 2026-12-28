@@ -217,17 +217,57 @@ TEST_CASE("Amps sit at a similar level and gain adds distortion", "[amps]")
     }
 }
 
+// Most real high-gain heads drive low notes far less than the midrange, which
+// is why a palm-muted low E stays tight; the rectifier kind doesn't, and is
+// known for it. Measured on captures of each kind (SOURCES.md).
+TEST_CASE("High-gain amps keep low notes as tight as the real ones", "[amps]")
+{
+    // The input level, in dBFS, at which a note has lost 3 dB of the amp's gain (0.4 s: whole cycles of both).
+    const auto compressesAt = [](const gear::AmpModel& model, double hz) {
+        double quietGain = -200.0;
+        for (double level = -84.0; level <= -6.0; level += 3.0)
+        {
+            gear::AmpBlock amp(model);
+            amp.params().set("gain", 9.0f);
+            amp.prepare({48000.0, 256});
+            auto b = sineBuffer(hz, 48000.0, juce::Decibels::decibelsToGain(static_cast<float>(level)), 0.4);
+            runBlock(amp, b);
+            const double gain = db(toneLevel(b, hz, 48000.0)) - level;
+            quietGain = std::max(quietGain, gain);
+            if (gain < quietGain - 3.0)
+                return level;
+        }
+        return 0.0;
+    };
+    // How much later low E compresses than 880 Hz, in dB: at least, at most.
+    using Kind = std::tuple<std::string_view, double, double>;
+    for (const auto& [type, atLeast, atMost] :
+         {Kind{"amp.thornback", 15.0, 27.0}, Kind{"amp.sawtooth", 12.0, 28.0}, Kind{"amp.skylark", 9.0, 22.0},
+          Kind{"amp.nightjar", 6.0, 16.0}, Kind{"amp.blackthorn", 3.0, 9.0}})
+    {
+        const auto& model = *std::ranges::find(gear::ampModels(), type, [](const gear::AmpModel& m) {
+            return std::string_view(m.type);
+        });
+        const double lowE = compressesAt(model, 82.5), mid = compressesAt(model, 880.0);
+        INFO(model.name << ": low E compresses from " << lowE << " dBFS, 880 Hz from " << mid);
+        CHECK((mid < -40.0 && lowE < 0.0)); // it does compress: a high-gain amp, not silence
+        CHECK(lowE - mid >= atLeast);
+        CHECK(lowE - mid <= atMost);
+    }
+}
+
 TEST_CASE("Every amp with a Bright switch is brighter with it on", "[amps]")
 {
     int without = 0;
     for (const auto& model : gear::ampModels())
     {
         INFO(model.name);
+        // A switch only where the circuit has the capacitor; an amp without one takes no such setting.
+        const bool has = gear::AmpBlock(model).params().indexOf("bright") >= 0;
+        CHECK((!has || model.hasBright()));
         auto trebleAt = [&](bool bright) {
             gear::AmpBlock amp(model);
-            // An amp without one takes no such setting, as from an old preset.
-            const bool taken = amp.params().set("bright", bright ? 1.0f : 0.0f);
-            CHECK(taken == model.hasBright());
+            CHECK(amp.params().set("bright", bright ? 1.0f : 0.0f) == has);
             amp.params().set("gain", 2.0f);
             amp.prepare({48000.0, 256});
             auto s = sineBuffer(3000.0, 48000.0, 0.01f, 0.5);
@@ -236,7 +276,7 @@ TEST_CASE("Every amp with a Bright switch is brighter with it on", "[amps]")
         };
         const double off = trebleAt(false), on = trebleAt(true);
         CHECK(off > 1.0e-4);
-        if (model.hasBright())
+        if (has)
             CHECK(on > off * 1.1);
         else
             ++without;

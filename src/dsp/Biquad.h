@@ -107,6 +107,19 @@ public:
         a2 = static_cast<float>(na2 / na0);
     }
 
+    // A first-order step up: unity at the bottom, rising from `zeroHz` to level off at `poleHz`.
+    void setStep(double sampleRate, double zeroHz, double poleHz) noexcept
+    {
+        const auto warped = [&](double hz) {
+            return std::tan(std::numbers::pi * std::fmin(hz, sampleRate * 0.49) / sampleRate);
+        };
+        const double kz = warped(zeroHz), kp = warped(poleHz);
+        b0 = static_cast<float>(kp / kz * (kz + 1.0) / (kp + 1.0));
+        b1 = static_cast<float>(kp / kz * (kz - 1.0) / (kp + 1.0));
+        a1 = static_cast<float>((kp - 1.0) / (kp + 1.0));
+        b2 = a2 = 0.0f;
+    }
+
     void reset() noexcept { z1 = z2 = 0.0f; }
 
     // The same filter as another, keeping this one's own state.

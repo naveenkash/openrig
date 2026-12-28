@@ -3037,32 +3037,88 @@
     "name": "Silverbell",
     "params": [
       {
+        "choices": [
+          "Normal 1",
+          "Normal 2",
+          "Vibrato 1",
+          "Vibrato 2"
+        ],
+        "default": 2.0,
+        "id": "input",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Input",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright2",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Normal Bright",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Volume",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Vibrato Bright",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Vibrato Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -3078,41 +3134,51 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "middle",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Middle",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "reverb",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Reverb",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Speed",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "id": "intensity",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Intensity",
         "skew": 0.0,
         "unit": ""
       }
@@ -3132,32 +3198,22 @@
     "name": "Glasswing",
     "params": [
       {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -3173,41 +3229,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "middle",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Middle",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Bass",
         "skew": 0.0,
         "unit": ""
       }
@@ -3228,81 +3264,21 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
         "id": "treble",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "Tone",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       }
@@ -3322,32 +3298,58 @@
     "name": "Porchlight",
     "params": [
       {
+        "choices": [
+          "Normal 1",
+          "Normal 2",
+          "Vibrato 1",
+          "Vibrato 2"
+        ],
+        "default": 2.0,
+        "id": "input",
+        "kind": "choice",
+        "max": 3.0,
+        "min": 0.0,
+        "name": "Input",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Volume",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Vibrato Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -3363,41 +3365,41 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
+        "name": "Bass",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 3.0,
-        "id": "depth",
+        "id": "reverb",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Depth",
+        "name": "Reverb",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "speed",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
+        "name": "Speed",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "id": "intensity",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Intensity",
         "skew": 0.0,
         "unit": ""
       }
@@ -3410,39 +3412,33 @@
     "type": "amp.porchlight"
   },
   {
-    "basedOn": "Hiwatt DR103",
+    "basedOn": "Fender Princeton Reverb",
     "category": "amp",
-    "description": "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.",
+    "description": "A little American combo with one ten: round, sweet cleans that go soft and furry early, with its own spring reverb and tremolo.",
     "group": "Clean",
-    "name": "Highmoor",
+    "name": "Lamplight",
     "params": [
+      {
+        "choices": [
+          "1",
+          "2"
+        ],
+        "default": 0.0,
+        "id": "input",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Input",
+        "skew": 0.0,
+        "unit": ""
+      },
       {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -3458,6 +3454,111 @@
       },
       {
         "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "reverb",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Reverb",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "speed",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Speed",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "intensity",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Intensity",
+        "skew": 0.0,
+        "unit": ""
+      }
+    ],
+    "traits": {
+      "defaultCab": "cab.combo110",
+      "model": "Lamplight",
+      "stages": 2
+    },
+    "type": "amp.lamplight"
+  },
+  {
+    "basedOn": "Hiwatt DR103",
+    "category": "amp",
+    "description": "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.",
+    "group": "Clean",
+    "name": "Highmoor",
+    "params": [
+      {
+        "default": 0.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Vol",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "gain",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Brill Vol",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "treble",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Treble",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "middle",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Middle",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
         "id": "presence",
         "kind": "continuous",
         "max": 10.0,
@@ -3467,32 +3568,12 @@
         "unit": ""
       },
       {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "default": 5.0,
         "id": "master",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Master Vol",
         "skew": 0.0,
         "unit": ""
       }
@@ -3513,11 +3594,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "presence",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -3553,41 +3634,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Loudness 1",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Loudness 2",
         "skew": 0.0,
         "unit": ""
       }
@@ -3607,32 +3668,61 @@
     "name": "Chimewood",
     "params": [
       {
+        "choices": [
+          "Slow",
+          "Medium",
+          "Fast"
+        ],
+        "default": 1.0,
+        "id": "vibspeed",
+        "kind": "choice",
+        "max": 2.0,
+        "min": 0.0,
+        "name": "Speed",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "Vib",
+          "Trem"
+        ],
+        "default": 0.0,
+        "id": "vibmode",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Vib-Trem",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "volume3",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Vib-Trem Volume",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Volume",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Brilliant Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -3648,41 +3738,31 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Bass",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
+        "id": "cut",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Cut",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "vibrato",
         "kind": "toggle",
         "max": 1.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Foot Switch",
         "skew": 0.0,
         "unit": ""
       }
@@ -3703,21 +3783,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "presence",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -3733,6 +3803,16 @@
       },
       {
         "default": 5.0,
+        "id": "bass",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Bass",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
         "id": "treble",
         "kind": "continuous",
         "max": 10.0,
@@ -3743,41 +3823,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Vol. Bright",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Vol. Normal",
         "skew": 0.0,
         "unit": ""
       }
@@ -3798,11 +3858,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "presence",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -3838,41 +3898,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Loudness 1",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Loudness 2",
         "skew": 0.0,
         "unit": ""
       }
@@ -3893,31 +3933,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
         "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
         "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
         "skew": 0.0,
         "unit": ""
       },
@@ -3937,37 +3957,17 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "HF Drive",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Gain",
         "skew": 0.0,
         "unit": ""
       }
@@ -3992,67 +3992,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "treble",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Treble",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "presence",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       }
@@ -4073,71 +4013,31 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
         "id": "treble",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "Tone",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
+        "name": "Volume 1",
         "skew": 0.0,
         "unit": ""
       },
       {
-        "default": 3.0,
-        "id": "depth",
+        "default": 0.0,
+        "id": "volume2",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Volume 2",
         "skew": 0.0,
         "unit": ""
       }
@@ -4158,71 +4058,21 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
         "id": "treble",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "Tone",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       }
@@ -4242,32 +4092,22 @@
     "name": "Quickthorn",
     "params": [
       {
+        "default": 0.0,
+        "id": "bright",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Bright",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -4283,41 +4123,31 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "middle",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Mid",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
+        "name": "Bass",
         "skew": 0.0,
         "unit": ""
       },
       {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       }
@@ -4342,27 +4172,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -4372,37 +4182,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "presence",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Tone",
         "skew": 0.0,
         "unit": ""
       }
@@ -4427,7 +4207,17 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Brite Volume",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "volume2",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Normal Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -4447,7 +4237,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Middle",
+        "name": "Mid Range",
         "skew": 0.0,
         "unit": ""
       },
@@ -4472,32 +4262,12 @@
         "unit": ""
       },
       {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
         "default": 5.0,
         "id": "master",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Master Volume",
         "skew": 0.0,
         "unit": ""
       }
@@ -4518,11 +4288,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "presence",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -4558,31 +4328,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "master",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Output Master",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
+        "name": "Input Gain",
         "skew": 0.0,
         "unit": ""
       }
@@ -4688,11 +4448,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "presence",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -4728,41 +4488,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "master",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Master Volume",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
-        "min": 0.0,
-        "name": "Bright",
+        "name": "Preamp Volume",
         "skew": 0.0,
         "unit": ""
       }
@@ -4783,11 +4523,11 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "treble",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Treble",
         "skew": 0.0,
         "unit": ""
       },
@@ -4813,11 +4553,21 @@
       },
       {
         "default": 5.0,
-        "id": "treble",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "Lead Drive",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Lead Master",
         "skew": 0.0,
         "unit": ""
       },
@@ -4828,26 +4578,6 @@
         "max": 10.0,
         "min": 0.0,
         "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
         "skew": 0.0,
         "unit": ""
       }
@@ -4868,11 +4598,21 @@
     "params": [
       {
         "default": 5.0,
-        "id": "gain",
+        "id": "master",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       },
@@ -4892,7 +4632,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Middle",
+        "name": "Mid",
         "skew": 0.0,
         "unit": ""
       },
@@ -4908,31 +4648,11 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "gain",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
+        "name": "Gain",
         "skew": 0.0,
         "unit": ""
       }
@@ -5007,7 +4727,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Depth",
+        "name": "Depth Punch",
         "skew": 0.0,
         "unit": ""
       },
@@ -5137,7 +4857,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Preamp",
         "skew": 0.0,
         "unit": ""
       },
@@ -5173,26 +4893,6 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
         "id": "master",
         "kind": "continuous",
         "max": 10.0,
@@ -5202,12 +4902,12 @@
         "unit": ""
       },
       {
-        "default": 0.0,
-        "id": "bright",
-        "kind": "toggle",
-        "max": 1.0,
+        "default": 5.0,
+        "id": "presence",
+        "kind": "continuous",
+        "max": 10.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Presence",
         "skew": 0.0,
         "unit": ""
       }
@@ -5232,7 +4932,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
+        "name": "Pre Gain",
         "skew": 0.0,
         "unit": ""
       },
@@ -5242,7 +4942,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Bass",
+        "name": "Low",
         "skew": 0.0,
         "unit": ""
       },
@@ -5252,7 +4952,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Middle",
+        "name": "Mid",
         "skew": 0.0,
         "unit": ""
       },
@@ -5262,7 +4962,27 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "High",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
+        "id": "master",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Post Gain",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 3.0,
+        "id": "depth",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Resonance",
         "skew": 0.0,
         "unit": ""
       },
@@ -5273,26 +4993,6 @@
         "max": 10.0,
         "min": 0.0,
         "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "master",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Master",
         "skew": 0.0,
         "unit": ""
       }
@@ -5687,27 +5387,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Gain",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "bass",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Bass",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 5.0,
-        "id": "middle",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Middle",
+        "name": "Volume",
         "skew": 0.0,
         "unit": ""
       },
@@ -5723,31 +5403,21 @@
       },
       {
         "default": 5.0,
-        "id": "presence",
+        "id": "middle",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Presence",
-        "skew": 0.0,
-        "unit": ""
-      },
-      {
-        "default": 3.0,
-        "id": "depth",
-        "kind": "continuous",
-        "max": 10.0,
-        "min": 0.0,
-        "name": "Depth",
+        "name": "Midrange",
         "skew": 0.0,
         "unit": ""
       },
       {
         "default": 5.0,
-        "id": "master",
+        "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Master",
+        "name": "Bass",
         "skew": 0.0,
         "unit": ""
       },
@@ -5757,7 +5427,32 @@
         "kind": "toggle",
         "max": 1.0,
         "min": 0.0,
-        "name": "Bright",
+        "name": "Ultra Hi",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "choices": [
+          "220 Hz",
+          "800 Hz",
+          "3 kHz"
+        ],
+        "default": 1.0,
+        "id": "midfrequency",
+        "kind": "choice",
+        "max": 2.0,
+        "min": 0.0,
+        "name": "1 2 3",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 0.0,
+        "id": "lowboost",
+        "kind": "toggle",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Ultra Lo",
         "skew": 0.0,
         "unit": ""
       }

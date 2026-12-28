@@ -61,7 +61,7 @@ TEST_CASE("getState describes the rig, its zones and the gear catalog", "[ui]")
     CHECK(node["type"] == "amp.amberline");
     CHECK(node["category"] == "amp");
     CHECK(node["status"]["model"] == "Amberline");
-    CHECK(node["params"].size() >= 7);
+    CHECK(node["params"].size() == 6); // the knobs of the amp it follows
 
     bool hasInputTrim = false;
     for (const auto& g : rig["globals"])

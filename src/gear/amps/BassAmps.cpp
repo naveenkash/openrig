@@ -30,9 +30,10 @@ const std::vector<AmpModel> models{
      .description = "Big tube rock bass: huge lows and a growl that fills the room.", .defaultCab = "cab.bass810",
      .gainMinDb = -14.0f, .gainMaxDb = 22.0f, .inputHighPassHz = 10.0f, .brightDb = 4.0f,
      .stages = 2, .preamp = {{{.gainDb = 7.0f, .bias = 0.12f, .couplingHz = 10.0f, .darkHz = 9000.0f}, {.gainDb = 4.0f, .bias = 0.1f, .couplingHz = 10.0f, .darkHz = 9000.0f}}},
-     .stackAfter = 2, .eq = &bassStack,
-     .powerGainDb = 13.0f, .sag = 0.15f, .presenceHz = 3200.0f, .depthHz = 55.0f,
-     .outputDb = -1.0f},
+     .stackAfter = 2, .eq = &bassStack, .lowSwitch = &ultraLow, .midSwitchHz = {220.0f, 800.0f, 3000.0f},
+     .powerGainDb = 5.6f, .sag = 0.15f, .presenceHz = 3200.0f, .depthHz = 55.0f,
+     .outputDb = -8.7f,
+     .panel = "gain=Volume treble middle=Midrange bass bright=Ultra_Hi midfrequency=1_2_3 lowboost=Ultra_Lo"},
     // A tube, then active EQ and a transistor power stage.
     {.type = "amp.longwave", .name = "Longwave", .group = "Bass",
      .description = "Modern, fast and clean bass with an extended, even range.", .defaultCab = "cab.bass212",

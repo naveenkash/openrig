@@ -257,6 +257,7 @@ void playAmp(AmpChoice& choice, const Playing& playing)
     constexpr int block = 512;
     amp.prepare({toneMatchRate, block});
     amp.params().set("gain", choice.gain);
+    amp.params().set("reverb", 0.0f); // an amp with springs is heard without them: the recording's room isn't the amp's
     std::vector<ToneMoment> moments;
     std::vector<double> weights;
     for (std::size_t p = 0; p < playing.pieces.size(); ++p)
@@ -389,7 +390,12 @@ nlohmann::json ToneMatch::toRig() const
     const auto block = [](const std::string& type, nlohmann::json params) {
         return nlohmann::json::array({{{"type", type}, {"bypass", false}, {"params", std::move(params)}}});
     };
-    nlohmann::json zones{{"b0.amp", block(amp, {{"gain", gain}})},
+    nlohmann::json knobs{{"gain", gain}};
+    // An amp with springs was compared with them off.
+    for (const auto& model : gear::ampModels())
+        if (amp == model.type && std::string_view(model.panel).find("reverb") != std::string_view::npos)
+            knobs["reverb"] = 0.0f;
+    nlohmann::json zones{{"b0.amp", block(amp, std::move(knobs))},
                          {"b0.cab", block(cab, {{"mic1.x", micOffset}, {"volume", volumeDb}})}};
     if (eq)
     {

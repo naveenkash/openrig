@@ -49,4 +49,49 @@ inline constexpr ToneEq studioBass{50, 14, 400, 12, 710, 12};
 inline constexpr ToneEq folded{90, 12, 411, 12.5f, 1500, 12};
 inline constexpr ToneEq punch{60, 10, 500, 8, 1400, 13, -5};
 
+// The maker gives this switch as +2 dB at 40 Hz and -10 dB at 500 Hz; the two filters meet those figures.
+inline constexpr LowSwitch ultraLow{3.0f, 90.0f, -10.4f, 500.0f};
+
+// Between the phase inverter's 100k plate loads and the power tubes' 220k grid leaks: 4.7 nF and a 500k pot
+// with 470k across it (the reissue's drawing; the tubes' own output resistance is left out).
+// The Normal channels of the amps whose two channels meet before the tubes they share, each against
+// its bright channel from the parts on its drawing (SOURCES.md says which), both volumes at noon.
+// The 5F6-A's two halves are alike but for the capacitor on the bright volume.
+inline constexpr SecondInput bassmanNormal{0.0f, 100.0f, 0.0f, 5000.0f, 0.0f};
+// 500 pF across the bright channel's mixing resistor passes its treble and shunts the Normal one's.
+inline constexpr SecondInput jtmNormal{0.0f, 100.0f, 0.0f, 1844.0f, -7.4f};
+// 820 ohms and 250 uF under it and 22 nF after it, where the bright half has 2.7k, 0.68 uF and 2.2 nF.
+inline constexpr SecondInput superLeadNormal{0.2f, 108.0f, 14.5f, 1238.0f, -10.8f};
+// 470 pF across the bright mixing resistor; no capacitor on either volume.
+inline constexpr SecondInput doomNormal{-0.6f, 450.0f, 0.6f, 1273.0f, -8.3f, true};
+// 22 nF into its volume where the Brill channel has 1 nF, and no capacitor under its second tube.
+inline constexpr SecondInput loudCleanNormal{0.2f, 126.0f, 16.4f, 4455.0f, -7.4f, true};
+// The volume furthest from the tone control's 500 pF: alike in the lows, 5.8 dB under in the treble.
+inline constexpr SecondInput tweedNormal{-5.3f, 283.0f, 5.2f, 500.0f, -0.5f};
+
+// The Normal channel of the two reverb amps: the same first tube, tone controls, volume and second tube as
+// the Vibrato channel, then straight to the phase inverter through 220k. It misses the 3.3M and the third
+// tube, which leave the Vibrato channel 8.3 dB ahead at 1 kHz (AB763), and the reverb and tremolo.
+inline constexpr SecondChannel blackPanelNormal{-2.5f, &blackPanel, 14000.0f};
+inline constexpr SecondChannel blackPanelSmallNormal{0.1f, &blackPanelSmall, 11000.0f};
+
+// Its Normal channel: the other half of the first tube, a volume knob and a 220k mixing resistor. No
+// tone controls and no Top Boost stage, so it is quieter and flat (computed from OS/065 and OS/010).
+inline constexpr SecondChannel chimeNormal{0.9f};
+// Its Vib-Trem channel (OS/065). The oscillator's three speeds are where its three 10 nF capacitors
+// and 1M, 1M and the switched 1M, 560k or 330k turn the phase half way round. The pair of tubes is
+// followed by 47k with 5 nF across it (a 5.7 dB treble lift from 1.3 kHz) and four 4.7 nF capacitors
+// with 1M to ground between them (fitted here as three corners, within 0.1 dB). How far the
+// oscillator rocks the pair is a trimmer inside the amp, with no setting on the drawing.
+inline constexpr VibratoChannel chimeVibrato{
+    7.9f,
+    {330e3, 100e-12, 500e-12, 68e3, 160.4e3, 200e-12}, // 180k to ground beside the 1.47M of the grid's own resistors
+    {330e3, 500e-12, 2.2e-9, 68e3, 160.4e3, 750e-12},
+    {6.4f, 8.0f, 9.5f},
+    0.8f,
+    1303.0f,
+    5.7f,
+    {15.4f, 45.7f, 405.2f}};
+inline constexpr ToneCut chimeCut{500e3, 470e3, 4.7e-9, 137.5e3};
+
 } // namespace openrig::gear::stacks

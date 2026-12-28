@@ -63,7 +63,7 @@ TEST_CASE("Undo and redo restore the rig, in place when the blocks are the same"
     // A knob drag: many values, one undo step.
     for (float v : {5.5f, 6.0f, 6.5f, 7.0f})
         REQUIRE(ui.handle("setParam", {{"node", amp}, {"param", "gain"}, {"value", v}})["ok"] == true);
-    CHECK(session.history().undoLabel() == "Gain");
+    CHECK(session.history().undoLabel() == "Loudness 1");
     CHECK(session.currentPreset().modified);
 
     REQUIRE(ui.handle("undo", json::object())["ok"] == true);

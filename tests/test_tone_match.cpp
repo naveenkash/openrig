@@ -52,6 +52,7 @@ std::vector<float> through(const char* amp, float gain, const char* cab, std::ve
             gear::AmpBlock block(model);
             block.prepare({toneMatchRate, 512});
             block.params().set("gain", gain);
+            block.params().set("reverb", 0.0f); // a dry recording
             block.reset();
             for (std::size_t at = 0; at < audio.size(); at += 512)
             {
