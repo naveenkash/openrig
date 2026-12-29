@@ -1,0 +1,120 @@
+#include "dsp/ToneStack.h"
+#include "dsp/Triode.h"
+#include "gear/amps/AmpBlock.h"
+#include "support/AllocationGuard.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <cmath>
+#include <cstdio>
+
+using namespace openrig;
+
+namespace {
+
+// The first tube of an AB763 Deluxe Reverb's Vibrato channel, as Porchlight has it.
+const dsp::TriodeStageParts firstTube{&dsp::twelveAX7, 257.0, 100e3, 1500.0, true, 190e3, 34e3};
+
+// How much quieter a sine of `volts` comes out than a very small one would, in dB.
+double squeezed(const dsp::TriodeStage& stage, double volts)
+{
+    const auto note = [&](double peak) {
+        double sum = 0.0;
+        constexpr int n = 4096;
+        for (int i = 0; i < n; ++i)
+        {
+            const double turn = 2.0 * std::numbers::pi * i / n;
+            sum += stage.swing.at(static_cast<float>(peak * std::sin(turn))) * std::sin(turn);
+        }
+        return std::abs(sum) * 2.0 / n / peak;
+    };
+    return 20.0 * std::log10(note(volts) / note(0.003));
+}
+
+} // namespace
+
+TEST_CASE("A tube stage rests at the voltages its drawing prints", "[triode]")
+{
+    // The AB763 drawing prints +170 V on this plate and +1.3 V on its cathode (and says within 20%).
+    const dsp::TriodeStage stage(firstTube);
+    CHECK(stage.idlePlateVolts == Catch::Approx(170.0).margin(5.0));
+    CHECK(stage.idleCathodeVolts == Catch::Approx(1.3).margin(0.05));
+    // A 12AX7 with 100k on its plate amplifies some 50 to 60 times, and turns the signal over.
+    CHECK(stage.gain < -50.0);
+    CHECK(stage.gain > -62.0);
+    CHECK(stage.outputOhms == Catch::Approx(38e3).margin(6e3));
+}
+
+TEST_CASE("A tube stage is silent at rest, even-handed when quiet and runs out of swing when loud", "[triode]")
+{
+    const dsp::TriodeStage stage(firstTube);
+    CHECK(stage.swing.at(0.0f) == 0.0f);
+    CHECK(stage.swing.at(0.01f) == Catch::Approx(stage.gain * 0.01).epsilon(0.02));
+    CHECK(stage.swing.at(-0.01f) == Catch::Approx(-stage.gain * 0.01).epsilon(0.02));
+    // The plate can rise to its supply and no further, and fall until the valve is fully on.
+    CHECK(stage.swing.at(-50.0f) == Catch::Approx(stage.swing.at(-20.0f)).margin(1.0));
+    CHECK(stage.swing.at(-50.0f) < 257.0 - stage.idlePlateVolts);
+    CHECK(stage.swing.at(-50.0f) > 40.0);
+    CHECK(stage.swing.at(50.0f) > -stage.idlePlateVolts);
+    CHECK(stage.swing.at(50.0f) < -100.0);
+    test::AllocationGuard guard;
+    float sum = 0.0f;
+    for (int i = -100; i <= 100; ++i)
+        sum += stage.swing.at(static_cast<float>(i) * 0.1f);
+    CHECK(guard.allocations() == 0);
+    CHECK(std::isfinite(sum));
+}
+
+TEST_CASE("The first tube clips where a real one's capture does", "[triode]")
+{
+    // A capture of a real Deluxe Reverb reissue set clean, which states its input level, loses 0.7, 3.3 and
+    // 8.2 dB of a 0.8, 1.6 and 3 V note, alike at 220 Hz and 1 kHz: its first tube. This stage alone is within
+    // 2.6 dB of that at each, clipping a little later (SOURCES.md, Porchlight).
+    const dsp::TriodeStage stage(firstTube);
+    CHECK(squeezed(stage, 0.2) == Catch::Approx(0.0).margin(0.1));
+    CHECK(squeezed(stage, 0.8) == Catch::Approx(-0.7).margin(0.6));
+    CHECK(squeezed(stage, 1.6) == Catch::Approx(-3.3).margin(1.8));
+    CHECK(squeezed(stage, 3.0) == Catch::Approx(-8.2).margin(2.6));
+}
+
+TEST_CASE("A volume pot follows its maker's curve", "[triode][amps]")
+{
+    CHECK(gear::audioTaper(0.0f) == 0.0f);
+    CHECK(gear::audioTaper(0.14f) == 0.0f);
+    CHECK(gear::audioTaper(0.5f) == Catch::Approx(0.102));
+    CHECK(gear::audioTaper(0.8f) == Catch::Approx(0.569));
+    CHECK(gear::audioTaper(1.0f) == 1.0f);
+    for (float turned = 0.0f; turned < 1.0f; turned += 0.01f)
+        CHECK(gear::audioTaper(turned + 0.01f) >= gear::audioTaper(turned));
+}
+
+TEST_CASE("Amps worked out in volts: what each part does to a small signal", "[.chain]")
+{
+    for (const auto& model : gear::ampModels())
+    {
+        if (!model.drawn())
+            continue;
+        const auto curves = gear::curvesOf(model);
+        dsp::ToneStack probe;
+        probe.set(model.stack, 192000.0, 0.25, 0.5, 0.5);
+        const double stack = probe.magnitudeAt(1000.0, 192000.0);
+        double chain = stack;
+        std::printf("%s: tone controls at noon pass %.3f at 1 kHz;", model.name, stack);
+        for (int s = 0; s < model.stages; ++s)
+        {
+            std::printf(" stage %d x%.1f", s + 1, curves.gain[static_cast<std::size_t>(s)]);
+            chain *= std::abs(curves.gain[static_cast<std::size_t>(s)]);
+        }
+        const double clipAt = model.power.clipVolts * (1.0 + model.power.loopGain) / model.power.inverterGain;
+        std::printf("\n  volume at 10: %.0f V at the inverter for 1 V in; the power tubes clip from %.2f V there, "
+                    "so from %.1f mV in at 10 and %.1f mV at 5\n",
+                    chain, clipAt, 1000.0 * clipAt / chain, 1000.0 * clipAt / (chain * gear::audioTaper(0.5f)));
+        for (int s = 0; s < model.stages; ++s)
+        {
+            const auto& c = curves.stage[static_cast<std::size_t>(s)];
+            std::printf("  stage %d swings %.0f V up and %.0f V down at most (%.0f and %.0f with 1 V in)\n", s + 1,
+                        c.at(-100.0f), c.at(100.0f), c.at(-1.0f), c.at(1.0f));
+        }
+    }
+}

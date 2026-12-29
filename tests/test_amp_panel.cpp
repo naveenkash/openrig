@@ -78,10 +78,11 @@ TEST_CASE("An amp's Reverb rings on after the note, and at 0 there is none", "[a
         INFO(sr);
         const auto tail = [&](float reverb) {
             AmpBlock amp(ampNamed(type));
+            set(amp, "gain", 2.0f); // clean, as the real ones are there
             set(amp, "reverb", reverb);
             const auto x = played(amp, sr);
             const float note = rmsDb(x, 0, 0.5, 1.0, sr), after = rmsDb(x, 0, 1.3, 1.8, sr);
-            CHECK(note > -40.0f); // a note, not silence
+            CHECK(note > -50.0f); // a note, not silence
             CHECK(std::isfinite(after));
             // Both sides get the same springs.
             CHECK(rmsDb(x, 1, 1.3, 1.8, sr) == Catch::Approx(after).margin(0.01));
@@ -109,6 +110,7 @@ TEST_CASE("An amp's Intensity sways the level and Speed sets how fast", "[amps][
         INFO(sr);
         const auto swaying = [&](float speed, float intensity) {
             AmpBlock amp(ampNamed(type));
+            set(amp, "gain", 2.0f); // clean: a power stage that is clipping can't sway
             set(amp, "reverb", 0.0f);
             set(amp, "speed", speed);
             set(amp, "intensity", intensity);

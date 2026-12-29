@@ -3407,7 +3407,7 @@
     "traits": {
       "defaultCab": "cab.open112",
       "model": "Porchlight",
-      "stages": 2
+      "stages": 3
     },
     "type": "amp.porchlight"
   },

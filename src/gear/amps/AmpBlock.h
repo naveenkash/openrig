@@ -3,6 +3,7 @@
 #include "dsp/Biquad.h"
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
+#include "dsp/Triode.h"
 #include "dsp/Util.h"
 #include "engine/Block.h"
 #include "gear/amps/AmpSideChannels.h"
@@ -53,12 +54,47 @@ struct PreampStage
     // bright capacitor across the resistor that feeds it.
     float shelfHz = 1000.0f, shelfDb = 0.0f;
     bool hard = false; // transistors or diodes: clips hard and evenly
+    // The stage as its drawing has it. With a tube here the signal through it is in volts, and
+    // `gainDb` and `bias` aren't used.
+    dsp::TriodeStageParts valve{};
+    float passes = 1.0f; // how much of its plate's swing reaches whatever follows
 };
+
+// The phase inverter and power tubes of an amp worked out from its drawing.
+struct PowerStage
+{
+    float inverterGain = 0.0f; // volts at a power tube's grid for a volt into the inverter, the feedback loop open
+    float clipVolts = 0.0f;    // the grid swing the power tubes take before they clip: their bias
+    float loopGain = 0.0f;     // how many times over the feedback from the speaker cancels the signal
+};
+
+// A volume or master pot's share of the signal at `turned`, 0..1: the maker's curve A, "10% audio"
+// (CTS series 450G; SOURCES.md, Pots). Nothing for the first seventh of the turn, a tenth half way round.
+inline float audioTaper(float turned) noexcept
+{
+    static constexpr std::array<std::array<float, 2>, 11> curve{
+        {{0.0f, 0.0f},
+         {0.14f, 0.0f},
+         {0.3f, 0.045f},
+         {0.5f, 0.102f},
+         {0.6f, 0.22f},
+         {0.7f, 0.37f},
+         {0.8f, 0.569f},
+         {0.9f, 0.863f},
+         {0.918f, 0.934f},
+         {0.97f, 1.0f},
+         {1.0f, 1.0f}}};
+    for (std::size_t i = 1; i < curve.size(); ++i)
+        if (turned <= curve[i][0])
+            return curve[i - 1][1] +
+                   (curve[i][1] - curve[i - 1][1]) * (turned - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
+    return 1.0f;
+}
 
 // The circuit traits of one of OpenRig's amps.
 struct AmpModel
 {
-    static constexpr std::size_t maxStages = 4;
+    static constexpr std::size_t maxStages = 6;
 
     const char* type;
     const char* name;
@@ -66,13 +102,15 @@ struct AmpModel
     const char* description;
     const char* defaultCab;
 
-    float gainMinDb, gainMaxDb; // gain knob range before the first stage
-    float inputHighPassHz;      // tightens the lows into the preamp
-    float brightDb;             // bright switch boost (0 = the amp has no bright switch)
-    float brightFarads = 0.0f;  // or the capacitor across its volume pot, where the drawing has one
-    int stages;                 // preamp stages after the gain knob, 1..maxStages
+    float gainMinDb = 0.0f, gainMaxDb = 0.0f; // gain knob range before the first stage
+    float inputHighPassHz;                    // tightens the lows into the preamp
+    float brightDb;                           // bright switch boost (0 = the amp has no bright switch)
+    float brightFarads = 0.0f;                // or the capacitor across its volume pot, where the drawing has one
+    int stages;                               // preamp stages, 1..maxStages
     std::array<PreampStage, maxStages> preamp;
-    int stackAfter;                     // how many of them the tone controls follow; 0 = they come before the gain knob
+    int stackAfter;                     // how many of them the tone controls follow
+    int volumeAfter = 0;                // how many of them the gain knob follows
+    bool volumeFollowsStack = false;    // where both follow the same stage, which comes first
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
     const ToneEq* eq = nullptr;
     const LowSwitch* lowSwitch = nullptr;           // for a panel with `lowboost`
@@ -81,8 +119,11 @@ struct AmpModel
     const SecondChannel* secondChannel = nullptr;   // for a panel with `volume2`: it joins after them
     const VibratoChannel* vibratoChannel = nullptr; // for a panel with `volume3`, `vibspeed`, `vibmode`, `vibrato`
     std::array<float, 3> midSwitchHz{};             // for a panel with a switch that moves Middle (`midfrequency`)
-    float powerGainDb; // drive into the power stage: at Master 10, or always on an amp with no Master
-    float sag;         // supply sag, 0..1
+    float powerGainDb = 0.0f; // drive into the power stage: at Master 10, or always on an amp with no Master
+    PowerStage power{};       // or the power stage itself, on an amp worked out from its drawing
+    // Supply sag, 0..1. On an amp worked out from its drawing: the share of its supply volts lost at
+    // full power, which lowers what the power tubes can swing.
+    float sag;
     float presenceHz, depthHz;
     bool singleEnded = false; // one power tube: it clips unevenly
     float outputDb;           // level trim so every amp sits at a similar level
@@ -96,6 +137,13 @@ struct AmpModel
     float slowestHz = 0.0f, fastestHz = 0.0f; // its tremolo's range, for a panel with Speed and Intensity
 
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
+    // Worked out from its drawing, part by part: the signal inside it is in volts.
+    bool drawn() const noexcept { return preamp[0].valve.tube != nullptr; }
+    // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
+    float volumeShare(float turned) const noexcept
+    {
+        return drawn() ? audioTaper(turned) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
+    }
 };
 
 // The volume pot of every amp here whose drawing has a capacitor across it.
@@ -106,7 +154,7 @@ inline void setBright(dsp::Biquad& filter, const AmpModel& amp, bool on, float t
 {
     const float shelfDb = amp.brightDb * (1.0f - 0.8f * turned); // it matters less as the pot opens up
     // The share of the signal the pot passes. A capacitor across its upper part lets the highs by whole.
-    const double passed = dsp::dbToGain((turned - 1.0f) * (amp.gainMaxDb - amp.gainMinDb));
+    const double passed = amp.volumeShare(turned);
     if (on && amp.brightFarads > 0.0f && passed < 0.999)
     {
         const double zeroHz = 1.0 / (2.0 * std::numbers::pi * (1.0 - passed) * volumePotOhms * amp.brightFarads);
@@ -117,6 +165,15 @@ inline void setBright(dsp::Biquad& filter, const AmpModel& amp, bool on, float t
     else
         filter.setBypass();
 }
+
+// What each of an amp's stages does to the signal, and how much it amplifies a small one. Worked out
+// when the block is made, off the audio thread.
+struct AmpCurves
+{
+    std::array<dsp::Curve, AmpModel::maxStages> stage;
+    std::array<float, AmpModel::maxStages> gain{};
+};
+AmpCurves curvesOf(const AmpModel& amp);
 
 const std::vector<AmpModel>& ampModels(); // all of them, in browser order
 const std::vector<AmpModel>& cleanAmps();
@@ -181,13 +238,16 @@ private:
     // A knob's position, 0..1, or `without` on an amp that hasn't got it.
     float knob(Param p, float without = 0.0f) const noexcept;
     void springs(const float* dry, int numSamples) noexcept;
-    // The input stage, at the base rate: input high-pass, volume knobs, bright capacitor.
+    // The lead into the amp, at the base rate: the input high-pass, and what the springs hear.
     void inputs(float* const* io, int numChannels, int numSamples) noexcept;
+    float volume(Param p) const noexcept;
+    void workInVolts() noexcept;
     // The other channels, from the guitar as it came in, brought up to the tubes' rate.
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
-    float sideVolume(Param p) const noexcept;
     float plugged(bool normalChannel) const noexcept;
     void tubes(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
+    // Where the volume knob sits: it and its bright capacitor, and the second input.
+    float atVolume(Channel& ch, float x, float in, float turned, float other) noexcept;
 
     const AmpModel& amp;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampling, sideOversampling;
@@ -211,9 +271,17 @@ private:
         dsp::EnvelopeFollower sagEnvelope;
     };
     std::array<Channel, 2> channels;
-    std::array<float, AmpModel::maxStages> stageGain{}, shelfCut{}, stageOffset{};
-    dsp::Ramp preGain, secondGain, powerGain, outputGain, reverbGain, swayDepth;
+    AmpCurves curves;
+    std::array<float, AmpModel::maxStages> shelfCut{};
+    dsp::Ramp preGain, secondGain, powerGain, outputGain, reverbGain, swayDepth, sendGain;
     float stackRecovery = 1.0f, pastCut = 1.0f; // how much of the treble gets past Cut
+    // A sample as the amp's first part takes it, the side channels as they join, and the level the
+    // springs work at: in volts on an amp worked out from its drawing.
+    float inScale = 1.0f, sideScale = 1.0f, tankVolts = 1.0f, returnScale = 1.0f, stackPasses = 1.0f;
+    bool stackBeforeVolume() const noexcept
+    {
+        return amp.stackAfter < amp.volumeAfter || (amp.stackAfter == amp.volumeAfter && amp.volumeFollowsStack);
+    }
     std::array<int, numParams> at{};
     std::array<float, numParams> lastKnobs{};
 

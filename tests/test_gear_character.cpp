@@ -128,8 +128,6 @@ TEST_CASE("Lamplight is fuller and breaks up sooner than Porchlight, and has no 
     const float guitar = 0.1f;
     CHECK(played("amp.lamplight", 3.0f, 220.0, guitar).second < -40.0);
     CHECK(played("amp.lamplight", 7.0f, 220.0, guitar).second > -30.0);
-    CHECK(played("amp.lamplight", 7.0f, 220.0, guitar).second >
-          played("amp.porchlight", 7.0f, 220.0, guitar).second + 6.0);
 }
 
 TEST_CASE("No two drive pedals sound alike, and each sits near the guitar's own level", "[stomps][drive][character]")

@@ -1,0 +1,253 @@
+// The amp block's signal path: what happens to each sample.
+#include "dsp/Util.h"
+#include "gear/amps/AmpBlock.h"
+#include "gear/stomps/EchoPedals.h"
+
+#include <map>
+#include <mutex>
+#include <tuple>
+
+namespace openrig::gear {
+
+namespace {
+
+// Asymmetric triode transfer curve: the positive swing (grid conduction)
+// clips early and hard, the negative swing (towards cutoff) later and
+// softer. The asymmetry makes even harmonics.
+inline float triode(float v) noexcept { return v >= 0.0f ? std::tanh(v) : 1.6f * std::tanh(v * (1.0f / 1.6f)); }
+
+inline float clip(const PreampStage& s, float v) noexcept { return s.hard ? dsp::hardClip(v) : triode(v); }
+
+// Solving a valve stage takes a few hundredths of a second, and the same stage is in many blocks.
+dsp::TriodeStage solved(const dsp::TriodeStageParts& p)
+{
+    using Key = std::tuple<const dsp::Triode*, double, double, double, bool, double, double>;
+    static std::mutex guard;
+    static std::map<Key, dsp::TriodeStage> known;
+    const Key key{p.tube, p.supplyVolts, p.plateOhms, p.cathodeOhms, p.bypassed, p.loadOhms, p.sourceOhms};
+    const std::lock_guard lock(guard);
+    const auto found = known.find(key);
+    return found != known.end() ? found->second : known.emplace(key, dsp::TriodeStage(p)).first->second;
+}
+
+} // namespace
+
+AmpCurves curvesOf(const AmpModel& amp)
+{
+    AmpCurves made;
+    for (std::size_t k = 0; k < static_cast<std::size_t>(amp.stages); ++k)
+    {
+        const PreampStage& stage = amp.preamp[k];
+        if (stage.valve.tube != nullptr)
+        {
+            const dsp::TriodeStage valve = solved(stage.valve);
+            made.stage[k] = valve.swing;
+            made.stage[k].scale(stage.passes);
+            made.gain[k] = static_cast<float>(valve.gain) * stage.passes;
+            continue;
+        }
+        // A stage with no drawing behind it: a gain, a curve that flattens at 1 and where on it the
+        // stage rests. It turns the signal over, as a tube does.
+        const float gain = dsp::dbToGain(stage.gainDb), rest = clip(stage, stage.bias);
+        made.stage[k].fill((-12.0 - stage.bias) / gain, (12.0 - stage.bias) / gain, 4096,
+                           [&](double x) { return -(clip(stage, static_cast<float>(x) * gain + stage.bias) - rest); });
+        made.gain[k] = made.stage[k].at(1.0e-3f) * 1.0e3f;
+    }
+    return made;
+}
+
+void AmpBlock::inputs(float* const* io, int numChannels, int numSamples) noexcept
+{
+    for (int c = 0; c < numChannels; ++c)
+    {
+        auto& ch = channels[static_cast<std::size_t>(c)];
+        float* d = io[c];
+        for (int i = 0; i < numSamples; ++i)
+            d[i] = ch.inputHighPass.highPass(d[i]);
+        // The low switch is known as what it does to the amp's response, not as parts.
+        if (amp.lowSwitch != nullptr)
+            for (int i = 0; i < numSamples; ++i)
+                d[i] = ch.lowSwitch[1].process(ch.lowSwitch[0].process(d[i]));
+    }
+    if (tank != nullptr && numChannels > 0 && numSamples > 0)
+        springs(io[0], numSamples);
+}
+
+// A volume knob: all the way shut is silence.
+float AmpBlock::volume(Param p) const noexcept
+{
+    const float k = knob(p);
+    if (amp.drawn())
+        return audioTaper(k);
+    const float gain = dsp::dbToGain(amp.gainMinDb + (amp.gainMaxDb - amp.gainMinDb) * k);
+    // Beside other channels, each volume has to close all the way too.
+    return side != nullptr || amp.secondInput != nullptr ? gain * std::min(1.0f, k * 10.0f) : gain;
+}
+
+// How much of the guitar a channel gets from the socket the lead is in: all of it from socket 1, half from
+// socket 2 (68k from the socket and 68k to ground through socket 1's switch), none if it is in the other channel.
+// An amp whose sockets aren't modelled has the lead in each channel's first.
+float AmpBlock::plugged(bool normalChannel) const noexcept
+{
+    if (at[Input] < 0)
+        return 1.0f;
+    const int socket = params().getInt(at[Input]);
+    const bool inNormal = amp.secondChannel != nullptr && socket < 2;
+    return inNormal != normalChannel ? 0.0f : socket % 2 == 1 ? 0.5f : 1.0f;
+}
+
+void AmpBlock::otherChannels(float* const* io, int numChannels, int numSamples) noexcept
+{
+    const float brightTurned = at[Bright2] >= 0 && params().getBool(at[Bright2]) ? knob(Volume2) : -1.0f;
+    dsp::Biquad normalBright;
+    setBright(normalBright, amp, brightTurned >= 0.0f, brightTurned, sampleRate);
+    side->set({.second = volume(Volume2) * plugged(true) * sideScale,
+               .vibrato = volume(Volume3) * sideScale,
+               .speed = at[VibSpeed] < 0 ? 1 : params().getInt(at[VibSpeed]),
+               .tremolo = at[VibMode] >= 0 && params().getInt(at[VibMode]) == 1,
+               .running = at[Vibrato] >= 0 && params().getBool(at[Vibrato]),
+               .bass = std::pow(knob(Bass2, 0.5f), 2.0),
+               .middle = knob(Middle2, 0.5f),
+               .treble = knob(Treble2, 0.5f),
+               .brightTurned = brightTurned,
+               .bright = normalBright});
+    side->process(io, numChannels, numSamples);
+    juce::dsp::AudioBlock<float> made(
+        side->heard(), static_cast<std::size_t>(numChannels), static_cast<std::size_t>(numSamples));
+    const auto up = sideOversampling->processSamplesUp(made);
+    for (int c = 0; c < numChannels; ++c)
+        joining[static_cast<std::size_t>(c)] = up.getChannelPointer(static_cast<std::size_t>(c));
+}
+
+// The tank hears the note as it leaves the volume control.
+void AmpBlock::springs(const float* dry, int numSamples) noexcept
+{
+    const auto n = static_cast<std::size_t>(numSamples);
+    for (std::size_t i = 0; i < n; ++i)
+        wet[i] = wetRight[i] = dry[i] * sendGain.next();
+    float* both[2] = {wet.data(), wetRight.data()};
+    tank->process(both, 2, numSamples);
+    for (std::size_t i = 0; i < n; ++i)
+        wet[i] = 0.5f * (wet[i] + wetRight[i]);
+}
+
+float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float other) noexcept
+{
+    x = ch.bright.process(x * turned);
+    if (amp.secondInput != nullptr)
+    {
+        // The other input has tubes of its own before its volume, like these.
+        float second = ch.second[2].process(ch.second[1].process(ch.second[0].process(in)));
+        for (std::size_t k = 0; k < static_cast<std::size_t>(amp.volumeAfter); ++k)
+            second = curves.stage[k].at(second);
+        x += second * other;
+    }
+    return x;
+}
+
+// One channel at the tubes' rate: the preamp stages with the volume and tone controls
+// where the circuit has them, then the power stage.
+void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last) noexcept
+{
+    auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
+    float c = swayCos, s = swaySin;
+    const auto toneControls = [&](float v) {
+        return amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
+                                 : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+    };
+    for (int i = 0; i < n; ++i)
+    {
+        const float in = d[i] * inScale;
+        float x = in;
+        for (int st = 0; st < amp.stages; ++st)
+        {
+            if (st == amp.volumeAfter && !amp.volumeFollowsStack)
+                x = atVolume(ch, x, in, turned.next(), other.next());
+            if (st == amp.stackAfter)
+                x = toneControls(x);
+            if (st == amp.volumeAfter && amp.volumeFollowsStack)
+                x = atVolume(ch, x, in, turned.next(), other.next());
+            if (tank != nullptr && st == amp.reverbInto)
+            {
+                const auto k = static_cast<std::size_t>(i / oversamplingFactor);
+                const float from = k == 0 ? wetBefore : wet[k - 1];
+                x += back.next() * (from + (wet[k] - from) * static_cast<float>(i % oversamplingFactor) * 0.25f);
+            }
+            const auto k = static_cast<std::size_t>(st);
+            if (shelfCut[k] != 0.0f) // most stages have none
+                x -= shelfCut[k] * ch.shelf[k].lowPass(x);
+            x = curves.stage[k].at(x);
+            x = ch.dark[k].lowPass(ch.coupling[k].highPass(x));
+        }
+        if (amp.stackAfter == amp.stages)
+            x = toneControls(x);
+        if (join != nullptr)
+            x += join[i];
+        x = ch.depth.process(ch.presence.process(x));
+        if (amp.cut != nullptr)
+            x = pastCut * x + (1.0f - pastCut) * ch.cut.lowPass(x);
+        // Supply sag: heavy playing pulls the drive down a little. Where the supply is known, it is the
+        // ceiling that comes down, by what the supply loses as the power tubes draw more.
+        const float asked = x * drive.value();
+        const float env = ch.sagEnvelope.process(amp.drawn() ? std::clamp(asked, -1.0f, 1.0f) : asked);
+        const float ceiling = amp.drawn() ? 1.0f - amp.sag * env : 1.0f;
+        float push = amp.drawn() ? drive.next() / ceiling : drive.next() / (1.0f + amp.sag * env);
+        if (at[Intensity] >= 0)
+        {
+            // The bias sways, and with it how hard the power tubes are driven.
+            push *= 1.0f - deep.next() * (0.5f - 0.5f * c);
+            const float moved = c * swayStepCos - s * swayStepSin;
+            s = s * swayStepCos + c * swayStepSin;
+            c = moved;
+        }
+        // A matched pair is even-handed, so mostly odd harmonics. A single tube reaches one end of its swing
+        // before the other.
+        d[i] = ceiling * (amp.singleEnded ? triode(x * push) : std::tanh(x * push));
+    }
+    if (last)
+    {
+        powerGain = drive;
+        reverbGain = back;
+        swayDepth = deep;
+        preGain = turned;
+        secondGain = other;
+        // Rounding would let the point drift off its circle.
+        const float size = std::sqrt(c * c + s * s);
+        swayCos = c / size;
+        swaySin = s / size;
+    }
+}
+
+void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexcept
+{
+    numChannels = std::min(numChannels, 2);
+    updateFilters();
+    if (side != nullptr)
+        otherChannels(io, numChannels, numSamples);
+
+    inputs(io, numChannels, numSamples);
+
+    juce::dsp::AudioBlock<float> block(io, static_cast<std::size_t>(numChannels), static_cast<std::size_t>(numSamples));
+    auto up = oversampling->processSamplesUp(block);
+    for (int c = 0; c < numChannels; ++c)
+        tubes(channels[static_cast<std::size_t>(c)], up.getChannelPointer(static_cast<std::size_t>(c)),
+              side != nullptr ? joining[static_cast<std::size_t>(c)] : nullptr, static_cast<int>(up.getNumSamples()),
+              c == numChannels - 1);
+    if (tank != nullptr && numSamples > 0)
+        wetBefore = wet[static_cast<std::size_t>(numSamples - 1)];
+    oversampling->processSamplesDown(block);
+
+    const auto outState = outputGain;
+    for (int c = 0; c < numChannels; ++c)
+    {
+        auto ramp = outState;
+        auto& ch = channels[static_cast<std::size_t>(c)];
+        float* d = io[c];
+        for (int i = 0; i < numSamples; ++i)
+            d[i] = ch.outputDc.highPass(d[i]) * ramp.next();
+        if (c == numChannels - 1)
+            outputGain = ramp;
+    }
+}
+
+} // namespace openrig::gear

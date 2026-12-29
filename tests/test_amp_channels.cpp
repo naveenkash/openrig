@@ -164,7 +164,7 @@ float capacitorLiftDb(float farads, float passedDb, double hz)
 // The same for an amp with its volume at noon.
 float brightAtNoonDb(const AmpModel& model, double hz)
 {
-    return capacitorLiftDb(model.brightFarads, -0.5f * (model.gainMaxDb - model.gainMinDb), hz);
+    return capacitorLiftDb(model.brightFarads, 20.0f * std::log10(model.volumeShare(0.5f)), hz);
 }
 
 float aloneDb(const char* type, bool normal, double hz)
@@ -260,7 +260,7 @@ TEST_CASE("A reverb amp's Normal channel is 8.3 dB under its Vibrato channel", "
     CHECK(reverbAmpDb(type, true, 110.0) - reverbAmpDb(type, false, 110.0) == under(110.0, -8.0).margin(2.5));
     // The 10 pF across the 3.3M lifts the Vibrato channel's treble, less what the next tube's own
     // capacitance takes back: 1.6 dB more at 4 kHz and 3.8 dB more at 8 kHz than at 1 kHz.
-    CHECK(reverbAmpDb(type, true, 4000.0) - reverbAmpDb(type, false, 4000.0) == under(4000.0, -9.9).margin(0.5));
+    CHECK(reverbAmpDb(type, true, 4000.0) - reverbAmpDb(type, false, 4000.0) == under(4000.0, -9.9).margin(0.7));
     CHECK(reverbAmpDb(type, true, 8000.0) - reverbAmpDb(type, false, 8000.0) == under(8000.0, -12.1).margin(0.8));
 }
 

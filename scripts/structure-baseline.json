@@ -19,7 +19,7 @@
   "functions": {
     "site/src/engine/ride.ts: startRide": 433,
     "site/src/engine/scenes.ts: SCENES": 203,
-    "site/src/sections/Listen.tsx: Listen": 159,
+    "site/src/sections/Listen.tsx: Listen": 158,
     "src/app/AudioSetup.cpp: AudioSetup::apply": 100,
     "src/dsp/CabSynth.cpp: synthesiseMic": 85,
     "src/dsp/PitchDetector.cpp: PitchDetector::analyse": 91,

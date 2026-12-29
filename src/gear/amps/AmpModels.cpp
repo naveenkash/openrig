@@ -44,15 +44,20 @@ const std::vector<AmpModel> models{
      .powerGainDb = -6.5f, .sag = 0.3f, .presenceHz = 2800.0f, .depthHz = 110.0f, .singleEnded = true,
      .outputDb = 4.7f,
      .panel = "treble=Tone gain=Volume"},
-    // The 1 nF into the phase inverter trims the lows.
+    // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Porchlight): a first tube, the tone
+    // controls, the volume, a second tube, the 3.3M that lets the reverb in, a third tube, and 1 nF into the
+    // phase inverter, which trims the lows.
     {.type = "amp.porchlight", .name = "Porchlight", .group = "Clean",
      .description = "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.", .defaultCab = "cab.open112",
-     .gainMinDb = -14.0f, .gainMaxDb = 22.0f, .inputHighPassHz = 20.0f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
-     .stages = 2, .preamp = {{{.gainDb = 7.0f, .bias = 0.15f, .couplingHz = 8.0f, .darkHz = 11000.0f}, {.gainDb = 9.1f, .bias = 0.2f, .couplingHz = 60.0f, .darkHz = 11000.0f, .shelfHz = 11080.0f, .shelfDb = 7.2f}}},
-     .stackAfter = 0, .stack = blackPanelSmall, .secondChannel = &stacks::blackPanelSmallNormal,
-     .powerGainDb = -2.4f, .sag = 0.6f, .presenceHz = 3800.0f, .depthHz = 105.0f,
-     .outputDb = -3.3f,
-     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 1, .slowestHz = 3.1f, .fastestHz = 11.9f},
+     .inputHighPassHz = 20.0f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
+     .stages = 3, .preamp = {{
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1500.0, true, 190e3, 34e3}},
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1640.0, true, 3.45e6, 100e3}, .passes = 0.102f},
+         {.couplingHz = 60.0f, .darkHz = 40000.0f, .shelfHz = 11080.0f, .shelfDb = 7.2f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1640.0, true, 478e3, 150e3}, .passes = 0.5f}}},
+     .stackAfter = 1, .volumeAfter = 1, .volumeFollowsStack = true, .stack = blackPanelSmall, .secondChannel = &stacks::blackPanelSmallNormal,
+     .power = {.inverterGain = 19.0f, .clipVolts = 35.0f, .loopGain = 0.74f}, .sag = 0.012f, .presenceHz = 3800.0f, .depthHz = 105.0f,
+     .outputDb = -13.5f,
+     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
     // Porchlight's smaller sister, with its own panel: no bright capacitor, no Middle knob and no master volume,
     // and 20 nF where that one has 1 nF, so the lows reach the power stage. Where each number is from: SOURCES.md.
     {.type = "amp.lamplight", .name = "Lamplight", .group = "Clean",
