@@ -4,7 +4,7 @@ This page lists the published circuits and data behind OpenRig's gear, and says 
 
 **How to read it.** A model here follows a circuit. It isn't a copy of one unit. Nothing here was measured on a bench or judged by ear against the real amp. Seven amps were compared with captures or recordings of real ones, each for one thing only (how low notes compress on five high-gain amps, Lamplight's level and drive, the upper limit of Porchlight's drive): the sections below say which. Schematics were read by eye, some from poor scans, and several are redraws, clones or one version out of many. Speaker and microphone curves were read off data sheets.
 
-**What is estimated everywhere:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence and depth controls do, and the bright control on every amp but the five below. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
+**What is estimated everywhere but on Porchlight** (which is worked out in volts from its drawing: see Porchlight in volts, below)**:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence and depth controls do, and the bright control on every amp but the five below. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
 
 ## Amps
 
@@ -243,6 +243,70 @@ From the circuits: which frequencies are amplified and how that moves with Drive
 Speaker peaks, dips and top ends come from the makers' curves: [Celestion](https://celestion.com), [Jensen C12N](https://media.tubetown.net/info/datenblaetter/jensen/c12n.pdf), [Electro-Voice EVM12L](https://media.tubetown.net/info/datenblaetter/misc/evm12l-data.pdf). Two close peaks are drawn as one, a fifth less tall than measured. The curves are of bare speakers, so how a **cabinet** sounds is mostly an estimate. What moving a close mic out from the cone's centre does to the highs is fitted to [108 impulse responses of a Mesa 4x12 with Vintage 30s and an SM57](https://www.tone3000.com/tones/celestion-vintage-30-2002-mesa-boogie-4x12-sm57-45023), every quarter inch out to 2 inches; further out, and for other speakers and mics, it is the same line carried on. Five have a published low resonance: the vintage, bright, chime and tweed ones from [cabIR.eu](https://www.cabir.eu) (method not stated; [an owner](https://thegearforum.com/threads/ncd-marshall-4x12-1960b-w-g12t-75s.12256/) and [Zollner](https://www.gitec-forum-eng.de/wp-content/uploads/2019/03/poteg-11-8-1-enclosures-and-boxes-basics.pdf) measured close to it), and the bass 8x10, 3 dB down at 58 Hz and 10 at 40, from its manual. The tweed 1x12 uses the [Jensen P12R](https://cdn.shopify.com/s/files/1/0543/2003/8061/files/Specification_Sheet_-_P12R___Jensen_Loudspeakers.pdf), and the bass 8x10 the [Eminence B102](https://en.toutlehautparleur.com/media/catalog/product/datasheet/eminence/LEGEND_B102-8.pdf), a modern replacement.
 
 Microphones follow their data sheets on axis: [SM57](https://collegeofsanmateo.edu/theatre/docs/sm57_specsheet.pdf), [MD 421](https://sennheiser.com/globalassets/digizuite/47848-en-md-421-ii-product-specification-v1.1-en.pdf), [e 609](https://www.la-bs.com/Objets/E609_dt.pdf), [R-121](https://media.sweetwater.com/store/media/r121_R-121cutsheet.pdf), [U 87](https://vintageking.com/cdn/shop/files/neumann_u_87_ai_manual.pdf), [U 67](https://vintageking.com/cdn/shop/files/neumann_u_67_manual.pdf), [D112](https://support.harmanaudio.com/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwef0475a5/pdfs/AKG_d112_mkII_cutsheet.pdf), [RE20](https://www.la-bs.com/Objets/RE20_dt.pdf), [520DX](https://www.doctorharp.it/armonica/wp-content/uploads/2019/02/520dx.pdf). How much the lows rise up close is published only for the e 609, D112 and RE20.
+
+## Porchlight in volts
+
+Porchlight's Vibrato channel is computed part by part from the AB763 drawing, with the signal in volts from the lead to the power tubes. It is the only amp done this way so far; the others still have a gain and a bias for each stage that were chosen.
+
+**The tube.** A 12AX7 as Dempwolf and Zölzer measured one and fitted it, grid current included ("A physically-motivated triode model for circuit simulations", DAFx-11, table 1, the valve they call RSD-2: G 2.173e-3, µ 100.2, γ 1.28, C 3.19, Gg 5.911e-4, ξ 1.358, Cg 11.76, Ig0 4.527e-8; read from the paper). It is one valve, not the type's average: at the data sheet's 250 V and −2 V it draws 1.02 mA where the sheet says 1.2. The paper says the fit is poor below 20 V on the plate with the grid positive. Each stage is solved once into a table (`dsp/Triode.cpp`): the plate's swing for a voltage at the far end of whatever feeds the grid, with the cathode's capacitor and the coupling capacitor taken as holding their resting voltages.
+
+**Checked against the drawing.** With 100k on the plate and 1.5k on the cathode the first tube comes to rest at 171 V and 1.29 V; the drawing prints +170 V and +1.3 V. The supply at that point isn't printed: 257 V is what those two figures give through the 100k and 1.5k, so only one of the two is an independent check. A test holds it.
+
+**Checked against a real amp.** A capture of a Deluxe Reverb reissue set clean, which states its input level (15 dBu), loses 0.7, 3.3 and 8.2 dB of a 0.8, 1.6 and 3 V note, the same at 220 Hz and 1 kHz, which is its first tube running out of swing. Porchlight's first stage alone loses 0.2, 1.7 and 5.7 dB: the same shape, 2 to 3 dB later. A test holds it within that. The capture was only measured, and its knob settings aren't given, so it says nothing about the stages after the volume.
+
+**Stage by stage.**
+
+| Part | From the drawing | What it comes to |
+|---|---|---|
+| First tube | 100k plate, 1.5k and 25 µF cathode, fed through the two 68k (34k) | amplifies 54 times into the tone controls (taken as 190k at 1 kHz) |
+| Tone controls at noon | 250 pF, 0.1 µF, 0.047 µF, 100k, two 250k pots, 6.8k | pass 0.19 of a 1 kHz note; they are no longer made up for |
+| Volume | 1M, marked A (audio) | CTS's curve A, below |
+| Second tube | 100k plate, 820 Ω shared with another triode (1.64k for one) | 63 times; then the 3.3M against 220k and 470k passes 0.045 of it, with the 10 pF step that was already there |
+| Third tube | the same, into 220k and the Normal channel's 220k | 59 times, halved by the two 220k |
+| Phase inverter | 12AT7, 82k and 100k plates, 22k tail, +325 V supply, +170 and +180 V on the plates, +77 V on the cathodes | 19 times to each power tube: Koren's 12AT7 gives 17 to 20 over the drawing's voltages (his fit draws 0.7 to 1.2 mA there, the drawing's resistors say 1.5 to 1.9, so the tube is not well matched and the spread is the honest figure) |
+| Power tubes | 6V6GT, −35 V bias, +415 V | clip when the grid swings 35 V |
+| Feedback | 820 Ω from the speaker to 47 Ω | cancels 0.74 times the signal: the 6V6GT sheet's push-pull column at 285 V (38 V grid to grid for 14 W into 8,000 Ω) scaled to a 6,600 Ω transformer ([Hammond's replacement for that part, 1750H](https://www.hammfg.com/files/parts/pdf/1750H.pdf)) and its 8 Ω winding. No sheet has a column at 415 V. The feedback is used for how late it makes the power tubes clip; that it also sharpens the knee isn't modelled |
+| Supply sag | GZ34: 17 V lost at 225 mA a plate ([GE 5AR4](https://frank.pocnet.net/sheets/093/5/5AR4.pdf)); the 6V6GT sheet's 70 to 92 mA from idle to full power | about 1.2% of the supply at full power, which now lowers what the power tubes can swing. The transformer's own resistance is in no drawing, so the real figure is higher by an unknown amount |
+
+With the volume at 10 and the tone controls at noon a 1 kHz note of about 4 mV at the lead reaches the point where the power tubes clip; at 5 it takes about 37 mV. The old model needed several times more, so **Porchlight now overdrives much earlier than it did**, and is clean only low on its volume, like the real amp. No factory preset uses it. Its output was trimmed again to −14 dBFS at Volume 5.
+
+**Still not from the drawing.** The 11 kHz low-pass after the first two tubes, and the 40 kHz one after the third; the tone controls are solved as if nothing loaded them (the 1M pot does, by about a decibel) and what feeds the second and third tubes' grids is taken as 100k and 150k; the power tubes' curve is still a smooth one of our own; the springs' level and the tremolo's depth (looked for, not found: above); the Normal channel is still clean up to the power stage.
+
+## Tubes, pots and rectifiers
+
+- 6V6GT: [GE ET-T914](https://frank.pocnet.net/sheets/093/6/6V6GT.pdf), read through a lookup, the push-pull class AB1 column.
+- Volume pots: [CTS series 450G](https://www.planetz.com/guitar/450G_1-6-10.pdf), curve A, "10% audio": nothing until 14% of the turn, a straight line to 10% of the resistance half way, then a curve through 22, 37, 57 and 86% at 60, 70, 80 and 90% of the turn. The points between were taken from the sheet's drawn curve, which prints only the half-way figure. The AB763 drawing marks its volume pot "1M-A"; that Fender's A was this curve A was not found in any maker's document.
+- Rectifiers: the GE 5AR4 sheet above.
+
+## Levels
+
+Inside a rig a full-scale sine is a signal of **12 dBu** at the guitar lead (`src/dsp/Level.h`). The player can give their interface's own figure in Preferences, and the input is then turned up or down by the difference. 12 is where the instrument inputs of the commonest interfaces sit at their lowest gain, so an interface nobody has described is taken to be that. A capture that says what level it was made at (`input_level_dbu`) is fed at that level.
+
+The interfaces offered by name, and where each figure is from. All are the maker's own figure for the instrument input at its lowest gain. Three pages were read directly; the others were read through a search of the maker's site, because the page itself would not open, and are marked so.
+
+| Interface | dBu at full scale | From |
+|---|---|---|
+| Audient iD4 MkII | 12 | [specifications](https://docs.audient.com/id4/technical-specifications/): "12 dBu = 0 dBFS" |
+| MOTU M2, M4 | 16 | [user guide](https://cdn-data.motu.com/manuals/usb-c-audio/M_Series_User_Guide.pdf), appendix B |
+| Behringer UMC22 | 2 | [product page](https://www.behringer.com/en/products/0805-AAJ). It doesn't say at what gain |
+| Focusrite Scarlett Solo, 2i2, 4i4 (4th gen) | 12 | [specifications](https://userguides.focusrite.com/hc/en-gb/articles/19640392541202-Scarlett-2i2-4th-Gen-Specifications), by search |
+| Focusrite Scarlett Solo, 2i2 (3rd gen) | 12.5 | [specifications](https://userguides.focusrite.com/hc/en-gb/articles/23031328747026-2i2-3rd-Gen-specifications), by search |
+| Focusrite Scarlett 2i2 (2nd gen) | 13 | its user guide, by search |
+| Focusrite Clarett+ 2Pre | 15 | [specifications](https://userguides.focusrite.com/hc/en-gb/articles/18577812159250-Clarett-2Pre-technical-specifications), by search |
+| Universal Audio Volt 1, 2, 276 | 12.5 | [hardware manuals](https://help.uaudio.com/hc/en-us/articles/4409183769620-Volt-2-Hardware-Manual), by search. The second-generation Volt 2 is 13 and isn't listed |
+| Universal Audio Apollo Twin X | 12.2 | [hardware manual](https://media.uaudio.com/support/manuals/hardware/Apollo%20Twin%20X%20Hardware%20Manual.pdf), by search. The second generation is 12.4 |
+| Universal Audio Apollo Solo | 12.5 | its manual, by search |
+| Audient EVO 4 | 10 | [specifications](https://docs.audient.com/evo4/specifications/), by search |
+| Solid State Logic SSL 2, SSL 2+ (both versions) | 15 | [the maker's comparison](https://support.solidstatelogic.com/hc/en-gb/articles/21551651147677-SSL-2-2-MKII-Audio-Performance-Specifications-Compared-to-MKI), by search |
+| Arturia MiniFuse 2 | 11.5 | [manual](https://dl.arturia.net/products/minifuse-2/manual/minifuse-2_Manual_1_5_0_EN.pdf), by search |
+| Steinberg UR22C | 11.2 | [manual](https://download.steinberg.net/downloads_hardware/UR-C/Manuals/UR22C_Operation_Manual_English.pdf), by search: +9.0 dBV |
+| Steinberg UR22mkII | 10.7 | its manual, by search: +8.5 dBV |
+| Tascam US-2x2HR | 12.2 | [manual](https://tascam.com/us/product/us-2x2hr), by search: +10 dBV |
+| Zoom UAC-232 | 11.5 | [manual](https://zoomcorp.com/manuals/uac-232-en/), by search |
+| IK Multimedia AXE I/O | 14 | [specifications](https://www.ikmultimedia.com/products/axeio/index.php?p=specs), by search |
+| IK Multimedia iRig HD X | 9 | [specifications](https://www.ikmultimedia.com/products/irighdx/index.php?p=specs), by search |
+
+Left out because the maker's own pages disagree or don't say which input the figure is for: Audient iD14 MkII, PreSonus Studio 24c, Roland Rubix22, Antelope Zen Go, Behringer UMC202HD and UMC204HD, and the RME Babyface Pro FS, whose figure depends on a setting. No figure was found for the PreSonus AudioBox USB 96, M-Audio M-Track Solo and Duo, Native Instruments Komplete Audio 1 and 2, or Line 6 Helix.
 
 ## No figures found
 
