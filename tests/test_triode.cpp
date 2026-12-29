@@ -86,8 +86,14 @@ TEST_CASE("A volume pot follows its maker's curve", "[triode][amps]")
     CHECK(gear::potTaper(0.5f) == Catch::Approx(0.102));
     CHECK(gear::potTaper(0.8f) == Catch::Approx(0.569));
     CHECK(gear::potTaper(1.0f) == 1.0f);
+    // The 30% taper of the reverb amps' volume and treble, and the 15% one.
+    CHECK(gear::potTaper(0.5f, gear::Taper::audio30) == Catch::Approx(0.3));
+    CHECK(gear::potTaper(0.3f, gear::Taper::audio30) == Catch::Approx(0.133));
+    CHECK(gear::potTaper(0.7f, gear::Taper::audio30) == Catch::Approx(0.55));
+    CHECK(gear::potTaper(0.5f, gear::Taper::audio15) == Catch::Approx(0.15));
     for (float turned = 0.0f; turned < 1.0f; turned += 0.01f)
-        CHECK(gear::potTaper(turned + 0.01f) >= gear::potTaper(turned));
+        for (const auto taper : {gear::Taper::audio10, gear::Taper::audio15, gear::Taper::audio30})
+            CHECK(gear::potTaper(turned + 0.01f, taper) >= gear::potTaper(turned, taper));
 }
 
 TEST_CASE("Amps worked out in volts: what each part does to a small signal", "[.chain]")
@@ -98,8 +104,7 @@ TEST_CASE("Amps worked out in volts: what each part does to a small signal", "[.
             continue;
         const auto curves = gear::curvesOf(model);
         dsp::ToneStack probe;
-        probe.set(model.stack, 192000.0, gear::potTaper(0.5f, model.potsAtHalf[2]), 0.5,
-                  gear::potTaper(0.5f, model.potsAtHalf[1]));
+        probe.set(model.stack, 192000.0, gear::potTaper(0.5f, model.pots[2]), 0.5, gear::potTaper(0.5f, model.pots[1]));
         const double stack = probe.magnitudeAt(1000.0, 192000.0);
         double chain = stack;
         std::printf("%s: tone controls at noon pass %.3f at 1 kHz;", model.name, stack);

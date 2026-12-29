@@ -220,17 +220,18 @@ void AmpBlock::workInVolts() noexcept
 // The bass pot is an audio taper and the treble pot linear, unless the amp's parts list says otherwise.
 double AmpBlock::bassShare(float turned) const noexcept
 {
-    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[2]) : std::pow(turned, 2.0);
+    return amp.drawn() ? potTaper(turned, amp.pots[2]) : std::pow(turned, 2.0);
 }
 
 double AmpBlock::trebleShare(float turned) const noexcept
 {
-    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[1]) : turned;
+    return amp.drawn() ? potTaper(turned, amp.pots[1]) : turned;
 }
 
 double AmpBlock::middleShare(float turned) const noexcept
 {
-    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[3]) : turned;
+    // No Middle knob: a fixed resistor, which the tone circuit has as its pot half way.
+    return amp.drawn() && at[Middle] >= 0 ? potTaper(turned, amp.pots[3]) : turned;
 }
 
 void AmpBlock::reset() noexcept

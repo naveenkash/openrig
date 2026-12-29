@@ -33,7 +33,7 @@ const std::vector<AmpModel> models{
                .tube = &dsp::sixL6, .perSide = 2, .supplyVolts = 460.0, .screenOhms = 470.0, .primaryOhms = 2000.0,
                .primaryWindingOhms = 22.8, .secondaryWindingOhms = 0.41, .loadOhms = 4.0,
                .feedback = 100.0 / 920.0, .supplyOhms = 100.0, .reservoirFarads = 35e-6},
-     .potsAtHalf = {0.3f, 0.3f, 0.1f, 0.1f}, .presenceHz = 4200.0f, .depthHz = 90.0f,
+     .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 4200.0f, .depthHz = 90.0f,
      .outputDb = -42.0f,
      .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
     // A scooped American stack before Volume, op-amps and no sag.
@@ -71,7 +71,7 @@ const std::vector<AmpModel> models{
                .tube = &dsp::sixV6, .supplyVolts = 420.0, .screenOhms = 470.0, .primaryOhms = 6600.0,
                .primaryWindingOhms = 428.0, .secondaryWindingOhms = 0.41, .loadOhms = 8.0,
                .feedback = 47.0 / 867.0, .supplyOhms = 450.0, .reservoirFarads = 32e-6},
-     .potsAtHalf = {0.3f, 0.3f, 0.1f, 0.5f}, .presenceHz = 3800.0f, .depthHz = 105.0f,
+     .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 3800.0f, .depthHz = 105.0f,
      .outputDb = -38.8f,
      .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
     // Porchlight's smaller sister, with its own panel: no bright capacitor, no Middle knob and no master volume,

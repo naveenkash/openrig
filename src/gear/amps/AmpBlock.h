@@ -61,33 +61,35 @@ struct PreampStage
     float passes = 1.0f; // how much of its plate's swing reaches whatever follows
 };
 
-// A pot's share of the signal at `turned`, 0..1, for one that passes `atHalf` of it half way round.
-// Makers publish that one figure; between, this keeps the shape of CTS's measured curve A ("10% audio",
-// series 450G; SOURCES.md, Pots): nothing for the first seventh of the turn, all of it just before the end.
-inline float potTaper(float turned, float atHalf = 0.102f) noexcept
+// The audio tapers CTS draws for its series 450G pots (SOURCES.md, Pots), named by the share of the track
+// behind the wiper half way round. Fender's parts lists give each pot's.
+enum class Taper { audio10, audio15, audio30 };
+
+// A pot's share of the signal at `turned`, 0..1: nothing for the first seventh of the turn, a straight line
+// to its half-way figure, then a curve to all of it just before the end.
+inline float potTaper(float turned, Taper taper = Taper::audio10) noexcept
 {
-    static constexpr std::array<std::array<float, 2>, 11> curve{
-        {{0.0f, 0.0f},
-         {0.14f, 0.0f},
-         {0.3f, 0.045f},
-         {0.5f, 0.102f},
-         {0.6f, 0.22f},
-         {0.7f, 0.37f},
-         {0.8f, 0.569f},
-         {0.9f, 0.863f},
-         {0.918f, 0.934f},
-         {0.97f, 1.0f},
-         {1.0f, 1.0f}}};
-    float share = 1.0f;
-    for (std::size_t i = 1; i < curve.size(); ++i)
-        if (turned <= curve[i][0])
-        {
-            share = curve[i - 1][1] +
-                    (curve[i][1] - curve[i - 1][1]) * (turned - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
-            break;
-        }
-    constexpr float half = 0.102f;
-    return share <= half ? share * atHalf / half : atHalf + (share - half) * (1.0f - atHalf) / (1.0f - half);
+    // The share at 15% of the turn and every 5% after, to 95%, from the sheet's drawn curves.
+    static constexpr std::array<std::array<float, 17>, 3> curves{{
+        {0.003f, 0.017f, 0.031f, 0.044f, 0.058f, 0.072f, 0.086f, 0.102f, 0.157f, 0.22f, 0.29f, 0.37f, 0.462f, 0.569f,
+         0.7f, 0.863f, 0.991f},
+        {0.004f, 0.025f, 0.046f, 0.067f, 0.088f, 0.108f, 0.129f, 0.15f, 0.2f, 0.264f, 0.336f, 0.415f, 0.505f, 0.609f,
+         0.73f, 0.875f, 0.991f},
+        {0.008f, 0.05f, 0.092f, 0.133f, 0.175f, 0.217f, 0.258f, 0.3f, 0.35f, 0.412f, 0.479f, 0.55f, 0.626f, 0.709f,
+         0.8f, 0.897f, 0.991f},
+    }};
+    const auto& curve = curves[static_cast<std::size_t>(taper)];
+    if (turned <= 0.14f)
+        return 0.0f;
+    if (turned >= 0.97f)
+        return 1.0f;
+    if (turned < 0.15f)
+        return curve[0] * (turned - 0.14f) / 0.01f;
+    if (turned >= 0.95f)
+        return curve[16] + (1.0f - curve[16]) * (turned - 0.95f) / 0.02f;
+    const float at = (turned - 0.15f) / 0.05f;
+    const auto below = std::min(static_cast<std::size_t>(at), std::size_t{15});
+    return curve[below] + (curve[below + 1] - curve[below]) * (at - static_cast<float>(below));
 }
 
 // The circuit traits of one of OpenRig's amps.
@@ -121,9 +123,8 @@ struct AmpModel
     float powerGainDb = 0.0f; // drive into the power stage: at Master 10, or always on an amp with no Master
     dsp::PowerParts power{};  // or the power stage itself, on an amp worked out from its drawing
     float sag = 0.0f;         // supply sag, 0..1, where the power stage isn't worked out
-    // What its volume, treble, bass and middle pots pass half way round, on an amp worked out from its
-    // drawing.
-    std::array<float, 4> potsAtHalf{0.102f, 0.5f, 0.25f, 0.5f};
+    // Its volume, treble, bass and middle pots' tapers, on an amp worked out from its drawing.
+    std::array<Taper, 4> pots{};
     float presenceHz, depthHz;
     bool singleEnded = false; // one power tube: it clips unevenly
     float outputDb;           // level trim so every amp sits at a similar level
@@ -142,7 +143,7 @@ struct AmpModel
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {
-        return drawn() ? potTaper(turned, potsAtHalf[0]) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
+        return drawn() ? potTaper(turned, pots[0]) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
     }
 };
 

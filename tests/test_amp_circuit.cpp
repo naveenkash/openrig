@@ -67,8 +67,8 @@ TEST_CASE("Porchlight passes what its whole circuit does", "[amps][circuit]")
         INFO(hz);
         CHECK(throughDb(porchlight, hz) == Catch::Approx(db).margin(1.2));
     }
-    // And over the volume knob, whose pot passes 30% half way round.
-    const std::pair<float, double> turned[] = {{2.0f, 38.9}, {3.0f, 47.3}, {7.0f, 58.7}, {10.0f, 64.6}};
+    // And over the volume knob, with the pot at CTS's 30% taper: 5%, 13.3%, 55% and all of it.
+    const std::pair<float, double> turned[] = {{2.0f, 39.0}, {3.0f, 47.4}, {7.0f, 59.3}, {10.0f, 64.6}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
