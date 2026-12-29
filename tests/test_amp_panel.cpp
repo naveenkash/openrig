@@ -119,8 +119,20 @@ TEST_CASE("An amp's Intensity sways the level and Speed sets how fast", "[amps][
         CHECK(swaying(5.0f, 0.0f).second < 0.2f); // steady
         const auto slow = swaying(0.0f, 10.0f), fast = swaying(10.0f, 10.0f), half = swaying(10.0f, 5.0f);
         // The oscillator's range, from the drawing's parts.
-        CHECK(slow.first == Catch::Approx(3.1).margin(0.5));
-        CHECK(fast.first == Catch::Approx(11.9).margin(0.5));
+        const AmpModel& model = ampNamed(type);
+        CHECK(slow.first == Catch::Approx(model.slowestHz).margin(0.5));
+        CHECK(fast.first == Catch::Approx(model.fastestHz).margin(0.5));
+        if (model.biasTremolo != nullptr)
+        {
+            // Swaying the power tubes' bias moves a quiet note less than a lamp does, and less the faster
+            // it goes: the oscillator's swing has two capacitors to get past on its way to the grids.
+            CHECK(slow.second > 4.0f);
+            CHECK(fast.second > 1.5f);
+            CHECK(fast.second < slow.second - 2.0f);
+            CHECK(half.second > 0.5f);
+            CHECK(half.second < fast.second - 1.0f);
+            continue;
+        }
         CHECK(slow.second > 6.0f);
         CHECK(fast.second > 6.0f);
         CHECK(half.second > 1.0f);
@@ -150,8 +162,10 @@ TEST_CASE("An amp with its own panel plays with every knob at both end stops", "
             CHECK(level < 6.0f);
             // Volume at 0 is nearly off, as on the amp; every other knob leaves the note there.
             // Beside other channels a volume closes all the way (test_amp_channels.cpp).
+            // So does a volume pot drawn from its maker's curve, which reads nothing for the first seventh.
             if (spec.id != "gain" || stop > 0.0f ||
-                (ampNamed(type).secondChannel == nullptr && ampNamed(type).secondInput == nullptr))
+                (ampNamed(type).secondChannel == nullptr && ampNamed(type).secondInput == nullptr &&
+                 !ampNamed(type).drawn()))
                 CHECK(level > (spec.id == "gain" ? -80.0f : -50.0f));
         }
 }
@@ -197,7 +211,7 @@ TEST_CASE("Every amp's panel has only knobs that amp has, each named", "[amps][p
         if (amp.params().indexOf("speed") >= 0)
             CHECK((m.slowestHz > 0.0f && m.fastestHz > m.slowestHz));
         if (amp.params().indexOf("reverb") >= 0)
-            CHECK((m.reverbInto >= 0 && m.reverbInto < m.stages));
+            CHECK((m.reverbInto >= 0 && m.reverbInto < m.stages + (m.power.driver != nullptr ? 1 : 0)));
         for (const auto& spec : amp.params().allSpecs())
         {
             CHECK_FALSE(spec.name.empty());

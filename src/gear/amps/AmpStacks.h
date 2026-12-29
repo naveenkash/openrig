@@ -11,10 +11,27 @@ namespace openrig::gear::stacks {
 // 20 kHz (SOURCES.md, The speaker).
 inline constexpr dsp::SpeakerParts ceramicTwelve{7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
 
+// A 10-inch, 8 ohm ceramic-magnet guitar speaker, from its maker's numbers the same way: 7.1 ohms at the
+// bottom, a resonance near 96 Hz, 7.4 at 270 Hz, 18 at 5 kHz and 37 at 20 kHz.
+inline constexpr dsp::SpeakerParts ceramicTen{7.1292, 0.45968e-3, 4.6794, 0.29053e-3, 41.952, 41.084, 95.770, 10.176};
+
 // The lamp tremolo of the sixties reverb combos: the 50k Intensity pot, fed from 36.7k (the third tube's plate
 // beside the mixing resistors, from the whole circuit), and a lamp and resistor fitted to a published
 // oscillogram of such a tremolo (SOURCES.md, Tremolo).
 inline constexpr dsp::LampTremoloParts lampTremolo{50e3, 36.7e3, 3790.0, 0.222, 0.035, 0.0092};
+
+// The smallest reverb combo's tremolo, from its drawing: a 3M reverse-audio Speed pot, and volts on grids
+// that rest at -34 (SOURCES.md, Tremolo).
+inline constexpr BiasTremolo biasTremolo{
+    3e6,
+    {{{3e6, 3.68f, 12.34f},
+      {2e6, 4.03f, 11.75f},
+      {1.2e6, 4.62f, 10.76f},
+      {0.6e6, 5.64f, 9.24f},
+      {0.3e6, 6.81f, 7.86f},
+      {0.1e6, 8.52f, 6.39f},
+      {0.0f, 10.39f, 5.24f}}},
+    {0.186f, 0.408f, 0.673f, 0.859f}};
 
 // Tone stacks: R1 treble pot, R2 bass pot, R3 mid pot, R4 slope; C1-C3.
 // Textbook values, values from well-known circuits, and variations on them. A bigger mid pot scoops less.

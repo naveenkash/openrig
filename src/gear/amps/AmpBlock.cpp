@@ -374,12 +374,34 @@ void AmpBlock::setTremolo() noexcept
 {
     // With a lamp, what sways is how much of the Intensity pot stands between the signal and the lamp's
     // resistor: the pot is wired backwards, so all of it at 0 and none at 10.
-    swayDepth.setTarget(
-        amp.lamp != nullptr ? potTaper(1.0f - knob(Intensity), Taper::audio30) : deepestSway * knob(Intensity));
+    double hz = amp.slowestHz * std::pow(amp.fastestHz / amp.slowestHz, knob(Speed));
+    if (const BiasTremolo* sway = amp.biasTremolo)
+    {
+        // Both pots as the parts list has them: Speed's is wired backwards, all of it in at 0.
+        const float left = sway->speedPotOhms * potTaper(1.0f - knob(Speed), Taper::audio10);
+        std::size_t k = 1;
+        while (k + 1 < sway->speeds.size() && sway->speeds[k].potOhms > left)
+            ++k;
+        const auto &from = sway->speeds[k - 1], &to = sway->speeds[k];
+        const float along = (from.potOhms - left) / (from.potOhms - to.potOhms);
+        hz = from.hz + (to.hz - from.hz) * along;
+        static constexpr std::array<float, 6> track{0.0f, 0.1f, 0.25f, 0.5f, 0.75f, 1.0f};
+        const std::array<float, 6> share{
+            0.0f, sway->shares[0], sway->shares[1], sway->shares[2], sway->shares[3], 1.0f};
+        const float behind = potTaper(knob(Intensity), Taper::audio30);
+        std::size_t t = 1;
+        while (t + 1 < track.size() && track[t] < behind)
+            ++t;
+        const float part =
+            share[t - 1] + (share[t] - share[t - 1]) * (behind - track[t - 1]) / (track[t] - track[t - 1]);
+        swayDepth.setTarget((from.volts + (to.volts - from.volts) * along) * part);
+    }
+    else
+        swayDepth.setTarget(
+            amp.lamp != nullptr ? potTaper(1.0f - knob(Intensity), Taper::audio30) : deepestSway * knob(Intensity));
     if (at[Speed] < 0)
         return;
-    const double turn =
-        2.0 * std::numbers::pi * amp.slowestHz * std::pow(amp.fastestHz / amp.slowestHz, knob(Speed)) / osRate;
+    const double turn = 2.0 * std::numbers::pi * hz / osRate;
     swayStepCos = static_cast<float>(std::cos(turn));
     swayStepSin = static_cast<float>(std::sin(turn));
 }

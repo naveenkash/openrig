@@ -269,3 +269,34 @@ TEST_CASE("Porchlight's tremolo drops quickly and comes back late, as a lamp's d
     CHECK(falling * perReading < 8.0);
     CHECK(rising * perReading > 15.0);
 }
+
+TEST_CASE("Lamplight passes what its whole circuit does", "[amps][circuit]")
+{
+    // The AA1164 drawing solved as one circuit the same way, with its ten-inch speaker on the transformer.
+    const auto& lamplight = ampNamed("amp.lamplight");
+    const std::pair<double, double> solved[] = {{50.0, 54.4},   {96.0, 59.2},   {200.0, 50.2},  {400.0, 46.3},
+                                                {1000.0, 49.5}, {2000.0, 54.7}, {4000.0, 57.6}, {8000.0, 58.6}};
+    for (const auto& [hz, db] : solved)
+    {
+        INFO(hz);
+        CHECK(throughDb(lamplight, hz) == Catch::Approx(db).margin(0.9));
+    }
+    const std::pair<float, double> turned[] = {{2.0f, 34.1}, {3.0f, 42.5}, {7.0f, 54.7}, {10.0f, 60.0}};
+    for (const auto& [volume, db] : turned)
+    {
+        INFO(volume);
+        CHECK(throughDb(lamplight, 1000.0, volume) == Catch::Approx(db).margin(1.0));
+    }
+}
+
+TEST_CASE("Each of Lamplight's tubes gains what the service diagram measured", "[amps][circuit]")
+{
+    // Fender's diagram for the reissue, at 1 kHz: 30 mV in the socket is 1.3 V on the first plate, 56 mV
+    // on the second grid is 3.2 V on its plate, and that is 350 mV on the driver's grid.
+    const auto& lamplight = ampNamed("amp.lamplight");
+    CHECK(-dsp::TriodeStage(lamplight.preamp[0].valve).gain * lamplight.inputPasses ==
+          Catch::Approx(1.3 / 0.030).epsilon(0.15));
+    CHECK(-dsp::TriodeStage(lamplight.preamp[1].valve).gain == Catch::Approx(3.2 / 0.056).epsilon(0.15));
+    // The 3.3M against the 470k alone is 0.125; the diagram's two readings make it 0.109.
+    CHECK(lamplight.preamp[1].passes == Catch::Approx(0.35 / 3.2).epsilon(0.2));
+}

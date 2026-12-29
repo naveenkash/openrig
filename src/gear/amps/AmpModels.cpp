@@ -80,18 +80,31 @@ const std::vector<AmpModel> models{
      .outputDb = -42.5f,
      .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f,
      .lamp = &stacks::lampTremolo},
-    // Porchlight's smaller sister, with its own panel: no bright capacitor, no Middle knob and no master volume,
-    // and 20 nF where that one has 1 nF, so the lows reach the power stage. Where each number is from: SOURCES.md.
+    // The AA1164 drawing in volts (SOURCES.md, Lamplight): Porchlight's first tube, tone controls and volume, a
+    // second tube, the 3.3M that lets the reverb in, then a stage that takes the speaker's feedback under its
+    // cathode, one triode that splits the signal, and two 6V6s on a tube rectifier.
     {.type = "amp.lamplight", .name = "Lamplight", .group = "Clean",
      .description = "A little American combo with one ten: round, sweet cleans that go soft and furry early, with its own spring reverb and tremolo.", .defaultCab = "cab.combo110",
-     .gainMinDb = -35.0f, .gainMaxDb = 40.0f, .inputHighPassHz = 8.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 7.0f, .bias = 0.3f, .couplingHz = 8.0f, .darkHz = 11000.0f}, {.gainDb = 14.6f, .bias = 0.5f, .couplingHz = 8.0f, .darkHz = 11000.0f}}},
-     .stackAfter = 0, .stack = blackPanelSmall,
-     .powerGainDb = 0.0f, .sag = 0.7f, .presenceHz = 3800.0f, .depthHz = 105.0f,
-     .outputDb = -6.7f,
-     // The tremolo's range is where its oscillator's three capacitors (0.02, 0.01, 0.01 uF) and their resistors
-     // (Speed's 3M and 100k, then 1M and 1M) shift the phase half a turn, at the Speed pot's two ends.
-     .panel = "input gain=Volume treble bass reverb speed intensity", .reverbInto = 1, .slowestHz = 3.1f, .fastestHz = 11.9f},
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 240.0, 100e3, 1500.0, true, 102e3, 34e3}},
+         {.couplingHz = 2.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 240.0, 100e3, 1500.0, true, 3.77e6, 100e3}, .passes = 0.125f}}},
+     .stackAfter = 1, .volumeAfter = 1, .volumeFollowsStack = true, .stack = blackPanelSmall,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 240.0, .inverterPlateOhms = 56e3,
+               .inverterCathodeOhms = 1e3, .tailOhms = 56e3, .inverterSourceOhms = 411e3,
+               .inputFarads = 0.02e-6, .inverterLeakOhms = 1.0e6,
+               .driver = &dsp::twelveAX7, .driverSupplyVolts = 240.0, .driverPlateOhms = 100e3,
+               .driverCathodeOhms = 1500.0, .driverFootOhms = 47.0,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 0.0, .biasVolts = -34.0,
+               .tube = &dsp::sixV6, .supplyVolts = 420.0, .screenOhms = 0.0,
+               .screenDropVolts = 20.0, .screenFeedOhms = 1e3, .screenFarads = 20e-6, .primaryOhms = 8500.0,
+               .primaryWindingOhms = 300.0, .secondaryWindingOhms = 0.45, .loadOhms = 8.0,
+               .speaker = stacks::ceramicTen,
+               .feedback = 47.0 / 2747.0, .supplyOhms = 710.0, .reservoirFarads = 20e-6},
+     .pots = {Taper::audio30, Taper::audio30, Taper::audio15, Taper::audio10}, .presenceHz = 3800.0f, .depthHz = 105.0f,
+     .outputDb = -41.1f,
+     .panel = "input gain=Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.68f, .fastestHz = 10.39f,
+     .biasTremolo = &stacks::biasTremolo},
     // The stack sits between the second and third tubes, whose cathodes are barely bypassed.
     {.type = "amp.highmoor", .name = "Highmoor", .group = "Clean",
      .description = "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.", .defaultCab = "cab.stage412",

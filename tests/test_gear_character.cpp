@@ -1,6 +1,7 @@
 // Every model on a list has to earn its place: in each family, no two may
 // sound alike, and every pedal sits near the level of the guitar going in.
 #include "dsp/Fft.h"
+#include "dsp/Level.h"
 #include "gear/amps/AmpBlock.h"
 #include "gear/cabs/BuiltInCab.h"
 #include "gear/stomps/DrivePedals.h"
@@ -12,6 +13,7 @@
 
 #include <algorithm>
 #include <complex>
+#include <numbers>
 
 using namespace openrig;
 using namespace openrig::gear;
@@ -95,18 +97,15 @@ TEST_CASE("No two amps sound alike", "[amps][character]")
 
 // The two small sixties combos share a preamp. What a player notices between them
 // is in the drawings and in captures of a real one (SOURCES.md).
-TEST_CASE("Lamplight is fuller and breaks up sooner than Porchlight, and has no Bright switch", "[amps][character]")
+TEST_CASE("Lamplight is fuller than Porchlight, has no Bright switch, and breaks up where its maker's figures say",
+          "[amps][character]")
 {
     const auto model = [](std::string_view type) -> const AmpModel& {
         return *std::ranges::find(ampModels(), type, [](const AmpModel& m) { return std::string_view(m.type); });
     };
     // A steady note through the amp: its level, and its third harmonic beside it, in dB.
-    // Lamplight isn't worked out from its drawing yet, so its power stage has no speaker on it. Porchlight's
-    // has, which lifts its lows by itself: for a like comparison it plays into a plain resistor here too.
-    AmpModel porchlight = model("amp.porchlight");
-    porchlight.power.speaker = {};
     const auto played = [&](std::string_view type, float gain, double hz, float level) {
-        AmpBlock amp(type == "amp.porchlight" ? porchlight : model(type));
+        AmpBlock amp(model(type));
         set(amp, "gain", gain);
         // The circuits alone: no springs, and no lift from a Depth knob the real amps haven't got.
         amp.params().set("reverb", 0.0f);
@@ -128,10 +127,11 @@ TEST_CASE("Lamplight is fuller and breaks up sooner than Porchlight, and has no 
     };
     CHECK(lows("amp.lamplight") > lows("amp.porchlight") + 1.0);
 
-    // A real one is clean at 3 and breaking up at 5; this one is by 7.
-    const float guitar = 0.1f;
-    CHECK(played("amp.lamplight", 3.0f, 220.0, guitar).second < -40.0);
-    CHECK(played("amp.lamplight", 7.0f, 220.0, guitar).second > -30.0);
+    // The service diagram of the reissue has 30 mV in the socket, with the volume at 5.5, giving 6.6 V of the
+    // 10.5 V the amp is rated for: clean there, and well past its limit at three times that.
+    const auto volts = [](double rms) { return static_cast<float>(rms * std::numbers::sqrt2 / dsp::fullScaleVolts); };
+    CHECK(played("amp.lamplight", 5.5f, 220.0, volts(0.030)).second < -35.0);
+    CHECK(played("amp.lamplight", 5.5f, 220.0, volts(0.100)).second > -25.0);
 }
 
 TEST_CASE("No two drive pedals sound alike, and each sits near the guitar's own level", "[stomps][drive][character]")

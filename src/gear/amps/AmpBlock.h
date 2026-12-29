@@ -94,6 +94,21 @@ inline float potTaper(float turned, Taper taper = Taper::audio10) noexcept
 }
 
 // The circuit traits of one of OpenRig's amps.
+// A tremolo that sways the power tubes' bias. Its oscillator was worked out as a circuit at steps of the Speed
+// pot; the grids' swing is close to a sine (SOURCES.md, Tremolo).
+struct BiasTremolo
+{
+    struct At
+    {
+        float potOhms, hz, volts; // of the Speed pot left in, and the swing's peak with Intensity at 10
+    };
+    float speedPotOhms;
+    std::array<At, 7> speeds; // from all of the pot to none of it
+    // Of that swing, the share with a tenth, a quarter, a half and three quarters of Intensity's track
+    // behind its wiper: the grid leaks hang on the wiper.
+    std::array<float, 4> shares;
+};
+
 struct AmpModel
 {
     static constexpr std::size_t maxStages = 6;
@@ -143,6 +158,7 @@ struct AmpModel
     // The tremolo's lamp and light-dependent resistor, where the amp has them: they pull this channel down
     // before it meets the others. Without, the tremolo sways the drive into the power stage.
     const dsp::LampTremoloParts* lamp = nullptr;
+    const BiasTremolo* biasTremolo = nullptr; // or what sways the power tubes' bias instead
 
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
     // Worked out from its drawing, part by part: the signal inside it is in volts.
@@ -253,6 +269,7 @@ private:
     float volume(Param p) const noexcept;
     void feedStack() noexcept;
     void workInVolts() noexcept;
+    float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
     double bassShare(float turned) const noexcept;
     double trebleShare(float turned) const noexcept;

@@ -146,6 +146,14 @@ float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float oth
     return x;
 }
 
+// What the springs give at sample `i` of the tubes' rate: they run at the base rate.
+float AmpBlock::springsAt(int i) const noexcept
+{
+    const auto k = static_cast<std::size_t>(i / oversamplingFactor);
+    const float from = k == 0 ? wetBefore : wet[k - 1];
+    return from + (wet[k] - from) * static_cast<float>(i % oversamplingFactor) * 0.25f;
+}
+
 // One channel at the tubes' rate: the preamp stages with the volume and tone controls
 // where the circuit has them, then the power stage.
 void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last) noexcept
@@ -170,11 +178,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
             if (st == amp.volumeAfter && amp.volumeFollowsStack)
                 x = atVolume(ch, x, in, turned.next(), other.next());
             if (tank != nullptr && st == amp.reverbInto)
-            {
-                const auto k = static_cast<std::size_t>(i / oversamplingFactor);
-                const float from = k == 0 ? wetBefore : wet[k - 1];
-                x += back.next() * (from + (wet[k] - from) * static_cast<float>(i % oversamplingFactor) * 0.25f);
-            }
+                x += back.next() * springsAt(i);
             const auto k = static_cast<std::size_t>(st);
             if (shelfCut[k] != 0.0f) // most stages have none
                 x -= shelfCut[k] * ch.shelf[k].lowPass(x);
@@ -183,6 +187,9 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         }
         if (amp.stackAfter == amp.stages)
             x = toneControls(x);
+        // The springs come back into the stage the drawing has them at, which may be the power section's own.
+        if (tank != nullptr && amp.stages == amp.reverbInto)
+            x += back.next() * springsAt(i);
         if (amp.lamp != nullptr)
             x *= cell.process(c > lampOnAbove, deep.next());
         if (join != nullptr)
@@ -194,7 +201,9 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         if (at[Intensity] >= 0)
         {
             // The tremolo pulls the drive down as it goes round, where no lamp has done it already.
-            if (amp.lamp == nullptr)
+            if (amp.biasTremolo != nullptr)
+                ch.power.swayBias(deep.next() * s);
+            else if (amp.lamp == nullptr)
                 push *= 1.0f - deep.next() * (0.5f - 0.5f * c);
             const float moved = c * swayStepCos - s * swayStepSin;
             s = s * swayStepCos + c * swayStepSin;
