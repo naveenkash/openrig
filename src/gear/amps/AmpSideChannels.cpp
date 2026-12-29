@@ -26,7 +26,7 @@ void SideChannels::TwoPole::set(const PhaseNetwork& p, double rate) noexcept
 
 SideChannels::SideChannels(const SecondChannel* second, const VibratoChannel* vibrato) : plain(second), unit(vibrato) {}
 
-void SideChannels::prepare(double rate, int maxBlockSize)
+void SideChannels::prepare(double rate, int maxBlockSize, const StackFeed& feed)
 {
     sampleRate = rate;
     for (std::size_t c = 0; c < made.size(); ++c)
@@ -48,8 +48,11 @@ void SideChannels::prepare(double rate, int maxBlockSize)
     if (plain != nullptr && plain->stack != nullptr)
     {
         // Unity at 1 kHz with the knobs at noon, as the main channel's controls are.
+        stack = *plain->stack;
+        stack.sourceOhms = feed.sourceOhms;
+        stack.loadOhms = feed.loadOhms;
         dsp::ToneStack probe;
-        probe.set(*plain->stack, sampleRate, 0.25, 0.5, 0.5);
+        probe.set(stack, sampleRate, feed.bassAtNoon, feed.middleAtNoon, feed.trebleAtNoon);
         stackRecovery = static_cast<float>(1.0 / std::max(1.0e-3, probe.magnitudeAt(1000.0, sampleRate)));
         bass = -1.0;
     }
@@ -107,7 +110,7 @@ void SideChannels::setTone(const Settings& now) noexcept
     brightTurned = now.brightTurned;
     for (auto& v : voices)
     {
-        v.stack.set(*plain->stack, sampleRate, bass, middle, treble);
+        v.stack.set(stack, sampleRate, bass, middle, treble);
         v.bright.copyCoefficients(now.bright);
     }
 }

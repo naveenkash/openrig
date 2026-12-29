@@ -21,7 +21,7 @@ inline float clip(const PreampStage& s, float v) noexcept { return s.hard ? dsp:
 // Solving a valve stage takes a few hundredths of a second, and the same stage is in many blocks.
 dsp::TriodeStage solved(const dsp::TriodeStageParts& p)
 {
-    using Key = std::tuple<const dsp::Triode*, double, double, double, bool, double, double>;
+    using Key = std::tuple<const dsp::Tube*, double, double, double, bool, double, double>;
     static std::mutex guard;
     static std::map<Key, dsp::TriodeStage> known;
     const Key key{p.tube, p.supplyVolts, p.plateOhms, p.cathodeOhms, p.bypassed, p.loadOhms, p.sourceOhms};
@@ -44,6 +44,7 @@ AmpCurves curvesOf(const AmpModel& amp)
             made.stage[k] = valve.swing;
             made.stage[k].scale(stage.passes);
             made.gain[k] = static_cast<float>(valve.gain) * stage.passes;
+            made.outputOhms[k] = valve.outputOhms;
             continue;
         }
         // A stage with no drawing behind it: a gain, a curve that flattens at 1 and where on it the
@@ -78,7 +79,7 @@ float AmpBlock::volume(Param p) const noexcept
 {
     const float k = knob(p);
     if (amp.drawn())
-        return audioTaper(k);
+        return amp.volumeShare(k);
     const float gain = dsp::dbToGain(amp.gainMinDb + (amp.gainMaxDb - amp.gainMinDb) * k);
     // Beside other channels, each volume has to close all the way too.
     return side != nullptr || amp.secondInput != nullptr ? gain * std::min(1.0f, k * 10.0f) : gain;
@@ -106,9 +107,9 @@ void AmpBlock::otherChannels(float* const* io, int numChannels, int numSamples) 
                .speed = at[VibSpeed] < 0 ? 1 : params().getInt(at[VibSpeed]),
                .tremolo = at[VibMode] >= 0 && params().getInt(at[VibMode]) == 1,
                .running = at[Vibrato] >= 0 && params().getBool(at[Vibrato]),
-               .bass = std::pow(knob(Bass2, 0.5f), 2.0),
-               .middle = knob(Middle2, 0.5f),
-               .treble = knob(Treble2, 0.5f),
+               .bass = bassShare(knob(Bass2, 0.5f)),
+               .middle = middleShare(knob(Middle2, 0.5f)),
+               .treble = trebleShare(knob(Treble2, 0.5f)),
                .brightTurned = brightTurned,
                .bright = normalBright});
     side->process(io, numChannels, numSamples);
@@ -186,23 +187,25 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         x = ch.depth.process(ch.presence.process(x));
         if (amp.cut != nullptr)
             x = pastCut * x + (1.0f - pastCut) * ch.cut.lowPass(x);
-        // Supply sag: heavy playing pulls the drive down a little. Where the supply is known, it is the
-        // ceiling that comes down, by what the supply loses as the power tubes draw more.
-        const float asked = x * drive.value();
-        const float env = ch.sagEnvelope.process(amp.drawn() ? std::clamp(asked, -1.0f, 1.0f) : asked);
-        const float ceiling = amp.drawn() ? 1.0f - amp.sag * env : 1.0f;
-        float push = amp.drawn() ? drive.next() / ceiling : drive.next() / (1.0f + amp.sag * env);
+        float push = drive.next();
         if (at[Intensity] >= 0)
         {
-            // The bias sways, and with it how hard the power tubes are driven.
+            // The tremolo pulls the signal down as it goes round.
             push *= 1.0f - deep.next() * (0.5f - 0.5f * c);
             const float moved = c * swayStepCos - s * swayStepSin;
             s = s * swayStepCos + c * swayStepSin;
             c = moved;
         }
+        if (amp.power.tube != nullptr)
+        {
+            d[i] = ch.power.process(x * push);
+            continue;
+        }
+        // Supply sag: heavy playing pulls the drive down a little.
+        push /= 1.0f + amp.sag * ch.sagEnvelope.process(x * drive.value());
         // A matched pair is even-handed, so mostly odd harmonics. A single tube reaches one end of its swing
         // before the other.
-        d[i] = ceiling * (amp.singleEnded ? triode(x * push) : std::tanh(x * push));
+        d[i] = amp.singleEnded ? triode(x * push) : std::tanh(x * push);
     }
     if (last)
     {

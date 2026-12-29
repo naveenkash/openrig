@@ -75,8 +75,14 @@ public:
         dsp::Biquad bright;                             // and what the switch does there
     };
 
+    // What feeds and loads the second channel's tone controls, and where their pots stand at noon.
+    struct StackFeed
+    {
+        double sourceOhms = 0.0, loadOhms = 0.0, bassAtNoon = 0.25, middleAtNoon = 0.5, trebleAtNoon = 0.5;
+    };
+
     SideChannels(const SecondChannel* second, const VibratoChannel* vibrato);
-    void prepare(double sampleRate, int maxBlockSize);
+    void prepare(double sampleRate, int maxBlockSize, const StackFeed& feed);
     void reset() noexcept;
     void set(const Settings& now) noexcept;
     // From the guitar as it came in; what the channels make is then in heard().
@@ -114,6 +120,7 @@ private:
     double sampleRate = 48000.0, phase = 0.0, step = 0.0;
     double bass = -1.0, middle = -1.0, treble = -1.0; // as last set
     float brightTurned = -2.0f, stackRecovery = 1.0f;
+    dsp::ToneStack::Components stack{};
     std::array<Voice, 2> voices;
     dsp::Ramp secondGain, vibratoGain, swing, both;
     std::array<std::vector<float>, 2> made;

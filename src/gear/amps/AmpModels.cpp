@@ -17,15 +17,25 @@ const std::vector<AmpModel> models{
      .stackAfter = 2, .stack = american,
      .powerGainDb = 9.0f, .sag = 0.35f, .presenceHz = 3500.0f, .depthHz = 100.0f,
      .outputDb = 3.7f},
-    // The stack comes before Volume; heavy feedback, silicon rectifier.
+    // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Silverbell): Porchlight's
+    // preamp on a +410 V supply with a Middle pot, then a 12AT7 pair and four 6L6GC on silicon rectifiers.
     {.type = "amp.silverbell", .name = "Silverbell", .group = "Clean",
      .description = "Big, loud and glassy: a tall-headroom combo that stays clean on stage.", .defaultCab = "cab.open212",
-     .gainMinDb = -20.0f, .gainMaxDb = 15.0f, .inputHighPassHz = 8.0f, .brightDb = 0.0f, .brightFarads = 120.0e-12f,
-     .stages = 2, .preamp = {{{.gainDb = 6.0f, .bias = 0.12f, .couplingHz = 8.0f, .darkHz = 14000.0f}, {.gainDb = 7.1f, .bias = 0.08f, .couplingHz = 60.0f, .darkHz = 14000.0f, .shelfHz = 11080.0f, .shelfDb = 7.2f}}},
-     .stackAfter = 0, .stack = blackPanel, .secondChannel = &stacks::blackPanelNormal,
-     .powerGainDb = 0.8f, .sag = 0.1f, .presenceHz = 4200.0f, .depthHz = 90.0f,
-     .outputDb = -2.9f,
-     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 1, .slowestHz = 3.1f, .fastestHz = 11.9f},
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 120.0e-12f,
+     .stages = 3, .preamp = {{
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 410.0, 100e3, 1500.0, true, 100e3, 34e3}},
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 410.0, 100e3, 1640.0, true, 0.8e6, 100e3}, .passes = 0.137f},
+         {.couplingHz = 65.0f, .darkHz = 40000.0f, .shelfHz = 14300.0f, .shelfDb = 9.5f, .valve = {&dsp::twelveAX7, 410.0, 100e3, 1640.0, true, 44.7e3, 150e3}, .passes = 0.517f}}},
+     .stackAfter = 1, .volumeAfter = 1, .volumeFollowsStack = true, .stack = blackPanel, .secondChannel = &stacks::blackPanelNormal,
+     .power = {.inverter = &dsp::twelveAT7, .inverterSupplyVolts = 450.0, .inverterPlateOhms = 82e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 470.0, .tailOhms = 22e3, .inverterSourceOhms = 110e3,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 1500.0, .biasVolts = -52.0,
+               .tube = &dsp::sixL6, .perSide = 2, .supplyVolts = 460.0, .screenOhms = 470.0, .primaryOhms = 2000.0,
+               .primaryWindingOhms = 22.8, .secondaryWindingOhms = 0.41, .loadOhms = 4.0,
+               .feedback = 100.0 / 920.0, .supplyOhms = 100.0, .reservoirFarads = 35e-6},
+     .potsAtHalf = {0.3f, 0.3f, 0.1f, 0.1f}, .presenceHz = 4200.0f, .depthHz = 90.0f,
+     .outputDb = -42.0f,
+     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
     // A scooped American stack before Volume, op-amps and no sag.
     {.type = "amp.glasswing", .name = "Glasswing", .group = "Clean",
      .description = "Solid-state clean: fast, flat and very hard to push into breakup.", .defaultCab = "cab.closed112",
@@ -44,19 +54,25 @@ const std::vector<AmpModel> models{
      .powerGainDb = -6.5f, .sag = 0.3f, .presenceHz = 2800.0f, .depthHz = 110.0f, .singleEnded = true,
      .outputDb = 4.7f,
      .panel = "treble=Tone gain=Volume"},
-    // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Porchlight): a first tube, the tone
-    // controls, the volume, a second tube, the 3.3M that lets the reverb in, a third tube, and 1 nF into the
-    // phase inverter, which trims the lows.
+    // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Porchlight): a first tube into the
+    // tone controls, the volume, a second tube, the 3.3M that lets the reverb in, a third tube with the tremolo's
+    // 50k pot on its plate, 1 nF into the phase inverter, which trims the lows, and two 6V6s.
     {.type = "amp.porchlight", .name = "Porchlight", .group = "Clean",
      .description = "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.", .defaultCab = "cab.open112",
-     .inputHighPassHz = 20.0f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
      .stages = 3, .preamp = {{
-         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1500.0, true, 190e3, 34e3}},
-         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1640.0, true, 3.45e6, 100e3}, .passes = 0.102f},
-         {.couplingHz = 60.0f, .darkHz = 40000.0f, .shelfHz = 11080.0f, .shelfDb = 7.2f, .valve = {&dsp::twelveAX7, 257.0, 100e3, 1640.0, true, 478e3, 150e3}, .passes = 0.5f}}},
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 273.0, 100e3, 1500.0, true, 102e3, 34e3}},
+         {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 273.0, 100e3, 1640.0, true, 0.8e6, 100e3}, .passes = 0.137f},
+         {.couplingHz = 65.0f, .darkHz = 40000.0f, .shelfHz = 14300.0f, .shelfDb = 9.5f, .valve = {&dsp::twelveAX7, 273.0, 100e3, 1640.0, true, 44.7e3, 150e3}, .passes = 0.517f}}},
      .stackAfter = 1, .volumeAfter = 1, .volumeFollowsStack = true, .stack = blackPanelSmall, .secondChannel = &stacks::blackPanelSmallNormal,
-     .power = {.inverterGain = 19.0f, .clipVolts = 35.0f, .loopGain = 0.74f}, .sag = 0.012f, .presenceHz = 3800.0f, .depthHz = 105.0f,
-     .outputDb = -13.5f,
+     .power = {.inverter = &dsp::twelveAT7, .inverterSupplyVolts = 325.0, .inverterPlateOhms = 82e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 470.0, .tailOhms = 22e3, .inverterSourceOhms = 110e3,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 1500.0, .biasVolts = -35.0,
+               .tube = &dsp::sixV6, .supplyVolts = 420.0, .screenOhms = 470.0, .primaryOhms = 6600.0,
+               .primaryWindingOhms = 428.0, .secondaryWindingOhms = 0.41, .loadOhms = 8.0,
+               .feedback = 47.0 / 867.0, .supplyOhms = 450.0, .reservoirFarads = 32e-6},
+     .potsAtHalf = {0.3f, 0.3f, 0.1f, 0.5f}, .presenceHz = 3800.0f, .depthHz = 105.0f,
+     .outputDb = -38.8f,
      .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
     // Porchlight's smaller sister, with its own panel: no bright capacitor, no Middle knob and no master volume,
     // and 20 nF where that one has 1 nF, so the lows reach the power stage. Where each number is from: SOURCES.md.

@@ -1,0 +1,41 @@
+#pragma once
+
+namespace openrig::dsp {
+
+// A tube's currents from its voltages, all against its cathode. Volts in, amps out. The law is Koren's
+// ("Improved vacuum tube models for SPICE simulations", Glass Audio 8/5, 1996), for triodes and for power
+// tubes with a screen. Its constants were fitted here to curves read off the makers' data sheets, and so
+// was the current a grid takes once it is above its cathode. SOURCES.md, Tubes, has each tube's figures
+// beside its sheet.
+struct Tube
+{
+    // Koren's constants: the amplification factor, the exponent, the plate's and the screen's
+    // perveance (the screen's is 0 in a triode), and the two that shape cut-off and the knee.
+    double mu, exponent, kg1, kg2, kp, kvb;
+    // The grid's current: so many amps at one volt above the cathode, rising as this power of the volts.
+    // Where someone has measured the corner it starts with, how sharp it is and the trickle below it.
+    double gridAmpsAtOneVolt, gridPower, gridSharpness = 0.0, gridTrickle = 0.0;
+
+    // A triode.
+    double plateAmps(double plate, double grid) const noexcept;
+    double gridAmps(double grid) const noexcept;
+    double cathodeAmps(double plate, double grid) const noexcept { return plateAmps(plate, grid) + gridAmps(grid); }
+
+    // A power tube.
+    struct Amps
+    {
+        double plate, screen, grid;
+    };
+    Amps amps(double plate, double screen, double grid) const noexcept;
+};
+
+// A 12AX7 (ECC83, 7025). Its grid's current is the one Dempwolf and Zölzer measured (DAFx-11, RSD-2).
+inline constexpr Tube twelveAX7{99.619, 0.9886, 1081.21, 0.0, 1034.05, 8133.5, 5.911e-4, 1.358, 11.76, 4.527e-8};
+// A 12AT7 (ECC81): the phase inverter of the American amps.
+inline constexpr Tube twelveAT7{119.551, 1.1315, 205.53, 0.0, 176.07, 3804.3, 1.925e-3, 1.391};
+// A 6V6GT.
+inline constexpr Tube sixV6{10.582, 1.2792, 1618.4, 6627.1, 41.21, 9.44, 2.928e-4, 1.348};
+// A 6L6GC.
+inline constexpr Tube sixL6{8.989, 1.2575, 1148.5, 6091.0, 39.56, 6.80, 9.469e-4, 1.251};
+
+} // namespace openrig::dsp

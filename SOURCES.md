@@ -4,7 +4,7 @@ This page lists the published circuits and data behind OpenRig's gear, and says 
 
 **How to read it.** A model here follows a circuit. It isn't a copy of one unit. Nothing here was measured on a bench or judged by ear against the real amp. Seven amps were compared with captures or recordings of real ones, each for one thing only (how low notes compress on five high-gain amps, Lamplight's level and drive, the upper limit of Porchlight's drive): the sections below say which. Schematics were read by eye, some from poor scans, and several are redraws, clones or one version out of many. Speaker and microphone curves were read off data sheets.
 
-**What is estimated everywhere but on Porchlight** (which is worked out in volts from its drawing: see Porchlight in volts, below)**:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence and depth controls do, and the bright control on every amp but the five below. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
+**What is estimated everywhere but on Porchlight and Silverbell** (which are worked out in volts from their drawings and checked against Fender's service manuals: see Porchlight in volts and Silverbell in volts, below)**:** how much signal arrives at each stage, the range of the Gain and Drive knobs, the output level, how the power supply sags, the exact shape of each clipping curve, and what the presence and depth controls do, and the bright control on every amp but the five below. Amps with no Middle, Depth or Presence knob still have ours. A stage that hardly amplifies lows (a small cathode capacitor) and a bright capacitor across a resistor are both drawn as a simple step below a frequency.
 
 ## Amps
 
@@ -246,37 +246,93 @@ Microphones follow their data sheets on axis: [SM57](https://collegeofsanmateo.e
 
 ## Porchlight in volts
 
-Porchlight's Vibrato channel is computed part by part from the AB763 drawing, with the signal in volts from the lead to the power tubes. It is the only amp done this way so far; the others still have a gain and a bias for each stage that were chosen.
+Porchlight's Vibrato channel is computed part by part from the AB763 drawing, with the signal in volts from the lead to the speaker. Silverbell is the other one done this way; the rest still have a gain and a bias for each stage that were chosen.
 
-**The tube.** A 12AX7 as Dempwolf and Zölzer measured one and fitted it, grid current included ("A physically-motivated triode model for circuit simulations", DAFx-11, table 1, the valve they call RSD-2: G 2.173e-3, µ 100.2, γ 1.28, C 3.19, Gg 5.911e-4, ξ 1.358, Cg 11.76, Ig0 4.527e-8; read from the paper). It is one valve, not the type's average: at the data sheet's 250 V and −2 V it draws 1.02 mA where the sheet says 1.2. The paper says the fit is poor below 20 V on the plate with the grid positive. Each stage is solved once into a table (`dsp/Triode.cpp`): the plate's swing for a voltage at the far end of whatever feeds the grid, with the cathode's capacitor and the coupling capacitor taken as holding their resting voltages.
+**What it was checked against.** Three things, none of them a listening test or a bench:
 
-**Checked against the drawing.** With 100k on the plate and 1.5k on the cathode the first tube comes to rest at 171 V and 1.29 V; the drawing prints +170 V and +1.3 V. The supply at that point isn't printed: 257 V is what those two figures give through the 100k and 1.5k, so only one of the two is an independent check. A test holds it.
+1. *Fender's service manual for the '65 Deluxe Reverb reissue*, which prints the signal at each test point for a 1 kHz note with every knob at 5 (reverb and vibrato off), and the resting voltages, all "within 20%". The manual is Fender's own and was only read; none of it is in OpenRig.
+2. *The whole drawing solved as one circuit* outside the app (a nodal solver written for this: every resistor and capacitor, three 12AX7 stages, the 12AT7 pair, two 6V6 and the transformer at once). OpenRig works stage by stage, so this says the stages were joined up right. It uses the same tube laws as the app, so it says nothing about the tubes themselves.
+3. *The tubes' data sheets*, for what each tube draws.
 
-**Checked against a real amp.** A capture of a Deluxe Reverb reissue set clean, which states its input level (15 dBu), loses 0.7, 3.3 and 8.2 dB of a 0.8, 1.6 and 3 V note, the same at 220 Hz and 1 kHz, which is its first tube running out of swing. Porchlight's first stage alone loses 0.2, 1.7 and 5.7 dB: the same shape, 2 to 3 dB later. A test holds it within that. The capture was only measured, and its knob settings aren't given, so it says nothing about the stages after the volume.
+**The tubes.**
 
-**Stage by stage.**
+- All of them follow Norman Koren's law ("Improved vacuum tube models for SPICE simulations", Glass Audio vol. 8 no. 5, 1996; [his page](https://www.normankoren.com/Audio/Tubemodspice_article.html)). **The constants are OpenRig's own**, fitted here to curves read off General Electric's data sheets: 12AX7 (ET-T509B), 12AT7 (ET-T1440), 6V6GT (ET-T914), 6L6GC (ET-T1515A), all at frank.pocnet.net. None of Koren's own constants, and none of anyone else's fit, is in OpenRig. The sheets' curves were traced from the page images by a script and each fit is over 60 to 150 points.
+- How close each fit is to its sheet:
 
-| Part | From the drawing | What it comes to |
-|---|---|---|
-| First tube | 100k plate, 1.5k and 25 µF cathode, fed through the two 68k (34k) | amplifies 54 times into the tone controls (taken as 190k at 1 kHz) |
-| Tone controls at noon | 250 pF, 0.1 µF, 0.047 µF, 100k, two 250k pots, 6.8k | pass 0.19 of a 1 kHz note; they are no longer made up for |
-| Volume | 1M, marked A (audio) | CTS's curve A, below |
-| Second tube | 100k plate, 820 Ω shared with another triode (1.64k for one) | 63 times; then the 3.3M against 220k and 470k passes 0.045 of it, with the 10 pF step that was already there |
-| Third tube | the same, into 220k and the Normal channel's 220k | 59 times, halved by the two 220k |
-| Phase inverter | 12AT7, 82k and 100k plates, 22k tail, +325 V supply, +170 and +180 V on the plates, +77 V on the cathodes | 19 times to each power tube: Koren's 12AT7 gives 17 to 20 over the drawing's voltages (his fit draws 0.7 to 1.2 mA there, the drawing's resistors say 1.5 to 1.9, so the tube is not well matched and the spread is the honest figure) |
-| Power tubes | 6V6GT, −35 V bias, +415 V | clip when the grid swings 35 V |
-| Feedback | 820 Ω from the speaker to 47 Ω | cancels 0.74 times the signal: the 6V6GT sheet's push-pull column at 285 V (38 V grid to grid for 14 W into 8,000 Ω) scaled to a 6,600 Ω transformer ([Hammond's replacement for that part, 1750H](https://www.hammfg.com/files/parts/pdf/1750H.pdf)) and its 8 Ω winding. No sheet has a column at 415 V. The feedback is used for how late it makes the power tubes clip; that it also sharpens the knee isn't modelled |
-| Supply sag | GZ34: 17 V lost at 225 mA a plate ([GE 5AR4](https://frank.pocnet.net/sheets/093/5/5AR4.pdf)); the 6V6GT sheet's 70 to 92 mA from idle to full power | about 1.2% of the supply at full power, which now lowers what the power tubes can swing. The transformer's own resistance is in no drawing, so the real figure is higher by an unknown amount |
+| Tube | Read off the sheet | The fit against it | The sheet's printed figures (ours first) |
+|---|---|---|---|
+| 12AX7 | 77 points of the plate curves, grid 0 to −5 V, 0.1 to 3 mA | within 6 V of plate voltage on every curve from −0.5 V down, 10 to 15 V on the grid-at-0 curve | 1.20 mA, 1.61 mA/V and 62.0k at 250 V and −2 V (1.2, 1.6, 62.5k); 0.50 mA, 1.29 mA/V and 82.7k at 100 V and −1 V (0.5, 1.25, 80k) |
+| 12AT7 | 62 points, grid 0 to −8 V, 1 to 30 mA | 8% in current on average, 24% at worst (low currents) | 10.4 mA, 5.7 mA/V and 11.1k at 250 V and −2 V (10, 5.5, 10.9k); 3.3 mA at 100 V and −1 V (3.7) |
+| 6V6GT | 35 points of plate current against grid volts with 100 to 250 V on the screen, 31 of screen current, 9 along the knee | plate 2.4% on average above 10 mA, 8% at worst; **screen current 24% out on average** | 45.6 mA, 4.2 mA/V and 3.3 mA at the screen at 250 V, 250 V and −12.5 V (45, 4.1, 4.5) |
+| 6L6GC | 103 points of plate current with 50 to 400 V on the screen and 250 and 400 V on the plate, 78 of screen current, 11 along the knee | plate 6.5% on average above 10 mA, 17% at worst; within 5% from −30 to −55 V with 400 V on the screen, which is where these amps idle; **screen current 24 to 34% out on average** | 77.5 mA and 4.5 mA at 250 V, 250 V and −14 V (72 and 5); 58 mA at 450 V, 400 V and −37 V (59, from the sheet's 26.5 W of plate dissipation) |
 
-With the volume at 10 and the tone controls at noon a 1 kHz note of about 4 mV at the lead reaches the point where the power tubes clip; at 5 it takes about 37 mV. The old model needed several times more, so **Porchlight now overdrives much earlier than it did**, and is clean only low on its volume, like the real amp. No factory preset uses it. Its output was trimmed again to −14 dBFS at Volume 5.
+- **Where Koren's law is weak.** A power tube's plate and screen share two of its constants, so it can follow one closely and not both: the fit leans on the plate, which makes the sound, and the screen current, which only moves the screen a few volts through its 470 Ω, is a quarter to a third out. It also has the screen's current the same whatever the plate does, where the sheets show it rising as the plate falls below the knee. And its knee is an arctangent, rounder than a beam tube's.
+- **The grid's current once it is above its cathode**, which is what blocks a power stage and clips a preamp tube. The 12AX7's is the one Dempwolf and Zölzer measured and fitted ("A physically-motivated triode model for circuit simulations", DAFx-11, table 1, the valve they call RSD-2; read from the paper). The other three are now read off the same GE sheets, which draw it: the 12AT7 takes 2, 5, 8.5, 13, 17.5, 23.5, 29 and 36.5 mA at 1 to 8 V (ours 1.9 × volts to the power 1.39, within 5%); the 6L6GC 5.3, 13, 21.5, 30 and 40 mA at 4, 8, 12, 16 and 20 V (within 2%); the 6V6GT 2.5, 7 and 10.8 mA at 5, 10 and 15 V (within 7%). Before, these three were a formula's guess. Below 0 V the sheets show nothing and ours take nothing.
+- **The power stage's own distortion, against the 6L6GC sheet.** The sheet has two tubes in push-pull at 450 V, 400 V on the screens, −37 V and 5,600 Ω, with power and distortion against drive. The same set-up worked out with OpenRig's 6L6: 18, 31, 48, 57, 65 and 75 W at 37.5, 50, 62.5, 69, 75 and 84 V peak between the grids, where the sheet has 15, 27, 44, 54, 62 and 70 W; distortion 0.4, 0.5, 1.0, 1.7, 2.9 and 5.6%, where the sheet has 1.0, 1.35, 1.7, 1.55, 3.6 and 7%. So ours is a little louder and, below the knee, has half the sheet's distortion. The amps here run their tubes colder than that test (−50 V and −35 V), where crossover distortion is larger: 2 to 4% from a tenth of full power up on both amps. No published figure for the amps themselves at part power was found.
+- Against Fender's manuals: they print eight stage gains across three reissue amps on supplies from 250 to 393 V. This 12AX7 is 0.06 dB under them on average and 1.0 dB at worst (the Twin's second stage, 59 times where the manual has 66).
+- Each stage is solved once into a table (`dsp/Triode.cpp`, `dsp/PowerSection.cpp`), with a cathode's capacitor taken as holding its resting voltage.
 
-**Still not from the drawing.** The 11 kHz low-pass after the first two tubes, and the 40 kHz one after the third; the tone controls are solved as if nothing loaded them (the 1M pot does, by about a decibel) and what feeds the second and third tubes' grids is taken as 100k and 150k; the power tubes' curve is still a smooth one of our own; the springs' level and the tremolo's depth (looked for, not found: above); the Normal channel is still clean up to the power stage.
+**Stage by stage**, with what the manual measured on the reissue beside it:
+
+| Part | From the drawing | What it comes to | The manual |
+|---|---|---|---|
+| Supply | +420 V at the rectifier, +415 V on the plates and screens, +325 V at the inverter; the preamp's node isn't printed | 273 V for the preamp: 325 V less six triodes' current through the 10k | the reissue runs lower: 396, 394, 311 and 261 V |
+| First tube | 100k plate, 1.5k and 25 µF cathode, fed through the two 68k (34k) | rests at 178 V and 1.43 V (the drawing prints +170 and +1.3); amplifies 44 times into the tone controls, which are 102k at 1 kHz | 43 times |
+| Tone controls | 250 pF, 0.1 µF, 0.047 µF, 100k, two 250k pots, 6.8k | solved fed from the plate's own 38k and loaded by the 1M volume pot; matches the whole circuit to four figures | |
+| Pots | the reissue's parts list: volume 1M "30A", treble 250k "30A", bass 250k "10A" | 30%, 30% and 10% of the pot half way round | second grid over first plate 0.029, which is a volume pot at 23%, inside a pot's tolerance |
+| Second tube | 100k plate, 820 Ω shared with another triode (1.64k for one) | 58 times; then the 3.3M against 220k and 470k passes 0.046 of it at 1 kHz, and its 10 pF against the next tube's 63 pF (1.7 pF from grid to plate, 36 times over, and 1.6 pF) lets the highs by: 9.5 dB more above 14 kHz | 57 times; 0.043 |
+| Third tube | the same, with the Intensity pot (50k) across its output whether the tremolo runs or not, then the two 220k and 1 nF | 32 times, and 0.52 of that at the inverter, the lows going from 65 Hz | 33 times; 0.49 |
+| Phase inverter | 12AT7, 82k and 100k plates, 470 Ω and 22k tail, 0.1 µF into 220k | solved as a pair with both power-tube grid leaks on: cathodes at 71.2 V on the reissue's supply | cathodes +68 V; 22 and 23 V on the plates for 1.87 V in, less the feedback's 0.67 V: 18 times |
+| Power tubes | two 6V6GT, −35 V bias, 470 Ω screen resistors, 1.5k grid stoppers | solved with the transformer: 6,600 Ω plate to plate, 428 Ω and 0.41 Ω of copper ([Hammond 1750H](https://www.hammfg.com/files/parts/pdf/1750H.pdf), the replacement for that part), 8 Ω taken as a plain resistor | |
+| Feedback | 820 Ω from the speaker to 47 Ω | solved each sample with the power stage, so it lowers the gain and sharpens the knee as it does | 0.67 V at the feedback grid; ours 0.63 |
+| Whole power stage, on the reissue's voltages | | 11.6 V at the speaker for 1.87 V at the inverter (the whole-circuit solve: 11.5). Distortion reaches 5% at 23 W with the supply sagging as below; on the original's higher voltages, 29 W | 11 V; "22 W minimum at 5%" |
+| Grid blocking | 0.1 µF and 220k on each power grid | a grid driven above its cathode charges its capacitor and the bias moves down: after a hard chord a quiet note is under 70% for a moment and back within half a second (a test holds it) | not in the manual |
+| Supply sag | 32 µF reservoir; a replacement transformer's maker measured 422 V at 100 mA and 413 V at 120 mA with this rectifier ([ClassicTone 40-18016](https://www.classictone.net/40-18016.pdf)) | 450 Ω | not in the manual |
+
+**How far the whole chain is from the manual.** With the volume pot put where that amp's was (23% at 5), the whole circuit gives 1.64 V, 48 mV, 2.80 V, 127 mV, 4.14 V, 2.15 V and 13.2 V at the manual's seven test points, where it prints 1.6 V, 47 mV, 2.7 V, 115 mV, 3.8 V, 1.87 V and 11 V. Each tube is within 4% of the manual; the divider after the second tube passes 0.045 where that amp's passed 0.043, and the small excesses add up: **the speaker is 1.6 dB over that one amp** (it was 0.5 dB over with the tube constants used before these). With the pot at the parts list's 30%, as Porchlight has it, everything after the volume is 2.3 dB louder again.
+
+**Against the whole circuit**, knobs at 5, reverb off, the tubes' data-sheet capacitances in: the whole circuit gives 53.5, 55.9, 54.9, 52.2, 54.2, 58.8, 62.7 and 66.3 dB from socket to speaker at 50, 100, 200, 400, 1k, 2k, 4k and 8 kHz, and 38.9, 47.3, 58.7 and 64.6 dB at Volume 2, 3, 7 and 10. A test holds Porchlight within 1.2 dB of each. This uses the same tubes as the amp does, so it says the stages were joined up right, not that the tubes are right. The Normal channel, grid for grid, is 3.15 dB under the Vibrato channel at 1 kHz in the whole circuit (2.9 at 110 Hz, 5.0 at 4 kHz, 7.9 at 8 kHz; worked out with the earlier tube constants and not again); it was 8.3 dB before, from a third-tube gain that left out the Intensity pot. A test holds that too (1.2 dB out at 8 kHz).
+
+With the volume at 10 a 1 kHz note of about 4 mV at the lead reaches the point where the power tubes' grids reach their bias; at 5 it takes about 13 mV. A guitar gives 100 mV and more, so **Porchlight is at full power from about 5 on its volume, as the manual's own figures say the real one is** (37 mV in for 11 V out of a 22 W amp), and it overdrives earlier than it did before this change. No factory preset uses it. Its output was trimmed again to −14 dBFS at Volume 5.
+
+**The first tube against a real amp.** A capture of a Deluxe Reverb reissue set clean, which states its input level (15 dBu), loses 0.7, 3.3 and 8.2 dB of a 0.8, 1.6 and 3 V note. That is the whole amp, so the first tube loses no more. A test holds Porchlight's first tube alone under the capture's figures; how the rest divides among the later stages isn't known, since the capture's knob settings aren't given.
+
+**Still not from a drawing or a measurement.**
+
+- The tremolo's depth. On the real amp a light-dependent resistor pulls the third tube's output down; its resistance lit and dark is on no data sheet found, so the depth at 10 is ours.
+- How loud the springs are. The manual gives only a least figure (the springs at Reverb 10 no less than a quarter of the dry note at 1 kHz), which a test holds; ours are several times that.
+- The pots between the ends and the half-way point: the parts list gives the half-way figure only, and the shape either side is CTS's curve A stretched to it.
+- The low-pass after each tube (11 kHz, 11 kHz and 40 kHz), which stands for the tubes' own capacitance. With the data-sheet capacitances in the whole circuit the two agree within 1 dB to 8 kHz; wiring adds more that nothing gives.
+- The original's transformers: the figures are from current replacements, since no sheet for the 1960s parts was found.
+- The speaker as an 8 Ω resistor. A real one is 6 to 40 Ω across the range, which changes the power stage's response and is not modelled in any amp here.
+- The third tube shares its cathode with the reverb's recovery tube, which feeds a little of the signal round through the Reverb pot: up to 1 dB at 100 Hz with Reverb at 5 in the whole circuit, not in OpenRig.
+- The Normal channel is still clean up to the power stage.
+- The power stage's distortion below clipping, for the amps themselves: 2 to 4% on both. The tube was checked in the 6L6GC sheet's own push-pull test (Tubes, above), which is at a warmer bias; nothing found gives the amps' own figure, only that they pass their rated power at 5%.
+
+## Silverbell in volts
+
+Silverbell's Vibrato channel is the second amp done from its drawing, the Twin Reverb AB763: Porchlight's preamp on a +410 V supply with a Middle pot and a Bright switch, the same phase inverter on +450 V, four 6L6GC at +460 V and −52 V, and silicon rectifiers. Checked against Fender's service manual for the '65 Twin Reverb reissue (1 kHz, the Vibrato channel's knobs at 5; read only, none of it in OpenRig), which runs on 393, 428 and 440 V with −50 V of bias.
+
+| Part | From the drawing | What it comes to | The manual |
+|---|---|---|---|
+| First tube | 100k, 1.5k and 25 µF, into the tone controls (100k at 1 kHz) | 45 times; cathode at 2.1 V (the drawing prints +2.0) | 43 times; +1.9 V |
+| Second tube | 100k, 820 Ω shared | 59 times; 0.046 of it on the third grid | 66 times; 0.039 |
+| Third tube | the same, with the Intensity pot's 50k | 33 times; 0.52 of it at the inverter | 35 times; 0.49 |
+| Pots | the reissue's parts list: volume and treble "30A", bass and middle "10A" | 30%, 30%, 10% and 10% half way | |
+| Phase inverter | 12AT7, 82k and 100k, 470 Ω, 22k, feedback from 820 Ω to 100 Ω | cathodes at 96.8 V on the reissue's supply | +99 V |
+| Power tubes | four 6L6GC, 470 Ω screens, 1.5k stoppers, 220k leaks | with a 2,000 Ω transformer, 22.8 Ω and 0.41 Ω of copper ([Hammond 1750W](https://www.hammfg.com/files/parts/pdf/1750W.pdf), listed as the replacement) into 4 Ω: 9.6 V at the speaker for 5.8 V peak to peak at the inverter | 9.0 V; 2.8 V peak to peak at the feedback grid, ours 2.95 |
+| Rated power | | 103 W before distortion passes 5%, the supply sagging as below | "85 W minimum at 5%" |
+| Supply | 340 V each side, silicon diodes, two 70 µF in series (35 µF) | the replacement transformer's windings (20.8 Ω across the secondary, 0.785 Ω primary: [Hammond 290FX](https://www.hammfg.com/files/parts/pdf/290FX.pdf)) into that reservoir, worked out sample by sample over a mains cycle: 450 V at 120 mA falling to 411 V at 500 mA, which is 100 Ω | +442 V at rest; ours 440 at the same current |
+
+With the volume at 10 about 7 mV at the lead brings the power tubes' grids to their bias; at 5 about 25 mV. The manual has 37 mV in for 9 V out, a fifth of the amp's power, with the knobs at 5. **Silverbell overdrives far earlier than it did**: it was a model that stayed clean to the top of its volume, and that was not the circuit. No factory preset uses it; a preset of yours that does, or one brought in from another program onto it, will be louder and dirtier at the same Volume. Its Normal channel is 3.15 dB under the Vibrato channel as on Porchlight (same circuit; computed on Porchlight's voltages).
+
+Not checked for Silverbell: the whole circuit solved as one (done for Porchlight only; the parts between the tubes are the same); the tremolo, reverb and Normal channel, which are as on Porchlight.
 
 ## Tubes, pots and rectifiers
 
-- 6V6GT: [GE ET-T914](https://frank.pocnet.net/sheets/093/6/6V6GT.pdf), read through a lookup, the push-pull class AB1 column.
-- Volume pots: [CTS series 450G](https://www.planetz.com/guitar/450G_1-6-10.pdf), curve A, "10% audio": nothing until 14% of the turn, a straight line to 10% of the resistance half way, then a curve through 22, 37, 57 and 86% at 60, 70, 80 and 90% of the turn. The points between were taken from the sheet's drawn curve, which prints only the half-way figure. The AB763 drawing marks its volume pot "1M-A"; that Fender's A was this curve A was not found in any maker's document.
-- Rectifiers: the GE 5AR4 sheet above.
+- The GE sheets: [12AX7](https://frank.pocnet.net/sheets/093/1/12AX7.pdf), [12AT7](https://frank.pocnet.net/sheets/093/1/12AT7.pdf), [6V6GT](https://frank.pocnet.net/sheets/093/6/6V6GT.pdf), [6L6GC](https://frank.pocnet.net/sheets/093/6/6L6GC.pdf).
+- Pots: [CTS series 450G](https://www.planetz.com/guitar/450G_1-6-10.pdf), curve A, "10% audio": nothing until 14% of the turn, a straight line to 10% of the resistance half way, then a curve through 22, 37, 57 and 86% at 60, 70, 80 and 90% of the turn. The points between were taken from the sheet's drawn curve, which prints only the half-way figure. A pot with another half-way figure (Porchlight's 30%) is this curve stretched to it.
+- How others do this, read before building it: Mačák's thesis and DAFx-10 paper (stages as tables, the phase inverter solved as a pair, the power tubes with the supply's voltage as an input, and why stages solved apart miss the bias shift the next grid causes); Pakarinen and Yeh's review; Yeh's thesis; the Valve Wizard's pages on the long-tailed pair and the supply; Aiken on blocking. Whole-amp SPICE files by others exist for several of these amps and were read, not used.
 
 ## Levels
 

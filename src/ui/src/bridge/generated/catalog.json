@@ -3186,7 +3186,7 @@
     "traits": {
       "defaultCab": "cab.open212",
       "model": "Silverbell",
-      "stages": 2
+      "stages": 3
     },
     "type": "amp.silverbell"
   },

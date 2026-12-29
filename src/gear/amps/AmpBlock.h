@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/Biquad.h"
+#include "dsp/PowerSection.h"
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
@@ -60,17 +61,10 @@ struct PreampStage
     float passes = 1.0f; // how much of its plate's swing reaches whatever follows
 };
 
-// The phase inverter and power tubes of an amp worked out from its drawing.
-struct PowerStage
-{
-    float inverterGain = 0.0f; // volts at a power tube's grid for a volt into the inverter, the feedback loop open
-    float clipVolts = 0.0f;    // the grid swing the power tubes take before they clip: their bias
-    float loopGain = 0.0f;     // how many times over the feedback from the speaker cancels the signal
-};
-
-// A volume or master pot's share of the signal at `turned`, 0..1: the maker's curve A, "10% audio"
-// (CTS series 450G; SOURCES.md, Pots). Nothing for the first seventh of the turn, a tenth half way round.
-inline float audioTaper(float turned) noexcept
+// A pot's share of the signal at `turned`, 0..1, for one that passes `atHalf` of it half way round.
+// Makers publish that one figure; between, this keeps the shape of CTS's measured curve A ("10% audio",
+// series 450G; SOURCES.md, Pots): nothing for the first seventh of the turn, all of it just before the end.
+inline float potTaper(float turned, float atHalf = 0.102f) noexcept
 {
     static constexpr std::array<std::array<float, 2>, 11> curve{
         {{0.0f, 0.0f},
@@ -84,11 +78,16 @@ inline float audioTaper(float turned) noexcept
          {0.918f, 0.934f},
          {0.97f, 1.0f},
          {1.0f, 1.0f}}};
+    float share = 1.0f;
     for (std::size_t i = 1; i < curve.size(); ++i)
         if (turned <= curve[i][0])
-            return curve[i - 1][1] +
-                   (curve[i][1] - curve[i - 1][1]) * (turned - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
-    return 1.0f;
+        {
+            share = curve[i - 1][1] +
+                    (curve[i][1] - curve[i - 1][1]) * (turned - curve[i - 1][0]) / (curve[i][0] - curve[i - 1][0]);
+            break;
+        }
+    constexpr float half = 0.102f;
+    return share <= half ? share * atHalf / half : atHalf + (share - half) * (1.0f - atHalf) / (1.0f - half);
 }
 
 // The circuit traits of one of OpenRig's amps.
@@ -120,10 +119,11 @@ struct AmpModel
     const VibratoChannel* vibratoChannel = nullptr; // for a panel with `volume3`, `vibspeed`, `vibmode`, `vibrato`
     std::array<float, 3> midSwitchHz{};             // for a panel with a switch that moves Middle (`midfrequency`)
     float powerGainDb = 0.0f; // drive into the power stage: at Master 10, or always on an amp with no Master
-    PowerStage power{};       // or the power stage itself, on an amp worked out from its drawing
-    // Supply sag, 0..1. On an amp worked out from its drawing: the share of its supply volts lost at
-    // full power, which lowers what the power tubes can swing.
-    float sag;
+    dsp::PowerParts power{};  // or the power stage itself, on an amp worked out from its drawing
+    float sag = 0.0f;         // supply sag, 0..1, where the power stage isn't worked out
+    // What its volume, treble, bass and middle pots pass half way round, on an amp worked out from its
+    // drawing.
+    std::array<float, 4> potsAtHalf{0.102f, 0.5f, 0.25f, 0.5f};
     float presenceHz, depthHz;
     bool singleEnded = false; // one power tube: it clips unevenly
     float outputDb;           // level trim so every amp sits at a similar level
@@ -142,7 +142,7 @@ struct AmpModel
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {
-        return drawn() ? audioTaper(turned) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
+        return drawn() ? potTaper(turned, potsAtHalf[0]) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
     }
 };
 
@@ -172,6 +172,7 @@ struct AmpCurves
 {
     std::array<dsp::Curve, AmpModel::maxStages> stage;
     std::array<float, AmpModel::maxStages> gain{};
+    std::array<double, AmpModel::maxStages> outputOhms{}; // of a stage worked out from its drawing
 };
 AmpCurves curvesOf(const AmpModel& amp);
 
@@ -241,7 +242,12 @@ private:
     // The lead into the amp, at the base rate: the input high-pass, and what the springs hear.
     void inputs(float* const* io, int numChannels, int numSamples) noexcept;
     float volume(Param p) const noexcept;
+    void feedStack() noexcept;
     void workInVolts() noexcept;
+    // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
+    double bassShare(float turned) const noexcept;
+    double trebleShare(float turned) const noexcept;
+    double middleShare(float turned) const noexcept;
     // The other channels, from the guitar as it came in, brought up to the tubes' rate.
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
     float plugged(bool normalChannel) const noexcept;
@@ -269,6 +275,7 @@ private:
         dsp::OnePole cut;
         dsp::OnePole outputDc;
         dsp::EnvelopeFollower sagEnvelope;
+        dsp::PowerSection power;
     };
     std::array<Channel, 2> channels;
     AmpCurves curves;
@@ -277,6 +284,7 @@ private:
     float stackRecovery = 1.0f, pastCut = 1.0f; // how much of the treble gets past Cut
     // A sample as the amp's first part takes it, the side channels as they join, and the level the
     // springs work at: in volts on an amp worked out from its drawing.
+    dsp::ToneStack::Components stack{}; // the amp's, with what feeds and loads it where that is known
     float inScale = 1.0f, sideScale = 1.0f, tankVolts = 1.0f, returnScale = 1.0f, stackPasses = 1.0f;
     bool stackBeforeVolume() const noexcept
     {

@@ -129,18 +129,11 @@ void AmpBlock::prepare(const PrepareSpec& spec)
         }
         ch.outputDc.setLowPass(sampleRate, 10.0);
         ch.sagEnvelope.prepare(osRate, 0.004, 0.12);
+        if (amp.power.tube != nullptr)
+            ch.power.prepare(dsp::solved(amp.power), osRate);
     }
 
-    // What the passive stack passes at 1 kHz with its knobs at noon. An amp worked out from its drawing
-    // loses that much, as the real one does; in the others the next stage is taken to make it up.
-    stackPasses = 1.0f;
-    if (amp.eq == nullptr)
-    {
-        dsp::ToneStack probe;
-        probe.set(amp.stack, osRate, 0.25, 0.5, 0.5);
-        stackPasses = static_cast<float>(std::max(1.0e-3, probe.magnitudeAt(1000.0, osRate)));
-    }
-    stackRecovery = amp.drawn() ? 1.0f : 1.0f / stackPasses;
+    feedStack();
     if (amp.drawn())
         workInVolts();
 
@@ -159,13 +152,41 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     }
     if (side != nullptr)
     {
-        side->prepare(sampleRate, spec.maxBlockSize);
+        side->prepare(sampleRate, spec.maxBlockSize,
+                      {stack.sourceOhms, stack.loadOhms, bassShare(0.5f), middleShare(0.5f), trebleShare(0.5f)});
         sideOversampling = std::make_unique<juce::dsp::Oversampling<float>>(
             2, 2, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, false, false);
         sideOversampling->initProcessing(static_cast<std::size_t>(spec.maxBlockSize));
     }
     lastKnobs.fill(-1.0f);
     reset();
+}
+
+// What the passive stack passes at 1 kHz with its knobs at noon. An amp worked out from its drawing
+// loses that much, as the real one does; in the others the next stage is taken to make it up.
+void AmpBlock::feedStack() noexcept
+{
+    stack = amp.stack;
+    stackRecovery = 1.0f;
+    if (amp.drawn() && amp.stackAfter > 0)
+    {
+        // The plate before the stack feeds it through its own resistance, and the volume pot loads it.
+        // That plate's curve already has the stack's load at 1 kHz on it, so that much is given back.
+        const auto before = static_cast<std::size_t>(amp.stackAfter - 1);
+        stack.sourceOhms = curves.outputOhms[before];
+        stack.loadOhms = stackBeforeVolume() ? volumePotOhms : 0.0;
+        const double load = amp.preamp[before].valve.loadOhms;
+        stackRecovery = static_cast<float>((load + stack.sourceOhms) / load);
+    }
+    stackPasses = 1.0f;
+    if (amp.eq == nullptr)
+    {
+        dsp::ToneStack probe;
+        probe.set(stack, osRate, bassShare(0.5f), middleShare(0.5f), trebleShare(0.5f));
+        stackPasses = stackRecovery * static_cast<float>(std::max(1.0e-3, probe.magnitudeAt(1000.0, osRate)));
+    }
+    if (!amp.drawn())
+        stackRecovery = 1.0f / stackPasses;
 }
 
 // An amp worked out from its drawing carries the signal in volts: how a sample, the side channels and the
@@ -185,7 +206,7 @@ void AmpBlock::workInVolts() noexcept
     }
     // How hard the springs are driven isn't in any drawing: with the volume at noon they get
     // the note at the level it came in at, as they always did.
-    tankVolts = inScale * audioTaper(0.5f) * (stackBeforeVolume() ? stackPasses : 1.0f);
+    tankVolts = inScale * amp.volumeShare(0.5f) * (stackBeforeVolume() ? stackPasses : 1.0f);
     for (std::size_t s = 0; s < static_cast<std::size_t>(amp.volumeAfter); ++s)
         tankVolts *= std::abs(curves.gain[s]);
     // The springs come back as loud against the note as they did when a tube that amplified it
@@ -194,6 +215,22 @@ void AmpBlock::workInVolts() noexcept
     for (int s = amp.volumeAfter; s < amp.reverbInto; ++s)
         gained *= std::abs(curves.gain[static_cast<std::size_t>(s)]);
     returnScale = tankVolts * gained / dsp::dbToGain(7.0f);
+}
+
+// The bass pot is an audio taper and the treble pot linear, unless the amp's parts list says otherwise.
+double AmpBlock::bassShare(float turned) const noexcept
+{
+    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[2]) : std::pow(turned, 2.0);
+}
+
+double AmpBlock::trebleShare(float turned) const noexcept
+{
+    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[1]) : turned;
+}
+
+double AmpBlock::middleShare(float turned) const noexcept
+{
+    return amp.drawn() ? potTaper(turned, amp.potsAtHalf[3]) : turned;
 }
 
 void AmpBlock::reset() noexcept
@@ -219,6 +256,8 @@ void AmpBlock::reset() noexcept
         ch.depth.reset();
         ch.outputDc.reset();
         ch.sagEnvelope.reset();
+        if (amp.power.tube != nullptr)
+            ch.power.reset();
     }
     if (tank != nullptr)
         tank->reset();
@@ -273,8 +312,8 @@ void AmpBlock::updateFilters() noexcept
         send *= std::abs(curves.gain[s]);
     sendGain.setTarget(send);
 
-    // Bass pot is audio taper; mid and treble are linear. With no Middle knob, the fixed resistor is its noon.
-    const double l = std::pow(knob(Bass), 2.0), m = knob(Middle, 0.5f), t = knob(Treble);
+    // With no Middle knob, the fixed resistor is its noon.
+    const double l = bassShare(knob(Bass)), m = middleShare(knob(Middle, 0.5f)), t = trebleShare(knob(Treble));
     // With no switch on the panel, the capacitor is soldered in.
     const bool bright = amp.hasBright() && (at[Bright] < 0 || params().getBool(at[Bright]));
     // An amp with neither knob has neither lift.
@@ -305,7 +344,7 @@ void AmpBlock::updateFilters() noexcept
             ch.eq[2].set(Type::HighShelf, osRate, amp.eq->highHz, 0.6, amp.eq->highDb * turn(Treble));
         }
         else if (toneChanged)
-            ch.stack.set(amp.stack, osRate, l, m, t);
+            ch.stack.set(stack, osRate, l, m, t);
         setLowSwitch(ch);
         setBright(ch.bright, amp, bright, gain, osRate);
         ch.presence.set(dsp::Biquad::Type::HighShelf, osRate, amp.presenceHz, 0.7, presenceDb);
@@ -315,8 +354,7 @@ void AmpBlock::updateFilters() noexcept
     // Master drives the power stage; past the point where it clips, the output stops
     // rising, as a real amp does. An amp without one is always at its full drive.
     if (amp.drawn())
-        powerGain.setTarget((at[Master] < 0 ? 1.0f : audioTaper(knob(Master))) * amp.power.inverterGain /
-                            (amp.power.clipVolts * (1.0f + amp.power.loopGain)));
+        powerGain.setTarget(at[Master] < 0 ? 1.0f : potTaper(knob(Master)));
     else
         powerGain.setTarget(dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * knob(Master, 1.0f)));
     outputGain.setTarget(dsp::dbToGain(amp.outputDb));

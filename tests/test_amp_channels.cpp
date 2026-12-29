@@ -242,10 +242,12 @@ float reverbAmpDb(const char* type, bool normal, double hz)
 
 } // namespace
 
-TEST_CASE("A reverb amp's Normal channel is 8.3 dB under its Vibrato channel", "[amps][channels]")
+TEST_CASE("A reverb amp's Normal channel is 3 dB under its Vibrato channel", "[amps][channels]")
 {
-    // From the AB763 drawings: the Vibrato channel loses 27 dB in the 3.3M that mixes in the reverb and gains
-    // 35 dB in the tube after it; the Normal channel has neither.
+    // From the AB763 drawing solved as one circuit: the Vibrato channel loses 27 dB in the 3.3M that mixes in
+    // the reverb and gains 31 dB in the tube after it, which has the Intensity pot's 50k on its plate; the
+    // Normal channel has neither. Grid for grid it is 3.15 dB under at 1 kHz, 2.9 at 110 Hz, 5.0 at 4 kHz and
+    // 7.9 at 8 kHz.
     const char* type = GENERATE("amp.porchlight", "amp.silverbell");
     INFO(type);
     // Porchlight's Vibrato volume also has a 47 pF capacitor with no switch, which the Normal one lacks.
@@ -256,12 +258,12 @@ TEST_CASE("A reverb amp's Normal channel is 8.3 dB under its Vibrato channel", "
     };
     const float vibrato = reverbAmpDb(type, false, 1000.0);
     CHECK(vibrato > -110.0f);
-    CHECK(reverbAmpDb(type, true, 1000.0) - vibrato == under(1000.0, -8.3).margin(0.7));
-    CHECK(reverbAmpDb(type, true, 110.0) - reverbAmpDb(type, false, 110.0) == under(110.0, -8.0).margin(2.5));
+    CHECK(reverbAmpDb(type, true, 1000.0) - vibrato == under(1000.0, -3.15).margin(0.7));
+    CHECK(reverbAmpDb(type, true, 110.0) - reverbAmpDb(type, false, 110.0) == under(110.0, -2.9).margin(2.5));
     // The 10 pF across the 3.3M lifts the Vibrato channel's treble, less what the next tube's own
-    // capacitance takes back: 1.6 dB more at 4 kHz and 3.8 dB more at 8 kHz than at 1 kHz.
-    CHECK(reverbAmpDb(type, true, 4000.0) - reverbAmpDb(type, false, 4000.0) == under(4000.0, -9.9).margin(0.7));
-    CHECK(reverbAmpDb(type, true, 8000.0) - reverbAmpDb(type, false, 8000.0) == under(8000.0, -12.1).margin(0.8));
+    // capacitance takes back. At 8 kHz the amp is 1.2 dB off the whole circuit.
+    CHECK(reverbAmpDb(type, true, 4000.0) - reverbAmpDb(type, false, 4000.0) == under(4000.0, -5.0).margin(0.8));
+    CHECK(reverbAmpDb(type, true, 8000.0) - reverbAmpDb(type, false, 8000.0) == under(8000.0, -7.9).margin(1.3));
 }
 
 TEST_CASE("The Normal channel's own tone knobs and bright switch work, and only on it", "[amps][channels]")

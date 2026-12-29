@@ -29,10 +29,13 @@ public:
         double R1, R2, R3, R4; // treble pot, bass pot, mid pot, slope resistor
         double C1, C2, C3;     // treble cap, bass cap, mid cap
         bool midAtWiper = false;
+        // What feeds it and what hangs on its output, where those are known: the plate before it and
+        // the volume pot after. Zero for a perfect source and for no load.
+        double sourceOhms = 0.0, loadOhms = 0.0;
     };
 
-    // Output voltage for 1 V in at complex frequency s (no load on the
-    // output), pots at l (bass), m (mid), t (treble) in [0, 1].
+    // Output voltage for 1 V in at complex frequency s, pots at l (bass), m (mid),
+    // t (treble) in [0, 1].
     template <typename S> static S solve(const Components& c, double l, double m, double t, S s) noexcept
     {
         // A pot never reaches zero ohms, and the bass pot mustn't here: with
@@ -45,18 +48,22 @@ public:
         // The part of the mid pot between M and the wiper.
         const double rw = c.midAtWiper ? std::max((1.0 - m) * c.R3, 1.0) : 1.0;
         const S y1 = s * c.C1, y2 = s * c.C2, y3 = s * c.C3;
-        const double g1 = 1.0 / c.R1, g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm, gw = 1.0 / rw;
-        // Unknowns T, N, B, M, W; the last column is the input's contribution.
-        std::array<std::array<S, 6>, 5> a{{
-            {y1 + g1, S(0), S(-g1), S(0), S(0), y1},
-            {S(0), g4 + y2 + y3, -y2, S(0), -y3, S(g4)},
-            {S(-g1), -y2, g1 + y2 + gl, S(-gl), S(0), S(0)},
-            {S(0), S(0), S(-gl), S(gl + gw), S(-gw), S(0)},
-            {S(0), -y3, S(0), S(-gw), y3 + gw + gm, S(0)},
+        const double g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm, gw = 1.0 / rw;
+        const double above = 1.0 / std::max((1.0 - t) * c.R1, 1.0), below = 1.0 / std::max(t * c.R1, 1.0);
+        const double gs = 1.0 / std::max(c.sourceOhms, 1.0e-3), load = c.loadOhms > 0.0 ? 1.0 / c.loadOhms : 0.0;
+        // Unknowns: the input behind its source resistance, T, N, B, M, W and the treble pot's wiper.
+        // The last column is the input's contribution.
+        std::array<std::array<S, 8>, 7> a{{
+            {gs + y1 + g4, -y1, S(-g4), S(0), S(0), S(0), S(0), S(gs)},
+            {-y1, y1 + above, S(0), S(0), S(0), S(0), S(-above), S(0)},
+            {S(-g4), S(0), g4 + y2 + y3, -y2, S(0), -y3, S(0), S(0)},
+            {S(0), S(0), -y2, below + y2 + gl, S(-gl), S(0), S(-below), S(0)},
+            {S(0), S(0), S(0), S(-gl), S(gl + gw), S(-gw), S(0), S(0)},
+            {S(0), S(0), -y3, S(0), S(-gw), y3 + gw + gm, S(0), S(0)},
+            {S(0), S(-above), S(0), S(-below), S(0), S(0), S(above + below + load), S(0)},
         }};
         gaussJordan(a);
-        const S T = a[0][5] / a[0][0], B = a[2][5] / a[2][2];
-        return t * T + (1.0 - t) * B;
+        return a[6][7] / a[6][6];
     }
 
     static constexpr double minBassOhms = 100.0;

@@ -71,9 +71,10 @@ inline constexpr SecondInput tweedNormal{-5.3f, 283.0f, 5.2f, 500.0f, -0.5f};
 
 // The Normal channel of the two reverb amps: the same first tube, tone controls, volume and second tube as
 // the Vibrato channel, then straight to the phase inverter through 220k. It misses the 3.3M and the third
-// tube, which leave the Vibrato channel 8.3 dB ahead at 1 kHz (AB763), and the reverb and tremolo.
-inline constexpr SecondChannel blackPanelNormal{-2.5f, &blackPanel, 14000.0f};
-inline constexpr SecondChannel blackPanelSmallNormal{-8.3f, &blackPanelSmall, 11000.0f};
+// tube, which leave the Vibrato channel 3.15 dB ahead at 1 kHz (AB763, solved whole), and the reverb and
+// tremolo.
+inline constexpr SecondChannel blackPanelNormal{-3.15f, &blackPanel, 11000.0f};
+inline constexpr SecondChannel blackPanelSmallNormal{-3.15f, &blackPanelSmall, 11000.0f};
 
 // Its Normal channel: the other half of the first tube, a volume knob and a 220k mixing resistor. No
 // tone controls and no Top Boost stage, so it is quieter and flat (computed from OS/065 and OS/010).

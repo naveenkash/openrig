@@ -7,9 +7,6 @@ namespace openrig::dsp {
 
 namespace {
 
-// log(1 + exp(x)) without overflowing.
-double softPlus(double x) noexcept { return x > 30.0 ? x : std::log1p(std::exp(x)); }
-
 // The root of a function that rises through zero between two bounds.
 template <typename F> double rootBetween(double low, double high, F&& f) noexcept
 {
@@ -32,29 +29,20 @@ struct Point
 Point settle(const TriodeStageParts& p, double gridToCathode, double supply, double supplyOhms,
              double heldCathode) noexcept
 {
-    const Triode& t = *p.tube;
+    const Tube& t = *p.tube;
     const double gridAmps = t.gridAmps(gridToCathode);
-    const auto cathodeAt = [&](double amps) { return heldCathode >= 0.0 ? heldCathode : amps * p.cathodeOhms; };
-    const auto plateAt = [&](double amps) { return supply - supplyOhms * (amps - gridAmps); };
+    const auto cathodeAt = [&](double plateAmps) {
+        return heldCathode >= 0.0 ? heldCathode : (plateAmps + gridAmps) * p.cathodeOhms;
+    };
+    const auto plateAt = [&](double plateAmps) { return supply - supplyOhms * plateAmps; };
     // The more current, the lower the plate and the less the valve passes: one crossing.
-    const double amps = rootBetween(0.0, supply / supplyOhms + gridAmps, [&](double i) {
-        return i - t.cathodeAmps(plateAt(i) - cathodeAt(i), gridToCathode);
-    });
+    const auto shortBy = [&](double i) { return i - t.plateAmps(plateAt(i) - cathodeAt(i), gridToCathode); };
+    const double amps = rootBetween(0.0, supply / supplyOhms, shortBy);
     const double cathode = cathodeAt(amps);
     return {gridToCathode + cathode + gridAmps * p.sourceOhms, plateAt(amps), cathode};
 }
 
 } // namespace
-
-double Triode::cathodeAmps(double plateToCathode, double gridToCathode) const noexcept
-{
-    return G * std::pow(softPlus(C * (plateToCathode / mu + gridToCathode)) / C, gamma);
-}
-
-double Triode::gridAmps(double gridToCathode) const noexcept
-{
-    return Gg * std::pow(softPlus(Cg * gridToCathode) / Cg, xi) + Ig0;
-}
 
 TriodeStage::TriodeStage(const TriodeStageParts& p)
 {
