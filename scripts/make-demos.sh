@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Makes the demo clips the landing page plays and the README links to: each
-# preset played by one of the dry guitar recordings in media/audio (excerpts
+# Makes the demo clips the landing page plays and the README links to: eight
+# factory presets, each played by one of the dry guitar recordings in media/audio (excerpts
 # from Guitar-TECHS, CC BY 4.0; see THIRD_PARTY_NOTICES.md), beside that
 # recording on its own. All are brought to one loudness, so that switching
 # between them compares the sound and not the volume.
@@ -23,13 +23,11 @@ encode() {
 }
 
 names=()
-for pair in amber-crunch:crunch tape-slap:crunch velvet-tremolo:clean sunday-rotary:clean \
-  jet-stream:crunch black-iron:riff last-encore:lead northern-lights:ambient; do
+for pair in amber-crunch:di-crunch tape-slap:di-crunch velvet-tremolo:di-clean lamplit-room:di-clean \
+  jet-stream:di-crunch black-iron:heavy-riff last-encore:di-lead northern-lights:di-ambient; do
   name="${pair%%:*}"
-  dry="media/audio/di-${pair##*:}.flac"
-  preset="site/public/presets/$name.openrig"
-  [ -f "$preset" ] || preset="factory/$name"
-  "$RENDER" --preset "$preset" --input "$dry" --output "$TMP/$name.wav" | grep -v '^JUCE'
+  dry="media/audio/${pair##*:}.flac"
+  "$RENDER" --preset "factory/$name" --input "$dry" --output "$TMP/$name.wav" | grep -v '^JUCE'
   encode "$TMP/$name.wav" "$OUT/$name-rig.mp3" 2 160
   encode "$dry" "$OUT/$name-dry.mp3" 1 112
   for side in rig dry; do

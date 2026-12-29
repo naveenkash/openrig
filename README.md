@@ -38,18 +38,18 @@ Plug in a guitar or bass, pick a preset, and play. OpenRig gives you a whole sig
 
 A real electric guitar, played by a professional guitarist and recorded dry, then run through OpenRig with `openrig_render` (see [Demo clips](#demo-clips)). These are the clips on the landing page. The only other change is that every clip is set to the same loudness, so you compare the sound and not the volume.
 
-| Preset | Through OpenRig | The dry guitar | Try it |
-| --- | --- | --- | --- |
-| Amber Crunch: straight into a 4x12 | [listen](site/public/audio/amber-crunch-rig.mp3) | [listen](site/public/audio/amber-crunch-dry.mp3) | factory preset |
-| Tape Slap: twang, one quick repeat | [listen](site/public/audio/tape-slap-rig.mp3) | [listen](site/public/audio/tape-slap-dry.mp3) | [preset](site/public/presets/tape-slap.openrig) |
-| Velvet Tremolo: clean, slow pulse | [listen](site/public/audio/velvet-tremolo-rig.mp3) | [listen](site/public/audio/velvet-tremolo-dry.mp3) | [preset](site/public/presets/velvet-tremolo.openrig) |
-| Sunday Rotary: a spinning speaker | [listen](site/public/audio/sunday-rotary-rig.mp3) | [listen](site/public/audio/sunday-rotary-dry.mp3) | [preset](site/public/presets/sunday-rotary.openrig) |
-| Jet Stream: crunch through a phaser | [listen](site/public/audio/jet-stream-rig.mp3) | [listen](site/public/audio/jet-stream-dry.mp3) | [preset](site/public/presets/jet-stream.openrig) |
-| Black Iron: two high-gain amps, wide | [listen](site/public/audio/black-iron-rig.mp3) | [listen](site/public/audio/black-iron-dry.mp3) | [preset](site/public/presets/black-iron.openrig) |
-| Last Encore: lead, stereo delay | [listen](site/public/audio/last-encore-rig.mp3) | [listen](site/public/audio/last-encore-dry.mp3) | [preset](site/public/presets/last-encore.openrig) |
-| Northern Lights: clean into shimmer | [listen](site/public/audio/northern-lights-rig.mp3) | [listen](site/public/audio/northern-lights-dry.mp3) | [preset](site/public/presets/northern-lights.openrig) |
+| Preset | Through OpenRig | The dry guitar |
+| --- | --- | --- |
+| Amber Crunch: straight into a 4x12 | [listen](site/public/audio/amber-crunch-rig.mp3) | [listen](site/public/audio/amber-crunch-dry.mp3) |
+| Tape Slap: twang, one quick repeat | [listen](site/public/audio/tape-slap-rig.mp3) | [listen](site/public/audio/tape-slap-dry.mp3) |
+| Velvet Tremolo: clean, slow pulse | [listen](site/public/audio/velvet-tremolo-rig.mp3) | [listen](site/public/audio/velvet-tremolo-dry.mp3) |
+| Lamplit Room: a little combo, just breaking up | [listen](site/public/audio/lamplit-room-rig.mp3) | [listen](site/public/audio/lamplit-room-dry.mp3) |
+| Jet Stream: crunch through a phaser | [listen](site/public/audio/jet-stream-rig.mp3) | [listen](site/public/audio/jet-stream-dry.mp3) |
+| Black Iron: two high-gain amps, wide | [listen](site/public/audio/black-iron-rig.mp3) | [listen](site/public/audio/black-iron-dry.mp3) |
+| Last Encore: lead, stereo delay | [listen](site/public/audio/last-encore-rig.mp3) | [listen](site/public/audio/last-encore-dry.mp3) |
+| Northern Lights: clean into shimmer | [listen](site/public/audio/northern-lights-rig.mp3) | [listen](site/public/audio/northern-lights-dry.mp3) |
 
-To try a preset, download its file and choose **Import** in the Preset Browser.
+All eight are factory presets: find them by name in the Preset Browser.
 
 The guitar recordings are 16-second excerpts from [Guitar-TECHS](https://zenodo.org/records/14963133) (Pedroza, Abreu, Corey and Roman, ICASSP 2025), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They were cut to length, faded, set to a common level and made mono; the playing is theirs.
 

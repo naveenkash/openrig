@@ -2,14 +2,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import peaks from '../data/peaks.json';
 import { isStill, live, onMode } from '../engine/live';
 import { LENGTH, Player, type Side } from '../engine/player';
-import { DownArrow, Heading, vars } from '../text';
+import { Heading, vars } from '../text';
 
 const PEAKS: Record<string, Record<Side, number[]>> = peaks;
 const SONGS = [
   { id: 'amber-crunch', name: 'Amber Crunch', text: 'straight into a 4x12', cab: 'cab_vintage412' },
   { id: 'tape-slap', name: 'Tape Slap', text: 'twang, one quick repeat', cab: 'cab_studio212' },
   { id: 'velvet-tremolo', name: 'Velvet Tremolo', text: 'clean, slow pulse', cab: 'cab_open112' },
-  { id: 'sunday-rotary', name: 'Sunday Rotary', text: 'a spinning speaker', cab: 'cab_vintage412' },
+  { id: 'lamplit-room', name: 'Lamplit Room', text: 'a little combo, just breaking up', cab: 'cab_combo110' },
   { id: 'jet-stream', name: 'Jet Stream', text: 'crunch through a phaser', cab: 'cab_vintage412' },
   { id: 'black-iron', name: 'Black Iron', text: 'two high-gain amps, wide', cab: 'cab_modern412' },
   { id: 'last-encore', name: 'Last Encore', text: 'lead, stereo delay', cab: 'cab_vintage412' },
@@ -26,6 +26,7 @@ const SPEAKERS: Record<string, number[][]> = {
   cab_vintage412: FOUR,
   cab_modern412: FOUR,
   cab_open112: [[50, 46.6, 32.6]],
+  cab_combo110: [[50, 46.5, 32.9]],
   cab_studio212: [
     [28, 47, 20.2],
     [72, 47, 20.2],
@@ -142,7 +143,6 @@ export function Listen() {
     player.turn(s);
     draw();
   };
-  const builtIn = song === SONGS[0];
   return (
     <section
       ref={root}
@@ -215,22 +215,13 @@ export function Listen() {
             </button>
           </div>
         </div>
-        <p className="mt-16 min-h-44 font-semibold ride:mt-[0.3svh]">
-          <a href={builtIn ? undefined : `presets/${song.id}.openrig`} download hidden={builtIn} className="inline-flex min-h-44 items-center gap-10">
-            <DownArrow className="size-22" />
-            <span>Get this preset</span>
-          </a>
-          <span hidden={!builtIn} className="inline-flex min-h-44 items-center">
-            This one comes with OpenRig
-          </span>
-        </p>
         <p className="mt-14 font-semibold" role="status" hidden={!failed}>
           The clip didn’t load. Check your connection and press play again.
         </p>
         <p className="mt-12 max-w-[74ch] text-[15px]/[1.5] ride:mt-0 ride:max-w-none ride:text-[14px]/[1.4]">
-          A real guitar recorded dry, then played through OpenRig. Amber Crunch comes with it. The rest are free to add. Both versions are set to the same
-          loudness. Guitar from <a href="https://zenodo.org/records/14963133">Guitar-TECHS</a> (Pedroza, Abreu, Corey and Roman, ICASSP 2025), excerpted and
-          faded, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          A real guitar recorded dry, then played through OpenRig. All eight presets come with it. Both versions are set to the same loudness. Guitar from{' '}
+          <a href="https://zenodo.org/records/14963133">Guitar-TECHS</a> (Pedroza, Abreu, Corey and Roman, ICASSP 2025), excerpted and faded,{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
         </p>
       </div>
     </section>

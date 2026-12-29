@@ -50,7 +50,7 @@ The dry guitar recordings in `media/audio/di-*.flac`, and the guitar playing hea
 
 > Hegel Pedroza, Wallace Abreu, Ryan M. Corey and Iran R. Roman. "Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical Excerpts, Chords and Scales Using a Diverse Array of Hardware." ICASSP 2025. <https://zenodo.org/records/14963133>
 
-Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Changes made: five direct-input takes from `P3_music` (02, 05, 06, 09 and 10) were cut to 16 seconds, faded in and out, set to a common peak level, reduced to mono and stored as 16-bit FLAC. The five dry recordings are also inside the plugin and app, where the tone match plays them through the amps.
+Licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Changes made: six direct-input takes from `P3_music` (02, 05, 06, 07, 09 and 12) were cut to 16 seconds, faded in and out, set to a common peak level, reduced to mono and stored as 16-bit FLAC. The five named `di-*` are also inside the plugin and app, where the tone match plays them through the amps.
 
 ## License texts
 

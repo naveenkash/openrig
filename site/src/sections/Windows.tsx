@@ -24,7 +24,7 @@ const VIEWS = [
     colour: 'mint',
     text: 'A strip for each mic, the room, every amp and your clean DI, each with a meter reading its own signal.',
   },
-  { id: 'presets', name: 'Presets', colour: 'blue', text: '24 to start from, sorted by style and character. Yours are saved as files in Documents.' },
+  { id: 'presets', name: 'Presets', colour: 'blue', text: '30 to start from, sorted by style and character. Yours are saved as files in Documents.' },
   { id: 'looper', name: 'Looper', colour: 'red', text: 'Two tracks with overdub, undo and a click. In the standalone app.' },
   {
     id: 'recorder',
