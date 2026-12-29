@@ -215,7 +215,8 @@ void AmpBlock::workInVolts() noexcept
     for (std::size_t s = 0; s < static_cast<std::size_t>(amp.volumeAfter); ++s)
         tankVolts *= std::abs(curves.gain[s]);
     // The springs come back as loud against the note as they did when a tube that amplified it
-    // 7 dB stood between the two, whatever stands there now.
+    // 7 dB stood between the two, whatever stands there now. On the amps done from their drawings that is
+    // inside what the service manual's drive and a measured tank come to (SOURCES.md, Reverb).
     float gained = !stackBeforeVolume() && amp.stackAfter < amp.reverbInto ? stackPasses : 1.0f;
     for (int s = amp.volumeAfter; s < amp.reverbInto; ++s)
         gained *= std::abs(curves.gain[static_cast<std::size_t>(s)]);

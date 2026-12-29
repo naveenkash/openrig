@@ -123,14 +123,26 @@ TEST_CASE("Each of Porchlight's tubes gains what the service manual measured", "
     CHECK(porchlight.preamp[2].passes == Catch::Approx(5.3 / 2.828 / 3.8).epsilon(0.15));
 }
 
-TEST_CASE("Porchlight's springs come back at least as loud as the service manual asks", "[amps][circuit]")
+TEST_CASE("Porchlight's springs are as loud as the manual's drive and a measured tank make them", "[amps][circuit]")
 {
     // The manual's reverb test at 1 kHz: 1.9 V on the driver's grid, which is 85 mV of dry note on the third
-    // grid, and 80 mV or more on the recovery plate, which the 3.3 nF, the Reverb pot at 10 and the 470k
-    // bring to 21 mV there. It gives no most, and nothing else found says how loud the springs are.
-    const double heard = springsAgainstDry(ampNamed("amp.porchlight"), 1000.0);
-    CHECK(heard > 0.25);
-    CHECK(heard < 20.0);
+    // grid, and 80 mV or more on the recovery plate from 1.4 mV or more out of the tank, which the 3.3 nF, the
+    // Reverb pot at 10 and the 470k bring to 21 mV there: a quarter of the dry note at the least.
+    CHECK(springsAgainstDry(ampNamed("amp.porchlight"), 1000.0) > 0.25);
+    // The same test puts 900 mV on the tank's 8 ohm input, about 112 mA. That tank, measured: 12 to 16 mV out
+    // for 90 mA, in step with the current (Elliott Sound Products, project 203). So 12 to 20 mV where the
+    // manual asks 1.4: 2.1 to 3.6 times the dry note. Springs ring at some notes and not at others, so this
+    // is taken over the third of an octave round 1 kHz.
+    double squares = 0.0;
+    const int notes = 13;
+    for (int k = 0; k < notes; ++k)
+    {
+        const double heard = springsAgainstDry(ampNamed("amp.porchlight"), 800.0 * std::pow(1250.0 / 800.0, k / 12.0));
+        squares += heard * heard;
+    }
+    const double springs = std::sqrt(squares / notes);
+    CHECK(springs > 2.1);
+    CHECK(springs < 3.6);
 }
 
 TEST_CASE("Each of Silverbell's tubes gains what the service manual measured", "[amps][circuit]")
