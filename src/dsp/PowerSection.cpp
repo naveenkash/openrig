@@ -32,26 +32,34 @@ std::shared_ptr<const PowerSolved> solved(const PowerParts& parts)
 
 PowerSolved::PowerSolved(const PowerParts& p) : parts(p)
 {
-    solvePair();
+    if (p.driver != nullptr)
+        solveSplit();
+    else
+        solvePair();
     solveGridDrop();
     solvePowerTubes();
 }
 
-// A power tube's grid, fed through everything between it and the pair's plate, once it takes current.
+// A power tube's grid, fed through everything between it and the plate that drives it, once it takes current.
 void PowerSolved::solveGridDrop()
 {
     const PowerParts& p = parts;
-    // Every tube on a side draws through the plate and the leak; each has a stopper of its own.
-    gridOhms = p.perSide * plateOhms * p.leakOhms / (plateOhms + p.leakOhms) + p.stopperOhms;
-    std::vector<std::array<double, 2>> rise(512);
-    for (std::size_t i = 0; i < rise.size(); ++i)
-    {
-        const double grid =
-            30.0 * static_cast<double>(i * i) / static_cast<double>((rise.size() - 1) * (rise.size() - 1));
-        const double lost = gridOhms * p.tube->amps(0.2 * p.supplyVolts, p.supplyVolts, grid).grid;
-        rise[i] = {grid + lost, lost};
-    }
-    gridDrop.fill(0.0, rise.back()[0], 1024, between(rise, 1));
+    const auto drop = [&](double from, Curve& curve) {
+        // Every tube on a side draws through the plate and the leak; each has a stopper of its own.
+        const double ohms = p.perSide * from * p.leakOhms / (from + p.leakOhms) + p.stopperOhms;
+        std::vector<std::array<double, 2>> rise(512);
+        for (std::size_t i = 0; i < rise.size(); ++i)
+        {
+            const double grid =
+                30.0 * static_cast<double>(i * i) / static_cast<double>((rise.size() - 1) * (rise.size() - 1));
+            const double lost = ohms * p.tube->amps(0.2 * p.supplyVolts, p.supplyVolts, grid).grid;
+            rise[i] = {grid + lost, lost};
+        }
+        curve.fill(0.0, rise.back()[0], 1024, between(rise, 1));
+        return ohms;
+    };
+    gridOhms = drop(plateOhms, gridDrop);
+    gridOhmsOther = drop(otherPlateOhms, gridDropOther);
 }
 
 void PowerSolved::solvePowerTubes()
@@ -71,7 +79,7 @@ void PowerSolved::solvePowerTubes()
                          grid = lowestGrid + static_cast<double>(g) / perGridVolt;
             // The screen sits below the supply by what it draws through its own resistor.
             const double screen = rootBetween(0.0, supply, 40, [&](double volts) {
-                return volts - (supply - p.screenOhms * p.tube->screenAmps(volts, grid));
+                return volts - (supply - p.screenDropVolts - p.screenOhms * p.tube->screenAmps(volts, grid));
             });
             sent[s * steps + g] = static_cast<float>(p.perSide * p.tube->sentAmps(screen, grid));
             screens[s * steps + g] = static_cast<float>(p.perSide * p.tube->screenAmps(screen, grid));
@@ -98,11 +106,13 @@ void PowerSolved::solvePowerTubes()
     const auto settled = [&](double grid, double otherGrid) {
         Sides at{};
         for (int pass = 0; pass < 8; ++pass)
-            at = pair(static_cast<float>(grid), static_cast<float>(otherGrid), supply, ohms, 0.0f, at);
+            at = pair(static_cast<float>(grid), static_cast<float>(otherGrid), supply, supply, ohms, 0.0f, at);
         return at;
     };
     const auto bias = static_cast<float>(p.biasVolts);
-    idleAmps = drawn(bias, bias, supply, settled(p.biasVolts, p.biasVolts));
+    const Sides idle = settled(p.biasVolts, p.biasVolts);
+    idleScreenAmps = screenAmps(bias, bias, supply);
+    idleAmps = idle.amps + idle.otherAmps + idleScreenAmps;
     const auto speaker = [&](Sides at) { return (at.amps - at.otherAmps) * turns * p.loadOhms; };
     powerGain = (speaker(settled(p.biasVolts + 0.5, p.biasVolts - 0.5)) -
                  speaker(settled(p.biasVolts - 0.5, p.biasVolts + 0.5))) /
@@ -148,10 +158,10 @@ PowerSolved::Side PowerSolved::side(float sending, float volts) const noexcept
 // voltage, the less the first passes and the more the load wants, so there is one answer, found by
 // Newton's steps from where it was a sample ago: usually one. A step that leaves the range the answer is
 // known to be in goes where a side cuts off, or to the middle, so it can't wander.
-PowerSolved::Sides PowerSolved::pair(float grid, float otherGrid, float supply, float ohms, float held,
-                                     Sides from) const noexcept
+PowerSolved::Sides PowerSolved::pair(float grid, float otherGrid, float supply, float screensFrom, float ohms,
+                                     float held, Sides from) const noexcept
 {
-    const float sends = read(sent, place(grid, supply)), otherSends = read(sent, place(otherGrid, supply));
+    const float sends = read(sent, place(grid, screensFrom)), otherSends = read(sent, place(otherGrid, screensFrom));
     constexpr float most = 1.5708f; // of what is sent, the plate takes this share at the very most
     float low = held - ohms * otherSends * most, high = held + ohms * sends * most;
     Sides now{0.0f, 0.0f, std::clamp(from.across, low, high)};
@@ -175,9 +185,9 @@ PowerSolved::Sides PowerSolved::pair(float grid, float otherGrid, float supply, 
     return now;
 }
 
-float PowerSolved::drawn(float grid, float otherGrid, float supply, Sides sides) const noexcept
+float PowerSolved::screenAmps(float grid, float otherGrid, float screensFrom) const noexcept
 {
-    return sides.amps + sides.otherAmps + read(screens, place(grid, supply)) + read(screens, place(otherGrid, supply));
+    return read(screens, place(grid, screensFrom)) + read(screens, place(otherGrid, screensFrom));
 }
 
 void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampleRate)
@@ -188,6 +198,9 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
     // The reservoir settles towards what the supply gives at the current being drawn.
     perSupply = static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * p.supplyOhms * p.reservoirFarads)));
     openVolts = static_cast<float>(p.supplyVolts + p.supplyOhms * circuit->idleAmps);
+    perScreen = p.screenFeedOhms > 0.0
+                    ? static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * p.screenFeedOhms * p.screenFarads)))
+                    : 0.0f;
     leakShare = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->plateOhms));
     leakShareOther = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->otherPlateOhms));
     // Each coil and capacitor as the resistor it looks like for one sample (the trapezoidal rule).
@@ -209,7 +222,9 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
                 leg(speaker.peakOhms, speaker.peakOhms / (turning * speaker.peakQ),
                     speaker.peakQ / (turning * speaker.peakOhms))};
     }
-    if (p.inputFarads > 0.0)
+    perSplit =
+        p.driver != nullptr && p.inputFarads > 0.0 ? static_cast<float>(1.0 / (sampleRate * p.inputFarads)) : 0.0f;
+    if (p.inputFarads > 0.0 && p.driver == nullptr)
     {
         inputShare = static_cast<float>(circuit->leakSeenOhms / (circuit->leakSeenOhms + p.inverterSourceOhms));
         perInput = static_cast<float>(1.0 / (sampleRate * p.inputFarads));
@@ -243,6 +258,7 @@ void PowerSection::reset() noexcept
     if (circuit == nullptr)
         return;
     supply = static_cast<float>(circuit->parts.supplyVolts);
+    screenLost = biasMoved = splitCharge = 0.0f;
     slope = static_cast<float>(-circuit->inverterGain * circuit->powerGain * 2.0);
     for (int pass = 0; pass < 8; ++pass)
         sides = at(0.0f, sides).sides;
@@ -253,23 +269,25 @@ void PowerSection::reset() noexcept
 PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from) const noexcept
 {
     const PowerSolved& c = *circuit;
-    const auto bias = static_cast<float>(c.parts.biasVolts);
-    const auto stopper = static_cast<float>(c.parts.stopperOhms), through = static_cast<float>(c.gridOhms);
+    const float bias = static_cast<float>(c.parts.biasVolts) + biasMoved;
+    const auto stopper = static_cast<float>(c.parts.stopperOhms);
     // One power tube's grid, and the current into its coupling capacitor.
-    const auto grid = [&](float swing, float held, float share, float sourceOhms, float& charging) {
+    const auto grid = [&](float swing, float held, float share, float sourceOhms, const Curve& drop, double through,
+                          float& charging) {
         const float open = bias + (swing - held) * share;
-        const float lost = open > 0.0f ? c.gridDrop.at(open) : 0.0f;
-        const float amps = lost / through, junction = open - lost + amps * stopper;
+        const float lost = open > 0.0f ? drop.at(open) : 0.0f;
+        const float amps = lost / static_cast<float>(through), junction = open - lost + amps * stopper;
         charging = (bias + swing - held - junction) / sourceOhms;
         return open - lost;
     };
     Step step{};
-    const float a =
-        grid(c.inverterPlate.at(difference), charge, leakShare, static_cast<float>(c.plateOhms), step.charging);
-    const float b = grid(c.inverterOtherPlate.at(difference), chargeOther, leakShareOther,
-                         static_cast<float>(c.otherPlateOhms), step.chargingOther);
+    step.into = c.parts.driver != nullptr ? c.driverSwing.at(difference) - splitCharge : difference;
+    const float a = grid(c.inverterPlate.at(step.into), charge, leakShare, static_cast<float>(c.plateOhms), c.gridDrop,
+                         c.gridOhms, step.charging);
+    const float b = grid(c.inverterOtherPlate.at(step.into), chargeOther, leakShareOther,
+                         static_cast<float>(c.otherPlateOhms), c.gridDropOther, c.gridOhmsOther, step.chargingOther);
     // The entering side turns the signal over, so its tube pulls the speaker the other way.
-    step.sides = c.pair(b, a, supply, seenOhms, static_cast<float>(c.turns) * speakerHeld, from);
+    step.sides = c.pair(b, a, supply, supply - screenLost, seenOhms, static_cast<float>(c.turns) * speakerHeld, from);
     step.speaker = (step.sides.amps - step.sides.otherAmps) * perAmp + speakerHeld;
     step.grid = b;
     step.otherGrid = a;
@@ -306,14 +324,20 @@ float PowerSection::process(float volts) noexcept
     before = sides;
     sides = two.sides;
     inputCharge += (second * perLeak + circuit->inverterGridAmps.at(second)) * perInput;
+    if (perSplit > 0.0f)
+        splitCharge += circuit->inverterGridAmps.at(two.into) * perSplit;
     const float through = static_cast<float>(circuit->turns) * (sides.amps - sides.otherAmps);
     for (int i = 0; i < remembering; ++i)
         legs[static_cast<std::size_t>(i)].settle(through);
     charge += two.charging * perCharge;
     chargeOther += two.chargingOther * perCharge;
     const auto& p = circuit->parts;
-    const float drawn = circuit->drawn(two.grid, two.otherGrid, supply, two.sides);
+    const float byScreens = circuit->screenAmps(two.grid, two.otherGrid, supply - screenLost);
+    const float drawn = two.sides.amps + two.sides.otherAmps + byScreens;
     supply += (openVolts - static_cast<float>(p.supplyOhms) * drawn - supply) * perSupply;
+    screenLost += (static_cast<float>(p.screenFeedOhms) * (byScreens - static_cast<float>(circuit->idleScreenAmps)) -
+                   screenLost) *
+                  perScreen;
     return heard;
 }
 

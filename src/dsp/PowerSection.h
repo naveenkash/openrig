@@ -40,6 +40,13 @@ struct PowerParts
     // The capacitor in that lead and the grid's leak to the top of the tail resistor, where the drawing has
     // them between the last mixing resistors and the grid. With no capacitor, the voltage in is the grid's.
     double inputFarads = 0.0, inverterLeakOhms = 0.0;
+    // Some amps split the signal with one triode instead, a resistor on its plate and as much under its
+    // cathode (`inverterPlateOhms`, then `inverterCathodeOhms` and `tailOhms` below it, the grid's leak to
+    // where those two meet). The stage before it then takes both the signal and the feedback, which lands
+    // on a small resistor under its bypassed cathode resistor: these are that stage, and the capacitor and
+    // leak above are then the splitter's own. Left empty, the pair is long-tailed.
+    const Tube* driver = nullptr;
+    double driverSupplyVolts = 0.0, driverPlateOhms = 0.0, driverCathodeOhms = 0.0, driverFootOhms = 0.0;
 
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
     double biasVolts = 0.0; // on the power tubes' grids, negative
@@ -47,12 +54,15 @@ struct PowerParts
     const Tube* tube = nullptr;
     int perSide = 1;
     double supplyVolts = 0.0, screenOhms = 0.0;
+    // The screens' own supply, where they have one: it rests this far under the plates', through a resistor
+    // they share (so it falls further when they draw more) and with a capacitor of its own.
+    double screenDropVolts = 0.0, screenFeedOhms = 0.0, screenFarads = 0.0;
     double primaryOhms = 0.0;                                    // the load, plate to plate
     double primaryWindingOhms = 0.0, secondaryWindingOhms = 0.0; // the copper's own resistance
     double loadOhms = 8.0;                                       // what the transformer's tap is for
     SpeakerParts speaker{}; // what hangs on it; a plain resistor of that many ohms where this is left empty
 
-    double feedback = 0.0; // the share of the speaker's voltage on the pair's other grid
+    double feedback = 0.0; // the share of the speaker's voltage on the pair's other grid, or under the driver
 
     double supplyOhms = 0.0; // volts the supply loses for each amp more it gives
     double reservoirFarads = 0.0;
@@ -69,12 +79,18 @@ struct PowerSolved
     // The pair's two plates with nothing hung on them, for a swing at the far end of its source resistance.
     Curve inverterPlate, inverterOtherPlate;
     Curve inverterGridAmps; // what the entering grid takes, by the same swing
+    // With one triode splitting: the plate's swing of the stage in front, by the swing on its grid. The
+    // three curves above then go by what that plate asks of the splitter's grid, and the current is what
+    // charges the capacitor between the two.
+    Curve driverSwing;
     // The grid's leak ends on the tail, which follows the grid most of the way: to a signal it is this big.
     double leakSeenOhms = 0.0;
     double inverterCathodeVolts = 0.0, inverterGain = 0.0; // at rest; of the entering side, as it drives the power tube
     double plateOhms = 0.0, otherPlateOhms = 0.0;          // what each plate looks like to what hangs on it
-    Curve gridDrop;                                        // volts a power tube's grid loses once it takes current
-    double gridOhms = 0.0;                                 // through which it takes it
+    // Volts a power tube's grid loses once it takes current, and the resistance it takes it through: for the
+    // tube the entering plate feeds, then the other.
+    Curve gridDrop, gridDropOther;
+    double gridOhms = 0.0, gridOhmsOther = 0.0;
 
     // The two sides' plate currents, and the voltage across each half of the transformer's primary.
     struct Sides
@@ -83,16 +99,19 @@ struct PowerSolved
     };
     // Where they settle with these grids and this supply, when what hangs on the transformer looks to a
     // half of its primary like `ohms` with `held` volts in series. Found by steps from `from`, which is
-    // where they were a moment ago.
-    Sides pair(float grid, float otherGrid, float supply, float ohms, float held, Sides from) const noexcept;
-    // What all the tubes draw from the supply, screens included.
-    float drawn(float grid, float otherGrid, float supply, Sides sides) const noexcept;
-    double turns = 0.0;     // of a half of the primary to the secondary
-    double idleAmps = 0.0;  // drawn at rest
+    // where they were a moment ago. `screensFrom` is what the screens would be fed from at rest: the supply,
+    // less whatever more their shared resistor has lost since.
+    Sides pair(float grid, float otherGrid, float supply, float screensFrom, float ohms, float held,
+               Sides from) const noexcept;
+    // What the screens of both sides take.
+    float screenAmps(float grid, float otherGrid, float screensFrom) const noexcept;
+    double turns = 0.0;                          // of a half of the primary to the secondary
+    double idleAmps = 0.0, idleScreenAmps = 0.0; // drawn at rest: in all, and by the screens
     double powerGain = 0.0; // speaker volts for a volt between the grids, at rest, into a plain resistor
 
 private:
     void solvePair();
+    void solveSplit();
     void solveGridDrop();
     void solvePowerTubes();
     static constexpr std::size_t supplies = 5;
@@ -135,12 +154,15 @@ public:
     void reset() noexcept;
     // Volts in at the far end of what feeds the pair's grid, volts across the speaker out.
     float process(float volts) noexcept;
+    // Moves the power tubes' bias by this much, as a tremolo wired to their grid leaks does.
+    void swayBias(float volts) noexcept { biasMoved = volts; }
     float supplyVolts() const noexcept { return supply; }
 
 private:
     struct Step
     {
         float speaker, charging, chargingOther;
+        float into;            // what was asked of the splitter's grid
         float grid, otherGrid; // of the two sides' power tubes
         PowerSolved::Sides sides;
     };
@@ -168,6 +190,9 @@ private:
     // more from what it remembers. `seenOhms` is the first of those as a half of the primary sees it.
     float speakerHeld = 0.0f, seenOhms = 0.0f, perAmp = 0.0f;
     float perCharge = 0.0f, perSupply = 0.0f, openVolts = 0.0f;
+    float biasMoved = 0.0f;
+    float splitCharge = 0.0f, perSplit = 0.0f; // volts on the capacitor before the splitter's grid, beyond rest
+    float screenLost = 0.0f, perScreen = 0.0f; // volts the screens' shared resistor has lost beyond rest
     float leakShare = 0.0f, leakShareOther = 0.0f;
 };
 

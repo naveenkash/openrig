@@ -1,6 +1,8 @@
-// The part of a power section that splits the signal in two.
+// The part of a power section that splits the signal in two: a long-tailed pair, or one triode with the
+// stage in front of it.
 #include "dsp/PowerSection.h"
 #include "dsp/PowerSolve.h"
+#include "dsp/Triode.h"
 
 #include <array>
 #include <vector>
@@ -47,6 +49,24 @@ Pair settle(const PowerParts& p, Fed entering, Fed other, double restGrid, doubl
         return cathode / tail - through;
     });
     return found;
+}
+
+// One triode splitting the signal, with its grid held at a voltage: the cathode's, the plate's, and what the
+// grid and its leak take. The grid's current goes down through the cathode's resistors with the plate's.
+std::array<double, 3> held(const PowerParts& p, Fed fed, Fed fedBelow, double grid)
+{
+    const Tube& t = *p.inverter;
+    double plate = 0.0, drawn = 0.0;
+    const double cathode = rootBetween(0.0, p.inverterSupplyVolts, 36, [&](double volts) {
+        drawn = t.gridAmps(grid - volts);
+        const double amps = rootBetween(0.0, fed.volts / fed.ohms, 36, [&](double i) {
+            return i - t.plateAmps(std::max(0.0, fed.volts - fed.ohms * i - volts), grid - volts);
+        });
+        plate = fed.volts - fed.ohms * amps;
+        return (volts - fedBelow.volts) / fedBelow.ohms - amps - drawn;
+    });
+    const double meet = cathode * p.tailOhms / (p.inverterCathodeOhms + p.tailOhms);
+    return {cathode, plate, drawn + (grid - meet) / p.inverterLeakOhms};
 }
 
 } // namespace
@@ -103,6 +123,82 @@ void PowerSolved::solvePair()
             0.02 * p.tailOhms / tail;
         leakSeenOhms = p.inverterLeakOhms / (1.0 - follows);
     }
+}
+
+// One triode splitting the signal, and the stage in front of it that takes the signal and the feedback.
+void PowerSolved::solveSplit()
+{
+    const PowerParts& p = parts;
+    const Tube& t = *p.inverter;
+    const double under = p.inverterCathodeOhms + p.tailOhms;
+    // The splitter with its plate and its cathode each a resistor to a voltage, and its grid at `grid`.
+    struct Split
+    {
+        double plate, cathode;
+    };
+    const auto settle = [&](Fed above, Fed below, double grid, double pushed = 0.0, double pushedBelow = 0.0) {
+        const auto at = [&](double amps) {
+            return Split{above.volts - above.ohms * (amps - pushed), below.volts + below.ohms * (amps + pushedBelow)};
+        };
+        return at(rootBetween(0.0, p.inverterSupplyVolts / (above.ohms + below.ohms), 48, [&](double amps) {
+            const Split s = at(amps);
+            return amps - t.plateAmps(std::max(0.0, s.plate - s.cathode), grid - s.cathode);
+        }));
+    };
+    // At rest its grid's leak holds the grid where the two cathode resistors meet.
+    const Fed plain{p.inverterSupplyVolts, p.inverterPlateOhms}, plainBelow{0.0, under};
+    const double restGrid = rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double grid) {
+        return grid - settle(plain, plainBelow, grid).cathode * p.tailOhms / under;
+    });
+    const Split rest = settle(plain, plainBelow, restGrid);
+    inverterCathodeVolts = rest.cathode;
+
+    // For a signal the plate and the cathode each also feed a power tube's grid leak.
+    const auto loaded = [&](double towards, double ohms, double restsAt) {
+        return Fed{(towards * p.leakOhms + restsAt * ohms) / (ohms + p.leakOhms),
+                   ohms * p.leakOhms / (ohms + p.leakOhms)};
+    };
+    const Fed fed = loaded(p.inverterSupplyVolts, p.inverterPlateOhms, rest.plate),
+              fedBelow = loaded(0.0, under, rest.cathode);
+    constexpr double small = 1.0e-6;
+    const auto without = [&](double both) { return 1.0 / (1.0 / both - 1.0 / p.leakOhms); };
+    // The cathode's side takes the place of the pair's entering plate: it turns the signal over too.
+    plateOhms = without((settle(fed, fedBelow, restGrid, 0.0, small).cathode - rest.cathode) / small);
+    otherPlateOhms = without((settle(fed, fedBelow, restGrid, small).plate - rest.plate) / small);
+
+    // The stage in front. Its own current through the resistor the feedback lands on works against it a little.
+    const TriodeStage driver({p.driver, p.driverSupplyVolts, p.driverPlateOhms, p.driverCathodeOhms + p.driverFootOhms,
+                              true, 0.0, p.inverterSourceOhms});
+    const double foot = p.driverFootOhms * (1.0 - p.feedback) / p.driverPlateOhms;
+    constexpr double reach = 12.0;
+    driverSwing.fill(-reach, reach, 2048, [&](double in) {
+        double swing = 0.0;
+        for (int pass = 0; pass < 12; ++pass)
+            swing = driver.swing.at(static_cast<float>(in + foot * swing));
+        return swing;
+    });
+
+    // The splitter, by what the stage in front asks of its grid through the capacitor between them. Swung far
+    // enough up, the grid passes its cathode and takes current, which that stage can only give through its
+    // own plate: there the swing stops following, and the current charges the capacitor.
+    const double open = (p.leakOhms + plateOhms) / p.leakOhms, openOther = (p.leakOhms + otherPlateOhms) / p.leakOhms;
+    constexpr int walked = 1024;
+    constexpr double farthest = 200.0;
+    const auto holding = [&](double grid) { return held(p, fed, fedBelow, grid); };
+    const double takenAtRest = holding(restGrid)[2];
+    std::vector<std::array<double, 4>> walk(walked);
+    for (int i = 0; i < walked; ++i)
+    {
+        const double moved = -farthest + (farthest + 80.0) * i / (walked - 1);
+        const auto at = holding(restGrid + moved);
+        const double charging = at[2] - takenAtRest;
+        walk[static_cast<std::size_t>(i)] = {moved + driver.outputOhms * charging, (at[0] - rest.cathode) * open,
+                                             (at[1] - rest.plate) * openOther, charging};
+    }
+    inverterPlate.fill(-farthest, farthest, 8192, between(walk, 1));
+    inverterOtherPlate.fill(-farthest, farthest, 8192, between(walk, 2));
+    inverterGridAmps.fill(-farthest, farthest, 8192, between(walk, 3));
+    inverterGain = inverterPlate.at(driverSwing.at(0.001f)) * 1000.0 / open;
 }
 
 } // namespace openrig::dsp

@@ -3,8 +3,10 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <cmath>
+#include <cstdio>
 #include <numbers>
 #include <vector>
 
@@ -38,6 +40,43 @@ dsp::PowerParts reissue()
         .feedback = 47.0 / 867.0,
         .supplyOhms = 1.0e-3,
         .reservoirFarads = 32e-6};
+}
+
+// The Princeton Reverb reissue's back half as Fender's service diagram has it: a stage that takes the signal
+// and the feedback, one triode splitting it, two 6V6GT.
+dsp::PowerParts smallReissue()
+{
+    return {
+        .inverter = &dsp::twelveAX7,
+        .inverterSupplyVolts = 250.0,
+        .inverterPlateOhms = 56e3,
+        .inverterCathodeOhms = 1e3,
+        .tailOhms = 56e3,
+        .inverterSourceOhms = 411e3,
+        .inputFarads = 0.022e-6,
+        .inverterLeakOhms = 1.0e6,
+        .driver = &dsp::twelveAX7,
+        .driverSupplyVolts = 250.0,
+        .driverPlateOhms = 100e3,
+        .driverCathodeOhms = 1500.0,
+        .driverFootOhms = 47.0,
+        .couplingFarads = 0.1e-6,
+        .leakOhms = 220e3,
+        .stopperOhms = 1500.0,
+        .biasVolts = -40.0,
+        .tube = &dsp::sixV6,
+        .supplyVolts = 445.0,
+        .screenOhms = 470.0,
+        .screenDropVolts = 20.0,
+        .screenFeedOhms = 1e3,
+        .screenFarads = 22e-6,
+        .primaryOhms = 8500.0,
+        .primaryWindingOhms = 300.0,
+        .secondaryWindingOhms = 0.45,
+        .loadOhms = 8.0,
+        .feedback = 47.0 / 2747.0,
+        .supplyOhms = 1.0e-3,
+        .reservoirFarads = 22e-6};
 }
 
 struct Heard
@@ -173,7 +212,7 @@ TEST_CASE("The power tubes settle where their law and the transformer agree", "[
             const double other = 2.0 * p.biasVolts - grid;
             dsp::PowerSolved::Sides at{};
             for (int call = 0; call < 3; ++call)
-                at = circuit->pair(static_cast<float>(grid), static_cast<float>(other), 396.0f,
+                at = circuit->pair(static_cast<float>(grid), static_cast<float>(other), 396.0f, 396.0f,
                                    static_cast<float>(ohms), static_cast<float>(held), at);
             const auto passes = [&](double g, double plate) {
                 double screen = 396.0;
@@ -193,7 +232,7 @@ TEST_CASE("The power tubes settle where their law and the transformer agree", "[
 TEST_CASE("The power section is silent at rest and takes no memory while it plays", "[power]")
 {
     dsp::PowerSection power;
-    auto parts = reissue();
+    auto parts = GENERATE(reissue(), smallReissue());
     parts.speaker = {7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
     power.prepare(dsp::solved(parts), 192000.0);
     CHECK(power.process(0.0f) == 0.0f);
@@ -233,4 +272,72 @@ TEST_CASE("The tubes draw what their data sheets print", "[power][tubes]")
     CHECK(big.screen == Catch::Approx(0.005).epsilon(0.3));
     CHECK(dsp::sixL6.amps(400.0, 400.0, -14.6).plate == Catch::Approx(0.204).epsilon(0.1));
     CHECK(dsp::sixL6.gridAmps(12.0) == Catch::Approx(0.0215).epsilon(0.05));
+}
+
+TEST_CASE("With one triode splitting, the power section rests and passes what the service diagram prints", "[power]")
+{
+    // Fender's diagram for the Princeton Reverb reissue: +56 V on the splitter's cathode, 23 mA through each
+    // 6V6 with about -40 V on its grid, and at 1 kHz 350 mV on the driver's grid for 6.6 V at an 8 ohm resistor.
+    const auto circuit = dsp::solved(smallReissue());
+    CHECK(circuit->inverterCathodeVolts == Catch::Approx(56.0).margin(3.0));
+    CHECK(circuit->idleAmps / 2.0 == Catch::Approx(0.023).margin(0.003));
+    dsp::PowerSection power;
+    power.prepare(circuit, 192000.0);
+    const Heard h = sine(power, 0.35);
+    CHECK(h.volts == Catch::Approx(6.6).epsilon(0.15));
+    CHECK(h.distortion < 0.03);
+}
+
+TEST_CASE("The splitter's two sides swing alike until its grid takes current", "[power]")
+{
+    const auto circuit = dsp::solved(smallReissue());
+    // What each side puts on its power tube's grid leak, for a swing asked of the splitter's grid.
+    const auto sides = [&](float asked) {
+        return std::pair{circuit->inverterPlate.at(asked) * 220e3 / (220e3 + circuit->plateOhms),
+                         circuit->inverterOtherPlate.at(asked) * 220e3 / (220e3 + circuit->otherPlateOhms)};
+    };
+    for (const float asked : {-20.0f, -5.0f, 5.0f, 20.0f})
+    {
+        INFO(asked);
+        const auto [under, over] = sides(asked);
+        CHECK(under == Catch::Approx(0.97 * asked).epsilon(0.03));
+        CHECK(over == Catch::Approx(-under).epsilon(0.03));
+    }
+    // Asked for more than its plate has room for, the grid passes the cathode and drags it up, while the
+    // plate has stopped; the other way the tube shuts off and both stop.
+    CHECK(sides(80.0f).first > 50.0);
+    CHECK(sides(80.0f).second > -40.0);
+    CHECK(sides(-80.0f).first == Catch::Approx(sides(-150.0f).first).margin(0.1));
+    CHECK(circuit->inverterGridAmps.at(20.0f) < 5.0e-6f);
+    CHECK(circuit->inverterGridAmps.at(60.0f) > 1.0e-4f);
+}
+
+TEST_CASE("Driven hard, the splitter's grid charges the capacitor in front of it, and it wears off", "[power]")
+{
+    dsp::PowerSection power;
+    power.prepare(dsp::solved(smallReissue()), 192000.0);
+    const Heard quiet = sine(power, 0.05);
+    CHECK(quiet.distortion < 0.002);
+    sine(power, 3.0, 0.5);
+    // The splitter now rests off its mark, so a quiet note comes through bent.
+    CHECK(sine(power, 0.05, 0.02).distortion > 0.2);
+    const Heard later = sine(power, 0.05, 1.0);
+    CHECK(later.distortion < 0.005);
+    CHECK(later.volts == Catch::Approx(quiet.volts).epsilon(0.01));
+}
+
+TEST_CASE("Moving the power tubes' bias turns a quiet note down and up", "[power]")
+{
+    dsp::PowerSection power;
+    power.prepare(dsp::solved(smallReissue()), 192000.0);
+    const double rest = sine(power, 0.05).volts;
+    power.swayBias(-12.0f);
+    const double colder = sine(power, 0.05).volts;
+    power.swayBias(12.0f);
+    const double hotter = sine(power, 0.05).volts;
+    CHECK(colder < 0.8 * rest);
+    CHECK(colder > 0.3 * rest); // still a note
+    CHECK(hotter > 1.1 * rest);
+    power.reset();
+    CHECK(sine(power, 0.05).volts == Catch::Approx(rest).epsilon(0.001));
 }
