@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/Biquad.h"
+#include "dsp/LampTremolo.h"
 #include "dsp/PowerSection.h"
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
@@ -139,6 +140,9 @@ struct AmpModel
     const char* panel = "gain bass middle treble presence depth master bright";
     int reverbInto = -1;                      // the stage its spring tank returns into, for a panel with Reverb
     float slowestHz = 0.0f, fastestHz = 0.0f; // its tremolo's range, for a panel with Speed and Intensity
+    // The tremolo's lamp and light-dependent resistor, where the amp has them: they pull this channel down
+    // before it meets the others. Without, the tremolo sways the drive into the power stage.
+    const dsp::LampTremoloParts* lamp = nullptr;
 
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
     // Worked out from its drawing, part by part: the signal inside it is in volts.
@@ -239,6 +243,7 @@ public:
 private:
     struct Channel;
     void updateFilters() noexcept;
+    void setTremolo() noexcept;
     void setLowSwitch(Channel& ch) noexcept;
     // A knob's position, 0..1, or `without` on an amp that hasn't got it.
     float knob(Param p, float without = 0.0f) const noexcept;
@@ -304,6 +309,8 @@ private:
     float wetBefore = 0.0f;
     // The tremolo's oscillator: a point going round a circle.
     float swayCos = 1.0f, swaySin = 0.0f, swayStepCos = 1.0f, swayStepSin = 0.0f;
+    dsp::LampTremolo lamp;
+    float lampOnAbove = 1.0f; // the lamp is lit while the oscillator's point is past this
 };
 
 } // namespace openrig::gear

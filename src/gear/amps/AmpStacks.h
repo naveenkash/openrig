@@ -11,6 +11,11 @@ namespace openrig::gear::stacks {
 // 20 kHz (SOURCES.md, The speaker).
 inline constexpr dsp::SpeakerParts ceramicTwelve{7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
 
+// The lamp tremolo of the sixties reverb combos: the 50k Intensity pot, fed from 36.7k (the third tube's plate
+// beside the mixing resistors, from the whole circuit), and a lamp and resistor fitted to a published
+// oscillogram of such a tremolo (SOURCES.md, Tremolo).
+inline constexpr dsp::LampTremoloParts lampTremolo{50e3, 36.7e3, 3790.0, 0.222, 0.035, 0.0092};
+
 // Tone stacks: R1 treble pot, R2 bass pot, R3 mid pot, R4 slope; C1-C3.
 // Textbook values, values from well-known circuits, and variations on them. A bigger mid pot scoops less.
 using Stack = dsp::ToneStack::Components;

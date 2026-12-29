@@ -144,6 +144,11 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     outputGain.prepare(sampleRate, 0.03);
     reverbGain.prepare(osRate, 0.03);
     swayDepth.prepare(osRate, 0.03);
+    if (amp.lamp != nullptr)
+    {
+        lamp.prepare(*amp.lamp, osRate);
+        lampOnAbove = static_cast<float>(std::cos(std::numbers::pi * amp.lamp->litShare));
+    }
     if (tank != nullptr)
     {
         tank->prepare(spec);
@@ -265,6 +270,7 @@ void AmpBlock::reset() noexcept
     wetBefore = 0.0f;
     swayCos = 1.0f;
     swaySin = 0.0f;
+    lamp.reset();
     lastKnobs.fill(-1.0f);
     updateFilters();
     if (sideOversampling != nullptr)
@@ -360,7 +366,15 @@ void AmpBlock::updateFilters() noexcept
         powerGain.setTarget(dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * knob(Master, 1.0f)));
     outputGain.setTarget(dsp::dbToGain(amp.outputDb));
     reverbGain.setTarget(reverbReturn * knob(Reverb) * returnScale);
-    swayDepth.setTarget(deepestSway * knob(Intensity));
+    setTremolo();
+}
+
+void AmpBlock::setTremolo() noexcept
+{
+    // With a lamp, what sways is how much of the Intensity pot stands between the signal and the lamp's
+    // resistor: the pot is wired backwards, so all of it at 0 and none at 10.
+    swayDepth.setTarget(
+        amp.lamp != nullptr ? potTaper(1.0f - knob(Intensity), Taper::audio30) : deepestSway * knob(Intensity));
     if (at[Speed] < 0)
         return;
     const double turn =

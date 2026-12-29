@@ -14,6 +14,7 @@
 #include <cmath>
 #include <numbers>
 #include <utility>
+#include <vector>
 
 using namespace openrig;
 using namespace openrig::test;
@@ -212,4 +213,47 @@ TEST_CASE("Below clipping the power stages distort as little as measured ones do
     const auto large = harmonicsBelowClipping(ampNamed("amp.silverbell"), 10.0);
     CHECK(large.second > 0.0035);
     CHECK(large.second < 0.016);
+}
+
+TEST_CASE("Porchlight's tremolo drops quickly and comes back late, as a lamp's does", "[amps][circuit]")
+{
+    // Zollner's oscillogram of a lamp tremolo on a 600 Hz note, eleven dips a second (fig. 10.8.13): the note
+    // falls to about a third, takes some 4 ms from nine tenths to a half on the way down, and over 20 ms from a
+    // half back to nine tenths. One reading here per cycle of the note.
+    const auto levels = [](float intensity) {
+        gear::AmpBlock amp(ampNamed("amp.porchlight"));
+        set(amp, "gain", 2.0f);
+        set(amp, "reverb", 0.0f);
+        set(amp, "speed", 10.0f);
+        set(amp, "intensity", intensity);
+        Runner r(amp);
+        auto x = sine(600.0, 0.002f, 2.0);
+        r.run(x);
+        std::vector<double> out;
+        for (double from = 1.0; from + 1.0 / 600.0 <= 2.0; from += 1.0 / 600.0)
+            out.push_back(toneBetween(x, 0, 600.0, from, from + 1.0 / 600.0));
+        return out;
+    };
+    const auto steady = levels(0.0f);
+    const auto [low, high] = std::ranges::minmax(steady);
+    CHECK(low > 0.0);
+    CHECK(low / high > 0.98);
+
+    const auto swaying = levels(10.0f);
+    const auto [deepest, full] = std::ranges::minmax(swaying);
+    CHECK(full == Catch::Approx(high).epsilon(0.05)); // between dips it is all the way back
+    CHECK(deepest / full == Catch::Approx(0.34).margin(0.06));
+    // The longest run of readings between a half and nine tenths, going down and coming up.
+    int falling = 0, rising = 0, run = 0;
+    for (std::size_t i = 1; i < swaying.size(); ++i)
+    {
+        const bool between = swaying[i] > 0.5 * full && swaying[i] < 0.9 * full;
+        const bool down = swaying[i] < swaying[i - 1];
+        run = between && (run == 0 || (run > 0) == !down) ? run + (down ? -1 : 1) : 0;
+        falling = std::max(falling, -run);
+        rising = std::max(rising, run);
+    }
+    const double perReading = 1000.0 / 600.0;
+    CHECK(falling * perReading < 8.0);
+    CHECK(rising * perReading > 15.0);
 }

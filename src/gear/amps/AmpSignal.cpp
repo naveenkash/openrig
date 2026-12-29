@@ -152,6 +152,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
 {
     auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
     float c = swayCos, s = swaySin;
+    auto cell = lamp;
     const auto toneControls = [&](float v) {
         return amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
                                  : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
@@ -182,6 +183,8 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         }
         if (amp.stackAfter == amp.stages)
             x = toneControls(x);
+        if (amp.lamp != nullptr)
+            x *= cell.process(c > lampOnAbove, deep.next());
         if (join != nullptr)
             x += join[i];
         x = ch.depth.process(ch.presence.process(x));
@@ -190,8 +193,9 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         float push = drive.next();
         if (at[Intensity] >= 0)
         {
-            // The tremolo pulls the signal down as it goes round.
-            push *= 1.0f - deep.next() * (0.5f - 0.5f * c);
+            // The tremolo pulls the drive down as it goes round, where no lamp has done it already.
+            if (amp.lamp == nullptr)
+                push *= 1.0f - deep.next() * (0.5f - 0.5f * c);
             const float moved = c * swayStepCos - s * swayStepSin;
             s = s * swayStepCos + c * swayStepSin;
             c = moved;
@@ -218,6 +222,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         const float size = std::sqrt(c * c + s * s);
         swayCos = c / size;
         swaySin = s / size;
+        lamp = cell;
     }
 }
 

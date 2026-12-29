@@ -37,7 +37,8 @@ const std::vector<AmpModel> models{
                .feedback = 100.0 / 920.0, .supplyOhms = 100.0, .reservoirFarads = 35e-6},
      .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 4200.0f, .depthHz = 90.0f,
      .outputDb = -46.0f,
-     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
+     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f,
+     .lamp = &stacks::lampTremolo},
     // A scooped American stack before Volume, op-amps and no sag.
     {.type = "amp.glasswing", .name = "Glasswing", .group = "Clean",
      .description = "Solid-state clean: fast, flat and very hard to push into breakup.", .defaultCab = "cab.closed112",
@@ -77,7 +78,8 @@ const std::vector<AmpModel> models{
                .feedback = 47.0 / 867.0, .supplyOhms = 450.0, .reservoirFarads = 32e-6},
      .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 3800.0f, .depthHz = 105.0f,
      .outputDb = -42.5f,
-     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f},
+     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f,
+     .lamp = &stacks::lampTremolo},
     // Porchlight's smaller sister, with its own panel: no bright capacitor, no Middle knob and no master volume,
     // and 20 nF where that one has 1 nF, so the lows reach the power stage. Where each number is from: SOURCES.md.
     {.type = "amp.lamplight", .name = "Lamplight", .group = "Clean",
