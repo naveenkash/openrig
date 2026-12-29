@@ -456,7 +456,7 @@ TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
     REQUIRE(live.is_object());
     CHECK(live["slots"].size() == 4);
     CHECK(live["slots"][0]["id"] == s.proc.core().session().presetLibrary().list().front().id);
-    CHECK(live["banks"] == 6); // 23 factory presets
+    CHECK(live["banks"] == 8); // 30 factory presets
 
     REQUIRE(ui.handle("live", {{"op", "slot"}, {"slot", 2}})["ok"] == true);
     live = liveEvent();
@@ -464,10 +464,10 @@ TEST_CASE("The UI drives Live Mode through the bridge", "[live][ui]")
     CHECK(live["presetName"] == live["slots"][2]["name"]);
 
     ui.handle("live", {{"op", "bank"}, {"step", -1}});
-    CHECK(liveEvent()["bank"] == 5); // back from the first bank wraps to the last
+    CHECK(liveEvent()["bank"] == 7); // back from the first bank wraps to the last
 
     // Set list edits: clear a slot, and an unsaved rig can't go in.
-    ui.handle("live", {{"op", "assign"}, {"program", 20}, {"preset", ""}});
+    ui.handle("live", {{"op", "assign"}, {"program", 28}, {"preset", ""}});
     CHECK(liveEvent()["slots"][0]["id"] == "");
     CHECK(ui.handle("live", {{"op", "mode"}, {"mode", "stomp"}})["ok"] == true);
     CHECK(liveEvent()["mode"] == "stomp");
