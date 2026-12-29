@@ -15,6 +15,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include <memory>
+#include <optional>
 
 namespace openrig {
 
@@ -56,6 +57,12 @@ public:
     // plugin state and as a user preference.
     void setTunerSettings(const engine::TunerSettings& s);
 
+    // The interface's instrument input: the dBu that reach full scale with its gain at its lowest, as its
+    // manual gives it. Nothing means the player hasn't said, and the input is taken as it comes.
+    void setInterfaceInputDbu(std::optional<double> dbu) noexcept;
+    // What that adds to the input, in dB, so a guitar reaches the gear at the level it would reach the real thing.
+    float inputCalibrationDb() const noexcept { return calibrationDb.load(std::memory_order_relaxed); }
+
     // The oscilloscope and spectrum panel's view of the input and output.
     engine::Scope& scope() noexcept { return scopeTap; }
 
@@ -92,6 +99,7 @@ private:
     juce::AudioProcessorValueTreeState& params;
     std::atomic<float>* tunerOnParam;
     std::atomic<float>* tunerMuteParam;
+    std::atomic<float> calibrationDb{0.0f};
 
     RigSession rigSession; // before what uses it
     engine::Tuner tunerEngine;

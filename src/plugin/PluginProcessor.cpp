@@ -50,7 +50,7 @@ void OpenRigProcessor::prepareToPlay(double sampleRate, int maximumExpectedSampl
 {
     inputGain.reset(sampleRate, gainRampSeconds);
     outputGain.reset(sampleRate, gainRampSeconds);
-    inputGain.setCurrentAndTargetValue(dbToGain(inputTrimDb->load()));
+    inputGain.setCurrentAndTargetValue(dbToGain(inputTrimDb->load() + appCore.inputCalibrationDb()));
     outputGain.setCurrentAndTargetValue(dbToGain(outputLevelDb->load()));
     tunerMuteGain.reset(sampleRate, 0.005);
     tunerMuteGain.setCurrentAndTargetValue(appCore.tunerOn() && appCore.tunerMuted() ? 0.0f : 1.0f);
@@ -91,7 +91,7 @@ void OpenRigProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     for (int ch = numIn; ch < numOut; ++ch)
         buffer.clear(ch, 0, numSamples);
 
-    inputGain.setTargetValue(dbToGain(inputTrimDb->load(std::memory_order_relaxed)));
+    inputGain.setTargetValue(dbToGain(inputTrimDb->load(std::memory_order_relaxed) + appCore.inputCalibrationDb()));
     outputGain.setTargetValue(dbToGain(outputLevelDb->load(std::memory_order_relaxed)));
     applyGain(buffer, numIn, inputGain);
     // The tuner hears the input before any gear, as the reference app's does.

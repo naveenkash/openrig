@@ -273,6 +273,47 @@ TEST_CASE("The UI reads and writes settings through the bridge", "[ui][settings]
     CHECK(other.handle("getSettings", json::object())["settings"]["browser.tab"] == "amps");
 }
 
+TEST_CASE("Giving the interface's input level brings the guitar to the level the gear expects", "[ui][settings]")
+{
+    test::ScopedJuce juce;
+    ScopedSettingsDir scoped;
+    OpenRigProcessor proc;
+    proc.core().session().setChain({}); // straight through, so only the input level acts
+    UiController ui(proc.core());
+    test::TestHost host(proc);
+    host.prepare(48000.0, 4800);
+    // What comes out of a steady 0.1 once the gain has settled.
+    const auto through = [&] {
+        float last = 0.0f;
+        for (int block = 0; block < 4; ++block)
+        {
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < 4800; ++i)
+                    host.buffer.setSample(ch, i, 0.1f);
+            proc.processBlock(host.buffer, host.midi);
+            last = host.buffer.getSample(0, 4799);
+        }
+        return last;
+    };
+    CHECK(through() == 0.1f); // nothing given: as it comes
+
+    // An input that takes 18 dBu at full scale shows a guitar 6 dB smaller than one that takes 12.
+    REQUIRE(ui.handle("setSetting", {{"key", "interfaceInputDbu"}, {"value", 18.0}})["ok"] == true);
+    CHECK(through() == Catch::Approx(0.1 * std::pow(10.0, 6.0 / 20.0)).epsilon(1.0e-4));
+    REQUIRE(ui.handle("setSetting", {{"key", "interfaceInputDbu"}, {"value", 6.0}})["ok"] == true);
+    CHECK(through() == Catch::Approx(0.1 * std::pow(10.0, -6.0 / 20.0)).epsilon(1.0e-4));
+
+    // Not a level any interface has: refused, and nothing changes.
+    CHECK(ui.handle("setSetting", {{"key", "interfaceInputDbu"}, {"value", 80.0}})["ok"] == false);
+    CHECK(ui.handle("setSetting", {{"key", "interfaceInputDbu"}, {"value", "loud"}})["ok"] == false);
+    CHECK(ui.handle("getSettings", json::object())["settings"]["interfaceInputDbu"] == 6.0);
+    CHECK(through() == Catch::Approx(0.1 * std::pow(10.0, -6.0 / 20.0)).epsilon(1.0e-4));
+
+    // Cleared again.
+    REQUIRE(ui.handle("setSetting", {{"key", "interfaceInputDbu"}, {"value", nullptr}})["ok"] == true);
+    CHECK(through() == 0.1f);
+}
+
 TEST_CASE("The gear catalog carries fixed traits such as cone counts", "[ui]")
 {
     for (const auto& g : RigView::gearCatalog())

@@ -5,6 +5,7 @@ import { Modal } from '../components/Modal';
 import { useRig } from '../state/rig';
 import { AudioSettings } from './AudioSettings';
 import { useSetting } from '../state/settings';
+import { InputLevelSetting } from './InputLevelSetting';
 
 export type PrefsPage = 'general' | 'audio';
 
@@ -68,6 +69,7 @@ export function Preferences({ onClose, initialPage = 'general' }: { onClose: () 
             ))}
           </div>
         </section>
+        <InputLevelSetting />
         <Switch
           title="Cab link"
           text="Changing the amp also loads the cabinet that goes with it. A loaded IR is left alone."

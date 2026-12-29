@@ -127,7 +127,7 @@ The one-line install runs the same script, and takes the same options after `bas
 1. **Connect your guitar** to your audio interface.
    - In the standalone app, click the **Preferences** button at the top right, open **Audio & MIDI**, and choose your interface and its input.
    - In a DAW, put OpenRig on a mono or stereo track with input monitoring on.
-2. **Set your input level.** Play hard and turn the **Input** knob at the bottom left until the meter peaks around −6 dB without reaching the red.
+2. **Set your input level.** Play hard and turn the **Input** knob at the bottom left until the meter peaks around −6 dB without reaching the red. Then tell OpenRig what your interface's instrument input takes (**Settings › Preferences › Instrument input level**: pick the interface, or type the figure from its manual), so your guitar drives each amp as hard as it would drive the real one.
 3. **Tune.** Click the tuner icon at the start of the chain and play a string. Press **Power**, with **Mute** lit, to silence the output while you tune.
 4. **Pick a preset.** Use the arrows next to the preset name, or open the Preset Browser (the folder icon) to filter by style and character. Double-click a preset to load it.
 5. **Shape it.** Click any block in the chain to bring it up at full size, and turn its knobs. Drag pedals from the Gear Selector on the right into the chain.

@@ -11,6 +11,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <nlohmann/json.hpp>
 
 using namespace openrig;
 using namespace openrig::test;
@@ -171,6 +172,51 @@ TEST_CASE("Loudness normalisation brings captures to the target level", "[nam]")
     amp->params().set("normalise", 1.0f);
     const float normalised = sineGainDb(proc, host, 440.0);
     CHECK(normalised - raw == Catch::Approx(expected).margin(0.1));
+}
+
+TEST_CASE("A capture that says what level it was made at is fed at that level", "[nam]")
+{
+    // One capture twice: saying nothing of its level, and saying that full scale was 18 dBu at its
+    // amp's input, 6 dB above a rig's 12.
+    auto capture = nlohmann::json::parse(test::exampleModel("wavenet.nam").loadFileAsString().toStdString());
+    const auto temp = juce::File::getSpecialLocation(juce::File::tempDirectory);
+    const auto silent = temp.getChildFile("openrig-no-level.nam"), described = temp.getChildFile("openrig-level.nam");
+    capture["metadata"].erase("input_level_dbu");
+    silent.replaceWithText(capture.dump());
+    capture["metadata"]["input_level_dbu"] = 18.0;
+    described.replaceWithText(capture.dump());
+
+    test::ScopedJuce juce;
+    const auto heard = [](const juce::File& file, float inputGainDb) {
+        OpenRigProcessor proc;
+        test::TestHost host(proc);
+        host.prepare(48000.0, 4800);
+        auto amp = addAmp(proc);
+        amp->params().set("normalise", 0.0f);
+        amp->params().set("inputGain", inputGainDb);
+        amp->loadModel(file);
+        settle(proc, host, [&] { return amp->isSettled(); });
+        std::vector<float> out;
+        double phase = 0.0;
+        for (int block = 0; block < 3; ++block)
+        {
+            test::fillSine(host.buffer, 4800, 220.0, 48000.0, 0.2f, phase);
+            proc.processBlock(host.buffer, host.midi);
+            out.assign(host.buffer.getReadPointer(0), host.buffer.getReadPointer(0) + 4800);
+        }
+        return out;
+    };
+    const auto atItsLevel = heard(described, 0.0f);
+    const auto byHand = heard(silent, -6.0f); // the block's own Input knob, which sits at the capture too
+    const auto asItComes = heard(silent, 0.0f);
+    REQUIRE(test::rms(byHand.data(), 4800) > 1.0e-4f);
+    float furthest = 0.0f;
+    for (std::size_t i = 0; i < atItsLevel.size(); ++i)
+        furthest = std::max(furthest, std::abs(atItsLevel[i] - byHand[i]));
+    CHECK(furthest < 1.0e-5f);
+    CHECK(test::rms(asItComes.data(), 4800) > 1.5f * test::rms(byHand.data(), 4800));
+    silent.deleteFile();
+    described.deleteFile();
 }
 
 TEST_CASE("Failed loads report an error and keep the current model", "[nam]")

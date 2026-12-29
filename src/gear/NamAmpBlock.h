@@ -58,6 +58,8 @@ public:
     {
         std::unique_ptr<dsp::NamModel> model;
         float loudnessGain = 1.0f;
+        // A capture that says what level reached its amp at full scale is fed at that level.
+        float levelGain = 1.0f;
     };
 
 private:

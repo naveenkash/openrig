@@ -498,6 +498,11 @@
       ]
     }
   },
+  "inputLevel": {
+    "fullScaleDbu": 12.0,
+    "highestDbu": 30.0,
+    "lowestDbu": 0.0
+  },
   "mixer": {
     "id": 1000000,
     "params": [

@@ -1,6 +1,7 @@
 #include "app/RigView.h"
 
 #include "app/AppCore.h"
+#include "dsp/Level.h"
 #include "gear/BasedOn.h"
 #include "gear/Registry.h"
 #include "gear/Slots.h"
@@ -155,6 +156,9 @@ json RigView::rigRules()
         for (const auto& spec : engine::Rig::zonesFor(type))
             chain["zones"].push_back(describeZone(spec));
     }
+    rules["inputLevel"] = {{"fullScaleDbu", dsp::fullScaleDbu},
+                           {"lowestDbu", dsp::quietestInterfaceDbu},
+                           {"highestDbu", dsp::loudestInterfaceDbu}};
     rules["mixer"] = {{"id", engine::MixerBlock::fixedNodeId}, {"params", describeParams(engine::MixerBlock())}};
     return rules;
 }

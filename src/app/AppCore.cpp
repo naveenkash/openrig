@@ -3,6 +3,7 @@
 #include "app/Parameters.h"
 #include "app/RecorderHost.h"
 #include "app/Settings.h"
+#include "dsp/Level.h"
 #include "recorder/Session.h"
 
 namespace openrig {
@@ -39,6 +40,15 @@ void AppCore::loadPreferences()
     rigSession.setCabLink(flag("cabLink", true));
     rigSession.setTempoFromPreset(all.value("tempoSource", std::string()) == "preset");
     rigSession.setCabsBypassed(flag("cabBypass", false));
+    const auto level = all.find("interfaceInputDbu");
+    setInterfaceInputDbu(level != all.end() && level->is_number() ? std::optional(level->get<double>()) : std::nullopt);
+}
+
+void AppCore::setInterfaceInputDbu(std::optional<double> dbu) noexcept
+{
+    const double level =
+        std::clamp(dbu.value_or(dsp::fullScaleDbu), dsp::quietestInterfaceDbu, dsp::loudestInterfaceDbu);
+    calibrationDb.store(static_cast<float>(level - dsp::fullScaleDbu), std::memory_order_relaxed);
 }
 
 void AppCore::prepare(double sampleRate, int maximumBlockSize)

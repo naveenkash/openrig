@@ -2,6 +2,7 @@
 
 #include "app/AppCore.h"
 #include "app/AudioSetup.h"
+#include "dsp/Level.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,12 +44,18 @@ json AppCommands::setSetting(const json& args)
     if (key.empty() || !args.contains("value"))
         return fail("setSetting needs a key and a value");
     const auto& value = args["value"];
+    if (key == "interfaceInputDbu" && !value.is_null() &&
+        (!value.is_number() || value.get<double>() < dsp::quietestInterfaceDbu ||
+         value.get<double>() > dsp::loudestInterfaceDbu))
+        return fail("An interface's input level is between 0 and 30 dBu");
     ctx.settings.set(key, value);
     // Preferences the engine acts on.
     if (key == "cabBypass" && value.is_boolean())
         core.session().setCabsBypassed(value.get<bool>());
     else if (key == "cabLink" && value.is_boolean())
         core.session().setCabLink(value.get<bool>());
+    else if (key == "interfaceInputDbu")
+        core.setInterfaceInputDbu(value.is_null() ? std::nullopt : std::optional(value.get<double>()));
     else if (key == "tempoSource" && value.is_string())
         core.session().setTempoFromPreset(value.get<std::string>() == "preset");
     return ok();

@@ -1,5 +1,6 @@
 #include "gear/NamAmpBlock.h"
 
+#include "dsp/Level.h"
 #include "dsp/Util.h"
 #include "engine/BackgroundLoader.h"
 #include "engine/FileRef.h"
@@ -239,6 +240,8 @@ void NamAmpBlock::loadModel(const juce::File& file, const std::string& expectedS
         }
         auto slot = std::make_unique<Slot>();
         slot->loudnessGain = loudnessGainFor(*model);
+        if (model->info().hasInputLevel)
+            slot->levelGain = dsp::dbToGain(static_cast<float>(dsp::fullScaleDbu - model->info().inputLevelDbu));
         s->info = model->info();
         s->sha256 = std::move(hash);
         slot->model = std::move(model);
@@ -369,6 +372,8 @@ void NamAmpBlock::runSlot(Slot* slot, float* data, int n) noexcept
 {
     if (slot == nullptr || slot->model == nullptr)
         return; // pass-through
+    if (slot->levelGain != 1.0f)
+        juce::FloatVectorOperations::multiply(data, slot->levelGain, n);
     slot->model->process(data, data, n);
     const float g = params().getBool(Normalise) ? slot->loudnessGain : 1.0f;
     if (g != 1.0f)
