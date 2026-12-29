@@ -27,6 +27,11 @@ struct Tube
         double plate, screen, grid;
     };
     Amps amps(double plate, double screen, double grid) const noexcept;
+    // Its plate's current in two parts: what the grid and screen send on, and the share of it the plate
+    // takes at its own voltage (Koren's knee).
+    double sentAmps(double screen, double grid) const noexcept;
+    double plateShare(double plate) const noexcept;
+    double screenAmps(double screen, double grid) const noexcept;
 };
 
 // A 12AX7 (ECC83, 7025). Its grid's current is the one Dempwolf and Zölzer measured (DAFx-11, RSD-2).

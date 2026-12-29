@@ -6,6 +6,11 @@
 
 namespace openrig::gear::stacks {
 
+// A 12-inch, 8 ohm ceramic-magnet guitar speaker as an amp sees it, fitted to the impedance its maker
+// publishes as numbers: 7.5 ohms at the bottom, a resonance near 119 Hz, 8 at 300 Hz, 23 at 5 kHz and 52 at
+// 20 kHz (SOURCES.md, The speaker).
+inline constexpr dsp::SpeakerParts ceramicTwelve{7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
+
 // Tone stacks: R1 treble pot, R2 bass pot, R3 mid pot, R4 slope; C1-C3.
 // Textbook values, values from well-known circuits, and variations on them. A bigger mid pot scoops less.
 using Stack = dsp::ToneStack::Components;

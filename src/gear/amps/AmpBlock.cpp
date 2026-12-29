@@ -193,7 +193,7 @@ void AmpBlock::feedStack() noexcept
 // springs are scaled to that.
 void AmpBlock::workInVolts() noexcept
 {
-    inScale = static_cast<float>(dsp::fullScaleVolts);
+    inScale = static_cast<float>(dsp::fullScaleVolts) * amp.inputPasses;
     // A side channel's level is given against this one's with every knob alike.
     sideScale = inScale * stackPasses;
     for (std::size_t s = 0; s < static_cast<std::size_t>(amp.stages); ++s)

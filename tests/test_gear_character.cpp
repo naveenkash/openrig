@@ -101,8 +101,12 @@ TEST_CASE("Lamplight is fuller and breaks up sooner than Porchlight, and has no 
         return *std::ranges::find(ampModels(), type, [](const AmpModel& m) { return std::string_view(m.type); });
     };
     // A steady note through the amp: its level, and its third harmonic beside it, in dB.
+    // Lamplight isn't worked out from its drawing yet, so its power stage has no speaker on it. Porchlight's
+    // has, which lifts its lows by itself: for a like comparison it plays into a plain resistor here too.
+    AmpModel porchlight = model("amp.porchlight");
+    porchlight.power.speaker = {};
     const auto played = [&](std::string_view type, float gain, double hz, float level) {
-        AmpBlock amp(model(type));
+        AmpBlock amp(type == "amp.porchlight" ? porchlight : model(type));
         set(amp, "gain", gain);
         // The circuits alone: no springs, and no lift from a Depth knob the real amps haven't got.
         amp.params().set("reverb", 0.0f);

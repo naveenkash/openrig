@@ -3,11 +3,29 @@
 #include "dsp/Curve.h"
 #include "dsp/Tube.h"
 
+#include <array>
 #include <compare>
 #include <memory>
 #include <vector>
 
 namespace openrig::dsp {
+
+// A speaker as the amp feeding it sees it: its coil's resistance, the coil's inductance in two parts each
+// with a resistor across it (which is how its impedance climbs with frequency), and the cone's resonance.
+struct SpeakerParts
+{
+    double coilOhms = 0.0;
+    double henries = 0.0, acrossOhms = 0.0, upperHenries = 0.0, upperAcrossOhms = 0.0;
+    double peakOhms = 0.0, peakHz = 0.0, peakQ = 0.0; // what the resonance adds at its top, where, how narrow
+
+    // Two of them side by side.
+    constexpr SpeakerParts paired() const noexcept
+    {
+        return {coilOhms / 2.0,        henries / 2.0,  acrossOhms / 2.0, upperHenries / 2.0,
+                upperAcrossOhms / 2.0, peakOhms / 2.0, peakHz,           peakQ};
+    }
+    auto operator<=>(const SpeakerParts&) const = default;
+};
 
 // The back half of a push-pull amp as its drawing gives it: a long-tailed pair that splits the signal,
 // a capacitor from each of its plates to a power tube's grid, the power tubes into the two halves of the
@@ -19,6 +37,9 @@ struct PowerParts
     double inverterPlateOhms = 0.0, inverterOtherPlateOhms = 0.0; // the side the signal enters, then the other
     double inverterCathodeOhms = 0.0, tailOhms = 0.0;
     double inverterSourceOhms = 0.0; // what its grid is fed through
+    // The capacitor in that lead and the grid's leak to the top of the tail resistor, where the drawing has
+    // them between the last mixing resistors and the grid. With no capacitor, the voltage in is the grid's.
+    double inputFarads = 0.0, inverterLeakOhms = 0.0;
 
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
     double biasVolts = 0.0; // on the power tubes' grids, negative
@@ -28,7 +49,8 @@ struct PowerParts
     double supplyVolts = 0.0, screenOhms = 0.0;
     double primaryOhms = 0.0;                                    // the load, plate to plate
     double primaryWindingOhms = 0.0, secondaryWindingOhms = 0.0; // the copper's own resistance
-    double loadOhms = 8.0;
+    double loadOhms = 8.0;                                       // what the transformer's tap is for
+    SpeakerParts speaker{}; // what hangs on it; a plain resistor of that many ohms where this is left empty
 
     double feedback = 0.0; // the share of the speaker's voltage on the pair's other grid
 
@@ -46,28 +68,61 @@ struct PowerSolved
     PowerParts parts;
     // The pair's two plates with nothing hung on them, for a swing at the far end of its source resistance.
     Curve inverterPlate, inverterOtherPlate;
+    Curve inverterGridAmps; // what the entering grid takes, by the same swing
+    // The grid's leak ends on the tail, which follows the grid most of the way: to a signal it is this big.
+    double leakSeenOhms = 0.0;
     double inverterCathodeVolts = 0.0, inverterGain = 0.0; // at rest; of the entering side, as it drives the power tube
     double plateOhms = 0.0, otherPlateOhms = 0.0;          // what each plate looks like to what hangs on it
     Curve gridDrop;                                        // volts a power tube's grid loses once it takes current
     double gridOhms = 0.0;                                 // through which it takes it
 
-    // The speaker's volts and the amps drawn from the supply, by half the difference of the two grids'
-    // voltages, their mean, and the supply's voltage.
-    struct Out
+    // The two sides' plate currents, and the voltage across each half of the transformer's primary.
+    struct Sides
     {
-        float volts, amps;
+        float amps = 0.0f, otherAmps = 0.0f, across = 0.0f;
     };
-    Out pair(float half, float mean, float supply) const noexcept;
+    // Where they settle with these grids and this supply, when what hangs on the transformer looks to a
+    // half of its primary like `ohms` with `held` volts in series. Found by steps from `from`, which is
+    // where they were a moment ago.
+    Sides pair(float grid, float otherGrid, float supply, float ohms, float held, Sides from) const noexcept;
+    // What all the tubes draw from the supply, screens included.
+    float drawn(float grid, float otherGrid, float supply, Sides sides) const noexcept;
+    double turns = 0.0;     // of a half of the primary to the secondary
     double idleAmps = 0.0;  // drawn at rest
-    double powerGain = 0.0; // speaker volts for a volt between the grids, at rest
+    double powerGain = 0.0; // speaker volts for a volt between the grids, at rest, into a plain resistor
 
 private:
     void solvePair();
     void solveGridDrop();
     void solvePowerTubes();
-    static constexpr int halves = 129, means = 13, supplies = 3;
-    std::vector<Out> table;
-    float halfStep = 1.0f, meanFrom = 0.0f, meanStep = 1.0f, supplyFrom = 0.0f, supplyStep = 1.0f;
+    static constexpr std::size_t supplies = 5;
+    static constexpr int passes = 8;
+    // The share of what a side's grid sends that gets through its plate and copper, by the voltage across
+    // both (squeezed into 0..1 as x / (x + squeeze), x in knee voltages) and by how much is being sent.
+    static constexpr std::size_t squeezed = 513, coppers = 49;
+    static constexpr float squeeze = 4.0f;
+    std::vector<float> taken;
+    float perSent = 0.0f;
+    struct Side
+    {
+        float amps, slope;
+    };
+    Side side(float sending, float volts) const noexcept;
+    static constexpr float highestGrid = 10.0f; // a grid's own current holds it under this
+    // A side's tubes by their grid's voltage (`steps` of it from `lowestGrid`) at each of the supply
+    // voltages, the middle one the amp's own: what they send towards the plate, and what their screens
+    // take through their resistors.
+    static constexpr std::size_t steps = 2048;
+    std::vector<float> sent, screens;
+    // Where a grid and a supply fall in those tables.
+    struct Place
+    {
+        std::size_t at;
+        float along, alongSupply;
+    };
+    Place place(float grid, float supply) const noexcept;
+    static float read(const std::vector<float>& table, Place p) noexcept;
+    float lowestGrid = 0.0f, perGridVolt = 1.0f, supplyFrom = 0.0f, supplyStep = 1.0f;
 };
 
 std::shared_ptr<const PowerSolved> solved(const PowerParts& parts);
@@ -78,20 +133,40 @@ class PowerSection
 public:
     void prepare(std::shared_ptr<const PowerSolved> circuit, double sampleRate);
     void reset() noexcept;
-    // Volts at the pair's grid in, volts across the speaker out.
+    // Volts in at the far end of what feeds the pair's grid, volts across the speaker out.
     float process(float volts) noexcept;
     float supplyVolts() const noexcept { return supply; }
 
 private:
     struct Step
     {
-        float speaker, drawn, charging, chargingOther;
+        float speaker, charging, chargingOther;
+        float grid, otherGrid; // of the two sides' power tubes
+        PowerSolved::Sides sides;
     };
-    Step at(float difference) const noexcept;
+    Step at(float difference, PowerSolved::Sides from) const noexcept;
 
     std::shared_ptr<const PowerSolved> circuit;
     float charge = 0.0f, chargeOther = 0.0f; // volts on each coupling capacitor beyond what it rests at
-    float supply = 0.0f, heard = 0.0f, slope = 0.0f, rest = 0.0f;
+    // The capacitor in the grid's lead: its volts, the share of what is left that reaches the grid past the
+    // leak, and how fast an amp charges it.
+    float inputCharge = 0.0f, inputShare = 1.0f, perInput = 0.0f, perLeak = 0.0f;
+    PowerSolved::Sides sides, before; // where the power tubes were a sample ago, and the one before
+    float supply = 0.0f, heard = 0.0f, heardBefore = 0.0f, slope = 0.0f;
+    // A part of the speaker that remembers: a coil, or the cone's resonance, with a resistor across it.
+    struct Leg
+    {
+        float perVolt = 1.0f, coil = 0.0f, cone = 0.0f; // amps it takes for a volt this sample: in all, and each part's
+        float coilAmps = 0.0f, coneAmps = 0.0f, volts = 0.0f;
+        // The amps it would pass with no voltage across it, from where the last sample left it.
+        float carried() const noexcept { return coilAmps + coil * volts - cone * volts - coneAmps; }
+        void settle(float amps) noexcept;
+    };
+    std::array<Leg, 3> legs;
+    int remembering = 0; // how many of them the speaker has: none for a plain resistor
+    // The speaker this sample: so many volts for each amp between the two sides (`perAmp`), and `speakerHeld`
+    // more from what it remembers. `seenOhms` is the first of those as a half of the primary sees it.
+    float speakerHeld = 0.0f, seenOhms = 0.0f, perAmp = 0.0f;
     float perCharge = 0.0f, perSupply = 0.0f, openVolts = 0.0f;
     float leakShare = 0.0f, leakShareOther = 0.0f;
 };

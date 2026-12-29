@@ -138,6 +138,15 @@ std::vector<Rig> rigs()
              return p;
          },
          [](juce::AudioProcessor&) {}, waitForRig});
+    // An amp worked out in volts from its drawing: each tube a table, the power tubes solved every sample.
+    list.push_back({"amp from its drawing + cab", 15.0,
+                    [] {
+                        auto p = std::make_unique<OpenRigProcessor>();
+                        p->core().session().setChain({p->core().session().createBlock("amp.porchlight"),
+                                                      p->core().session().createBlock("cab.modern412")});
+                        return p;
+                    },
+                    [](juce::AudioProcessor&) {}, waitForRig});
     // A cab room at its heaviest (M8): two close mics and the concert hall,
     // the longest room IR.
     list.push_back({"cab room: 2 mics + hall", 15.0,

@@ -10,6 +10,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
 #include <utility>
@@ -52,23 +53,49 @@ double springsAgainstDry(const gear::AmpModel& model, double hz)
     return toneBetween(wet, 0, hz, 3.0, 4.0) / toneBetween(dry, 0, hz, 3.0, 4.0);
 }
 
+// A 500 Hz note's second and third harmonics against the note, with the knobs at 5 and a resistor for the
+// speaker, played `under` dB below the level where the amp has stopped following by 1 dB.
+std::pair<double, double> harmonicsBelowClipping(gear::AmpModel model, double under)
+{
+    model.power.speaker = {};
+    const auto played = [&](double dbv) {
+        gear::AmpBlock amp(model);
+        set(amp, "reverb", 0.0f);
+        Runner r(amp);
+        const double volts = std::pow(10.0, dbv / 20.0) * std::numbers::sqrt2;
+        auto x = sine(500.0, static_cast<float>(volts / dsp::fullScaleVolts), 0.6);
+        r.run(x);
+        const double note = toneBetween(x, 0, 500.0, 0.3, 0.6);
+        return std::array{note / volts, toneBetween(x, 0, 1000.0, 0.3, 0.6) / note,
+                          toneBetween(x, 0, 1500.0, 0.3, 0.6) / note};
+    };
+    const double small = played(-60.0)[0];
+    double clipping = -50.0;
+    while (clipping < 0.0 && played(clipping)[0] > small * dsp::dbToGain(-1.0f))
+        clipping += 1.0;
+    REQUIRE(clipping < 0.0);
+    const auto at = played(clipping - under);
+    return {at[1], at[2]};
+}
+
 } // namespace
 
 TEST_CASE("Porchlight passes what its whole circuit does", "[amps][circuit]")
 {
     // The AB763 drawing solved as one circuit, every part and all three tubes' stages at once, with the knobs
-    // at 5, the reverb off and the tubes' data-sheet capacitances: volts at the speaker for a volt at the
-    // socket. The amp works stage by stage, so this is what says the stages were joined up right.
+    // at 5, the reverb off, the tubes' data-sheet capacitances and the speaker's coil and resonance on the
+    // transformer: volts at the speaker for a volt at the socket. The amp works stage by stage, so this is what says
+    // the stages were joined up right.
     const auto& porchlight = ampNamed("amp.porchlight");
-    const std::pair<double, double> solved[] = {{50.0, 53.5},   {100.0, 55.9},  {200.0, 54.9},  {400.0, 52.2},
-                                                {1000.0, 54.2}, {2000.0, 58.8}, {4000.0, 62.7}, {8000.0, 66.3}};
+    const std::pair<double, double> solved[] = {{50.0, 55.3},   {100.0, 64.3},  {200.0, 55.7},  {400.0, 52.5},
+                                                {1000.0, 56.6}, {2000.0, 62.3}, {4000.0, 67.2}, {8000.0, 72.0}};
     for (const auto& [hz, db] : solved)
     {
         INFO(hz);
-        CHECK(throughDb(porchlight, hz) == Catch::Approx(db).margin(1.2));
+        CHECK(throughDb(porchlight, hz) == Catch::Approx(db).margin(0.9));
     }
     // And over the volume knob, with the pot at CTS's 30% taper: 5%, 13.3%, 55% and all of it.
-    const std::pair<float, double> turned[] = {{2.0f, 39.0}, {3.0f, 47.4}, {7.0f, 59.3}, {10.0f, 64.6}};
+    const std::pair<float, double> turned[] = {{2.0f, 41.3}, {3.0f, 49.7}, {7.0f, 61.7}, {10.0f, 67.0}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
@@ -127,8 +154,10 @@ TEST_CASE("Silverbell's power section against the service manual", "[amps][circu
 {
     // The reissue's voltages: +428 V at the inverter, +440 V on the plates, -50 V of bias. The manual prints
     // +99 V on the pair's cathodes and, for 5.8 V peak to peak on its grid, 2.8 V peak to peak on the
-    // feedback grid and 9.0 V at the speaker; and 85 W at least into 4 ohms at 5% distortion.
+    // feedback grid and 9.0 V at the speaker; and 85 W at least into 4 ohms at 5% distortion. A bench
+    // test's 4 ohms is a resistor.
     auto parts = ampNamed("amp.silverbell").power;
+    parts.speaker = {};
     parts.inverterSupplyVolts = 428.0;
     parts.supplyVolts = 440.0;
     parts.biasVolts = -50.0;
@@ -166,4 +195,21 @@ TEST_CASE("Silverbell's power section against the service manual", "[amps][circu
     }
     CHECK(watts > 80.0);
     CHECK(watts < 120.0);
+}
+
+TEST_CASE("Below clipping the power stages distort as little as measured ones do", "[amps][circuit][power]")
+{
+    // Zollner, Physics of the Electric Guitar, measured at 500 Hz. A Deluxe Reverb from socket to speaker
+    // (fig. 10.10.20): the third harmonic stays under 0.32% to within 2 dB of clipping and then rises at once;
+    // the second is 0.3% to 1.1% over the last 16 dB, and differs from one pair of tubes to the next.
+    const auto small = harmonicsBelowClipping(ampNamed("amp.porchlight"), 6.0);
+    CHECK(small.second < 0.0032);
+    CHECK(small.first > 0.001);
+    CHECK(small.first < 0.012);
+    // A Super Reverb's power stage, which is half of Silverbell's with the same feedback (fig. 10.5.23): 10 dB
+    // below clipping the third harmonic is 0.35% to 1.6% over the middle of the bias range he tried, and 5.9%
+    // only with the tubes nearly cut off.
+    const auto large = harmonicsBelowClipping(ampNamed("amp.silverbell"), 10.0);
+    CHECK(large.second > 0.0035);
+    CHECK(large.second < 0.016);
 }

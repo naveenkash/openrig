@@ -28,14 +28,24 @@ double Tube::plateAmps(double plate, double grid) const noexcept
     return 2.0 * std::pow(driven, exponent) / kg1;
 }
 
-Tube::Amps Tube::amps(double plate, double screen, double grid) const noexcept
+double Tube::sentAmps(double screen, double grid) const noexcept
 {
     if (screen <= 0.0)
-        return {0.0, 0.0, gridAmps(grid)};
+        return 0.0;
     const double driven = screen / kp * softPlus(kp * (1.0 / mu + grid / screen));
-    const double toPlate = 2.0 * std::pow(driven, exponent) / kg1 * std::atan(above(plate) / kvb);
-    const double toScreen = std::pow(above(grid + screen / mu), exponent) / kg2;
-    return {toPlate, toScreen, gridAmps(grid)};
+    return 2.0 * std::pow(driven, exponent) / kg1;
+}
+
+double Tube::plateShare(double plate) const noexcept { return std::atan(above(plate) / kvb); }
+
+double Tube::screenAmps(double screen, double grid) const noexcept
+{
+    return screen <= 0.0 ? 0.0 : std::pow(above(grid + screen / mu), exponent) / kg2;
+}
+
+Tube::Amps Tube::amps(double plate, double screen, double grid) const noexcept
+{
+    return {sentAmps(screen, grid) * plateShare(plate), screenAmps(screen, grid), gridAmps(grid)};
 }
 
 } // namespace openrig::dsp

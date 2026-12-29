@@ -45,14 +45,16 @@ struct Heard
     double volts, distortion, supply;
 };
 // A 1 kHz sine of `rms` volts into the pair, once everything has settled.
-Heard sine(dsp::PowerSection& power, double rms, double seconds = 0.4)
+Heard sine(dsp::PowerSection& power, double rms, double seconds = 0.4, double hz = 1000.0)
 {
     constexpr double rate = 192000.0;
-    const int n = static_cast<int>(rate * seconds), last = 1920;
+    // Whole cycles, so a tone that isn't 1 kHz measures as cleanly.
+    const int n = static_cast<int>(rate * seconds),
+              last = static_cast<int>(std::round(std::round(hz * 0.01) * rate / hz));
     double sum = 0.0, inPhase = 0.0, across = 0.0, steady = 0.0;
     for (int i = 0; i < n; ++i)
     {
-        const double turn = 2.0 * std::numbers::pi * 1000.0 * i / rate;
+        const double turn = 2.0 * std::numbers::pi * hz * i / rate;
         const double y = power.process(static_cast<float>(rms * std::numbers::sqrt2 * std::sin(turn)));
         if (i >= n - last)
         {
@@ -129,10 +131,71 @@ TEST_CASE("Driven hard, the power tubes' grids charge their capacitors, and it t
     CHECK(later == Catch::Approx(quiet).epsilon(0.05));
 }
 
+TEST_CASE("Into a speaker the power section is louder where the speaker's impedance is high", "[power]")
+{
+    // The same circuit solved whole, with the speaker's coil and resonance on the transformer in place of
+    // 8 ohms, is this many decibels louder at the speaker.
+    const dsp::SpeakerParts speaker{7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
+    auto parts = reissue();
+    parts.speaker = speaker;
+    dsp::PowerSection plain, real;
+    plain.prepare(dsp::solved(reissue()), 192000.0);
+    real.prepare(dsp::solved(parts), 192000.0);
+    const std::pair<double, double> lifted[] = {
+        {60.0, 1.52}, {119.0, 8.30}, {200.0, 1.19}, {400.0, 0.37}, {1000.0, 2.43}, {4000.0, 4.89}, {8000.0, 6.30}};
+    for (const auto& [hz, db] : lifted)
+    {
+        INFO(hz);
+        const double into8 = sine(plain, 0.02, 0.5, hz).volts, intoSpeaker = sine(real, 0.02, 0.5, hz).volts;
+        CHECK(into8 > 0.05);
+        CHECK(20.0 * std::log10(intoSpeaker / into8) == Catch::Approx(db).margin(0.3));
+    }
+    // Driven far past clipping it stays inside what the supply and the coil's kick allow.
+    real.reset();
+    float most = 0.0f;
+    for (int i = 0; i < 96000; ++i)
+        most = std::max(most, std::abs(real.process(static_cast<float>(30.0 * std::sin(0.0036 * i)))));
+    CHECK(std::isfinite(most));
+    CHECK(most > 10.0f);
+    CHECK(most < 200.0f);
+}
+
+TEST_CASE("The power tubes settle where their law and the transformer agree", "[power]")
+{
+    // The per-sample solve against the tube's law itself, from a standing start: each side's current is what
+    // its tube passes at the plate voltage left to it, and the two together are what the load takes.
+    const dsp::PowerParts p = reissue();
+    const auto circuit = dsp::solved(p);
+    const double ohms = circuit->turns * circuit->turns * (p.loadOhms + p.secondaryWindingOhms);
+    for (const double held : {0.0, -150.0, 300.0})
+        for (double grid = -70.0; grid <= 5.0; grid += 7.5)
+        {
+            const double other = 2.0 * p.biasVolts - grid;
+            dsp::PowerSolved::Sides at{};
+            for (int call = 0; call < 3; ++call)
+                at = circuit->pair(static_cast<float>(grid), static_cast<float>(other), 396.0f,
+                                   static_cast<float>(ohms), static_cast<float>(held), at);
+            const auto passes = [&](double g, double plate) {
+                double screen = 396.0;
+                for (int i = 0; i < 50; ++i)
+                    screen = 396.0 - p.screenOhms * p.tube->screenAmps(screen, g);
+                return p.tube->amps(plate, screen, g).plate;
+            };
+            INFO(grid << " V, holding " << held);
+            const double copper = p.primaryWindingOhms / 2.0;
+            CHECK(at.amps == Catch::Approx(passes(grid, 396.0 - at.across - copper * at.amps)).margin(3.0e-4));
+            CHECK(at.otherAmps ==
+                  Catch::Approx(passes(other, 396.0 + at.across - copper * at.otherAmps)).margin(3.0e-4));
+            CHECK((at.across - held) / ohms == Catch::Approx(at.amps - at.otherAmps).margin(3.0e-4));
+        }
+}
+
 TEST_CASE("The power section is silent at rest and takes no memory while it plays", "[power]")
 {
     dsp::PowerSection power;
-    power.prepare(dsp::solved(reissue()), 192000.0);
+    auto parts = reissue();
+    parts.speaker = {7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
+    power.prepare(dsp::solved(parts), 192000.0);
     CHECK(power.process(0.0f) == 0.0f);
     test::AllocationGuard guard;
     float sum = 0.0f;

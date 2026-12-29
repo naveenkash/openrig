@@ -105,9 +105,12 @@ struct AmpModel
 
     float gainMinDb = 0.0f, gainMaxDb = 0.0f; // gain knob range before the first stage
     float inputHighPassHz;                    // tightens the lows into the preamp
-    float brightDb;                           // bright switch boost (0 = the amp has no bright switch)
-    float brightFarads = 0.0f;                // or the capacitor across its volume pot, where the drawing has one
-    int stages;                               // preamp stages, 1..maxStages
+    // Of the lead's voltage, the share on the first grid, where the socket's resistors and the grid's leak
+    // are known from the drawing.
+    float inputPasses = 1.0f;
+    float brightDb;            // bright switch boost (0 = the amp has no bright switch)
+    float brightFarads = 0.0f; // or the capacitor across its volume pot, where the drawing has one
+    int stages;                // preamp stages, 1..maxStages
     std::array<PreampStage, maxStages> preamp;
     int stackAfter;                     // how many of them the tone controls follow
     int volumeAfter = 0;                // how many of them the gain knob follows
