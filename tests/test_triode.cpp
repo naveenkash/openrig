@@ -66,6 +66,35 @@ TEST_CASE("A tube stage is silent at rest, even-handed when quiet and runs out o
     CHECK(std::isfinite(sum));
 }
 
+TEST_CASE("A stage with the tube's other half following it hands on the cathode, from far fewer ohms", "[triode]")
+{
+    // The 5F6-A's second tube: 100k on the plate, 820 ohms under the cathode with no capacitor, and the
+    // plate wired to the grid of the other half, which has 100k under its own cathode.
+    const dsp::TriodeStageParts plain{&dsp::twelveAX7, 325.0, 100e3, 820.0, false, 0.0, 150e3};
+    dsp::TriodeStageParts followed = plain;
+    followed.followerOhms = 100e3;
+    const dsp::TriodeStage alone(plain), both(followed);
+    // The follower's grid takes nothing at rest, so the first half sits where it did, and the cathode under
+    // the second sits a little above the plate that leads it.
+    CHECK(both.idlePlateVolts == Catch::Approx(alone.idlePlateVolts).margin(0.5));
+    CHECK(both.idleFollowerVolts > both.idlePlateVolts);
+    CHECK(both.idleFollowerVolts < both.idlePlateVolts + 2.0);
+    // It passes nearly all of the plate's swing, and looks like hundreds of ohms where the plate was tens of
+    // thousands.
+    CHECK(both.gain / alone.gain > 0.95);
+    CHECK(both.gain / alone.gain < 1.0);
+    CHECK(alone.outputOhms > 30e3);
+    CHECK(both.outputOhms > 300.0);
+    CHECK(both.outputOhms < 1000.0);
+    CHECK(both.swing.at(0.0f) == 0.0f);
+    // Downwards it follows the plate. Upwards the follower runs out of tube before the plate runs out of
+    // supply, and its grid's current then holds the plate back.
+    CHECK(both.swing.at(4.0f) == Catch::Approx(alone.swing.at(4.0f)).epsilon(0.08));
+    CHECK(alone.swing.at(-30.0f) > 135.0f);
+    CHECK(both.swing.at(-30.0f) > 60.0f);
+    CHECK(both.swing.at(-30.0f) < alone.swing.at(-30.0f) - 15.0f);
+}
+
 TEST_CASE("The first tube clips, and no sooner than a real amp's capture does", "[triode]")
 {
     // A capture of a real Deluxe Reverb reissue set clean, which states its input level, loses 0.7, 3.3 and

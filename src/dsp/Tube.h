@@ -36,6 +36,8 @@ struct Tube
 
 // A 12AX7 (ECC83, 7025). Its grid's current is the one Dempwolf and Zölzer measured (DAFx-11, RSD-2).
 inline constexpr Tube twelveAX7{99.619, 0.9886, 1081.21, 0.0, 1034.05, 8133.5, 5.911e-4, 1.358, 11.76, 4.527e-8};
+// A 12AY7 (6072): the first tube of the tweed amps. No sheet gives its grid's current: the 12AX7's stands in.
+inline constexpr Tube twelveAY7{46.735, 1.0095, 977.15, 0.0, 391.12, 2007.0, 5.911e-4, 1.358, 11.76, 4.527e-8};
 // A 12AT7 (ECC81): the phase inverter of the American amps.
 inline constexpr Tube twelveAT7{119.551, 1.1315, 205.53, 0.0, 176.07, 3804.3, 1.925e-3, 1.391};
 // A 6V6GT.
