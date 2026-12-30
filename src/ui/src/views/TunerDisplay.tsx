@@ -2,6 +2,7 @@
 import { tunerArrowClass, tunerDisplayGlassClass, tunerDisplayIdleClass, tunerDisplayMutedClass, tunerLedClass } from '../ui/classes';
 import { useEffect, useRef } from 'react';
 import type { TunerReading } from '../bridge/types';
+import { centsFigure } from './tunerFigure';
 
 export const IN_TUNE_CENTS = 2;
 
@@ -35,7 +36,7 @@ export function TunerWindow({ reading, muted, strobe }: { reading?: TunerReading
         Open<b>Rig</b> {strobe ? 'Strobe' : 'Tuner'}
       </div>
       <div className="tuner-window__top">
-        <span className="tuner-window__figure">{pitched ? `${cents > 0 ? '+' : cents < 0 ? '−' : '±'}${Math.abs(cents).toFixed(1)} ¢` : '— ¢'}</span>
+        <span className="tuner-window__figure">{pitched ? `${centsFigure(cents)} ¢` : '— ¢'}</span>
         <span className={`${tunerArrowClass} is-flat ${pitched && cents < -IN_TUNE_CENTS ? 'is-lit' : ''}`} aria-hidden="true" />
         <div className="tuner-window__note" aria-live="polite">
           {pitched ? (

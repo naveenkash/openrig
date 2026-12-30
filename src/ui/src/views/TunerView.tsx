@@ -26,6 +26,7 @@ import { useSetting } from '../state/settings';
 import { NOTE_NAMES, TEMPERAMENTS, transposeLabel, useTunerSettings } from '../state/tuner';
 import { Dropdown } from '../components/Dropdown';
 import { HISTORY, IN_TUNE_CENTS, PitchHistory, TunerWindow } from './TunerDisplay';
+import { centsFigure } from './tunerFigure';
 
 export function TunerView() {
   const rig = useRig();
@@ -226,7 +227,7 @@ function TunerSettingsPanel({
       </div>
       <div className="tuner-screen tuner-screen--facts">
         <div className={`strobe__cents${pitched ? '' : ' is-idle'}${pitched && Math.abs(cents) <= IN_TUNE_CENTS ? ' is-in-tune' : ''}`}>
-          {pitched ? `${cents > 0 ? '+' : cents < 0 ? '−' : '±'}${Math.abs(cents).toFixed(1)}` : '—'}
+          {pitched ? centsFigure(cents) : '—'}
           <span className="strobe__unit">cents</span>
         </div>
         <dl className="strobe__facts">
