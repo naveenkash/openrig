@@ -64,7 +64,7 @@ struct PreampStage
 
 // The audio tapers CTS draws for its series 450G pots (SOURCES.md, Pots), named by the share of the track
 // behind the wiper half way round. Fender's parts lists give each pot's.
-enum class Taper { audio10, audio15, audio30 };
+enum class Taper { audio10, audio15, audio30, linear };
 
 // A pot's share of the signal at `turned`, 0..1: nothing for the first seventh of the turn, a straight line
 // to its half-way figure, then a curve to all of it just before the end.
@@ -79,6 +79,8 @@ inline float potTaper(float turned, Taper taper = Taper::audio10) noexcept
         {0.008f, 0.05f, 0.092f, 0.133f, 0.175f, 0.217f, 0.258f, 0.3f, 0.35f, 0.412f, 0.479f, 0.55f, 0.626f, 0.709f,
          0.8f, 0.897f, 0.991f},
     }};
+    if (taper == Taper::linear)
+        return turned;
     const auto& curve = curves[static_cast<std::size_t>(taper)];
     if (turned <= 0.14f)
         return 0.0f;
@@ -128,9 +130,12 @@ struct AmpModel
     float brightFarads = 0.0f; // or the capacitor across its volume pot, where the drawing has one
     int stages;                // preamp stages, 1..maxStages
     std::array<PreampStage, maxStages> preamp;
-    int stackAfter;                     // how many of them the tone controls follow
-    int volumeAfter = 0;                // how many of them the gain knob follows
-    bool volumeFollowsStack = false;    // where both follow the same stage, which comes first
+    int stackAfter;                  // how many of them the tone controls follow
+    int volumeAfter = 0;             // how many of them the gain knob follows
+    bool volumeFollowsStack = false; // where both follow the same stage, which comes first
+    // Where two volumes' wipers each reach the next grid through a resistor: that resistor. Each pot is then
+    // loaded by the other's, so what one passes depends on where both are set.
+    double mixerOhms = 0.0;
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
     const ToneEq* eq = nullptr;
     const LowSwitch* lowSwitch = nullptr;           // for a panel with `lowboost`
@@ -169,6 +174,14 @@ struct AmpModel
         return drawn() ? potTaper(turned, pots[0]) : dsp::dbToGain((turned - 1.0f) * (gainMaxDb - gainMinDb));
     }
 };
+
+// What a volume pot passing `share` gets to the next grid through its mixing resistor, with the other
+// channel's pot passing `other` through one like it. A pot looks like its two parts side by side.
+inline float mixedShare(double share, double other, double mixerOhms, double potOhms) noexcept
+{
+    const double own = share * (1.0 - share) * potOhms, others = other * (1.0 - other) * potOhms;
+    return static_cast<float>(share * (mixerOhms + others) / (2.0 * mixerOhms + own + others));
+}
 
 // The volume pot of every amp here whose drawing has a capacitor across it.
 inline constexpr double volumePotOhms = 1.0e6;
@@ -268,6 +281,7 @@ private:
     void inputs(float* const* io, int numChannels, int numSamples) noexcept;
     float volume(Param p) const noexcept;
     void feedStack() noexcept;
+    void setVolumes() noexcept;
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.

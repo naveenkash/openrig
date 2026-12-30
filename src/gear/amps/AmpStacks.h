@@ -15,6 +15,11 @@ inline constexpr dsp::SpeakerParts ceramicTwelve{7.4425, 1.0575e-3, 6.535, 0.461
 // bottom, a resonance near 96 Hz, 7.4 at 270 Hz, 18 at 5 kHz and 37 at 20 kHz.
 inline constexpr dsp::SpeakerParts ceramicTen{7.1292, 0.45968e-3, 4.6794, 0.29053e-3, 41.952, 41.084, 95.770, 10.176};
 
+// Four 10-inch, 8 ohm alnico speakers side by side, from their maker's numbers: each 7.2 ohms at the bottom, a
+// resonance near 96 Hz that reaches 82, 9.5 at 1 kHz and 36 at 20 kHz, so a quarter of each here.
+inline constexpr dsp::SpeakerParts fourAlnicoTens{
+    1.80721, 0.122632e-3, 1.20169, 0.0687976e-3, 10.1453, 22.9566, 96.308, 20.505};
+
 // The lamp tremolo of the sixties reverb combos: the 50k Intensity pot, fed from 36.7k (the third tube's plate
 // beside the mixing resistors, from the whole circuit), and a lamp and resistor fitted to a published
 // oscillogram of such a tremolo (SOURCES.md, Tremolo).

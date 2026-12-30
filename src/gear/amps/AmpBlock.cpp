@@ -295,6 +295,23 @@ void AmpBlock::setLowSwitch(Channel& ch) noexcept
             filter.setBypass();
 }
 
+// Where each volume knob leaves its channel.
+void AmpBlock::setVolumes() noexcept
+{
+    if (amp.mixerOhms > 0.0)
+    {
+        const double one = volume(Gain), two = volume(Volume2);
+        preGain.setTarget(plugged(false) * mixedShare(one, two, amp.mixerOhms, volumePotOhms));
+        secondGain.setTarget(mixedShare(two, one, amp.mixerOhms, volumePotOhms));
+    }
+    else
+    {
+        preGain.setTarget(plugged(false) * volume(Gain));
+        if (amp.secondInput != nullptr)
+            secondGain.setTarget(volume(Volume2) * dsp::dbToGain(amp.secondInput->levelDb));
+    }
+}
+
 void AmpBlock::updateFilters() noexcept
 {
     std::array<float, numParams> knobs{};
@@ -310,9 +327,7 @@ void AmpBlock::updateFilters() noexcept
     lastKnobs = knobs;
 
     const float gain = knob(Gain);
-    preGain.setTarget(plugged(false) * volume(Gain));
-    if (amp.secondInput != nullptr)
-        secondGain.setTarget(volume(Volume2) * dsp::dbToGain(amp.secondInput->levelDb));
+    setVolumes();
     // The springs hear the note as it leaves the volume control, taking the tubes before it as clean.
     float send =
         preGain.targetValue() * inScale / tankVolts * (amp.drawn() && stackBeforeVolume() ? stackPasses : 1.0f);
@@ -325,7 +340,9 @@ void AmpBlock::updateFilters() noexcept
     // With no switch on the panel, the capacitor is soldered in.
     const bool bright = amp.hasBright() && (at[Bright] < 0 || params().getBool(at[Bright]));
     // An amp with neither knob has neither lift.
-    const float presenceDb = -3.0f + 9.0f * knob(Presence, 1.0f / 3.0f);
+    // Where the drawing's own Presence circuit is worked out, the power section has the knob.
+    const bool presenceDrawn = amp.power.tailFootOhms > 0.0;
+    const float presenceDb = presenceDrawn ? 0.0f : -3.0f + 9.0f * knob(Presence, 1.0f / 3.0f);
     const float depthDb = 8.0f * knob(Depth);
     if (amp.cut != nullptr)
     {
@@ -356,6 +373,8 @@ void AmpBlock::updateFilters() noexcept
         setLowSwitch(ch);
         setBright(ch.bright, amp, bright, gain, osRate);
         ch.presence.set(dsp::Biquad::Type::HighShelf, osRate, amp.presenceHz, 0.7, presenceDb);
+        if (presenceDrawn)
+            ch.power.setPresence(knob(Presence));
         ch.depth.set(dsp::Biquad::Type::Peak, osRate, amp.depthHz, 0.8, depthDb);
     }
 

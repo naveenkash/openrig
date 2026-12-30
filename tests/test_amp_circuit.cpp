@@ -300,3 +300,87 @@ TEST_CASE("Each of Lamplight's tubes gains what the service diagram measured", "
     // The 3.3M against the 470k alone is 0.125; the diagram's two readings make it 0.109.
     CHECK(lamplight.preamp[1].passes == Catch::Approx(0.35 / 3.2).epsilon(0.2));
 }
+
+namespace {
+
+// Bramble's volts at the speaker for a volt at the socket, in dB, with the tone knobs at 5.
+double brambleDb(double hz, float bright, float normal, float presence)
+{
+    gear::AmpBlock amp(ampNamed("amp.bramble"));
+    set(amp, "gain", bright);
+    set(amp, "volume2", normal);
+    set(amp, "presence", presence);
+    Runner r(amp);
+    constexpr float level = 0.0005f;
+    auto x = sine(hz, level, 1.5);
+    r.run(x);
+    const double out = toneBetween(x, 0, hz, 0.75, 1.5), in = toneBetween(sine(hz, level, 1.5), 0, hz, 0.75, 1.5);
+    return dbOf(out / in) - amp.model().outputDb - dbOf(dsp::fullScaleVolts);
+}
+
+} // namespace
+
+TEST_CASE("Bramble passes what its whole circuit does", "[amps][circuit]")
+{
+    // The 5F6-A drawing solved as one circuit, four tens on the 2 ohm tap, Bright volume at 3 and Normal at 0:
+    // dB at the speaker for a volt in the socket, with Presence at 0 and at 10.
+    const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
+    const double none[] = {47.5, 52.8, 45.6, 42.5, 42.5, 48.1, 54.2, 58.6};
+    const double all[] = {47.3, 53.3, 46.5, 44.6, 47.1, 54.7, 62.5, 68.8};
+    for (std::size_t i = 0; i < std::size(hz); ++i)
+    {
+        INFO(hz[i]);
+        CHECK(brambleDb(hz[i], 3.0f, 0.0f, 0.0f) == Catch::Approx(none[i]).margin(0.9));
+        CHECK(brambleDb(hz[i], 3.0f, 0.0f, 10.0f) == Catch::Approx(all[i]).margin(0.9));
+    }
+    CHECK(brambleDb(1000.0, 3.0f, 0.0f, 5.0f) == Catch::Approx(43.9).margin(0.9));
+    // Each volume loads the other through the two 270k mixing resistors. The Bright volume at 1, 5 and 10
+    // with the Normal one shut, then with it at 5 and the lead in both.
+    const std::pair<float, std::pair<double, double>> turned[] = {
+        {1.0f, {35.0, 49.6}}, {5.0f, {46.1, 55.2}}, {10.0f, {54.8, 59.5}}};
+    for (const auto& [volume, db] : turned)
+    {
+        INFO(volume);
+        CHECK(brambleDb(1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db.first).margin(1.0));
+        CHECK(brambleDb(1000.0, volume, 5.0f, 0.0f) == Catch::Approx(db.second).margin(1.0));
+    }
+}
+
+TEST_CASE("Bramble's tubes rest where the drawing prints and gain what the maker measured", "[amps][circuit]")
+{
+    // The 5F6-A drawing: +150 V and +2.5 V on the first tube, +180 V and +1.2 V on the second and +180 V under
+    // the half that follows it; its voltages may be 20% out.
+    const auto& bramble = ampNamed("amp.bramble");
+    const dsp::TriodeStage first(bramble.preamp[0].valve), second(bramble.preamp[1].valve);
+    CHECK(first.idlePlateVolts == Catch::Approx(150.0).epsilon(0.2));
+    CHECK(first.idleCathodeVolts == Catch::Approx(2.5).epsilon(0.2));
+    CHECK(second.idlePlateVolts == Catch::Approx(180.0).epsilon(0.2));
+    CHECK(second.idleCathodeVolts == Catch::Approx(1.2).epsilon(0.2));
+    CHECK(second.idleFollowerVolts == Catch::Approx(180.0).epsilon(0.2));
+    // Fender's diagram for the reissue, which has more volts on this tube: 111 mV on its grid is 4.81 V on
+    // its plate.
+    CHECK(-second.gain == Catch::Approx(4.81 / 0.111).epsilon(0.15));
+    // The tail's 10k stands on the 5k Presence pot, which the pair's current lifts to about 15 V.
+    const auto power = dsp::solved(bramble.power);
+    CHECK(power->footVolts == Catch::Approx(14.6).margin(1.0));
+    CHECK(power->inverterCathodeVolts == Catch::Approx(45.2).margin(2.0));
+}
+
+TEST_CASE("Bramble flat out stays whole", "[amps][circuit]")
+{
+    // Everything at 10 and a hot pickup: no feedback left on the highs, every tube past its swing.
+    gear::AmpBlock amp(ampNamed("amp.bramble"));
+    for (const char* knob : {"gain", "volume2", "presence", "treble", "bass", "middle"})
+        set(amp, knob, 10.0f);
+    Runner r(amp);
+    auto x = sine(196.0, 0.25f, 1.0);
+    r.run(x);
+    float peak = 0.0f;
+    for (int i = 0; i < x.getNumSamples(); ++i)
+    {
+        REQUIRE(std::isfinite(x.getSample(0, i)));
+        peak = std::max(peak, std::abs(x.getSample(0, i)));
+    }
+    CHECK(peak > 0.05f);
+    CHECK(peak < 2.0f);
+}

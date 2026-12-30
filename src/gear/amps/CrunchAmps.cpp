@@ -29,13 +29,28 @@ const std::vector<AmpModel> models{
      .powerGainDb = 5.6f, .sag = 0.6f, .presenceHz = 4500.0f, .depthHz = 120.0f,
      .outputDb = -7.5f,
      .panel = "vibspeed=Speed vibmode=Vib-Trem volume3=Vib-Trem_Volume volume2=Normal_Volume gain=Brilliant_Volume treble bass cut vibrato=Foot_Switch"},
+    // The 5F6-A drawing in volts (SOURCES.md, Bramble): a 12AY7, the two volumes and their mixing resistors, a
+    // 12AX7 with its other half following it to feed the tone controls, a long-tailed pair with the Presence
+    // pot under its tail, and two 5881s on a tube rectifier into four tens.
     {.type = "amp.bramble", .name = "Bramble", .group = "Crunch",
      .description = "Raw, early breakup with a loose, woolly low end.", .defaultCab = "cab.open410",
-     .gainMinDb = -10.0f, .gainMaxDb = 26.0f, .inputHighPassHz = 8.0f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
-     .stages = 2, .preamp = {{{.gainDb = 9.0f, .bias = 0.25f, .couplingHz = 8.0f, .darkHz = 9000.0f}, {.gainDb = 6.0f, .bias = 0.2f, .couplingHz = 8.0f, .darkHz = 9000.0f}}},
-     .stackAfter = 2, .stack = tweedCrunch, .secondInput = &stacks::bassmanNormal,
-     .powerGainDb = -1.8f, .sag = 0.5f, .presenceHz = 2600.0f, .depthHz = 85.0f,
-     .outputDb = -8.2f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 8.0f, .darkHz = 14500.0f, .valve = {&dsp::twelveAY7, 325.0, 100e3, 1640.0, true, 1e6, 34e3}},
+         {.couplingHz = 1.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 325.0, 100e3, 820.0, false, 50e3, 150e3, 100e3}}}},
+     .stackAfter = 2, .volumeAfter = 1, .mixerOhms = 270e3, .stack = tweedCrunch, .secondInput = &stacks::bassmanNormal,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 385.0, .inverterPlateOhms = 82e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 470.0, .tailOhms = 10e3, .inverterSourceOhms = 70e3,
+               .inputFarads = 0.02e-6, .inverterLeakOhms = 1.0e6,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 0.0, .biasVolts = -48.0,
+               .tube = &dsp::sixL6, .supplyVolts = 432.0, .screenOhms = 470.0,
+               .screenDropVolts = 2.0, .screenFeedOhms = 108.0, .screenFarads = 20e-6, .primaryOhms = 4000.0,
+               .primaryWindingOhms = 89.43, .secondaryWindingOhms = 0.18, .loadOhms = 2.0,
+               .speaker = stacks::fourAlnicoTens,
+               .tailFootOhms = 5e3, .feedbackOhms = 27e3, .presenceFarads = 0.1e-6,
+               .supplyOhms = 300.0, .reservoirFarads = 40e-6},
+     .pots = {Taper::linear, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 2600.0f, .depthHz = 85.0f,
+     .outputDb = -36.1f,
      .panel = "presence middle bass treble gain=Vol._Bright volume2=Vol._Normal"},
     // 2.7k and 0.68 uF under the first tube, 470 pF across the mixer.
     {.type = "amp.foxglove", .name = "Foxglove", .group = "Crunch",
