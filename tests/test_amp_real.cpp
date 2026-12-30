@@ -87,13 +87,15 @@ TEST_CASE("A note pushed to full scale keeps the level the circuit solved in tim
     // The 1964 amp's settings again. A 1 kHz note at full scale ends 1.5 dB under the loudest the real amp gets
     // at any level, and 3.0 dB under on the drawing solved in time (SOURCES.md, What feeds the phase
     // inverter's grid). The capacitor in the inverter's lead once drained too slowly and the note ended 6.7 under.
-    const auto ends = [](double level) {
+    // The same solve with Treble at 0 and at 10, where the tone controls feed the grid through the least and
+    // the most: 0.0 and 6.6 dB.
+    const auto ends = [](float treble, double level) {
         gear::AmpBlock amp(ampNamed("amp.amberline"));
         for (const auto& [knob, at] : std::initializer_list<std::pair<const char*, float>>{
                  {"presence", 4.0f},
                  {"bass", 0.0f},
                  {"middle", 6.0f},
-                 {"treble", 7.0f},
+                 {"treble", treble},
                  {"gain", 7.0f},
                  {"volume2", 0.0f}})
             set(amp, knob, at);
@@ -102,10 +104,13 @@ TEST_CASE("A note pushed to full scale keeps the level the circuit solved in tim
         r.run(x);
         return 20.0 * std::log10(toneBetween(x, 0, 1000.0, 0.4, 0.5));
     };
-    double loudest = -200.0;
-    for (double level = -50.0; level <= 0.0; level += 5.0)
-        loudest = std::max(loudest, ends(level));
-    const double fall = loudest - ends(0.0);
-    INFO(fall);
-    CHECK(fall == Catch::Approx(3.0).margin(2.0));
+    const std::pair<float, double> solved[] = {{0.0f, 0.0}, {7.0f, 3.0}, {10.0f, 6.6}};
+    for (const auto& [treble, db] : solved)
+    {
+        double loudest = -200.0;
+        for (double level = -30.0; level <= 0.0; level += 5.0)
+            loudest = std::max(loudest, ends(treble, level));
+        INFO(treble);
+        CHECK(loudest - ends(treble, 0.0) == Catch::Approx(db).margin(2.0));
+    }
 }
