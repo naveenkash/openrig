@@ -5,6 +5,7 @@
 #include "dsp/Triode.h"
 
 #include <array>
+#include <utility>
 #include <vector>
 
 namespace openrig::dsp {
@@ -73,16 +74,26 @@ std::array<double, 3> held(const PowerParts& p, Fed fed, Fed fedBelow, double gr
 
 void PowerSolved::solvePair()
 {
-    const PowerParts& p = parts;
-    // At rest no grid takes current, so both sit where their leaks tie them: the top of the tail resistor.
+    // A resistor under the tail carries the pair's current, so it rests some volts up. From there on the pair
+    // is worked out from that resistor's top, which is where the other grid and the tail are tied.
+    PowerParts p = parts;
     const double tail = p.inverterCathodeOhms + p.tailOhms;
-    const Fed plain{p.inverterSupplyVolts, p.inverterPlateOhms},
-        plainOther{p.inverterSupplyVolts, p.inverterOtherPlateOhms};
-    const double restGrid = rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double grid) {
-        return grid - settle(p, plain, plainOther, grid, 0.0).cathode * p.tailOhms / tail;
-    });
-    const Pair rest = settle(p, plain, plainOther, restGrid, 0.0);
-    inverterCathodeVolts = rest.cathode;
+    const auto restingOn = [&](double foot) {
+        p.inverterSupplyVolts = parts.inverterSupplyVolts - foot;
+        const Fed plate{p.inverterSupplyVolts, p.inverterPlateOhms},
+            other{p.inverterSupplyVolts, p.inverterOtherPlateOhms};
+        const double grid = rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double at) {
+            return at - settle(p, plate, other, at, 0.0).cathode * p.tailOhms / tail;
+        });
+        return std::pair{grid, settle(p, plate, other, grid, 0.0)};
+    };
+    if (p.tailFootOhms > 0.0)
+        footVolts = rootBetween(0.0, 0.5 * parts.inverterSupplyVolts, 24, [&](double foot) {
+            return foot - restingOn(foot).second.cathode / tail * p.tailFootOhms;
+        });
+    // At rest no grid takes current, so both sit where their leaks tie them: the top of the tail resistor.
+    const auto [restGrid, rest] = restingOn(footVolts);
+    inverterCathodeVolts = rest.cathode + footVolts;
 
     // For a signal each plate also feeds its power tube's grid leak, through a capacitor charged to
     // where the plate rests: one smaller resistor to a lower supply. What one side is loaded with
@@ -120,8 +131,9 @@ void PowerSolved::solvePair()
     {
         const double follows =
             (settle(p, fed, fedOther, restGrid, 0.01).cathode - settle(p, fed, fedOther, restGrid, -0.01).cathode) /
-            0.02 * p.tailOhms / tail;
-        leakSeenOhms = p.inverterLeakOhms / (1.0 - follows);
+            0.02;
+        leakSeenOhms = p.inverterLeakOhms / (1.0 - follows * p.tailOhms / tail);
+        tailSeenOhms = tail / follows;
     }
 }
 

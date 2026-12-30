@@ -235,9 +235,36 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
         inputShare = 1.0f;
         perInput = perLeak = 0.0f;
     }
+    rate = sampleRate;
+    setPresence(0.0);
     seenOhms = static_cast<float>(circuit->turns * circuit->turns * (ohms + p.secondaryWindingOhms));
     perAmp = static_cast<float>(circuit->turns * ohms);
     reset();
+}
+
+void PowerSection::setPresence(double share) noexcept
+{
+    const PowerParts& p = circuit->parts;
+    backShare = static_cast<float>(p.feedback);
+    inputGain = inputShare;
+    perFoot = lagPerSpeakerVolt = lagPerGridVolt = 0.0f;
+    if (p.tailFootOhms <= 0.0)
+        return;
+    // The resistor under the tail in two parts, the capacitor across the lower one. What comes back at once
+    // is what the upper part alone would give; the rest follows as the capacitor charges.
+    const double lower = p.tailFootOhms * std::clamp(share, 0.0, 1.0), upper = p.tailFootOhms - lower;
+    const auto beside = [&](double ohms) { return ohms * p.feedbackOhms / (ohms + p.feedbackOhms); };
+    const bool held = lower * p.presenceFarads > 0.0;
+    const double inTime = beside(p.tailFootOhms), atOnce = held ? beside(upper) : inTime;
+    // The tail's own current lifts that resistor too, by as much as a resistor from the grid to it would.
+    inputGain = static_cast<float>(inputShare / (1.0 + inputShare * atOnce / circuit->tailSeenOhms));
+    backShare = static_cast<float>(atOnce / p.feedbackOhms);
+    if (!held)
+        return;
+    const double seconds = lower * p.presenceFarads * (upper + p.feedbackOhms) / (p.tailFootOhms + p.feedbackOhms);
+    perFoot = static_cast<float>(1.0 - std::exp(-1.0 / (rate * seconds)));
+    lagPerSpeakerVolt = static_cast<float>((inTime - atOnce) / p.feedbackOhms);
+    lagPerGridVolt = static_cast<float>((inTime - atOnce) / circuit->tailSeenOhms);
 }
 
 void PowerSection::Leg::settle(float amps) noexcept
@@ -258,7 +285,7 @@ void PowerSection::reset() noexcept
     if (circuit == nullptr)
         return;
     supply = static_cast<float>(circuit->parts.supplyVolts);
-    screenLost = biasMoved = splitCharge = 0.0f;
+    screenLost = biasMoved = splitCharge = footLag = 0.0f;
     slope = static_cast<float>(-circuit->inverterGain * circuit->powerGain * 2.0);
     for (int pass = 0; pass < 8; ++pass)
         sides = at(0.0f, sides).sides;
@@ -298,8 +325,8 @@ float PowerSection::process(float volts) noexcept
 {
     // The feedback's voltage is on the pair's other grid and under the tail, so the capacitor in the grid's
     // lead and its leak work on the difference: what comes in less what comes back.
-    const auto back = static_cast<float>(circuit->parts.feedback) * inputShare;
-    volts = (volts - inputCharge) * inputShare;
+    const float back = backShare * inputGain;
+    volts = (volts - inputCharge - footLag) * inputGain;
     // The speaker's voltage comes back at once, so what the pair sees depends on what comes out. Two
     // looks find it: one where the last sample left off, one where that and the local slope point.
     speakerHeld = 0.0f;
@@ -324,6 +351,7 @@ float PowerSection::process(float volts) noexcept
     before = sides;
     sides = two.sides;
     inputCharge += (second * perLeak + circuit->inverterGridAmps.at(second)) * perInput;
+    footLag += (lagPerSpeakerVolt * heard + lagPerGridVolt * second - footLag) * perFoot;
     if (perSplit > 0.0f)
         splitCharge += circuit->inverterGridAmps.at(two.into) * perSplit;
     const float through = static_cast<float>(circuit->turns) * (sides.amps - sides.otherAmps);

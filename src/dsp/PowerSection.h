@@ -63,6 +63,10 @@ struct PowerParts
     SpeakerParts speaker{}; // what hangs on it; a plain resistor of that many ohms where this is left empty
 
     double feedback = 0.0; // the share of the speaker's voltage on the pair's other grid, or under the driver
+    // Where the feedback lands on a resistor big enough to matter, under the pair's tail (a Presence pot):
+    // that resistor, the one the feedback comes through, and the capacitor from the pot's wiper to ground.
+    // The share above is then worked out from these.
+    double tailFootOhms = 0.0, feedbackOhms = 0.0, presenceFarads = 0.0;
 
     double supplyOhms = 0.0; // volts the supply loses for each amp more it gives
     double reservoirFarads = 0.0;
@@ -85,6 +89,9 @@ struct PowerSolved
     Curve driverSwing;
     // The grid's leak ends on the tail, which follows the grid most of the way: to a signal it is this big.
     double leakSeenOhms = 0.0;
+    // With a resistor under the tail: the volts it rests at, and the resistor from the entering grid to its
+    // top that the tail's current is the same as.
+    double footVolts = 0.0, tailSeenOhms = 0.0;
     double inverterCathodeVolts = 0.0, inverterGain = 0.0; // at rest; of the entering side, as it drives the power tube
     double plateOhms = 0.0, otherPlateOhms = 0.0;          // what each plate looks like to what hangs on it
     // Volts a power tube's grid loses once it takes current, and the resistance it takes it through: for the
@@ -156,6 +163,8 @@ public:
     float process(float volts) noexcept;
     // Moves the power tubes' bias by this much, as a tremolo wired to their grid leaks does.
     void swayBias(float volts) noexcept { biasMoved = volts; }
+    // How much of the resistor under the tail the Presence capacitor is across: none of it to all of it.
+    void setPresence(double share) noexcept;
     float supplyVolts() const noexcept { return supply; }
 
 private:
@@ -173,6 +182,12 @@ private:
     // The capacitor in the grid's lead: its volts, the share of what is left that reaches the grid past the
     // leak, and how fast an amp charges it.
     float inputCharge = 0.0f, inputShare = 1.0f, perInput = 0.0f, perLeak = 0.0f;
+    // The feedback: the share of the speaker's voltage that comes back at once, and how much of the grid's
+    // lead is left once the tail's own current has lifted the resistor under it. A Presence capacitor holds
+    // the rest back for a while: those volts, how fast they follow, and what they follow.
+    float backShare = 0.0f, inputGain = 1.0f, footLag = 0.0f, perFoot = 0.0f, lagPerSpeakerVolt = 0.0f,
+          lagPerGridVolt = 0.0f;
+    double rate = 0.0;                // samples a second
     PowerSolved::Sides sides, before; // where the power tubes were a sample ago, and the one before
     float supply = 0.0f, heard = 0.0f, heardBefore = 0.0f, slope = 0.0f;
     // A part of the speaker that remembers: a coil, or the cone's resonance, with a resistor across it.
