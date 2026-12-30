@@ -319,6 +319,10 @@ private:
         dsp::PowerSection power;
     };
     std::array<Channel, 2> channels;
+    // Both sides fed the same and coming out the same: for how long, and whether one side's tubes now stand
+    // for both.
+    int alikeSamples = 0;
+    bool asOne = false;
     AmpCurves curves;
     std::array<float, AmpModel::maxStages> shelfCut{};
     dsp::Ramp preGain, secondGain, powerGain, outputGain, reverbGain, swayDepth, sendGain;

@@ -242,6 +242,9 @@ double AmpBlock::middleShare(float turned) const noexcept
 
 void AmpBlock::reset() noexcept
 {
+    // Cleared, the two sides are alike.
+    alikeSamples = 0;
+    asOne = true;
     if (oversampling != nullptr)
         oversampling->reset();
     for (auto& ch : channels)

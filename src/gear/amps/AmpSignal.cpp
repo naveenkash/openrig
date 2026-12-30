@@ -249,6 +249,16 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
 {
     numChannels = std::min(numChannels, 2);
     updateFilters();
+    // A guitar is one signal on both sides: the tubes are then worked out once. The second side's tubes are
+    // set to the first's when the sides part again, and are only left out once the two have come out alike
+    // for a second, so nothing they remembered of a difference is still heard.
+    const bool same = numChannels == 2 && std::equal(io[0], io[0] + numSamples, io[1]);
+    if (!same)
+        alikeSamples = 0;
+    const bool once = same && (asOne || alikeSamples > static_cast<int>(sampleRate));
+    if (asOne && !once)
+        channels[1] = channels[0];
+    asOne = once;
     if (side != nullptr)
         otherChannels(io, numChannels, numSamples);
 
@@ -256,10 +266,18 @@ void AmpBlock::process(float* const* io, int numChannels, int numSamples) noexce
 
     juce::dsp::AudioBlock<float> block(io, static_cast<std::size_t>(numChannels), static_cast<std::size_t>(numSamples));
     auto up = oversampling->processSamplesUp(block);
-    for (int c = 0; c < numChannels; ++c)
+    const int worked = asOne ? 1 : numChannels;
+    for (int c = 0; c < worked; ++c)
         tubes(channels[static_cast<std::size_t>(c)], up.getChannelPointer(static_cast<std::size_t>(c)),
               side != nullptr ? joining[static_cast<std::size_t>(c)] : nullptr, static_cast<int>(up.getNumSamples()),
-              c == numChannels - 1);
+              c == worked - 1);
+    if (asOne)
+        std::copy_n(up.getChannelPointer(0), up.getNumSamples(), up.getChannelPointer(1));
+    else if (same &&
+             std::equal(up.getChannelPointer(0), up.getChannelPointer(0) + up.getNumSamples(), up.getChannelPointer(1)))
+        alikeSamples += numSamples;
+    else
+        alikeSamples = 0;
     if (tank != nullptr && numSamples > 0)
         wetBefore = wet[static_cast<std::size_t>(numSamples - 1)];
     oversampling->processSamplesDown(block);
