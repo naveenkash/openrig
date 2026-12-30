@@ -2,6 +2,9 @@
 #include "dsp/Util.h"
 #include "gear/amps/AmpBlock.h"
 
+#include <cmath>
+#include <numbers>
+
 namespace openrig::gear {
 
 // Where each volume knob leaves its channel.
@@ -36,6 +39,12 @@ void AmpBlock::setVolumes(bool bright) noexcept
         for (auto& ch : channels)
             dsp::wire(ch.volumes, parts, volume(Gain), volume(Volume2), trebleShare(knob(Treble)), osRate);
     }
+    else if (amp.volumeFootFarads > 0.0)
+    {
+        preGain.setTarget(plugged(false));
+        for (auto& ch : channels)
+            dsp::wire(ch.volumes, oneVolume(), volume(Gain), osRate);
+    }
     else if (amp.mixerOhms > 0.0)
     {
         // The network has the knobs in it; the lead's socket still sets how much goes in.
@@ -57,6 +66,38 @@ void AmpBlock::setVolumes(bool bright) noexcept
         if (amp.secondInput != nullptr)
             secondGain.setTarget(volume(Volume2) * dsp::dbToGain(amp.secondInput->levelDb));
     }
+}
+
+// An audio-taper pot wired as a rheostat: all of it in at 0, none at 10.
+void AmpBlock::setCut() noexcept
+{
+    const double r = amp.cut->potOhms * std::pow(1.0 - knob(Cut), 2.0);
+    pastCut = static_cast<float>(r / (r + amp.cut->sourceOhms));
+    for (auto& ch : channels)
+        ch.cut.setLowPass(osRate, 1.0 / (2.0 * std::numbers::pi * (r + amp.cut->sourceOhms) * amp.cut->farads));
+}
+
+dsp::OneVolumeParts AmpBlock::oneVolume() const noexcept
+{
+    return {.sourceOhms = curves.outputOhms[0],
+            .feedFarads = amp.volumeFeedFarads[0],
+            .potOhms = amp.volumeOhms,
+            .footFarads = amp.volumeFootFarads,
+            .gridFarads = amp.mixedGridFarads};
+}
+
+// The tone controls' wiper reaches the inverter through one mixing resistor and the other channel's volume
+// through a second: the wiper is loaded by both and by what that pot looks like from its own wiper, and the
+// second resistor and the pot keep that share of what the wiper has. `otherTurned`: that pot's share, 0..1.
+void AmpBlock::mixStack(double otherTurned) noexcept
+{
+    const double behind = amp.volumeOhms * otherTurned,
+                 above = amp.volumeOhms * (1.0 - otherTurned) + curves.outputOhms[0];
+    const double other = amp.stackMixOhms + behind * above / (behind + above);
+    const auto before = static_cast<std::size_t>(amp.stackAfter - 1);
+    const double load = amp.preamp[before].valve.loadOhms;
+    stack.loadOhms = amp.stackMixOhms + other;
+    stackRecovery = static_cast<float>((load + stack.sourceOhms) / load * other / stack.loadOhms);
 }
 
 } // namespace openrig::gear

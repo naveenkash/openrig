@@ -17,6 +17,9 @@ namespace openrig::dsp {
 // In the British wiring C3 goes to the mid pot's wiper instead, and the whole
 // pot stays in the circuit: M -(1-m)R3- W -(m)R3- ground, N -C3- W.
 //
+// One British combo has the bass pot's far end at ground and its wiper on M: B -(l)R2- M, with the
+// rest of the pot, (1-l)R2, beside R3 from M to ground.
+//
 // Three capacitors make it exactly third order. Its transfer function is
 // found from the circuit itself: nodal analysis at six values of s, then a
 // linear solve for the six coefficients. It is then discretised with the
@@ -32,6 +35,8 @@ public:
         // What feeds it and what hangs on its output, where those are known: the plate before it and
         // the volume pot after. Zero for a perfect source and for no load.
         double sourceOhms = 0.0, loadOhms = 0.0;
+        // The bass pot's far end is at ground and its wiper on M: what is left of it lies across the mid resistor.
+        bool bassFootGrounded = false;
     };
 
     // Output voltage for 1 V in at complex frequency s, pots at l (bass), m (mid),
@@ -48,7 +53,8 @@ public:
         // The part of the mid pot between M and the wiper.
         const double rw = c.midAtWiper ? std::max((1.0 - m) * c.R3, 1.0) : 1.0;
         const S y1 = s * c.C1, y2 = s * c.C2, y3 = s * c.C3;
-        const double g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm, gw = 1.0 / rw;
+        const double left = c.bassFootGrounded ? 1.0 / std::max((1.0 - l) * c.R2, 1.0) : 0.0;
+        const double g4 = 1.0 / c.R4, gl = 1.0 / rl, gm = 1.0 / rm + left, gw = 1.0 / rw;
         const double above = 1.0 / std::max((1.0 - t) * c.R1, 1.0), below = 1.0 / std::max(t * c.R1, 1.0);
         const double gs = 1.0 / std::max(c.sourceOhms, 1.0e-3), load = c.loadOhms > 0.0 ? 1.0 / c.loadOhms : 0.0;
         // Unknowns: the input behind its source resistance, T, N, B, M, W and the treble pot's wiper.

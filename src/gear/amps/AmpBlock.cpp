@@ -188,6 +188,8 @@ void AmpBlock::feedStack() noexcept
         stack.loadOhms = stackBeforeVolume() ? volumePotOhms : amp.masterPotOhms;
         const double load = amp.preamp[before].valve.loadOhms;
         stackRecovery = static_cast<float>((load + stack.sourceOhms) / load);
+        if (amp.stackMixOhms > 0.0)
+            mixStack(amp.volumeShare(0.5f)); // every knob alike, as the side channels' levels are given
     }
     if (amp.eq == nullptr)
     {
@@ -206,6 +208,9 @@ void AmpBlock::workInVolts() noexcept
     inScale = static_cast<float>(dsp::fullScaleVolts) * amp.inputPasses;
     // A side channel's level is given against this one's with every knob alike.
     sideScale = inScale * stackPasses;
+    if (amp.volumeFootFarads > 0.0) // its volume's capacitors take some at 1 kHz, which a plain pot would not
+        sideScale *=
+            static_cast<float>(dsp::passes(oneVolume(), amp.volumeShare(0.5f), 1000.0)) / amp.volumeShare(0.5f);
     for (std::size_t s = 0; s < static_cast<std::size_t>(amp.stages); ++s)
     {
         // At 1 kHz, where the level is given: a stage's step lets through 1 - cut / (1 + jf/corner).
@@ -317,8 +322,12 @@ void AmpBlock::updateFilters() noexcept
         const auto i = static_cast<std::size_t>(std::max(0, at[p]));
         return at[p] >= 0 && knobs[i] != lastKnobs[i];
     };
-    const bool toneChanged = moved(Bass) || moved(Middle) || moved(Treble) || moved(MidFrequency);
+    const bool mixed = amp.drawn() && amp.stackMixOhms > 0.0;
+    const bool toneChanged =
+        moved(Bass) || moved(Middle) || moved(Treble) || moved(MidFrequency) || (mixed && moved(Volume2));
     lastKnobs = knobs;
+    if (mixed && toneChanged)
+        mixStack(volume(Volume2));
 
     const float gain = knob(Gain);
     // With no switch on the panel, the capacitor is soldered in.
@@ -342,14 +351,7 @@ void AmpBlock::updateFilters() noexcept
     const float presenceDb = presenceDrawn ? 0.0f : -3.0f + 9.0f * knob(Presence, 1.0f / 3.0f);
     const float depthDb = 8.0f * knob(Depth);
     if (amp.cut != nullptr)
-    {
-        // An audio-taper pot wired as a rheostat: all of it in at 0, none at 10.
-        const double turned = amp.cut->potOhms * std::pow(1.0 - knob(Cut), 2.0);
-        const double r = turned * amp.cut->acrossOhms / (turned + amp.cut->acrossOhms);
-        pastCut = static_cast<float>(r / (r + amp.cut->sourceOhms));
-        for (auto& ch : channels)
-            ch.cut.setLowPass(osRate, 1.0 / (2.0 * std::numbers::pi * (r + amp.cut->sourceOhms) * amp.cut->farads));
-    }
+        setCut();
     // Where Middle works: fixed, or wherever the amp's switch puts it.
     const double midHz =
         amp.eq == nullptr      ? 0.0

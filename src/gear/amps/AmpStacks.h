@@ -61,8 +61,9 @@ inline constexpr Stack even{250e3, 1e6, 120e3, 39e3, 220e-12, 47e-9, 47e-9};
 inline constexpr Stack blackPanel{250e3, 250e3, 10e3, 100e3, 250e-12, 100e-9, 47e-9};
 inline constexpr Stack blackPanelSmall{250e3, 250e3, 13.6e3, 100e3, 250e-12, 100e-9, 47e-9};
 inline constexpr Stack jazz{250e3, 250e3, 10e3, 100e3, 150e-12, 82e-9, 47e-9};
-// No Middle knob on the real one: 10k, which is where this pot sits at noon.
-inline constexpr Stack chime{1e6, 1e6, 20e3, 100e3, 47e-12, 22e-9, 22e-9};
+// The Top Boost unit's sheet: 50 pF, 100k, two 0.022 uF, two 1M pots, the Bass one with its far end at ground
+// and its wiper on the 10k. No Middle knob: the 10k is where this pot sits at noon.
+inline constexpr Stack chime{1e6, 1e6, 20e3, 100e3, 50e-12, 22e-9, 22e-9, false, 0.0, 0.0, true};
 inline constexpr Stack tweedCrunch{250e3, 1e6, 25e3, 56e3, 250e-12, 20e-9, 20e-9, true};
 inline constexpr Stack earlyBritish{250e3, 1e6, 25e3, 56e3, 270e-12, 20e-9, 20e-9, true};
 inline constexpr Stack superLead{220e3, 1e6, 22e3, 33e3, 470e-12, 22e-9, 22e-9, true};
@@ -94,8 +95,6 @@ inline constexpr ToneEq punch{60, 10, 500, 8, 1400, 13, -5};
 // The maker gives this switch as +2 dB at 40 Hz and -10 dB at 500 Hz; the two filters meet those figures.
 inline constexpr LowSwitch ultraLow{3.0f, 90.0f, -10.4f, 500.0f};
 
-// Between the phase inverter's 100k plate loads and the power tubes' 220k grid leaks: 4.7 nF and a 500k pot
-// with 470k across it (the reissue's drawing; the tubes' own output resistance is left out).
 // The Normal channels of the amps whose two channels meet before the tubes they share, each against
 // its bright channel from the parts on its drawing (SOURCES.md says which), both volumes at noon.
 // The 5F6-A's two halves are alike but for the capacitor on the bright volume.
@@ -113,14 +112,16 @@ inline constexpr SecondChannel blackPanelSmallNormal{-3.15f, &blackPanelSmall, 1
 
 // Its Normal channel: the other half of the first tube, a volume knob and a 220k mixing resistor. No
 // tone controls and no Top Boost stage, so it is quieter and flat (computed from OS/065 and OS/010).
-inline constexpr SecondChannel chimeNormal{0.9f};
+// 9.8 dB under the Brilliant channel at 1 kHz with every knob at 5, from the whole circuit. Its two low-passes
+// stand for its tube's grid (38.2 kHz) and the inverter's (29.5 kHz): two at 33 kHz lose the same below 10 kHz.
+inline constexpr SecondChannel chimeNormal{-9.8f, nullptr, 33000.0f};
 // Its Vib-Trem channel (OS/065). The oscillator's three speeds are where its three 10 nF capacitors
 // and 1M, 1M and the switched 1M, 560k or 330k turn the phase half way round. The pair of tubes is
 // followed by 47k with 5 nF across it (a 5.7 dB treble lift from 1.3 kHz) and four 4.7 nF capacitors
 // with 1M to ground between them (fitted here as three corners, within 0.1 dB). How far the
 // oscillator rocks the pair is a trimmer inside the amp, with no setting on the drawing.
 inline constexpr VibratoChannel chimeVibrato{
-    7.9f,
+    -2.8f,
     {330e3, 100e-12, 500e-12, 68e3, 160.4e3, 200e-12}, // 180k to ground beside the 1.47M of the grid's own resistors
     {330e3, 500e-12, 2.2e-9, 68e3, 160.4e3, 750e-12},
     {6.4f, 8.0f, 9.5f},
@@ -128,6 +129,8 @@ inline constexpr VibratoChannel chimeVibrato{
     1303.0f,
     5.7f,
     {15.4f, 45.7f, 405.2f}};
-inline constexpr ToneCut chimeCut{500e3, 470e3, 4.7e-9, 137.5e3};
+// From one power tube's grid lead to the other's, past the coupling capacitors: 4.7 nF and a 250k pot, on the
+// maker's sheet. The two leads are 70k apart at 1 kHz, from the whole circuit (SOURCES.md, Chimewood in volts).
+inline constexpr ToneCut chimeCut{250e3, 4.7e-9, 70e3};
 
 } // namespace openrig::gear::stacks

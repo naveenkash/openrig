@@ -2,6 +2,7 @@
 
 #include "dsp/Biquad.h"
 #include "dsp/LampTremolo.h"
+#include "dsp/OneVolume.h"
 #include "dsp/PowerSection.h"
 #include "dsp/SingleEnded.h"
 #include "dsp/Smooth.h"
@@ -36,9 +37,9 @@ struct ToneEq
 // power tubes. The more of the pot is turned out, the more treble the capacitor takes.
 struct ToneCut
 {
-    double potOhms, acrossOhms; // the pot, and the resistor soldered across it
+    double potOhms;
     double farads;
-    double sourceOhms; // what the network hangs on: both plate loads beside both grid leaks
+    double sourceOhms; // what the two of them hang between: one power tube's grid lead to the other's
 };
 
 // A switch before the volume knob that lifts the lows and dips the mids.
@@ -146,7 +147,13 @@ struct AmpModel
     double mixerOhms = 0.0;
     double mixerFarads = 0.0; // a capacitor across the first volume's mixing resistor, which lets its highs by
     std::array<double, 2> volumeFeedFarads{}; // from each first tube to the top of its volume
-    double mixedGridFarads = 0.0;             // what the grid the two volumes meet at looks like to them
+    // One volume alone with capacitors small enough to shape the sound (dsp::OneVolume): its pot, and the
+    // capacitor from its wiper to its foot. The one above then feeds it.
+    double volumeOhms = 1.0e6, volumeFootFarads = 0.0;
+    // Where the tone controls reach the phase inverter through a mixing resistor, beside another channel's
+    // volume through one like it: that resistor. The other channel's pot is then part of what loads them.
+    double stackMixOhms = 0.0;
+    double mixedGridFarads = 0.0; // what the grid the two volumes meet at looks like to them
     // Where the two volumes meet on that grid with no resistors between, and one Tone pot hangs on it too
     // (dsp::TweedVolumes): that pot, the capacitor on its top and the one under it. The Treble knob is then
     // that pot, and the amp has no other tone controls. With one volume, the Tone's wiper is on the volume's
@@ -188,8 +195,8 @@ struct AmpModel
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
     // Worked out from its drawing, part by part: the signal inside it is in volts.
     bool drawn() const noexcept { return preamp[0].valve.tube != nullptr; }
-    // Both volumes solved as one network with what hangs on the grid they meet at.
-    bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0; }
+    // The volumes solved as one network with what hangs on the grid they lead to.
+    bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0 || volumeFootFarads > 0.0; }
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {
@@ -298,6 +305,9 @@ private:
     float volume(Param p) const noexcept;
     void feedStack() noexcept;
     void setVolumes(bool bright) noexcept;
+    void mixStack(double otherTurned) noexcept;
+    void setCut() noexcept;
+    dsp::OneVolumeParts oneVolume() const noexcept;
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.

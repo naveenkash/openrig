@@ -32,15 +32,30 @@ const std::vector<AmpModel> models{
      .pots = {Taper::audio10, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 3200.0f, .depthHz = 95.0f,
      .outputDb = -42.7f,
      .panel = "presence bass middle treble gain=Loudness_1 volume2=Loudness_2"},
-    // 470 pF into the volume knob cuts everything below 600 Hz; the stack then puts lows back. No feedback.
+    // The maker's two sheets in volts (SOURCES.md, Chimewood): a 12AX7 half, 500 pF into the 500k volume, the Top
+    // Boost unit's triode with its other half following it into the tone controls, 220k to a long-tailed pair
+    // with no feedback, and four EL84s on one 50 ohm cathode resistor into 4k. The Top Boost triode's own grid
+    // capacitance is in the volume's network; the low-pass after it is the inverter's grid, 36 pF against 148k.
     {.type = "amp.chimewood", .name = "Chimewood", .group = "Crunch",
      .description = "Chiming, ringing upper mids that compress sweetly when driven.", .defaultCab = "cab.chime212",
-     .gainMinDb = -12.0f, .gainMaxDb = 24.0f, .inputHighPassHz = 600.0f, .brightDb = 3.0f,
-     .stages = 2, .preamp = {{{.gainDb = 9.0f, .bias = 0.25f, .couplingHz = 28.0f, .darkHz = 12000.0f}, {.gainDb = 4.0f, .bias = 0.2f, .couplingHz = 20.0f, .darkHz = 12000.0f}}},
-     .stackAfter = 2, .stack = chime, .cut = &stacks::chimeCut,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 38200.0f, .valve = {&dsp::twelveAX7, 290.0, 220e3, 3000.0, true, 0.0, 34e3}},
+         {.couplingHz = 1.0f, .darkHz = 29500.0f, .valve = {&dsp::twelveAX7, 290.0, 100e3, 1500.0, true, 110e3, 208e3, 56e3}}}},
+     .stackAfter = 2, .volumeAfter = 1, .volumeFeedFarads = {500e-12, 0.0}, .volumeOhms = 500e3, .volumeFootFarads = 100e-12,
+     .stackMixOhms = 220e3, .mixedGridFarads = 70e-12, .stack = chime, .cut = &stacks::chimeCut,
      .secondChannel = &stacks::chimeNormal, .vibratoChannel = &stacks::chimeVibrato,
-     .powerGainDb = 5.6f, .sag = 0.6f, .presenceHz = 4500.0f, .depthHz = 120.0f,
-     .outputDb = -7.5f,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 292.0, .inverterPlateOhms = 100e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 1200.0, .tailOhms = 47e3, .inverterSourceOhms = 148e3,
+               .inputFarads = 0.047e-6, .inverterLeakOhms = 1.0e6, .otherGridFarads = 0.047e-6,
+               .couplingFarads = 0.15e-6, .leakOhms = 220e3, .stopperOhms = 1500.0,
+               .cathodeOhms = 50.0, .cathodeFarads = 250e-6,
+               .tube = &dsp::el84, .perSide = 2, .supplyVolts = 335.0, .screenOhms = 100.0,
+               .screenDropVolts = 15.0, .screenFeedOhms = 500.0, .screenFarads = 16e-6, .primaryOhms = 4000.0,
+               .primaryWindingOhms = 140.67, .secondaryWindingOhms = 0.72, .loadOhms = 16.0,
+               .supplyOhms = 245.0, .reservoirFarads = 16e-6},
+     .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 4500.0f, .depthHz = 120.0f,
+     .outputDb = -42.8f,
      .panel = "vibspeed=Speed vibmode=Vib-Trem volume3=Vib-Trem_Volume volume2=Normal_Volume gain=Brilliant_Volume treble bass cut vibrato=Foot_Switch"},
     // The 5F6-A drawing in volts (SOURCES.md, Bramble): a 12AY7, the two volumes and their mixing resistors, a
     // 12AX7 with its other half following it to feed the tone controls, a long-tailed pair with the Presence
