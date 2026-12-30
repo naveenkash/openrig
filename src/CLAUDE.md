@@ -26,3 +26,11 @@
   *Rule:* offline work waits for `RigSession::areBlocksSettled()` (a block that's off never settles, so don't ask it) and calls `reset()` before each job.
 - **Six amps showed a Bright switch that did nothing.** Every amp got the same controls, whatever its model could do.
   *Rule:* a control exists only where it changes the sound; test each one for an audible difference.
+- **A part on the drawing was missing from the amp.** Tarpit had no 270 pF across its inverter's plates and read 1.4 dB dull at Presence 10; its bias was first taken from a note (−55 V on standby) instead of the chart's reading at the pins (−53 V).
+  *Rule:* before modelling an amp, list every part and every printed voltage on the drawing, both columns of the maker's chart if it has two, and tick each off against the model. A reading at the tube's pin beats a note about how to set it.
+- **A tube was fitted to one maker's sheet, and only in one mode.** The 6550 came from Tung-Sol's pentode charts alone; its screen drew a quarter less than both Tung-Sol's and GE's ultra-linear tables print, and Sunn's own screen voltages showed it. The KT66 and EL34 have the same gap and say so in `SOURCES.md`.
+  *Rule:* gather every maker's sheet for a tube before fitting it, and check plate and screen current at a printed point in the mode the amp uses (pentode, ultra-linear, triode). `tests/test_amp_sources.cpp` fails for a power tube with no such point.
+- **Something small was modelled before it was measured, and something missing was chased as if paper could settle it.** The lower supplies' sag is worth 0.06 dB; the output transformer's copper and the breakup point are in no published source.
+  *Rule:* solve the whole circuit with and without a detail first, and model it only if a player could hear it. On the first day, write in `SOURCES.md` what no drawing or sheet gives, and stop looking for it there.
+- **New power-stage work slowed every amp.** The transformer taps were added to the shared solve and cost 0.6% of a core on amps without taps.
+  *Rule:* a feature one amp needs sits behind a compile-time or once-per-block branch, and the benchmark is run alone before and after.

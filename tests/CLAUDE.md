@@ -16,3 +16,7 @@
   *Rule:* a "lower than" or "quieter than" check needs a floor as well (finite, and above a level a player would hear). Test every knob at both end stops, not only in the middle. Render any new preset source (import, factory, converter) to audio and look at its level before trusting it.
 - **A test asked for sound before the files had loaded.** The gear-swap test ran for 0.78 s and the cab took 0.8 s to load in the sanitizer build, so it failed about half the time there and never in Debug.
   *Rule:* the wait in the rule above also applies to stress tests. Run a new threaded test ten times in the sanitizer build.
+- **The reference was wrong, not the amp.** The script that solves a drawing counted the tubes' grid capacitance twice, so the app looked 4 dB too bright at 8 kHz; another run varied the wrong tube constant because the arguments were given by position; and once a stale binary repeated old differences after the reference rows were regenerated.
+  *Rule:* when the app and its reference disagree, compare one stage at a time before changing either. Pass constants by name. Rebuild before every comparison, and print one number that must have changed to show the new build is the one running.
+- **A threshold was moved to make a test pass.** "Taps give under 0.6 times the gain" became 0.7 when the screen law changed.
+  *Rule:* a limit in a test is a printed figure or a measured one with its source beside it. If the model changes and the limit no longer holds, find out which is wrong before touching the number.
