@@ -41,6 +41,15 @@ TEST_CASE("Parts that were once left out or misread are the ones each drawing pr
     CHECK(ampNamed("amp.amberline").brightFarads == Catch::Approx(100e-12));
     // Both volumes 1M AUD. on the layout.
     CHECK(ampNamed("amp.bramble").pots[0] == gear::Taper::audio10);
+    // The 1M at the sockets is across socket 1, before the two 68k: the grid has all of the lead's voltage.
+    // Only the amp with 68k and then 1M at the grid itself divides it.
+    for (const char* type : {"amp.porchlight", "amp.silverbell", "amp.lamplight", "amp.hearthlight", "amp.littleember",
+                             "amp.haystack", "amp.bramble", "amp.amberline", "amp.foxglove"})
+    {
+        INFO(type);
+        CHECK(ampNamed(type).inputPasses == 1.0f);
+    }
+    CHECK(ampNamed("amp.tarpit").inputPasses == Catch::Approx(1e6 / (1e6 + 68e3)).margin(0.001));
     // The inverter's other grid: 0.1 uF to the feedback and 1M to the tail, on all six drawings with this pair.
     for (const char* type :
          {"amp.porchlight", "amp.silverbell", "amp.amberline", "amp.bramble", "amp.foxglove", "amp.tarpit"})

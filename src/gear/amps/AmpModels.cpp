@@ -21,7 +21,7 @@ const std::vector<AmpModel> models{
     // preamp on a +410 V supply with a Middle pot, then a 12AT7 pair and four 6L6GC on silicon rectifiers.
     {.type = "amp.silverbell", .name = "Silverbell", .group = "Clean",
      .description = "Big, loud and glassy: a tall-headroom combo that stays clean on stage.", .defaultCab = "cab.open212",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 120.0e-12f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 120.0e-12f,
      .stages = 3, .preamp = {{
          {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 410.0, 100e3, 1500.0, true, 100e3, 34e3}},
          {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 410.0, 100e3, 1640.0, true, 0.8e6, 100e3}, .passes = 0.137f},
@@ -52,7 +52,7 @@ const std::vector<AmpModel> models{
     // first triode and a Tone that shares the volume's network.
     {.type = "amp.hearthlight", .name = "Hearthlight", .group = "Clean",
      .description = "Small, warm combo with soft edges that blooms when you dig in.", .defaultCab = "cab.combo110",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
      .stages = 1, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 30000.0f, .valve = {&dsp::twelveAX7, 274.2, 100e3, 1500.0, true, 0.0, 34e3}}}},
      .stackAfter = 1, .volumeAfter = 1,
@@ -75,7 +75,7 @@ const std::vector<AmpModel> models{
     // 50k pot on its plate, 1 nF into the phase inverter, which trims the lows, and two 6V6s.
     {.type = "amp.porchlight", .name = "Porchlight", .group = "Clean",
      .description = "A small American combo: scooped and sparkling, and it breaks up sweetly past halfway.", .defaultCab = "cab.open112",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 47.0e-12f,
      .stages = 3, .preamp = {{
          {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 273.0, 100e3, 1500.0, true, 102e3, 34e3}},
          {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 273.0, 100e3, 1640.0, true, 0.8e6, 100e3}, .passes = 0.137f},
@@ -98,7 +98,7 @@ const std::vector<AmpModel> models{
     // cathode, one triode that splits the signal, and two 6V6s on a tube rectifier.
     {.type = "amp.lamplight", .name = "Lamplight", .group = "Clean",
      .description = "A little American combo with one ten: round, sweet cleans that go soft and furry early, with its own spring reverb and tremolo.", .defaultCab = "cab.combo110",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
      .stages = 2, .preamp = {{
          {.couplingHz = 8.0f, .darkHz = 11000.0f, .valve = {&dsp::twelveAX7, 240.0, 100e3, 1500.0, true, 102e3, 34e3}},
          {.couplingHz = 2.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 240.0, 100e3, 1500.0, true, 3.77e6, 100e3}, .passes = 0.125f}}},

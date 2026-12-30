@@ -88,15 +88,15 @@ TEST_CASE("Porchlight passes what its whole circuit does", "[amps][circuit]")
     // transformer: volts at the speaker for a volt at the socket. The amp works stage by stage, so this is what says
     // the stages were joined up right.
     const auto& porchlight = ampNamed("amp.porchlight");
-    const std::pair<double, double> solved[] = {{50.0, 55.3},   {100.0, 64.3},  {200.0, 55.7},  {400.0, 52.5},
-                                                {1000.0, 56.6}, {2000.0, 62.3}, {4000.0, 67.2}, {8000.0, 72.0}};
+    const std::pair<double, double> solved[] = {{50.0, 55.6},   {100.0, 64.6},  {200.0, 56.0},  {400.0, 52.8},
+                                                {1000.0, 56.9}, {2000.0, 62.6}, {4000.0, 67.5}, {8000.0, 72.3}};
     for (const auto& [hz, db] : solved)
     {
         INFO(hz);
         CHECK(throughDb(porchlight, hz) == Catch::Approx(db).margin(0.9));
     }
     // And over the volume knob, with the pot at CTS's 30% taper: 5%, 13.3%, 55% and all of it.
-    const std::pair<float, double> turned[] = {{2.0f, 41.3}, {3.0f, 49.7}, {7.0f, 61.7}, {10.0f, 67.0}};
+    const std::pair<float, double> turned[] = {{2.0f, 41.6}, {3.0f, 50.0}, {7.0f, 62.0}, {10.0f, 67.3}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
@@ -274,14 +274,14 @@ TEST_CASE("Lamplight passes what its whole circuit does", "[amps][circuit]")
 {
     // The AA1164 drawing solved as one circuit the same way, with its ten-inch speaker on the transformer.
     const auto& lamplight = ampNamed("amp.lamplight");
-    const std::pair<double, double> solved[] = {{50.0, 54.4},   {96.0, 59.2},   {200.0, 50.2},  {400.0, 46.3},
-                                                {1000.0, 49.5}, {2000.0, 54.7}, {4000.0, 57.6}, {8000.0, 58.6}};
+    const std::pair<double, double> solved[] = {{50.0, 54.7},   {96.0, 59.5},   {200.0, 50.5},  {400.0, 46.6},
+                                                {1000.0, 49.8}, {2000.0, 55.0}, {4000.0, 57.9}, {8000.0, 58.9}};
     for (const auto& [hz, db] : solved)
     {
         INFO(hz);
         CHECK(throughDb(lamplight, hz) == Catch::Approx(db).margin(0.9));
     }
-    const std::pair<float, double> turned[] = {{2.0f, 34.1}, {3.0f, 42.5}, {7.0f, 54.7}, {10.0f, 60.0}};
+    const std::pair<float, double> turned[] = {{2.0f, 34.4}, {3.0f, 42.8}, {7.0f, 55.0}, {10.0f, 60.3}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
@@ -331,21 +331,21 @@ TEST_CASE("Bramble passes what its whole circuit does", "[amps][circuit]")
     // Fender's layout marks both volumes 1M AUD., and an audio pot passes 0.3 at 6.56 on the dial.
     const float third = 6.5625f;
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double none[] = {47.5, 52.8, 45.6, 42.5, 42.5, 48.1, 54.2, 58.6};
-    const double all[] = {47.3, 53.3, 46.5, 44.6, 47.1, 54.7, 62.5, 68.8};
+    const double none[] = {47.8, 53.1, 45.9, 42.8, 42.8, 48.4, 54.5, 58.9};
+    const double all[] = {47.6, 53.6, 46.8, 44.9, 47.4, 55.0, 62.8, 69.1};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
         CHECK(brambleDb(hz[i], third, 0.0f, 0.0f) == Catch::Approx(none[i]).margin(0.9));
         CHECK(brambleDb(hz[i], third, 0.0f, 10.0f) == Catch::Approx(all[i]).margin(0.9));
     }
-    CHECK(brambleDb(1000.0, third, 0.0f, 5.0f) == Catch::Approx(43.9).margin(0.9));
+    CHECK(brambleDb(1000.0, third, 0.0f, 5.0f) == Catch::Approx(44.2).margin(0.9));
     // Each volume loads the other through the two 270k mixing resistors. The Bright volume passing a tenth,
     // a half and all of its track (4.94, 7.68 and 10 on the dial) with the Normal one shut, then with it
     // passing half and the lead in both.
     const float half = 7.6776f;
     const std::pair<float, std::pair<double, double>> turned[] = {
-        {4.9375f, {35.0, 49.6}}, {half, {46.1, 55.2}}, {10.0f, {54.8, 59.5}}};
+        {4.9375f, {35.3, 49.9}}, {half, {46.4, 55.5}}, {10.0f, {55.1, 59.8}}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
@@ -401,9 +401,9 @@ TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
     // are for a note too quiet to bend anything, so the amp is played 0.22 mV.
     constexpr float quiet = 0.00005f;
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double alone[] = {48.2, 48.7, 47.6, 44.9, 45.4, 52.1, 59.2, 64.6};
-    const double present[] = {48.2, 48.9, 48.6, 47.9, 53.6, 64.2, 73.5, 79.4};
-    const double both[] = {55.6, 56.0, 54.8, 51.7, 50.1, 54.1, 60.0, 65.1};
+    const double alone[] = {48.5, 49.0, 47.9, 45.2, 45.7, 52.4, 59.5, 64.9};
+    const double present[] = {48.5, 49.2, 48.9, 48.2, 53.9, 64.5, 73.8, 79.7};
+    const double both[] = {55.8, 56.3, 55.1, 52.0, 50.4, 54.4, 60.3, 65.3};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
@@ -411,7 +411,7 @@ TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f, quiet) == Catch::Approx(present[i]).margin(1.0));
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f, quiet) == Catch::Approx(both[i]).margin(1.0));
     }
-    const std::pair<float, double> turned[] = {{2.0f, 31.3}, {7.0f, 53.9}, {10.0f, 64.9}};
+    const std::pair<float, double> turned[] = {{2.0f, 31.6}, {7.0f, 54.2}, {10.0f, 65.2}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
@@ -450,10 +450,10 @@ TEST_CASE("Foxglove passes what its whole circuit does", "[amps][circuit]")
     // at 10 the usual 2.2 mV comes out at 48 V, where this circuit gains 1.5 dB more than it does quietly.
     constexpr float quiet = 0.00005f;
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double treble[] = {41.7, 48.1, 56.1, 62.2, 70.4, 75.4, 77.4, 77.8};
-    const double treblePresent[] = {41.7, 48.3, 57.0, 65.2, 77.7, 85.2, 88.2, 88.6};
-    const double normal[] = {53.0, 53.9, 53.6, 51.9, 50.4, 48.6, 44.3, 38.7};
-    const double normalPresent[] = {52.9, 54.1, 54.5, 54.9, 57.8, 58.4, 55.1, 49.5};
+    const double treble[] = {42.0, 48.4, 56.4, 62.5, 70.7, 75.7, 77.7, 78.1};
+    const double treblePresent[] = {42.0, 48.6, 57.3, 65.5, 78.0, 85.5, 88.5, 88.9};
+    const double normal[] = {53.3, 54.2, 53.9, 52.2, 50.7, 48.9, 44.6, 39.0};
+    const double normalPresent[] = {53.2, 54.4, 54.8, 55.2, 58.1, 58.7, 55.4, 49.8};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
@@ -464,7 +464,7 @@ TEST_CASE("Foxglove passes what its whole circuit does", "[amps][circuit]")
         CHECK(twoVolumeDb("amp.foxglove", hz[i], 0.0f, 5.0f, 10.0f, quiet) ==
               Catch::Approx(normalPresent[i]).margin(1.2));
     }
-    const std::pair<float, double> turned[] = {{2.0f, 58.6}, {7.0f, 73.5}, {10.0f, 75.0}};
+    const std::pair<float, double> turned[] = {{2.0f, 58.9}, {7.0f, 73.8}, {10.0f, 75.3}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);

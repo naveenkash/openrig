@@ -14,7 +14,7 @@ const std::vector<AmpModel> models{
     // first volume and across its mixing resistor, KT66s with a resistor their screens share, and a 16 ohm tap.
     {.type = "amp.amberline", .name = "Amberline", .group = "Crunch",
      .description = "Mid-rich crunch that cleans up with your guitar's volume.", .defaultCab = "cab.vintage412",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
      .stages = 2, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 47700.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 1640.0, true, 0.0, 34e3}},
          {.couplingHz = 1.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 820.0, false, 50e3, 150e3, 100e3}}}},
@@ -47,7 +47,7 @@ const std::vector<AmpModel> models{
     // pot under its tail, and two 5881s on a tube rectifier into four tens.
     {.type = "amp.bramble", .name = "Bramble", .group = "Crunch",
      .description = "Raw, early breakup with a loose, woolly low end.", .defaultCab = "cab.open410",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
      .stages = 2, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 93000.0f, .valve = {&dsp::twelveAY7, 325.0, 100e3, 1640.0, true, 0.0, 34e3}},
          {.couplingHz = 1.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 325.0, 100e3, 820.0, false, 50e3, 150e3, 100e3}}}},
@@ -70,7 +70,7 @@ const std::vector<AmpModel> models{
     // High Treble one on 2.7k and 0.68 uF with 2.2 nF after it; four EL34s into 1.7k.
     {.type = "amp.foxglove", .name = "Foxglove", .group = "Crunch",
      .description = "Loud, open rock stack: thick lows, a sharp pick attack and a bark in the mids.", .defaultCab = "cab.vintage412",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 5.0e-9f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f, .brightFarads = 5.0e-9f,
      .stages = 2, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 47700.0f, .shelfHz = 233.7f, .shelfDb = 8.61f, .valve = {&dsp::twelveAX7, 272.0, 100e3, 2700.0, true, 0.0, 34e3}},
          {.couplingHz = 1.0f, .darkHz = 40000.0f, .shelfHz = 430.0f, .shelfDb = 3.56f, .valve = {&dsp::twelveAX7, 291.0, 100e3, 820.0, true, 50e3, 250e3, 100e3}}}},
@@ -103,7 +103,7 @@ const std::vector<AmpModel> models{
     // speaker's voltage fed back to its cathode, and one 6V6GT into a transformer small enough to lose the lows.
     {.type = "amp.littleember", .name = "Little Ember", .group = "Crunch",
      .description = "A tiny practice amp turned right up: boxy, rude and full of character.", .defaultCab = "cab.practice108",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
      .stages = 1, .preamp = {{
          {.couplingHz = 7.7f, .darkHz = 47000.0f, .valve = {&dsp::twelveAX7, 259.0, 100e3, 1500.0, false, 1e6, 34e3}}}},
      .stackAfter = 0, .volumeAfter = 1, .eq = &untouched,
@@ -124,7 +124,7 @@ const std::vector<AmpModel> models{
     // 6V6GT share a cathode resistor. No feedback, and a 5Y3GT that gives way under load.
     {.type = "amp.haystack", .name = "Haystack", .group = "Crunch",
      .description = "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.", .defaultCab = "cab.tweed112",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
      .stages = 1, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 93000.0f, .valve = {&dsp::twelveAY7, 237.1, 100e3, 1640.0, true, 0.0, 34e3}}}},
      .stackAfter = 1, .volumeAfter = 1,
