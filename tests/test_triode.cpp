@@ -124,36 +124,3 @@ TEST_CASE("A volume pot follows its maker's curve", "[triode][amps]")
         for (const auto taper : {gear::Taper::audio10, gear::Taper::audio15, gear::Taper::audio30})
             CHECK(gear::potTaper(turned + 0.01f, taper) >= gear::potTaper(turned, taper));
 }
-
-TEST_CASE("Amps worked out in volts: what each part does to a small signal", "[.chain]")
-{
-    for (const auto& model : gear::ampModels())
-    {
-        if (!model.drawn())
-            continue;
-        const auto curves = gear::curvesOf(model);
-        dsp::ToneStack probe;
-        probe.set(model.stack, 192000.0, gear::potTaper(0.5f, model.pots[2]), 0.5, gear::potTaper(0.5f, model.pots[1]));
-        const double stack = probe.magnitudeAt(1000.0, 192000.0);
-        double chain = stack;
-        std::printf("%s: tone controls at noon pass %.3f at 1 kHz;", model.name, stack);
-        for (int s = 0; s < model.stages; ++s)
-        {
-            std::printf(" stage %d x%.1f", s + 1, curves.gain[static_cast<std::size_t>(s)]);
-            chain *= std::abs(curves.gain[static_cast<std::size_t>(s)]);
-        }
-        const auto power = dsp::solved(model.power);
-        const double loop = -2.0 * power->inverterGain * power->powerGain * model.power.feedback;
-        const double clipAt = -model.power.biasVolts * (1.0 + loop) / -power->inverterGain;
-        std::printf(
-            "\n  volume at 10: %.0f V at the inverter for 1 V in; the feedback cancels %.2f times over and the "
-            "power tubes' grids reach their bias from %.2f V there, so from %.1f mV in at 10 and %.1f mV at 5\n",
-            chain, loop, clipAt, 1000.0 * clipAt / chain, 1000.0 * clipAt / (chain * model.volumeShare(0.5f)));
-        for (int s = 0; s < model.stages; ++s)
-        {
-            const auto& c = curves.stage[static_cast<std::size_t>(s)];
-            std::printf("  stage %d swings %.0f V up and %.0f V down at most (%.0f and %.0f with 1 V in)\n", s + 1,
-                        c.at(-100.0f), c.at(100.0f), c.at(-1.0f), c.at(1.0f));
-        }
-    }
-}
