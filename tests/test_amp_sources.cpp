@@ -13,19 +13,24 @@ using namespace openrig;
 
 namespace {
 // A sheet's printed operating point, in the mode an amp here uses the tube. The figures and their sheets are in
-// SOURCES.md, Tubes and Tarpit in volts. `screenAmps` of 0 says the screen's figure has not been matched: the
-// KT66 and the EL34 were fitted to their plate curves and draw too little at the screen (SOURCES.md says how much).
+// SOURCES.md, Tubes and Tarpit in volts. `screenAmps` of 0 marks a point whose sheet prints no screen current.
 struct SheetPoint
 {
     const dsp::Tube* tube;
     const char* name;
     double plateVolts, screenVolts, gridVolts, plateAmps, plateWithin, screenAmps, screenWithin;
 };
-const std::array<SheetPoint, 6> sheetPoints{{
+const std::array<SheetPoint, 8> sheetPoints{{
     {&dsp::sixV6, "6V6GT", 250.0, 250.0, -12.5, 0.045, 0.05, 0.0045, 0.3},
     {&dsp::sixL6, "6L6GC", 250.0, 250.0, -14.0, 0.072, 0.1, 0.005, 0.3},
     {&dsp::kt66, "KT66", 250.0, 250.0, -15.0, 0.085, 0.05, 0.0, 0.0},
+    // GEC's push-pull pair at rest: 52 mA and 2.5 mA. The same pair at full output averages 9 mA a screen, more
+    // than three times as much for a fifth more plate current, which a screen that follows the plate cannot do:
+    // the law lies between the two, 4.6 mA here and 5.7 mA there (SOURCES.md, Tubes).
+    {&dsp::kt66, "KT66, a pair at rest", 415.0, 300.0, -27.0, 0.052, 0.12, 0.0025, 0.85},
     {&dsp::el34, "EL34", 250.0, 250.0, -12.2, 0.100, 0.05, 0.0, 0.0},
+    // Philips' pair at rest on 500 V, screens from 400 V through 750 ohms they share: 30 mA and 4 mA.
+    {&dsp::el34, "EL34, a pair at rest", 495.0, 394.0, -36.0, 0.030, 0.06, 0.004, 0.05},
     {&dsp::sixtyFiveFifty, "6550", 250.0, 250.0, -14.0, 0.140, 0.05, 0.0, 0.0},
     // Ultra-linear at rest, which is how Tarpit runs it: 75 mA and 6 mA a tube at 450 V and -48 V. The plate
     // is a tenth low there (SOURCES.md).
@@ -43,8 +48,10 @@ TEST_CASE("Every power tube in an amp from a drawing draws what its data sheet p
         const auto* tube = model.power.tube != nullptr ? model.power.tube : model.onePower.tube;
         REQUIRE(tube != nullptr);
         const auto checked = [tube](const SheetPoint& point) { return point.tube == tube; };
-        // A new power tube needs its sheet's point here before an amp may use it.
-        REQUIRE(std::any_of(sheetPoints.begin(), sheetPoints.end(), checked));
+        // A new power tube needs its sheet's point here, screen current included, before an amp may use it.
+        REQUIRE(std::any_of(sheetPoints.begin(), sheetPoints.end(), [&](const SheetPoint& point) {
+            return checked(point) && point.screenAmps > 0.0;
+        }));
         // An amp with its screens on the transformer's taps needs a point with the screen at the plate's volts.
         if (model.power.screenTap > 0.0)
             REQUIRE(std::any_of(sheetPoints.begin(), sheetPoints.end(), [&](const SheetPoint& point) {
