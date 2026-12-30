@@ -136,6 +136,7 @@ struct AmpModel
     // Where two volumes' wipers each reach the next grid through a resistor: that resistor. Each pot is then
     // loaded by the other's, so what one passes depends on where both are set.
     double mixerOhms = 0.0;
+    double mixerFarads = 0.0; // a capacitor across the first volume's mixing resistor, which lets its highs by
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
     const ToneEq* eq = nullptr;
     const LowSwitch* lowSwitch = nullptr;           // for a panel with `lowboost`
@@ -306,6 +307,7 @@ private:
     {
         dsp::OnePole inputHighPass;
         dsp::Biquad bright;
+        std::array<dsp::Biquad, 2> mixer; // each volume's highs past the mixing resistors, where one has a capacitor
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
         std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;

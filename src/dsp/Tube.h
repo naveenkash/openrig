@@ -42,6 +42,8 @@ inline constexpr Tube twelveAY7{46.735, 1.0095, 977.15, 0.0, 391.12, 2007.0, 5.9
 inline constexpr Tube twelveAT7{119.551, 1.1315, 205.53, 0.0, 176.07, 3804.3, 1.925e-3, 1.391};
 // A 6V6GT.
 inline constexpr Tube sixV6{10.582, 1.2792, 1618.4, 6627.1, 41.21, 9.44, 2.928e-4, 1.348};
+// A KT66, from GEC's sheet, which gives no grid current: the 6L6GC's stands in.
+inline constexpr Tube kt66{11.737, 1.2172, 599.6, 2460.0, 25.94, 19.36, 9.469e-4, 1.251};
 // A 6L6GC.
 inline constexpr Tube sixL6{8.989, 1.2575, 1148.5, 6091.0, 39.56, 6.80, 9.469e-4, 1.251};
 

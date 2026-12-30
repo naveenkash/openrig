@@ -303,6 +303,20 @@ void AmpBlock::setVolumes() noexcept
         const double one = volume(Gain), two = volume(Volume2);
         preGain.setTarget(plugged(false) * mixedShare(one, two, amp.mixerOhms, volumePotOhms));
         secondGain.setTarget(mixedShare(two, one, amp.mixerOhms, volumePotOhms));
+        if (amp.mixerFarads > 0.0)
+        {
+            // The capacitor shorts the first volume's mixing resistor for the highs: more of that channel
+            // gets through, and it loads the other one harder. A pot looks like at least a tube's plate.
+            const double m = amp.mixerOhms, own = std::max(one * (1.0 - one) * volumePotOhms, 20.0e3),
+                         others = two * (1.0 - two) * volumePotOhms;
+            const double perHz = 2.0 * std::numbers::pi * amp.mixerFarads * m;
+            const double poleHz = (2.0 * m + own + others) / (perHz * (m + own + others));
+            for (auto& ch : channels)
+            {
+                ch.mixer[0].setStep(osRate, 1.0 / perHz, poleHz);
+                ch.mixer[1].setStep(osRate, (m + own) / (perHz * own), poleHz);
+            }
+        }
     }
     else
     {

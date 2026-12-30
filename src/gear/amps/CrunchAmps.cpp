@@ -10,14 +10,26 @@ using namespace stacks;
 namespace {
 // clang-format off: one amp is six short lines, not thirty
 const std::vector<AmpModel> models{
-    // 500 pF across the mixer resistor lifts the highs before the gain.
+    // The JTM45 drawing in volts (SOURCES.md, Amberline): Bramble's circuit with a 12AX7 first, 500 pF across the
+    // first volume and across its mixing resistor, KT66s with a resistor their screens share, and a 16 ohm tap.
     {.type = "amp.amberline", .name = "Amberline", .group = "Crunch",
      .description = "Mid-rich crunch that cleans up with your guitar's volume.", .defaultCab = "cab.vintage412",
-     .gainMinDb = -12.0f, .gainMaxDb = 24.0f, .inputHighPassHz = 8.0f, .brightDb = 0.0f, .brightFarads = 500.0e-12f,
-     .stages = 2, .preamp = {{{.gainDb = 10.0f, .bias = 0.2f, .couplingHz = 8.0f, .darkHz = 9000.0f, .shelfHz = 1400.0f, .shelfDb = 5.0f}, {.gainDb = 6.0f, .bias = 0.15f, .couplingHz = 8.0f, .darkHz = 9000.0f}}},
-     .stackAfter = 2, .stack = earlyBritish, .secondInput = &stacks::jtmNormal,
-     .powerGainDb = -2.4f, .sag = 0.5f, .presenceHz = 3200.0f, .depthHz = 95.0f,
-     .outputDb = -8.9f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 500.0e-12f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 8.0f, .darkHz = 14500.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 1640.0, true, 1e6, 34e3}},
+         {.couplingHz = 1.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 820.0, false, 50e3, 150e3, 100e3}}}},
+     .stackAfter = 2, .volumeAfter = 1, .mixerOhms = 270e3, .mixerFarads = 500e-12, .stack = earlyBritish, .secondInput = &stacks::bassmanNormal,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 380.0, .inverterPlateOhms = 82e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 470.0, .tailOhms = 10e3, .inverterSourceOhms = 70e3,
+               .inputFarads = 0.02e-6, .inverterLeakOhms = 1.0e6,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 0.0, .biasVolts = -45.0,
+               .tube = &dsp::kt66, .supplyVolts = 450.0, .screenOhms = 470.0,
+               .screenDropVolts = 10.0, .screenFeedOhms = 1000.0, .screenFarads = 32e-6, .primaryOhms = 7371.0,
+               .primaryWindingOhms = 84.88, .secondaryWindingOhms = 0.58, .loadOhms = 16.0,
+               .tailFootOhms = 5e3, .feedbackOhms = 27e3, .presenceFarads = 0.1e-6,
+               .supplyOhms = 425.0, .reservoirFarads = 32e-6},
+     .pots = {Taper::audio10, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 3200.0f, .depthHz = 95.0f,
+     .outputDb = -42.7f,
      .panel = "presence bass middle treble gain=Loudness_1 volume2=Loudness_2"},
     // 470 pF into the volume knob cuts everything below 600 Hz; the stack then puts lows back. No feedback.
     {.type = "amp.chimewood", .name = "Chimewood", .group = "Crunch",

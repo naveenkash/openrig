@@ -303,12 +303,12 @@ TEST_CASE("Each of Lamplight's tubes gains what the service diagram measured", "
 
 namespace {
 
-// Bramble's volts at the speaker for a volt at the socket, in dB, with the tone knobs at 5.
-double brambleDb(double hz, float bright, float normal, float presence)
+// A two-volume amp's volts at the speaker for a volt at the socket, in dB, with the tone knobs at 5.
+double twoVolumeDb(const char* type, double hz, float first, float second, float presence)
 {
-    gear::AmpBlock amp(ampNamed("amp.bramble"));
-    set(amp, "gain", bright);
-    set(amp, "volume2", normal);
+    gear::AmpBlock amp(ampNamed(type));
+    set(amp, "gain", first);
+    set(amp, "volume2", second);
     set(amp, "presence", presence);
     Runner r(amp);
     constexpr float level = 0.0005f;
@@ -316,6 +316,10 @@ double brambleDb(double hz, float bright, float normal, float presence)
     r.run(x);
     const double out = toneBetween(x, 0, hz, 0.75, 1.5), in = toneBetween(sine(hz, level, 1.5), 0, hz, 0.75, 1.5);
     return dbOf(out / in) - amp.model().outputDb - dbOf(dsp::fullScaleVolts);
+}
+double brambleDb(double hz, float bright, float normal, float presence)
+{
+    return twoVolumeDb("amp.bramble", hz, bright, normal, presence);
 }
 
 } // namespace
@@ -384,4 +388,51 @@ TEST_CASE("Bramble flat out stays whole", "[amps][circuit]")
     }
     CHECK(peak > 0.05f);
     CHECK(peak < 2.0f);
+}
+
+TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
+{
+    // The JTM45 drawing solved as one circuit into 16 ohms, tone knobs at 5: dB at the speaker for a volt in the
+    // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5. The two
+    // 500 pF capacitors are each worked out alone here, which is up to 1.7 dB out where both are at work.
+    const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
+    const double alone[] = {48.3, 49.0, 48.7, 48.1, 53.2, 62.1, 68.3, 70.8};
+    const double present[] = {48.4, 49.2, 49.7, 51.2, 61.5, 74.4, 83.1, 86.3};
+    const double both[] = {55.7, 56.2, 55.2, 52.8, 55.0, 63.0, 68.9, 71.2};
+    for (std::size_t i = 0; i < std::size(hz); ++i)
+    {
+        INFO(hz[i]);
+        const double margin = hz[i] > 1000.0 ? 2.0 : 1.0;
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 0.0f) == Catch::Approx(alone[i]).margin(margin));
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f) == Catch::Approx(present[i]).margin(margin));
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f) == Catch::Approx(both[i]).margin(margin));
+    }
+    const std::pair<float, double> turned[] = {{2.0f, 40.0}, {7.0f, 58.1}, {10.0f, 65.1}};
+    for (const auto& [volume, db] : turned)
+    {
+        INFO(volume);
+        CHECK(twoVolumeDb("amp.amberline", 1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db).margin(1.0));
+    }
+    // The second channel alone against the first alone: the capacitors are all on the first one's side.
+    const std::pair<double, double> apart[] = {{110.0, -0.3}, {1000.0, -11.3}, {4000.0, -27.7}};
+    for (const auto& [at, db] : apart)
+    {
+        INFO(at);
+        CHECK(twoVolumeDb("amp.amberline", at, 0.0f, 5.0f, 0.0f) - twoVolumeDb("amp.amberline", at, 5.0f, 0.0f, 0.0f) ==
+              Catch::Approx(db).margin(1.0));
+    }
+}
+
+TEST_CASE("Amberline's tubes rest near where its maker's chart has them", "[amps][circuit]")
+{
+    // Marshall's JTM45 sheet, measured with a 20,000 ohms-per-volt meter: 220 V and 1.6 V on the first tube,
+    // 190 V and 1.1 V on the second, 190 V under the half that follows it, 40 V on the phase inverter's cathodes.
+    const auto& amberline = ampNamed("amp.amberline");
+    const dsp::TriodeStage first(amberline.preamp[0].valve), second(amberline.preamp[1].valve);
+    CHECK(first.idlePlateVolts == Catch::Approx(220.0).epsilon(0.12));
+    CHECK(first.idleCathodeVolts == Catch::Approx(1.6).epsilon(0.12));
+    CHECK(second.idlePlateVolts == Catch::Approx(190.0).epsilon(0.12));
+    CHECK(second.idleCathodeVolts == Catch::Approx(1.1).epsilon(0.12));
+    CHECK(second.idleFollowerVolts == Catch::Approx(190.0).epsilon(0.12));
+    CHECK(dsp::solved(amberline.power)->inverterCathodeVolts == Catch::Approx(40.0).epsilon(0.12));
 }

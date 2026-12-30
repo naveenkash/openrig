@@ -135,13 +135,16 @@ void AmpBlock::springs(const float* dry, int numSamples) noexcept
 float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float other) noexcept
 {
     x = ch.bright.process(x * turned);
+    const bool shaped = amp.mixerFarads > 0.0;
+    if (shaped)
+        x = ch.mixer[0].process(x);
     if (amp.secondInput != nullptr)
     {
         // The other input has tubes of its own before its volume, like these.
         float second = ch.second[2].process(ch.second[1].process(ch.second[0].process(in)));
         for (std::size_t k = 0; k < static_cast<std::size_t>(amp.volumeAfter); ++k)
             second = curves.stage[k].at(second);
-        x += second * other;
+        x += shaped ? ch.mixer[1].process(second * other) : second * other;
     }
     return x;
 }
