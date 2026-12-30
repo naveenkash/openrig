@@ -69,7 +69,7 @@ const std::vector<AmpModel> models{
                   .supplyOhms = 1200.0, .reservoirFarads = 32e-6},
      .pots = {Taper::linear, Taper::linear}, .presenceHz = 2800.0f, .depthHz = 110.0f,
      .outputDb = -31.4f,
-     .panel = "treble=Tone gain=Volume"},
+     .panel = "input treble=Tone gain=Volume"},
     // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Porchlight): a first tube into the
     // tone controls, the volume, a second tube, the 3.3M that lets the reverb in, a third tube with the tremolo's
     // 50k pot on its plate, 1 nF into the phase inverter, which trims the lows, and two 6V6s.

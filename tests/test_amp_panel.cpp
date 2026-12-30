@@ -241,8 +241,8 @@ TEST_CASE("An amp with no master volume, or one knob, has just the knobs of the 
         return names;
     };
     using Names = std::vector<std::string>;
-    CHECK(knobs("amp.littleember") == Names{"Volume"});
-    CHECK(knobs("amp.hearthlight") == Names{"Tone", "Volume"});
+    CHECK(knobs("amp.littleember") == Names{"Input", "Volume"});
+    CHECK(knobs("amp.hearthlight") == Names{"Input", "Tone", "Volume"});
     CHECK(knobs("amp.haystack") == Names{"Tone", "Volume 1", "Volume 2"});
     CHECK(knobs("amp.amberline") == Names{"Presence", "Bass", "Middle", "Treble", "Loudness 1", "Loudness 2"});
     CHECK(knobs("amp.foxglove") == Names{"Presence", "Bass", "Middle", "Treble", "Loudness 1", "Loudness 2"});

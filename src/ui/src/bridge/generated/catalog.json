@@ -3263,6 +3263,20 @@
     "name": "Hearthlight",
     "params": [
       {
+        "choices": [
+          "1",
+          "2"
+        ],
+        "default": 0.0,
+        "id": "input",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Input",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "treble",
         "kind": "continuous",
@@ -3986,6 +4000,20 @@
     "group": "Crunch",
     "name": "Little Ember",
     "params": [
+      {
+        "choices": [
+          "1",
+          "2"
+        ],
+        "default": 0.0,
+        "id": "input",
+        "kind": "choice",
+        "max": 1.0,
+        "min": 0.0,
+        "name": "Input",
+        "skew": 0.0,
+        "unit": ""
+      },
       {
         "default": 5.0,
         "id": "gain",

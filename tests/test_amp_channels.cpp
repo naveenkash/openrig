@@ -288,15 +288,19 @@ TEST_CASE("The Normal channel's own tone knobs and bright switch work, and only 
 TEST_CASE("The lead goes in one socket: the second is half as loud, and the other channel hears nothing",
           "[amps][channels]")
 {
-    // Read off the AB763 and AA1164 drawings: socket 2 reaches the tube through 68k with 68k to ground.
-    const char* type = GENERATE("amp.porchlight", "amp.silverbell", "amp.lamplight");
+    // Read off the AB763, AA1164, 5F1 and 5F2-A drawings: socket 2 reaches the tube through 68k with 68k to
+    // ground.
+    const char* type =
+        GENERATE("amp.porchlight", "amp.silverbell", "amp.lamplight", "amp.littleember", "amp.hearthlight");
     INFO(type);
-    const bool two = std::string_view(type) != "amp.lamplight";
+    const bool two = ampNamed(type).secondChannel != nullptr;
+    const bool springs = ampNamed(type).reverbInto >= 0;
     const auto from = [&](float socket, const char* shut = nullptr) {
         AmpBlock amp(ampNamed(type));
         if (two)
             set(amp, "volume2", 5.0f);
-        set(amp, "reverb", 0.0f);
+        if (springs)
+            set(amp, "reverb", 0.0f);
         set(amp, "input", socket);
         if (shut != nullptr)
             set(amp, shut, 0.0f);

@@ -118,7 +118,7 @@ const std::vector<AmpModel> models{
                   .supplyOhms = 1200.0, .reservoirFarads = 16e-6},
      .presenceHz = 2200.0f, .depthHz = 140.0f,
      .outputDb = -27.5f,
-     .panel = "gain=Volume"},
+     .panel = "input gain=Volume"},
     // The 5E3's drawing in volts (SOURCES.md, Haystack): both volumes and the one Tone meet on the second
     // tube's grid with no resistors between, that tube drives one triode that splits the signal, and two
     // 6V6GT share a cathode resistor. No feedback, and a 5Y3GT that gives way under load.

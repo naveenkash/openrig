@@ -530,6 +530,8 @@ Fender's 5F1, 5F2-A, 5E3, 5F6-A, AA1164 and AB763 drawings and Marshall's JTM45 
 
 The amps from these drawings, and the scripts that solve them, once had the 1M after the 68k pair, which left 0.967 of the lead on the grid, 0.29 dB short. Every socket-to-speaker row in this file and in the tests was 0.3 dB lower then; Amberline's rows were solved again with the 1M moved and came out 0.3 dB up at every pitch, and the rest were raised by the same 0.3, the change being a plain ratio ahead of everything else. Tarpit's drawing is different and was read right: R1 68k then R2 1M at the grid, 0.936.
 
+Which socket the lead is in can be chosen on Porchlight, Silverbell, Lamplight, Little Ember and Hearthlight. Haystack, Bramble, Amberline and Foxglove still take the lead in socket 1 of each channel at once (the two joined by a patch lead), and Tarpit as its "both" socket does: **their second sockets, and a lead in one channel only, are not offered yet**.
+
 ## What feeds the phase inverter's grid
 
 When the inverter's grid is driven past its cathode it draws current, which charges the capacitor in its lead and pulls the grid down for a while. How much depends on what the grid is fed through: the tone controls. Their resistance as the grid sees it is solved from each drawing's parts at 1 kHz with every knob at 5: 127k on Amberline, 128k on Bramble, 111k on Foxglove. Until December 2026 all three had 70k, which had no source and made a hard-driven note collapse.
