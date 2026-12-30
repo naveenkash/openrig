@@ -8,6 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -58,6 +59,82 @@ TEST_CASE("Parts that were once left out or misread are the ones each drawing pr
         CHECK(ampNamed(type).power.otherGridFarads == Catch::Approx(0.1e-6));
         CHECK(ampNamed(type).power.inverterLeakOhms == Catch::Approx(1e6));
     }
+}
+
+TEST_CASE("Highmoor has the parts its maker's drawings print", "[amps][circuit][highmoor]")
+{
+    // The three hand-drawn sheets of July 1979 (preamp, 100 W output, 100 W power supply), each part where
+    // SOURCES.md, Highmoor in volts, says it was read; the feedback resistor from the maker's 1995 sheet.
+    const auto& amp = ampNamed("amp.highmoor");
+    // First tube: 220k on each plate, 1k5 under both cathodes (so 3k to each half) with 100 uF across it.
+    CHECK(amp.preamp[0].valve.plateOhms == Catch::Approx(220e3));
+    CHECK(amp.preamp[0].valve.cathodeOhms == Catch::Approx(2.0 * 1500.0));
+    CHECK(amp.preamp[0].valve.bypassed);
+    // 1000p and 22n into the two 470k volumes; the second tube's 100k for both plates, 1k under each cathode
+    // and 47n across the Brill one.
+    CHECK(amp.pair.feedFarads[0] == Catch::Approx(1000e-12));
+    CHECK(amp.pair.feedFarads[1] == Catch::Approx(22e-9));
+    CHECK(amp.pair.potOhms == Catch::Approx(470e3));
+    CHECK(amp.pair.plateOhms == Catch::Approx(100e3));
+    CHECK(amp.pair.cathodeOhms == Catch::Approx(1e3));
+    CHECK(amp.pair.otherCathodeOhms == Catch::Approx(1e3));
+    CHECK(amp.pair.cathodeFarads == Catch::Approx(47e-9));
+    // Tone controls: 1000p then 220p to the top of the 220k Treble; 220k to its foot; 22k on to the 100k
+    // Middle with 1000p across it; 100k to two 47n, one to ground and one to the 470k Bass; 22k out to the
+    // 220k Master.
+    const auto& t = amp.tones;
+    CHECK(t.firstFarads == Catch::Approx(1000e-12));
+    CHECK(t.trebleFarads == Catch::Approx(220e-12));
+    CHECK(t.betweenOhms == Catch::Approx(220e3));
+    CHECK(t.treblePotOhms == Catch::Approx(220e3));
+    CHECK(t.footOhms == Catch::Approx(22e3));
+    CHECK(t.middlePotOhms == Catch::Approx(100e3));
+    CHECK(t.middleFarads == Catch::Approx(1000e-12));
+    CHECK(t.bassFeedOhms == Catch::Approx(100e3));
+    CHECK(t.bassFarads == Catch::Approx(47e-9));
+    CHECK(t.bassShuntFarads == Catch::Approx(47e-9));
+    CHECK(t.bassPotOhms == Catch::Approx(470e3));
+    CHECK(t.outOhms == Catch::Approx(22e3));
+    CHECK(amp.masterPotOhms == Catch::Approx(220e3));
+    // The pots marked LOG are the volumes, Bass and the Master; Treble, Middle and Presence are marked LIN.
+    CHECK(amp.pots == std::array{gear::Taper::audio10, gear::Taper::linear, gear::Taper::audio10, gear::Taper::linear});
+    CHECK(amp.masterPot == gear::Taper::audio10);
+    CHECK(amp.presencePot == gear::Taper::linear);
+    // Third tube: 100k on the plate, 1k5 with nothing across it; 1000p from the plate to the Presence pot.
+    CHECK(amp.preamp[1].valve.plateOhms == Catch::Approx(100e3));
+    CHECK(amp.preamp[1].valve.cathodeOhms == Catch::Approx(1500.0));
+    CHECK_FALSE(amp.preamp[1].valve.bypassed);
+    CHECK(amp.presenceLeadFarads == Catch::Approx(1000e-12));
+    // The pair: 47n in, 100k from that grid to the steady voltage, 100n from the other grid to the feedback;
+    // 82k and 91k on the plates, 22k tail on 2k2; 470 ohm and 10n from the feedback's point to ground; the
+    // 100k Presence with 100n to that point and 470 ohm from its wiper to ground.
+    const auto& p = amp.power;
+    CHECK(p.inputFarads == Catch::Approx(47e-9));
+    CHECK(p.inverterLeakOhms == Catch::Approx(100e3));
+    CHECK(p.otherGridFarads == Catch::Approx(100e-9));
+    CHECK(p.inverterPlateOhms == Catch::Approx(82e3));
+    CHECK(p.inverterOtherPlateOhms == Catch::Approx(91e3));
+    CHECK(p.tailOhms == Catch::Approx(22e3));
+    CHECK(p.tailFootOhms == Catch::Approx(2200.0));
+    CHECK(p.feedbackShuntOhms == Catch::Approx(470.0));
+    CHECK(p.feedbackShuntFarads == Catch::Approx(10e-9));
+    CHECK(p.presencePotOhms == Catch::Approx(100e3));
+    CHECK(p.presenceFarads == Catch::Approx(100e-9));
+    CHECK(p.presenceStopOhms == Catch::Approx(470.0));
+    CHECK(p.feedbackOhms == Catch::Approx(10e3)); // the 1995 sheet: the 1979 scan is cut off through it
+    // Output: 47n to each side's 100k, 22k in each grid's lead, four EL34 with 100 ohm on each screen from a
+    // line fed through 470 ohm with no capacitor after it; 460 V and -38 V printed.
+    CHECK(p.couplingFarads == Catch::Approx(47e-9));
+    CHECK(p.leakOhms == Catch::Approx(100e3));
+    CHECK(p.stopperOhms == Catch::Approx(22e3));
+    CHECK(p.perSide == 2);
+    CHECK(p.screenOhms == Catch::Approx(100.0));
+    CHECK(p.screenFeedOhms == Catch::Approx(470.0));
+    CHECK(p.screenFarads == 0.0);
+    CHECK(p.supplyVolts == Catch::Approx(460.0));
+    CHECK(p.biasVolts == Catch::Approx(-38.0));
+    CHECK(p.reservoirFarads == Catch::Approx(110e-6)); // two 220 uF in series
+    CHECK(p.loadOhms == Catch::Approx(16.0));          // the feedback is from the 16 ohm tap
 }
 
 TEST_CASE("Lamplight's Intensity is the linear pot its layout marks", "[amps][circuit]")
