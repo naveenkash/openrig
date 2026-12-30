@@ -163,6 +163,10 @@ TEST_CASE("An amp with its own panel plays with every knob at both end stops", "
             // Volume at 0 is nearly off, as on the amp; every other knob leaves the note there.
             // Beside other channels a volume closes all the way (test_amp_channels.cpp).
             // So does a volume pot drawn from its maker's curve, which reads nothing for the first seventh.
+            // And a Master that is a pot after the tone controls, as Tarpit's is drawn, shuts all the way.
+            const bool shutMaster = spec.id == "master" && stop == 0.0f && ampNamed(type).masterPotOhms > 0.0;
+            if (shutMaster)
+                continue;
             if (spec.id != "gain" || stop > 0.0f ||
                 (ampNamed(type).secondChannel == nullptr && ampNamed(type).secondInput == nullptr &&
                  !ampNamed(type).drawn()))

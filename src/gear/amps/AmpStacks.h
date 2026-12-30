@@ -100,7 +100,6 @@ inline constexpr LowSwitch ultraLow{3.0f, 90.0f, -10.4f, 500.0f};
 // The 5F6-A's two halves are alike but for the capacitor on the bright volume.
 inline constexpr SecondInput bassmanNormal{0.0f, 100.0f, 0.0f, 5000.0f, 0.0f};
 // 470 pF across the bright mixing resistor; no capacitor on either volume.
-inline constexpr SecondInput doomNormal{-0.6f, 450.0f, 0.6f, 1273.0f, -8.3f, true};
 // 22 nF into its volume where the Brill channel has 1 nF, and no capacitor under its second tube.
 inline constexpr SecondInput loudCleanNormal{0.2f, 126.0f, 16.4f, 4455.0f, -7.4f, true};
 

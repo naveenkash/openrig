@@ -163,6 +163,8 @@ struct AmpModel
     float sag = 0.0f;                 // supply sag, 0..1, where the power stage isn't worked out
     // Its volume, treble, bass and middle pots' tapers, on an amp worked out from its drawing.
     std::array<Taper, 4> pots{};
+    Taper masterPot = Taper::audio10;
+    double masterPotOhms = 0.0; // where the Master hangs on the tone controls, which it then loads
     float presenceHz, depthHz;
     float outputDb; // level trim so every amp sits at a similar level
 

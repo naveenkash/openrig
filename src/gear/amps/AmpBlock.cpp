@@ -185,7 +185,7 @@ void AmpBlock::feedStack() noexcept
         // That plate's curve already has the stack's load at 1 kHz on it, so that much is given back.
         const auto before = static_cast<std::size_t>(amp.stackAfter - 1);
         stack.sourceOhms = curves.outputOhms[before];
-        stack.loadOhms = stackBeforeVolume() ? volumePotOhms : 0.0;
+        stack.loadOhms = stackBeforeVolume() ? volumePotOhms : amp.masterPotOhms;
         const double load = amp.preamp[before].valve.loadOhms;
         stackRecovery = static_cast<float>((load + stack.sourceOhms) / load);
     }
@@ -391,6 +391,9 @@ void AmpBlock::updateFilters() noexcept
     // An amp with neither knob has neither lift.
     // Where the drawing's own Presence circuit is worked out, the power section has the knob.
     const bool presenceDrawn = amp.power.tailFootOhms > 0.0;
+    // A Presence pot in series with its capacitor is a reverse-log one: the audio taper turned round.
+    const float presenceShare =
+        amp.power.presencePotOhms > 0.0 ? 1.0f - potTaper(1.0f - knob(Presence)) : knob(Presence);
     const float presenceDb = presenceDrawn ? 0.0f : -3.0f + 9.0f * knob(Presence, 1.0f / 3.0f);
     const float depthDb = 8.0f * knob(Depth);
     if (amp.cut != nullptr)
@@ -423,14 +426,14 @@ void AmpBlock::updateFilters() noexcept
         setBright(ch.bright, amp, bright && !amp.volumesMeet(), gain, osRate);
         ch.presence.set(dsp::Biquad::Type::HighShelf, osRate, amp.presenceHz, 0.7, presenceDb);
         if (presenceDrawn)
-            ch.power.setPresence(knob(Presence));
+            ch.power.setPresence(presenceShare);
         ch.depth.set(dsp::Biquad::Type::Peak, osRate, amp.depthHz, 0.8, depthDb);
     }
 
     // Master drives the power stage; past the point where it clips, the output stops
     // rising, as a real amp does. An amp without one is always at its full drive.
     if (amp.drawn())
-        powerGain.setTarget(at[Master] < 0 ? 1.0f : potTaper(knob(Master)));
+        powerGain.setTarget(at[Master] < 0 ? 1.0f : potTaper(knob(Master), amp.masterPot));
     else
         powerGain.setTarget(dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * knob(Master, 1.0f)));
     outputGain.setTarget(dsp::dbToGain(amp.outputDb));
