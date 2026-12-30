@@ -18,7 +18,7 @@ From the drawings: the tone circuit and where it sits, how many stages follow th
 | Hearthlight | Fender Princeton 5F2-A | [el34world][e] `Fender/Fender_princeton_5f2a_schem.pdf` |
 | Little Ember | Fender Champ 5F1 | [el34world][e] `Fender/Fender_champ_5f1_schem.pdf` |
 | Haystack | Fender Deluxe 5E3 | [el34world][e] `Fender/Fender_deluxe_5e3.pdf`, [ampbooks](https://ampbooks.com/mobile/classic-circuits/fender-deluxe-5e3/) |
-| Bramble | Fender Bassman 5F6-A | [el34world][e] `Fender/Fender_bassman_5f6a_schem.gif` |
+| Bramble | Fender Bassman 5F6-A | [el34world][e] `Fender/Fender_bassman_5f6a_schem.gif`. Worked out part by part: Bramble in volts, below |
 | Glasswing | Roland JC-120 | [el34world][e] `Roland/Roland_jazz_chorus.pdf` |
 | Highmoor | Hiwatt DR103, serial 903 | [hiwatt.org](https://hiwatt.org/Schematics/DR103sn903pre.gif) (serial 1489 differs) |
 | Amberline | Marshall JTM45 | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf` |
@@ -96,7 +96,7 @@ With the capacitor in and no Depth lift, Nightjar and Skylark were compared agai
 |---|---|---|---|
 | Amberline | A 1964 JTM45; a 1966 Bluesbreaker | 9.2, 8.3, **7.8**, 8.7, 10.0 and 9.5, 8.2, **6.2**, 6.3, 7.0 | −2.4 dB (was 12 at Master 10) |
 | Foxglove | A 1968 Super Lead; a 1959 reissue | 18.5, 17.8, 16.1, 13.1, **10.5** and 18.8, 18.1, 16.1, 12.9, **10.5** | 14 dB, unchanged. The 3 to 5 dB still between it and these captures is not a matter of drive: see below |
-| Bramble | A 5F6-A, channels jumpered | 8.2, 8.2, **7.2**, 7.3, 8.5 | −1.8 dB |
+| Bramble | A 5F6-A, channels jumpered | 8.2, 8.2, **7.2**, 7.3, 8.5 | −1.8 dB then; since worked out from its drawing (Bramble in volts), and not scored against the capture again |
 | Haystack | A 1957 5E3 | 8.4, 7.7, 7.9, **7.4**, 7.5 | 7.2 dB. The scores are nearly level: weak evidence |
 | Chimewood | A 1964 AC30 Top Boost | 11.2, 9.5, 6.7, **6.6**, 7.0 | 5.6 dB |
 | Porchlight | A Deluxe Reverb reissue; the one used for Lamplight | 6.7, **6.6**, 6.9, 7.9, 8.8 and **7.4**, 7.6, 7.5, 8.0, 8.6 | −2.4 dB (Master 6). Both captures are clean, so they only say the drive is not higher than this |
@@ -247,6 +247,7 @@ Porchlight's Vibrato channel is computed part by part from the AB763 drawing, wi
 |---|---|---|---|
 | 12AX7 | 77 points of the plate curves, grid 0 to −5 V, 0.1 to 3 mA | within 6 V of plate voltage on every curve from −0.5 V down, 10 to 15 V on the grid-at-0 curve | 1.20 mA, 1.61 mA/V and 62.0k at 250 V and −2 V (1.2, 1.6, 62.5k); 0.50 mA, 1.29 mA/V and 82.7k at 100 V and −1 V (0.5, 1.25, 80k) |
 | 12AT7 | 62 points, grid 0 to −8 V, 1 to 30 mA | 8% in current on average, 24% at worst (low currents) | 10.4 mA, 5.7 mA/V and 11.1k at 250 V and −2 V (10, 5.5, 10.9k); 3.3 mA at 100 V and −1 V (3.7) |
+| 12AY7 | 129 points of the GL-6072 sheet's plate curves, grid 0 to −8 V, 0.1 to 7 mA | 10% in current on average, 38% at worst (below 0.3 mA) | 3.04 mA, 1.84 mA/V and 24.5k at 250 V and −4 V (3.0, 1.75, 25k) |
 | 6V6GT | 35 points of plate current against grid volts with 100 to 250 V on the screen, 31 of screen current, 9 along the knee | plate 2.4% on average above 10 mA, 8% at worst; **screen current 24% out on average** | 45.6 mA, 4.2 mA/V and 3.3 mA at the screen at 250 V, 250 V and −12.5 V (45, 4.1, 4.5) |
 | 6L6GC | 103 points of plate current with 50 to 400 V on the screen and 250 and 400 V on the plate, 78 of screen current, 11 along the knee | plate 6.5% on average above 10 mA, 17% at worst; within 5% from −30 to −55 V with 400 V on the screen, which is where these amps idle; **screen current 24 to 34% out on average** | 77.5 mA and 4.5 mA at 250 V, 250 V and −14 V (72 and 5); 58 mA at 450 V, 400 V and −37 V (59, from the sheet's 26.5 W of plate dissipation) |
 
@@ -358,9 +359,30 @@ The swing is close to a sine (second harmonic 4 to 6%, third under 2.5%), so a s
 
 **Not modelled, or not checked.** The reverb's level is the one Porchlight's was held to (its manual's drive and a measured tank): this amp's diagram is measured with the tank unplugged, so it says nothing about it. The driver's and the first tubes' supply is taken as steady. The speaker's figures are a current C10R in free air, not a 1965 one in a cabinet. Nothing here was listened to against a real amp.
 
+## Bramble in volts
+
+Bramble is worked out from the 5F6-A drawing ([el34world][e] `Fender/Fender_bassman_5f6a_schem.pdf`), part by part, the same way as Porchlight.
+
+- **First tube**: a 12AY7 on 325 V, 100k on each plate and one 820 Ω, with 250 µF across it, under both halves. It rests at 160 V and 2.7 V (the drawing prints +150 and +2.5, and says its voltages may be 20% out) and gains 35. No sheet gives a 12AY7's grid current, so the 12AX7's measured one stands in: an estimate, which matters only when the lead's peaks pass about 2.5 V.
+- **The two volumes**: each 1M pot's wiper reaches the next grid through 270k, so each loads the other; what one passes is worked out from where both are set (`mixedShare`). The Bright one has 100 pF across its upper part. With no input sockets on this panel the lead is in both channels, as before.
+- **Second tube**: a 12AX7 with 100k on its plate and 820 Ω, no capacitor, under its cathode, and its other half following it with 100k under that cathode (`TriodeStageParts::followerOhms`). The two are solved together, with the follower's grid current on the first half's plate. They rest at 182 V, 1.17 V and 183 V (+180, +1.2, +180), gain 39.7, and hand the tone controls 630 Ω.
+- **Tone controls**: 56k, 250 pF, two 0.02 µF, 250k, 1M and 25k, after both tubes.
+- **Phase inverter**: a 12AX7 pair, 82k and 100k, 470 Ω, a 10k tail that stands on the 5k Presence pot, 1M leaks, 0.02 µF in, on 385 V. The pair's current lifts the pot to 14.8 V, and the pair is solved from there. The feedback comes through 27k from the 2 Ω tap to the top of the pot, so the pot and the 27k set its share, and the tail's own current lifts that point too (as a 21.6k resistor from the grid would). The 0.1 µF from the pot's wiper to ground takes the feedback off the highs as Presence is turned up (`PowerParts::tailFootOhms`, `PowerSection::setPresence`). The drawing's own figures for this stage disagree with each other: its plate voltages (+236, +230) mean 3.4 mA through the pair and its tail voltage (+32.5) means 2.2; solved from the parts it is 2.9.
+- **Power tubes**: two 5881s, −48 V, 220k leaks, 0.1 µF, 470 Ω on each screen, no resistors in the grid leads, on 432 V. Tung-Sol's sheet calls the 5881 "the electrical equivalent" of the 6L6, and the 6L6GC constants here give its printed figures: 77.5 mA and 6.05 mA/V at 250 V, 250 V and −14 V (75 and 6.1), 55.3 mA and 5.2 mA/V at 350 V, 250 V and −18 V (53 and 5.2).
+- **Transformer**: Hammond's part for the tweed Bassman, the [1750K](https://static.chipdip.ru/lib/700/DOC029700493.pdf): 4,000 Ω to 2 Ω, 89.43 Ω across the primary, 0.18 Ω in the secondary. Its 12.5 H and 3.34 mH of leakage are not modelled.
+- **Speakers**: four Jensen P10R, 8 Ω, side by side, each fitted to the 121 points of the impedance curve on [the maker's page](https://www.jensentone.com/vintage-alnico/p10r) (1.7% rms, 5% at worst). These are today's P10R, in free air.
+- **Supply**: a GZ34 from 325 V a side into two 20 µF. GE's sheet gives the tube's drop (17 V at 225 mA a plate); the winding's resistance is published nowhere I found (Hammond's 290DX table gives ratings only). Solved with 20 to 80 Ω a side the supply loses 220 to 350 V for each amp more: **300 is an estimate inside that range**. The screens are fed through the choke; 108 Ω is Hammond's 194B, which no maker lists for this amp, so that too is an estimate.
+- **Pots**: the 5F6-A drawing prints no tapers. Fender's drawing for the '59 Bassman reissue (036356 rev. E) does: both volumes, Treble and Middle linear, Bass audio. Which audio taper is not said; 10% is used.
+
+**Checked against the whole circuit.** The drawing solved as one circuit (every part above, the four speakers on the tap), Bright volume at 3, tone knobs at 5: 47.5, 52.8, 45.6, 42.5, 42.5, 48.1, 54.2 and 58.6 dB at the speaker for a volt in the socket at 60, 100, 200, 400, 1k, 2k, 4k and 8k Hz with Presence at 0, and 47.3, 53.3, 46.5, 44.6, 47.1, 54.7, 62.5, 68.8 with it at 10. Bramble gives 48.0, 53.2, 45.9, 42.7, 42.6, 48.3, 54.4, 58.5 and 47.9, 53.7, 46.9, 44.8, 47.3, 54.9, 62.6, 68.8. A test holds it within 0.9 dB, and the two volumes' pull on each other within 1 dB.
+
+**Checked against Fender's test points** for the reissue (same drawing, 1 kHz, every control full up; its voltages may be 20% out). The reissue has more volts, 6L6GCs, a 4,150 Ω transformer and a 6.8k tail, so the same model was solved with those: second tube ×41.2 (Fender's 111 mV and 4.81 V make ×43.3), phase inverter ×20.3 (×21.3), power tube ×7.6 (×8.1), plate of the phase inverter to the 2 Ω tap 0.306 (0.334).
+
+**Not checked**: where it breaks up (no bench figure for a 5F6-A into 2 Ω was found: Fender rates the reissue at 50 W at 5% distortion, on 491 V where this has 432), the 12AY7's grid current, and the supply's sag. Nothing here was listened to.
+
 ## Tubes, pots and rectifiers
 
-- The GE sheets: [12AX7](https://frank.pocnet.net/sheets/093/1/12AX7.pdf), [12AT7](https://frank.pocnet.net/sheets/093/1/12AT7.pdf), [6V6GT](https://frank.pocnet.net/sheets/093/6/6V6GT.pdf), [6L6GC](https://frank.pocnet.net/sheets/093/6/6L6GC.pdf).
+- The GE sheets: [12AX7](https://frank.pocnet.net/sheets/093/1/12AX7.pdf), [12AT7](https://frank.pocnet.net/sheets/093/1/12AT7.pdf), [GL-6072, the 12AY7](https://frank.pocnet.net/sheets/093/6/6072.pdf), [6V6GT](https://frank.pocnet.net/sheets/093/6/6V6GT.pdf), [6L6GC](https://frank.pocnet.net/sheets/093/6/6L6GC.pdf).
 - Pots: [CTS series 450G](https://www.planetz.com/guitar/450G_1-6-10.pdf), page 2. Its table gives each taper's share of the track half way round (A 10%, B 15%, J 30%) and its chart draws the whole curve: nothing until 14% of the turn, a straight line to the half-way figure, then a curve to a point all the tapers share at 92% of the turn. The chart is line art in the file, so the three curves in OpenRig were taken from its drawn coordinates every 5% of the turn, not read by eye: curve A passes 4.4, 10.2, 22, 37, 57 and 86% at 30, 50, 60, 70, 80 and 90% of the turn; curve J 13.3, 30, 41, 55, 71 and 90%. Fender's parts lists name the tapers ("30A J TAPER", "10A AUDIO"), which are CTS's letters; they don't name the maker, and CTS gives no tolerance for the curves.
 - How others do this, read before building it: Mačák's thesis and DAFx-10 paper (stages as tables, the phase inverter solved as a pair, the power tubes with the supply's voltage as an input, and why stages solved apart miss the bias shift the next grid causes); Pakarinen and Yeh's review; Yeh's thesis; the Valve Wizard's pages on the long-tailed pair and the supply; Aiken on blocking. Whole-amp SPICE files by others exist for several of these amps and were read, not used.
 
