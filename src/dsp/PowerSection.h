@@ -50,6 +50,9 @@ struct PowerParts
 
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
     double biasVolts = 0.0; // on the power tubes' grids, negative
+    // Where the power tubes bias themselves instead: the resistor all their cathodes share and the capacitor
+    // across it. The bias is then what their own current drops across it, and it grows as they are driven.
+    double cathodeOhms = 0.0, cathodeFarads = 0.0;
 
     const Tube* tube = nullptr;
     int perSide = 1;
@@ -79,7 +82,10 @@ struct PowerSolved
 {
     explicit PowerSolved(const PowerParts& parts);
 
+    // As given, but with tubes that bias themselves the bias and the supply are the ones their cathodes
+    // see at rest: the supply less what the cathodes stand at, and as much on the grids, negative.
     PowerParts parts;
+    double cathodeVolts = 0.0; // where the shared cathodes rest, where they have a resistor under them
     // The pair's two plates with nothing hung on them, for a swing at the far end of its source resistance.
     Curve inverterPlate, inverterOtherPlate;
     Curve inverterGridAmps; // what the entering grid takes, by the same swing
@@ -121,6 +127,7 @@ struct PowerSolved
 private:
     void solvePair();
     void solveSplit();
+    void solveCathode();
     void solveGridDrop();
     void solvePowerTubes();
     static constexpr std::size_t supplies = 5;
@@ -167,6 +174,8 @@ public:
     // How much of the resistor under the tail the Presence capacitor is across: none of it to all of it.
     void setPresence(double share) noexcept;
     float supplyVolts() const noexcept { return supply; }
+    // Where self-biased power tubes' cathodes stand now.
+    float cathodeVolts() const noexcept { return static_cast<float>(circuit->cathodeVolts) + cathodeRise; }
 
 private:
     struct Step
@@ -209,6 +218,8 @@ private:
     float biasMoved = 0.0f;
     float splitCharge = 0.0f, perSplit = 0.0f; // volts on the capacitor before the splitter's grid, beyond rest
     float screenLost = 0.0f, perScreen = 0.0f; // volts the screens' shared resistor has lost beyond rest
+    // Volts the shared cathodes have risen beyond rest, how fast an amp lifts them, and their resistor.
+    float cathodeRise = 0.0f, perCathode = 0.0f, perCathodeOhm = 0.0f;
     float leakShare = 0.0f, leakShareOther = 0.0f;
 };
 

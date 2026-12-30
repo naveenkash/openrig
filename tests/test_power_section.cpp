@@ -258,10 +258,82 @@ TEST_CASE("Into a speaker that pushes back, the power tubes settle from wherever
     CHECK(worst < 10.0f);
 }
 
+// Two 6V6GT biasing themselves as RCA's sheet has them in class AB1: 285 V on plates and screens over the
+// cathodes, 19 V on the cathodes, so 304 V of supply and the resistor that drops 19 V at the sheet's 74 mA.
+dsp::PowerParts selfBiased()
+{
+    dsp::PowerParts p = reissue();
+    p.biasVolts = 0.0;
+    p.cathodeOhms = 19.0 / 0.074;
+    p.cathodeFarads = 25e-6;
+    p.supplyVolts = 304.0;
+    p.screenOhms = 0.0;
+    p.primaryOhms = 8000.0;
+    p.primaryWindingOhms = 1.0;
+    p.feedback = 0.0;
+    return p;
+}
+
+TEST_CASE("Power tubes that bias themselves rest where their data sheet has them", "[power]")
+{
+    // RCA, 6V6GTA, push-pull class AB1, two tubes: 70 mA at the plates and 4 mA at the screens with no
+    // signal. The screens are where the tube's law is weakest, so the total is held, and the plates.
+    const auto circuit = dsp::solved(selfBiased());
+    CHECK(circuit->cathodeVolts == Catch::Approx(19.0).epsilon(0.06));
+    CHECK(circuit->idleAmps == Catch::Approx(0.074).epsilon(0.06));
+    CHECK(circuit->idleAmps - circuit->idleScreenAmps == Catch::Approx(0.070).epsilon(0.06));
+    CHECK(circuit->parts.supplyVolts == Catch::Approx(304.0 - circuit->cathodeVolts));
+}
+
+TEST_CASE("Driven hard, self-biased power tubes lift their own cathodes and give less for it", "[power]")
+{
+    // The sheet's figures are for a fixed 19 V: 14 W with 38 V peak between the grids, the pair then drawing
+    // 105.5 mA against 74 at rest. Through the cathodes' resistor that much current would be 27 V, so the
+    // capacitor across it charges, the bias grows, and the tubes settle short of both figures.
+    const double rate = 192000.0;
+    const auto watts = [&](dsp::PowerParts parts, float& cathode, float& rested) {
+        parts.secondaryWindingOhms = 0.01;
+        const auto circuit = dsp::solved(parts);
+        dsp::PowerSection power;
+        power.prepare(circuit, rate);
+        const double full = 19.0 / std::abs(circuit->inverterGain);
+        double sum = 0.0;
+        const int n = static_cast<int>(0.25 * rate);
+        for (int i = 0; i < n; ++i)
+        {
+            const float out =
+                power.process(static_cast<float>(full * std::sin(2.0 * std::numbers::pi * 1000.0 * i / rate)));
+            if (i >= n / 2)
+                sum += static_cast<double>(out) * out;
+        }
+        cathode = power.cathodeVolts();
+        for (int i = 0; i < n; ++i)
+            power.process(0.0f);
+        rested = power.cathodeVolts();
+        return sum / (n / 2) / parts.loadOhms;
+    };
+    float cathode = 0.0f, rested = 0.0f;
+    auto fixed = selfBiased();
+    fixed.cathodeOhms = fixed.cathodeFarads = 0.0;
+    fixed.biasVolts = -19.0;
+    fixed.supplyVolts = 285.0;
+    const double held = watts(fixed, cathode, rested);
+    CHECK(held == Catch::Approx(14.0).epsilon(0.08));
+    CHECK(cathode == 0.0f);
+
+    const double own = watts(selfBiased(), cathode, rested);
+    CHECK(own < 0.9 * held);
+    CHECK(own > 0.6 * held);
+    CHECK(cathode > 19.0f + 1.5f);
+    CHECK(cathode < 27.0f);
+    CHECK(rested == Catch::Approx(19.0).epsilon(0.06));
+    CHECK(rested == Catch::Approx(dsp::solved(selfBiased())->cathodeVolts).margin(0.05));
+}
+
 TEST_CASE("The power section is silent at rest and takes no memory while it plays", "[power]")
 {
     dsp::PowerSection power;
-    auto parts = GENERATE(reissue(), smallReissue());
+    auto parts = GENERATE(reissue(), smallReissue(), selfBiased());
     parts.speaker = {7.4425, 1.0575e-3, 6.535, 0.4611e-3, 54.76, 112.83, 118.63, 15.32};
     power.prepare(dsp::solved(parts), 192000.0);
     CHECK(power.process(0.0f) == 0.0f);

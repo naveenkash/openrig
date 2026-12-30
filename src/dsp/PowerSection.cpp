@@ -32,12 +32,35 @@ std::shared_ptr<const PowerSolved> solved(const PowerParts& parts)
 
 PowerSolved::PowerSolved(const PowerParts& p) : parts(p)
 {
+    if (p.cathodeOhms > 0.0)
+        solveCathode();
     if (p.driver != nullptr)
         solveSplit();
     else
         solvePair();
     solveGridDrop();
     solvePowerTubes();
+}
+
+// Tubes that bias themselves rest where their cathodes' resistor drops what their own current makes it.
+void PowerSolved::solveCathode()
+{
+    const PowerParts given = parts;
+    cathodeVolts = rootBetween(0.0, 0.5 * given.supplyVolts, 50, [&](double volts) {
+        const double supply = given.supplyVolts - volts;
+        const double screen = rootBetween(0.0, supply, 40, [&](double at) {
+            return at - (supply - given.screenDropVolts - given.screenOhms * given.tube->screenAmps(at, -volts));
+        });
+        // At rest each plate is under the supply by its half of the primary's copper alone.
+        const double plate = rootBetween(0.0, supply, 40, [&](double at) {
+            return at - (supply -
+                         given.primaryWindingOhms / 2.0 * given.perSide * given.tube->amps(at, screen, -volts).plate);
+        });
+        const Tube::Amps each = given.tube->amps(plate, screen, -volts);
+        return volts - given.cathodeOhms * 2.0 * given.perSide * (each.plate + each.screen);
+    });
+    parts.biasVolts = -cathodeVolts;
+    parts.supplyVolts = given.supplyVolts - cathodeVolts;
 }
 
 // A power tube's grid, fed through everything between it and the plate that drives it, once it takes current.
@@ -215,6 +238,8 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
     // The reservoir settles towards what the supply gives at the current being drawn.
     perSupply = static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * p.supplyOhms * p.reservoirFarads)));
     openVolts = static_cast<float>(p.supplyVolts + p.supplyOhms * circuit->idleAmps);
+    perCathodeOhm = p.cathodeOhms > 0.0 ? static_cast<float>(1.0 / p.cathodeOhms) : 0.0f;
+    perCathode = p.cathodeFarads > 0.0 ? static_cast<float>(1.0 / (sampleRate * p.cathodeFarads)) : 0.0f;
     perScreen = p.screenFeedOhms > 0.0
                     ? static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * p.screenFeedOhms * p.screenFarads)))
                     : 0.0f;
@@ -302,7 +327,7 @@ void PowerSection::reset() noexcept
     if (circuit == nullptr)
         return;
     supply = static_cast<float>(circuit->parts.supplyVolts);
-    screenLost = biasMoved = splitCharge = footLag = 0.0f;
+    screenLost = cathodeRise = biasMoved = splitCharge = footLag = 0.0f;
     slope = static_cast<float>(-circuit->inverterGain * circuit->powerGain * 2.0);
     for (int pass = 0; pass < 8; ++pass)
         sides = at(0.0f, sides, PowerSolved::passes).sides;
@@ -313,7 +338,7 @@ void PowerSection::reset() noexcept
 PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from, int tries) const noexcept
 {
     const PowerSolved& c = *circuit;
-    const float bias = static_cast<float>(c.parts.biasVolts) + biasMoved;
+    const float bias = static_cast<float>(c.parts.biasVolts) + biasMoved - cathodeRise;
     const auto stopper = static_cast<float>(c.parts.stopperOhms);
     // One power tube's grid, and the current into its coupling capacitor.
     const auto grid = [&](float swing, float held, float share, float sourceOhms, const Curve& drop, double through,
@@ -331,8 +356,9 @@ PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from, i
     const float b = grid(c.inverterOtherPlate.at(step.into), chargeOther, leakShareOther,
                          static_cast<float>(c.otherPlateOhms), c.gridDropOther, c.gridOhmsOther, step.chargingOther);
     // The entering side turns the signal over, so its tube pulls the speaker the other way.
+    const float over = supply - cathodeRise; // what the tubes have across them: their cathodes ride up
     step.sides =
-        c.pair(b, a, supply, supply - screenLost, seenOhms, static_cast<float>(c.turns) * speakerHeld, from, tries);
+        c.pair(b, a, over, over - screenLost, seenOhms, static_cast<float>(c.turns) * speakerHeld, from, tries);
     step.speaker = (step.sides.amps - step.sides.otherAmps) * perAmp + speakerHeld;
     step.grid = b;
     step.otherGrid = a;
@@ -381,9 +407,11 @@ float PowerSection::process(float volts) noexcept
     charge += two.charging * perCharge;
     chargeOther += two.chargingOther * perCharge;
     const auto& p = circuit->parts;
-    const float byScreens = circuit->screenAmps(two.grid, two.otherGrid, supply - screenLost);
+    const float byScreens = circuit->screenAmps(two.grid, two.otherGrid, supply - cathodeRise - screenLost);
     const float drawn = two.sides.amps + two.sides.otherAmps + byScreens;
     supply += (openVolts - static_cast<float>(p.supplyOhms) * drawn - supply) * perSupply;
+    // The cathodes' capacitor takes what the tubes pass beyond what its resistor does.
+    cathodeRise += (drawn - static_cast<float>(circuit->idleAmps) - cathodeRise * perCathodeOhm) * perCathode;
     screenLost += (static_cast<float>(p.screenFeedOhms) * (byScreens - static_cast<float>(circuit->idleScreenAmps)) -
                    screenLost) *
                   perScreen;
