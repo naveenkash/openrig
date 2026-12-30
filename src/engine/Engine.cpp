@@ -186,14 +186,25 @@ void monoInto(float* dst, const Bus& b, int n) noexcept
     juce::FloatVectorOperations::multiply(dst, 0.5f, n);
 }
 
-// dst += src * gain, the gain moving on along its fade.
-void addFaded(float* dst, const float* src, dsp::Ramp& gain, int n) noexcept
+// dst += src * gain, the gain moving on along its fade. Returns the peak of
+// what was added.
+float addFaded(float* dst, const float* src, dsp::Ramp& gain, int n) noexcept
 {
+    float peak = 0.0f;
     int i = 0;
     for (; i < n && gain.isSmoothing(); ++i)
-        dst[i] += src[i] * gain.next();
+    {
+        const float added = src[i] * gain.next();
+        dst[i] += added;
+        peak = std::max(peak, std::abs(added));
+    }
     if (i < n && gain.value() != 0.0f)
+    {
+        const auto range = juce::FloatVectorOperations::findMinAndMax(src + i, n - i);
+        peak = std::max(peak, std::abs(gain.value()) * std::max(-range.getStart(), range.getEnd()));
         juce::FloatVectorOperations::addWithMultiply(dst + i, src + i, gain.value(), n - i);
+    }
+    return peak;
 }
 
 } // namespace
@@ -340,32 +351,24 @@ void Engine::runMixOp(Schedule& s, const Op& op, int n) noexcept
     if (wasSilent && left == 0.0f && right == 0.0f)
         return; // muted: nothing to add
 
-    // The strip's meter: the source's peak through the louder side's gain.
-    {
-        float peak = 0.0f;
-        for (int c = 0; c < (src.stereo ? 2 : 1); ++c)
-        {
-            const auto range = juce::FloatVectorOperations::findMinAndMax(src.ch[c], n);
-            peak = std::max({peak, -range.getStart(), range.getEnd()});
-        }
-        mixer.notePeak(op.channel, peak * std::max(std::abs(left), std::abs(right)));
-    }
-
     const bool sided = src.stereo || wasSided || left != right;
     if (sided && !d.stereo)
     {
         juce::FloatVectorOperations::copy(d.ch[1], d.ch[0], n);
         d.stereo = true;
     }
+    // The strip's meter is the peak of what it adds to the mix, on the
+    // louder side: a measurement of its output, not its source and fader.
     if (!d.stereo)
     {
         // Both sides hold the same gain: the right one keeps step unheard.
-        addFaded(d.ch[0], src.ch[0], ramp.left, n);
+        mixer.notePeak(op.channel, addFaded(d.ch[0], src.ch[0], ramp.left, n));
         ramp.right = ramp.left;
         return;
     }
-    addFaded(d.ch[0], src.ch[0], ramp.left, n);
-    addFaded(d.ch[1], src.stereo ? src.ch[1] : src.ch[0], ramp.right, n);
+    const float peakLeft = addFaded(d.ch[0], src.ch[0], ramp.left, n);
+    const float peakRight = addFaded(d.ch[1], src.stereo ? src.ch[1] : src.ch[0], ramp.right, n);
+    mixer.notePeak(op.channel, std::max(peakLeft, peakRight));
 }
 
 void Engine::runDiDelayOp(Schedule& s, const Op& op, int n) noexcept

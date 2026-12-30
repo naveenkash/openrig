@@ -131,6 +131,22 @@ std::vector<float> tone(double hz, double sampleRate, int n, float amp)
     return x;
 }
 
+// Keeps the right channel only: a stereo signal with nothing on the left.
+struct RightOnly final : engine::Block
+{
+    RightOnly() : Block("test.rightOnly", {}) {}
+    void prepare(const engine::PrepareSpec&) override {}
+    void reset() noexcept override {}
+    engine::ChannelMode channelMode() const noexcept override { return engine::ChannelMode::Stereo; }
+    void process(float* const* io, int, int n) noexcept override { juce::FloatVectorOperations::clear(io[0], n); }
+};
+
+float loudest(const std::array<std::vector<float>, 2>& y)
+{
+    return std::max(test::peak(y[0].data(), static_cast<int>(y[0].size())),
+                    test::peak(y[1].data(), static_cast<int>(y[1].size())));
+}
+
 // How long a mute takes, in ms: from the first sample of a steady input
 // that comes out changed to the first that comes out silent.
 double muteFadeMs(double sampleRate, int block)
@@ -205,4 +221,46 @@ TEST_CASE("A mute doesn't click, whatever the buffer size", "[routing][mixer]")
             // measured -36.6 at 48 kHz.
             CHECK(db < -58.0);
         }
+}
+
+// With one strip open and nothing after the mixer, the strip's meter and
+// the output's peak are the same measurement.
+TEST_CASE("A strip's meter reads what the strip puts out", "[routing][mixer]")
+{
+    SECTION("signal on the right only, panned hard left, is silence")
+    {
+        Rigged r(ChainType::Single);
+        r.place("b0.post", std::make_shared<RightOnly>());
+        r.compile();
+        const auto x = sine(220.0, 4800, 0.5f);
+        r.playMono(x);
+        r.mixer().takePeak(0);
+        auto y = r.playMono(x);
+        CHECK(test::peak(y[0].data(), 4800) == 0.0f);
+        CHECK(test::peak(y[1].data(), 4800) == Catch::Approx(0.5f).margin(1e-4));
+        CHECK(r.mixer().takePeak(0) == Catch::Approx(0.5f).margin(1e-4));
+
+        setMixer(r, "a.pan", -100.0f);
+        r.playMono(x); // the fade
+        r.mixer().takePeak(0);
+        y = r.playMono(x);
+        CHECK(loudest(y) == 0.0f);
+        CHECK(r.mixer().takePeak(0) == 0.0f);
+        CHECK(r.allocs == 0);
+    }
+
+    SECTION("part way up a fade it reads where the fade has got to")
+    {
+        Rigged r(ChainType::Single, 16);
+        const std::vector<float> dc(16, 0.5f);
+        setMixer(r, "a.mute", 1.0f);
+        r.playMono(std::vector<float>(4800, 0.5f));
+        r.mixer().takePeak(0);
+        setMixer(r, "a.mute", 0.0f);
+        const auto y = r.playMono(dc); // 16 samples of a 240-sample fade
+        const float out = loudest(y);
+        CHECK(out == Catch::Approx(0.5f * 16.0f / 240.0f).margin(1e-5));
+        CHECK(r.mixer().takePeak(0) == Catch::Approx(out).margin(1e-6));
+        CHECK(r.allocs == 0);
+    }
 }
