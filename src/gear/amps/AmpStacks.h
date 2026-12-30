@@ -72,7 +72,6 @@ inline constexpr Stack fourInputLead{250e3, 1e6, 25e3, 33e3, 500e-12, 22e-9, 22e
 inline constexpr Stack diodeLead{220e3, 1e6, 100e3, 100e3, 220e-12, 100e-9, 10e-9};
 inline constexpr Stack darkLead{250e3, 1e6, 25e3, 47e3, 680e-12, 20e-9, 20e-9, true};
 inline constexpr Stack deepLead{250e3, 1e6, 20e3, 100e3, 470e-12, 220e-9, 47e-9};
-inline constexpr Stack loudClean{220e3, 470e3, 22e3, 100e3, 100e-12, 47e-9, 47e-9};
 inline constexpr Stack brightLead{250e3, 250e3, 25e3, 100e3, 500e-12, 22e-9, 22e-9};
 inline constexpr Stack doom{250e3, 1e6, 25e3, 56e3, 270e-12, 22e-9, 22e-9, true};
 inline constexpr Stack soloHead{250e3, 1e6, 25e3, 47e3, 470e-12, 20e-9, 20e-9};
@@ -99,9 +98,9 @@ inline constexpr LowSwitch ultraLow{3.0f, 90.0f, -10.4f, 500.0f};
 // its bright channel from the parts on its drawing (SOURCES.md says which), both volumes at noon.
 // The 5F6-A's two halves are alike but for the capacitor on the bright volume.
 inline constexpr SecondInput bassmanNormal{0.0f, 100.0f, 0.0f, 5000.0f, 0.0f};
-// 470 pF across the bright mixing resistor; no capacitor on either volume.
-// 22 nF into its volume where the Brill channel has 1 nF, and no capacitor under its second tube.
-inline constexpr SecondInput loudCleanNormal{0.2f, 126.0f, 16.4f, 4455.0f, -7.4f, true};
+// A second volume whose wiper is on a triode of its own (dsp::PlateMixer has both channels' parts): nothing
+// to add here but that it joins before the tubes the two share.
+inline constexpr SecondInput ownTriode{0.0f, 100.0f, 0.0f, 5000.0f, 0.0f};
 
 // The Normal channel of the two reverb amps: the same first tube, tone controls, volume and second tube as
 // the Vibrato channel, then straight to the phase inverter through 220k. It misses the 3.3M and the third

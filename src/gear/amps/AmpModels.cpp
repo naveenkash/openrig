@@ -118,14 +118,37 @@ const std::vector<AmpModel> models{
      .outputDb = -41.1f,
      .panel = "input gain=Volume treble bass reverb speed intensity", .reverbInto = 2, .speeds = &stacks::biasSpeeds,
      .biasTremolo = &stacks::biasTremolo},
-    // The stack sits between the second and third tubes, whose cathodes are barely bypassed.
+    // The July 1979 drawings in volts (SOURCES.md, Highmoor): a triode for each input on one cathode, each
+    // volume's wiper on a triode of its own with the two plates on one resistor, the tone controls with the
+    // Master on them, one more triode, a pair whose grids a fourth triode holds at a steady voltage, and
+    // four EL34s. The first tube's 1k5 is under both of its halves, so each has twice that to itself.
     {.type = "amp.highmoor", .name = "Highmoor", .group = "Clean",
      .description = "A hundred British watts that hardly bend: bold, tight and clear, and it loves pedals.", .defaultCab = "cab.stage412",
-     .gainMinDb = -18.0f, .gainMaxDb = 19.0f, .inputHighPassHz = 35.0f, .brightDb = 6.0f,
-     .stages = 2, .preamp = {{{.gainDb = 7.0f, .bias = 0.1f, .couplingHz = 60.0f, .darkHz = 15000.0f, .shelfHz = 1500.0f, .shelfDb = 5.0f}, {.gainDb = 2.0f, .bias = 0.08f, .couplingHz = 35.0f, .darkHz = 15000.0f}}},
-     .stackAfter = 1, .stack = loudClean, .secondInput = &stacks::loudCleanNormal,
-     .powerGainDb = 8.0f, .sag = 0.08f, .presenceHz = 3600.0f, .depthHz = 85.0f,
-     .outputDb = 1.3f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 94000.0f, .valve = {&dsp::twelveAX7, 361.9, 220e3, 3000.0, true}},
+         {.couplingHz = 1.0f, .darkHz = 94000.0f, .valve = {&dsp::twelveAX7, 361.9, 100e3, 1500.0, false, 0.0, 101e3}}}},
+     .stackAfter = 1, .volumeAfter = 1,
+     .pair = {.tube = &dsp::twelveAX7, .supplyVolts = 393.5, .plateOhms = 100e3, .cathodeOhms = 1e3, .cathodeFarads = 47e-9,
+              .otherCathodeOhms = 1e3, .loadOhms = 81.6e3, .potOhms = 470e3, .feedFarads = {1000e-12, 22e-9}},
+     .tones = {.firstFarads = 1000e-12, .trebleFarads = 220e-12, .betweenOhms = 220e3, .treblePotOhms = 220e3,
+               .footOhms = 22e3, .middlePotOhms = 100e3, .middleFarads = 1000e-12, .bassFeedOhms = 100e3,
+               .bassFarads = 47e-9, .bassShuntFarads = 47e-9, .bassPotOhms = 470e3, .outOhms = 22e3},
+     .presenceLeadFarads = 1000e-12,
+     .secondInput = &stacks::ownTriode,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 448.2, .inverterPlateOhms = 82e3, .inverterOtherPlateOhms = 91e3,
+               .tailOhms = 22e3, .inverterSourceOhms = 68.1e3,
+               .inputFarads = 0.047e-6, .inverterLeakOhms = 100e3, .otherGridFarads = 0.1e-6, .inverterGridVolts = 68.4,
+               .couplingFarads = 0.047e-6, .leakOhms = 100e3, .stopperOhms = 22e3, .biasVolts = -38.0,
+               .tube = &dsp::el34, .perSide = 2, .supplyVolts = 460.0, .screenOhms = 100.0,
+               .screenDropVolts = 15.0, .screenFeedOhms = 470.0, .primaryOhms = 1900.0,
+               .primaryWindingOhms = 47.0, .secondaryWindingOhms = 0.37, .loadOhms = 16.0,
+               .tailFootOhms = 2200.0, .feedbackOhms = 10e3, .presenceFarads = 0.1e-6, .presencePotOhms = 100e3,
+               .presenceStopOhms = 470.0, .feedbackShuntOhms = 470.0, .feedbackShuntFarads = 10e-9,
+               .supplyOhms = 112.0, .reservoirFarads = 110e-6},
+     .pots = {Taper::audio10, Taper::linear, Taper::audio10, Taper::linear}, .presencePot = Taper::linear, .masterPotOhms = 220e3,
+     .presenceHz = 3600.0f, .depthHz = 85.0f,
+     .outputDb = -46.5f,
      .panel = "volume2=Normal_Vol gain=Brill_Vol bass treble middle presence master=Master_Vol"},
 };
 // clang-format on

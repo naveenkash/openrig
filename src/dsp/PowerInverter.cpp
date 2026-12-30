@@ -82,9 +82,13 @@ void PowerSolved::solvePair()
         p.inverterSupplyVolts = parts.inverterSupplyVolts - foot;
         const Fed plate{p.inverterSupplyVolts, p.inverterPlateOhms},
             other{p.inverterSupplyVolts, p.inverterOtherPlateOhms};
-        const double grid = rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double at) {
-            return at - settle(p, plate, other, at, 0.0).cathode * p.tailOhms / tail;
-        });
+        // Grids held from elsewhere stand where that puts them; the others where their leaks tie them.
+        const double grid =
+            p.inverterGridVolts > 0.0
+                ? p.inverterGridVolts - foot
+                : rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double at) {
+                      return at - settle(p, plate, other, at, 0.0).cathode * p.tailOhms / tail;
+                  });
         return std::pair{grid, settle(p, plate, other, grid, 0.0)};
     };
     if (p.tailFootOhms > 0.0)
@@ -95,7 +99,7 @@ void PowerSolved::solvePair()
             return foot - restingOn(foot).second.cathode / tail * under;
         });
     }
-    // At rest no grid takes current, so both sit where their leaks tie them: the top of the tail resistor.
+    // At rest no grid takes current, so both sit where their leaks tie them.
     const auto [restGrid, rest] = restingOn(footVolts);
     inverterCathodeVolts = rest.cathode + footVolts;
 
@@ -136,7 +140,9 @@ void PowerSolved::solvePair()
         const double follows =
             (settle(p, fed, fedOther, restGrid, 0.01).cathode - settle(p, fed, fedOther, restGrid, -0.01).cathode) /
             0.02;
-        leakSeenOhms = p.inverterLeakOhms / (1.0 - follows * p.tailOhms / tail);
+        // A leak that ends on a steady voltage is only itself.
+        leakSeenOhms =
+            p.inverterGridVolts > 0.0 ? p.inverterLeakOhms : p.inverterLeakOhms / (1.0 - follows * p.tailOhms / tail);
         tailSeenOhms = tail / follows;
     }
 }

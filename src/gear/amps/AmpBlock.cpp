@@ -132,6 +132,8 @@ void AmpBlock::prepare(const PrepareSpec& spec)
         ch.sagEnvelope.prepare(osRate, 0.004, 0.12);
         if (amp.power.tube != nullptr)
             ch.power.prepare(dsp::solved(amp.power), osRate);
+        if (amp.pair.tube != nullptr)
+            ch.pair.prepare(dsp::solved(amp.pair), curves.outputOhms[0], osRate);
         if (oneTube != nullptr)
             ch.onePower.prepare(oneTube, osRate);
     }
@@ -144,6 +146,7 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     secondGain.prepare(osRate, 0.03);
     sendGain.prepare(sampleRate, 0.03);
     powerGain.prepare(osRate, 0.03);
+    masterGain.prepare(osRate, 0.03);
     outputGain.prepare(sampleRate, 0.03);
     reverbGain.prepare(osRate, 0.03);
     swayDepth.prepare(osRate, 0.03);
@@ -176,8 +179,8 @@ void AmpBlock::feedStack() noexcept
 {
     stack = amp.stack;
     stackRecovery = stackPasses = 1.0f;
-    if (amp.tonePotOhms > 0.0)
-        return; // its one Tone is part of the volumes' network
+    if (amp.ownTones())
+        return; // its one Tone is part of the volumes' network, or its controls are wired as they are drawn
     if (amp.drawn() && amp.stackAfter > 0)
     {
         // The plate before the stack feeds it through its own resistance, and the volume pot loads it.
@@ -261,6 +264,8 @@ void AmpBlock::reset() noexcept
         ch.inputHighPass.reset();
         ch.bright.reset();
         ch.volumes.reset();
+        ch.pair.reset();
+        ch.tones.reset();
         for (auto& filter : ch.lowSwitch)
             filter.reset();
         for (auto& filter : ch.second)
@@ -294,7 +299,7 @@ void AmpBlock::reset() noexcept
         side->reset();
         sideOversampling->reset();
     }
-    for (auto* ramp : {&preGain, &secondGain, &powerGain, &outputGain, &reverbGain, &swayDepth, &sendGain})
+    for (auto* ramp : {&preGain, &secondGain, &powerGain, &masterGain, &outputGain, &reverbGain, &swayDepth, &sendGain})
         ramp->reset(ramp->targetValue());
 }
 
@@ -346,7 +351,7 @@ void AmpBlock::updateFilters() noexcept
     const bool presenceDrawn = amp.power.tailFootOhms > 0.0;
     // A Presence pot in series with its capacitor is a reverse-log one: the audio taper turned round.
     const float presenceShare =
-        amp.power.presencePotOhms > 0.0 ? 1.0f - potTaper(1.0f - knob(Presence)) : knob(Presence);
+        amp.power.presencePotOhms > 0.0 ? 1.0f - potTaper(1.0f - knob(Presence), amp.presencePot) : knob(Presence);
     const float presenceDb = presenceDrawn ? 0.0f : -3.0f + 9.0f * knob(Presence, 1.0f / 3.0f);
     const float depthDb = 8.0f * knob(Depth);
     if (amp.cut != nullptr)
@@ -366,7 +371,7 @@ void AmpBlock::updateFilters() noexcept
             ch.eq[1].set(Type::Peak, osRate, midHz, 0.6, amp.eq->midCentreDb + amp.eq->midDb * turn(Middle));
             ch.eq[2].set(Type::HighShelf, osRate, amp.eq->highHz, 0.6, amp.eq->highDb * turn(Treble));
         }
-        else if (toneChanged && amp.tonePotOhms == 0.0)
+        else if (toneChanged && !amp.ownTones())
             ch.stack.set(stack, osRate, l, m, t);
         setLowSwitch(ch);
         setBright(ch.bright, amp, bright && !amp.volumesMeet(), gain, osRate);
@@ -378,7 +383,9 @@ void AmpBlock::updateFilters() noexcept
 
     // Master drives the power stage; past the point where it clips, the output stops
     // rising, as a real amp does. An amp without one is always at its full drive.
-    if (amp.drawn())
+    if (amp.pair.tube != nullptr)
+        setPair(toneChanged);
+    else if (amp.drawn())
         powerGain.setTarget(at[Master] < 0 ? 1.0f : potTaper(knob(Master), amp.masterPot));
     else
         powerGain.setTarget(dsp::dbToGain(-24.0f + (amp.powerGainDb + 24.0f) * knob(Master, 1.0f)));

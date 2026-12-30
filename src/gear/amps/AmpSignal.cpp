@@ -142,6 +142,9 @@ void AmpBlock::springs(const float* dry, int numSamples) noexcept
 
 float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float other) noexcept
 {
+    // Each wiper on a triode of its own: the other channel's first tube is the same triode on the same cathode.
+    if (amp.pair.tube != nullptr)
+        return ch.pair.process(x, curves.stage[0].at(in));
     const bool mixed = amp.volumesMeet();
     x = mixed ? x * turned : ch.bright.process(x * turned);
     if (mixed && amp.secondInput == nullptr)
@@ -158,6 +161,30 @@ float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float oth
     return x;
 }
 
+// The tone controls, of whichever kind the amp has. `master`: what a Master on the end of them passes.
+float AmpBlock::toned(Channel& ch, float v, float master) noexcept
+{
+    if (amp.eq != nullptr)
+        return ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+    return amp.tones.treblePotOhms > 0.0 ? ch.tones.process(v, 0.0f) * master : ch.stack.process(v) * stackRecovery;
+}
+
+// Presence and Depth, where they are filters in front of the power stage. A Presence pot with the last
+// stage's treble on its far end has that end riding on the pot's wiper.
+float AmpBlock::voiced(Channel& ch, float x) noexcept
+{
+    const float riding = amp.power.inverterGridVolts > 0.0 ? ch.power.presenceWiper() : 0.0f;
+    return ch.depth.process(ch.presence.process(x - riding) + riding);
+}
+
+// The power stage of an amp worked out from its drawing.
+float AmpBlock::powered(Channel& ch, float volts) noexcept
+{
+    if (amp.power.tube == nullptr)
+        return ch.onePower.process(volts);
+    return amp.power.inverterGridVolts > 0.0 ? ch.power.processHeld(volts) : ch.power.process(volts);
+}
+
 // What the springs give at sample `i` of the tubes' rate: they run at the base rate.
 float AmpBlock::springsAt(int i) const noexcept
 {
@@ -171,6 +198,7 @@ float AmpBlock::springsAt(int i) const noexcept
 void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last) noexcept
 {
     auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
+    auto master = masterGain;
     float c = swayCos, s = swaySin;
     auto cell = lamp;
     // The volume and the tone controls, where they come after `st` of the stages.
@@ -178,8 +206,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         if (st == amp.volumeAfter && !amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
         if (st == amp.stackAfter && amp.tonePotOhms == 0.0) // a tweed's one Tone is in its volumes' network
-            v = amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
-                                  : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+            v = toned(ch, v, master.next());
         if (st == amp.volumeAfter && amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
         return v;
@@ -207,7 +234,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
             x *= cell.process(c > lampOnAbove, deep.next());
         if (join != nullptr)
             x += join[i];
-        x = ch.depth.process(ch.presence.process(x));
+        x = voiced(ch, x);
         if (amp.cut != nullptr)
             x = pastCut * x + (1.0f - pastCut) * ch.cut.lowPass(x);
         float push = drive.next();
@@ -224,7 +251,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         }
         if (amp.power.tube != nullptr || amp.onePower.tube != nullptr)
         {
-            d[i] = amp.power.tube != nullptr ? ch.power.process(x * push) : ch.onePower.process(x * push);
+            d[i] = powered(ch, x * push);
             continue;
         }
         // Supply sag: heavy playing pulls the drive down a little.
@@ -235,6 +262,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
     if (last)
     {
         powerGain = drive;
+        masterGain = master;
         reverbGain = back;
         swayDepth = deep;
         preGain = turned;

@@ -27,6 +27,10 @@ struct PowerParts
     // The capacitor that ties the pair's other grid to the feedback, with a leak like the first grid's to the
     // same point. Below the pitch those two set, both grids ride the tail together.
     double otherGridFarads = 0.0;
+    // Where both grids are held at a steady voltage made elsewhere, each through a leak of its own, and the
+    // pair has only the tail under its cathodes: that voltage. The entering grid's leak then ends on
+    // something that doesn't move, and the grid has only what the leak leaves of the lead.
+    double inverterGridVolts = 0.0;
     // Some amps split the signal with one triode instead, a resistor on its plate and as much under its
     // cathode (`inverterPlateOhms`, then `inverterCathodeOhms` and `tailOhms` below it, the grid's leak to
     // where those two meet). The stage before it then takes both the signal and the feedback, which lands
@@ -47,6 +51,7 @@ struct PowerParts
     double supplyVolts = 0.0, screenOhms = 0.0;
     // The screens' own supply, where they have one: it rests this far under the plates', through a resistor
     // they share (so it falls further when they draw more) and with a capacitor of its own.
+    // With no capacitor after that resistor, the screens' supply follows what they draw at once.
     double screenDropVolts = 0.0, screenFeedOhms = 0.0, screenFarads = 0.0;
     // Where the screens hang on taps of the output transformer instead: the share of each half of the
     // primary between its centre and the tap, so the screens follow that much of the plates' swing.
@@ -64,6 +69,10 @@ struct PowerParts
     double tailFootOhms = 0.0, feedbackOhms = 0.0, presenceFarads = 0.0;
     // Where the Presence pot is in series with that capacitor, the two together across the resistor.
     double presencePotOhms = 0.0;
+    // A resistor between that pot's wiper and ground, in series with whatever of the pot is left.
+    double presenceStopOhms = 0.0;
+    // A resistor and capacitor in a row from where the feedback lands to ground, always there.
+    double feedbackShuntOhms = 0.0, feedbackShuntFarads = 0.0;
     // Volts on the winding the feedback is taken from for each one across the speaker.
     double feedbackTurns = 1.0;
 
@@ -175,6 +184,11 @@ public:
     void reset() noexcept;
     // Volts in at the far end of what feeds the pair's grid, volts across the speaker out.
     float process(float volts) noexcept;
+    // The same for a pair whose grids are held from elsewhere (`inverterGridVolts`).
+    float processHeld(float volts) noexcept;
+    // For such a pair, where the Presence pot's wiper stood a sample ago for what the feedback does to it,
+    // as the same volts `processHeld` takes: whatever else hangs on the pot's far end rides on this.
+    float presenceWiper() const noexcept { return wiper; }
     // Moves the power tubes' bias by this much, as a tremolo wired to their grid leaks does.
     void swayBias(float volts) noexcept { biasMoved = volts; }
     // How much of the resistor under the tail the Presence capacitor is across: none of it to all of it.
@@ -194,6 +208,8 @@ private:
         PowerSolved::Sides sides;
     };
     Step at(float difference, PowerSolved::Sides from, int tries) const noexcept;
+    template <bool held> float run(float volts) noexcept;
+    void setHeldPresence(double share) noexcept;
 
     std::shared_ptr<const PowerSolved> circuit;
     float charge = 0.0f, chargeOther = 0.0f; // volts on each coupling capacitor beyond what it rests at
@@ -208,6 +224,13 @@ private:
     // the rest back for a while: those volts, how fast they follow, and what they follow.
     float backShare = 0.0f, inputGain = 1.0f, footLag = 0.0f, perFoot = 0.0f, lagPerSpeakerVolt = 0.0f,
           lagPerGridVolt = 0.0f;
+    // With the grids held from elsewhere, two capacitors hang on the point the feedback lands on: the
+    // Presence pot's and one that is always there. Each holds some volts back; what the pair of them keeps
+    // from one sample to the next, and what the speaker's and the grid's volts add.
+    float otherLag = 0.0f;
+    std::array<float, 4> lagKept{}, lagGained{};
+    float wiper = 0.0f;
+    std::array<float, 4> wiperPer{};  // for the speaker's volts, the grid's, and the two capacitors' holds
     double rate = 0.0;                // samples a second
     PowerSolved::Sides sides, before; // where the power tubes were a sample ago, and the one before
     float supply = 0.0f, heard = 0.0f, heardBefore = 0.0f, slope = 0.0f;

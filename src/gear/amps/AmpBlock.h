@@ -3,12 +3,14 @@
 #include "dsp/Biquad.h"
 #include "dsp/LampTremolo.h"
 #include "dsp/OneVolume.h"
+#include "dsp/PlateMixer.h"
 #include "dsp/PowerSection.h"
 #include "dsp/SingleEnded.h"
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
 #include "dsp/TweedVolumes.h"
+#include "dsp/TwoPathTone.h"
 #include "dsp/TwoVolumes.h"
 #include "dsp/Util.h"
 #include "engine/Block.h"
@@ -159,6 +161,13 @@ struct AmpModel
     // that pot, and the amp has no other tone controls. With one volume, the Tone's wiper is on the volume's
     // top: the first capacitor then leads past the volume and the second to ground.
     double tonePotOhms = 0.0, toneTopFarads = 0.0, toneFootFarads = 0.0;
+    // Where each volume's wiper is on a triode of its own and the two share a plate resistor: that pair.
+    // The tone controls that follow it have the Master on them, and the last stage comes after the Master.
+    dsp::PlateMixerParts pair{};
+    dsp::TwoPathToneParts tones{};
+    // A capacitor from the last stage's plate to the far end of the Presence pot, where there is one: turned
+    // down, the pot takes that stage's treble to ground instead of the feedback's.
+    double presenceLeadFarads = 0.0;
     // The second input's own first tube, where the drawing gives its half different parts from the first's.
     dsp::TriodeStageParts secondValve{};
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
@@ -176,6 +185,8 @@ struct AmpModel
     // Its volume, treble, bass and middle pots' tapers, on an amp worked out from its drawing.
     std::array<Taper, 4> pots{};
     Taper masterPot = Taper::audio10;
+    // A Presence pot in series with its capacitor, turned round: reverse-log on most, linear on some.
+    Taper presencePot = Taper::audio10;
     double masterPotOhms = 0.0; // where the Master hangs on the tone controls, which it then loads
     float presenceHz, depthHz;
     float outputDb; // level trim so every amp sits at a similar level
@@ -197,6 +208,8 @@ struct AmpModel
     bool drawn() const noexcept { return preamp[0].valve.tube != nullptr; }
     // The volumes solved as one network with what hangs on the grid they lead to.
     bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0 || volumeFootFarads > 0.0; }
+    // Tone controls that are a network of their own, not the classic stack.
+    bool ownTones() const noexcept { return tonePotOhms > 0.0 || tones.treblePotOhms > 0.0; }
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {
@@ -308,6 +321,8 @@ private:
     void mixStack(double otherTurned) noexcept;
     void setCut() noexcept;
     dsp::OneVolumeParts oneVolume() const noexcept;
+    // An amp with a pair of triodes on one plate: its volumes, its tone controls and its Presence.
+    void setPair(bool toneChanged) noexcept;
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
@@ -318,6 +333,9 @@ private:
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
     float plugged(bool normalChannel) const noexcept;
     void tubes(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
+    float toned(Channel& ch, float v, float master) noexcept;
+    float voiced(Channel& ch, float x) noexcept;
+    float powered(Channel& ch, float volts) noexcept;
     // Where the volume knob sits: it and its bright capacitor, and the second input.
     float atVolume(Channel& ch, float x, float in, float turned, float other) noexcept;
 
@@ -333,6 +351,8 @@ private:
         dsp::OnePole inputHighPass;
         dsp::Biquad bright;
         dsp::Network volumes; // both volumes and their mixing resistors, where the amp is drawn with them
+        dsp::PlateMixer pair;
+        dsp::Network tones; // the tone controls after such a pair
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
         std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;
@@ -353,6 +373,7 @@ private:
     AmpCurves curves;
     std::array<float, AmpModel::maxStages> shelfCut{};
     dsp::Ramp preGain, secondGain, powerGain, outputGain, reverbGain, swayDepth, sendGain;
+    dsp::Ramp masterGain;                       // a Master that sits on the tone controls with a stage after it
     float stackRecovery = 1.0f, pastCut = 1.0f; // how much of the treble gets past Cut
     // A sample as the amp's first part takes it, the side channels as they join, and the level the
     // springs work at: in volts on an amp worked out from its drawing.
