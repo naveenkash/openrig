@@ -37,7 +37,7 @@ const std::vector<AmpModel> models{
                .feedback = 100.0 / 920.0, .supplyOhms = 100.0, .reservoirFarads = 35e-6},
      .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 4200.0f, .depthHz = 90.0f,
      .outputDb = -46.0f,
-     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f,
+     .panel = "input bright2=Normal_Bright volume2=Normal_Volume treble2=Normal_Treble middle2=Normal_Middle bass2=Normal_Bass bright=Vibrato_Bright gain=Vibrato_Volume treble middle bass reverb speed intensity", .reverbInto = 2, .speeds = &stacks::lampSpeeds,
      .lamp = &stacks::lampTremolo},
     // A scooped American stack before Volume, op-amps and no sag.
     {.type = "amp.glasswing", .name = "Glasswing", .group = "Clean",
@@ -91,7 +91,7 @@ const std::vector<AmpModel> models{
                .feedback = 47.0 / 867.0, .supplyOhms = 450.0, .reservoirFarads = 32e-6},
      .pots = {Taper::audio30, Taper::audio30, Taper::audio10, Taper::audio10}, .presenceHz = 3800.0f, .depthHz = 105.0f,
      .outputDb = -42.5f,
-     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.1f, .fastestHz = 11.9f,
+     .panel = "input volume2=Normal_Volume treble2=Normal_Treble bass2=Normal_Bass gain=Vibrato_Volume treble bass reverb speed intensity", .reverbInto = 2, .speeds = &stacks::lampSpeeds,
      .lamp = &stacks::lampTremolo},
     // The AA1164 drawing in volts (SOURCES.md, Lamplight): Porchlight's first tube, tone controls and volume, a
     // second tube, the 3.3M that lets the reverb in, then a stage that takes the speaker's feedback under its
@@ -116,7 +116,7 @@ const std::vector<AmpModel> models{
                .feedback = 47.0 / 2747.0, .supplyOhms = 710.0, .reservoirFarads = 20e-6},
      .pots = {Taper::audio30, Taper::audio30, Taper::audio15, Taper::audio10}, .presenceHz = 3800.0f, .depthHz = 105.0f,
      .outputDb = -41.1f,
-     .panel = "input gain=Volume treble bass reverb speed intensity", .reverbInto = 2, .slowestHz = 3.68f, .fastestHz = 10.39f,
+     .panel = "input gain=Volume treble bass reverb speed intensity", .reverbInto = 2, .speeds = &stacks::biasSpeeds,
      .biasTremolo = &stacks::biasTremolo},
     // The stack sits between the second and third tubes, whose cathodes are barely bypassed.
     {.type = "amp.highmoor", .name = "Highmoor", .group = "Clean",

@@ -99,16 +99,21 @@ inline float potTaper(float turned, Taper taper = Taper::audio10) noexcept
 }
 
 // The circuit traits of one of OpenRig's amps.
-// A tremolo that sways the power tubes' bias. Its oscillator was worked out as a circuit at steps of the Speed
-// pot; the grids' swing is close to a sine (SOURCES.md, Tremolo).
-struct BiasTremolo
+// A tremolo's oscillator, worked out as a circuit at steps of its Speed pot (SOURCES.md, Tremolo).
+struct TremoloSpeeds
 {
     struct At
     {
-        float potOhms, hz, volts; // of the Speed pot left in, and the swing's peak with Intensity at 10
+        float potOhms, hz; // of the Speed pot left in
     };
     float speedPotOhms;
-    std::array<At, 7> speeds; // from all of the pot to none of it
+    std::array<At, 7> at; // from all of the pot to none of it
+};
+
+// A tremolo that sways the power tubes' bias: the grids' swing is close to a sine.
+struct BiasTremolo
+{
+    std::array<float, 7> volts; // the swing's peak with Intensity at 10, at each step of the Speed pot
     // Of that swing, the share with a tenth, a quarter, a half and three quarters of Intensity's track
     // behind its wiper: the grid leaks hang on the wiper.
     std::array<float, 4> shares;
@@ -173,8 +178,8 @@ struct AmpModel
     // circuit has it. Bright is shown only by an amp whose circuit has the capacitor; where the
     // circuit has it and the panel has no switch, it is always in.
     const char* panel = "gain bass middle treble presence depth master bright";
-    int reverbInto = -1;                      // the stage its spring tank returns into, for a panel with Reverb
-    float slowestHz = 0.0f, fastestHz = 0.0f; // its tremolo's range, for a panel with Speed and Intensity
+    int reverbInto = -1;                   // the stage its spring tank returns into, for a panel with Reverb
+    const TremoloSpeeds* speeds = nullptr; // its tremolo's oscillator, for a panel with Speed and Intensity
     // The tremolo's lamp and light-dependent resistor, where the amp has them: they pull this channel down
     // before it meets the others. Without, the tremolo sways the drive into the power stage.
     const dsp::LampTremoloParts* lamp = nullptr;

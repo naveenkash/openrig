@@ -120,8 +120,11 @@ TEST_CASE("An amp's Intensity sways the level and Speed sets how fast", "[amps][
         const auto slow = swaying(0.0f, 10.0f), fast = swaying(10.0f, 10.0f), half = swaying(10.0f, 5.0f);
         // The oscillator's range, from the drawing's parts.
         const AmpModel& model = ampNamed(type);
-        CHECK(slow.first == Catch::Approx(model.slowestHz).margin(0.5));
-        CHECK(fast.first == Catch::Approx(model.fastestHz).margin(0.5));
+        REQUIRE(model.speeds != nullptr);
+        CHECK(slow.first == Catch::Approx(model.speeds->at.front().hz).margin(0.5));
+        CHECK(fast.first == Catch::Approx(model.speeds->at.back().hz).margin(0.5));
+        // Half-way round a pot that is a tenth of itself there: the oscillator with 300k of the 3M left in.
+        CHECK(swaying(5.0f, 10.0f).first == Catch::Approx(model.speeds->at[4].hz).margin(0.5));
         if (model.biasTremolo != nullptr)
         {
             // Swaying the power tubes' bias moves a quiet note less than a lamp does, and less the faster
@@ -214,7 +217,7 @@ TEST_CASE("Every amp's panel has only knobs that amp has, each named", "[amps][p
         CHECK(amp.params().indexOf("gain") >= 0);
         CHECK((amp.params().indexOf("speed") >= 0) == (amp.params().indexOf("intensity") >= 0));
         if (amp.params().indexOf("speed") >= 0)
-            CHECK((m.slowestHz > 0.0f && m.fastestHz > m.slowestHz));
+            CHECK(m.speeds != nullptr);
         if (amp.params().indexOf("reverb") >= 0)
             CHECK((m.reverbInto >= 0 && m.reverbInto < m.stages + (m.power.driver != nullptr ? 1 : 0)));
         for (const auto& spec : amp.params().allSpecs())
