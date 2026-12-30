@@ -326,27 +326,31 @@ double brambleDb(double hz, float bright, float normal, float presence)
 
 TEST_CASE("Bramble passes what its whole circuit does", "[amps][circuit]")
 {
-    // The 5F6-A drawing solved as one circuit, four tens on the 2 ohm tap, Bright volume at 3 and Normal at 0:
-    // dB at the speaker for a volt in the socket, with Presence at 0 and at 10.
+    // The 5F6-A drawing solved as one circuit, four tens on the 2 ohm tap, the Bright volume passing 0.3 of
+    // its track and Normal at 0: dB at the speaker for a volt in the socket, with Presence at 0 and at 10.
+    // Fender's layout marks both volumes 1M AUD., and an audio pot passes 0.3 at 6.56 on the dial.
+    const float third = 6.5625f;
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
     const double none[] = {47.5, 52.8, 45.6, 42.5, 42.5, 48.1, 54.2, 58.6};
     const double all[] = {47.3, 53.3, 46.5, 44.6, 47.1, 54.7, 62.5, 68.8};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
-        CHECK(brambleDb(hz[i], 3.0f, 0.0f, 0.0f) == Catch::Approx(none[i]).margin(0.9));
-        CHECK(brambleDb(hz[i], 3.0f, 0.0f, 10.0f) == Catch::Approx(all[i]).margin(0.9));
+        CHECK(brambleDb(hz[i], third, 0.0f, 0.0f) == Catch::Approx(none[i]).margin(0.9));
+        CHECK(brambleDb(hz[i], third, 0.0f, 10.0f) == Catch::Approx(all[i]).margin(0.9));
     }
-    CHECK(brambleDb(1000.0, 3.0f, 0.0f, 5.0f) == Catch::Approx(43.9).margin(0.9));
-    // Each volume loads the other through the two 270k mixing resistors. The Bright volume at 1, 5 and 10
-    // with the Normal one shut, then with it at 5 and the lead in both.
+    CHECK(brambleDb(1000.0, third, 0.0f, 5.0f) == Catch::Approx(43.9).margin(0.9));
+    // Each volume loads the other through the two 270k mixing resistors. The Bright volume passing a tenth,
+    // a half and all of its track (4.94, 7.68 and 10 on the dial) with the Normal one shut, then with it
+    // passing half and the lead in both.
+    const float half = 7.6776f;
     const std::pair<float, std::pair<double, double>> turned[] = {
-        {1.0f, {35.0, 49.6}}, {5.0f, {46.1, 55.2}}, {10.0f, {54.8, 59.5}}};
+        {4.9375f, {35.0, 49.6}}, {half, {46.1, 55.2}}, {10.0f, {54.8, 59.5}}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
         CHECK(brambleDb(1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db.first).margin(1.0));
-        CHECK(brambleDb(1000.0, volume, 5.0f, 0.0f) == Catch::Approx(db.second).margin(1.0));
+        CHECK(brambleDb(1000.0, volume, half, 0.0f) == Catch::Approx(db.second).margin(1.0));
     }
 }
 

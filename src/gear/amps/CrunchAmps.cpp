@@ -63,7 +63,7 @@ const std::vector<AmpModel> models{
                .speaker = stacks::fourAlnicoTens,
                .tailFootOhms = 5e3, .feedbackOhms = 27e3, .presenceFarads = 0.1e-6,
                .supplyOhms = 300.0, .reservoirFarads = 40e-6},
-     .pots = {Taper::linear, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 2600.0f, .depthHz = 85.0f,
+     .pots = {Taper::audio10, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 2600.0f, .depthHz = 85.0f,
      .outputDb = -36.1f,
      .panel = "presence middle bass treble gain=Vol._Bright volume2=Vol._Normal"},
     // The 1959's drawing in volts (SOURCES.md, Foxglove): each input has its own half of the first tube, the
