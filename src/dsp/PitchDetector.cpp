@@ -117,10 +117,48 @@ PitchDetector::Result PitchDetector::analyse(const float* samples)
 
 void PitchTracker::reset() noexcept
 {
+    dropNote();
+    humRms = 0.0;
+    steadyFor = -1.0;
+    underHumFor = 0.0;
+}
+
+void PitchTracker::dropNote() noexcept
+{
     pitched = false;
     historyCount = historyNext = 0;
     candidateFrames = 0;
     silentFor = 0.0;
+}
+
+// Whether this frame is mains hum: mains-pitched, at a level that has not
+// moved for humLearnSeconds. Keeps the hum's level for update() to gate on.
+bool PitchTracker::hearsHum(const PitchDetector::Result& r, double dt) noexcept
+{
+    underHumFor = r.rms < humRms / humGoneRatio ? underHumFor + dt : 0.0;
+    if (underHumFor >= humGoneSeconds)
+        humRms = 0.0;
+    const auto near = [&](double mainsHz) { return std::abs(r.hz / mainsHz - 1.0) < humBand; };
+    if (r.clarity < minClarity || r.rms < minRms || !(near(50.0) || near(60.0)))
+    {
+        steadyFor = -1.0;
+        return false;
+    }
+    const double low = std::min(steadyLow, r.rms), high = std::max(steadyHigh, r.rms);
+    if (steadyFor < 0.0 || high > low * humSteadyRatio)
+    {
+        // The level moved, as a string's does: start counting again from here.
+        steadyLow = steadyHigh = r.rms;
+        steadyFor = 0.0;
+        return false;
+    }
+    steadyLow = low;
+    steadyHigh = high;
+    steadyFor += dt;
+    if (steadyFor < humLearnSeconds)
+        return false;
+    humRms = high;
+    return true;
 }
 
 void PitchTracker::restart(double log2Hz) noexcept
@@ -135,12 +173,15 @@ void PitchTracker::restart(double log2Hz) noexcept
 
 PitchTracker::Reading PitchTracker::update(const PitchDetector::Result& r, double dt) noexcept
 {
-    const bool valid = r.hz > 0.0 && r.clarity >= minClarity && r.rms >= minRms;
+    // Hum is dropped at once: the hold is for a string that has stopped.
+    if (hearsHum(r, dt))
+        dropNote();
+    const bool valid = r.hz > 0.0 && r.clarity >= minClarity && r.rms >= std::max(minRms, humRms * humMargin);
     if (!valid)
     {
         silentFor += dt;
         if (silentFor > holdSeconds)
-            reset();
+            dropNote();
         return {pitched, pitched ? std::exp2(logHz) : 0.0};
     }
     silentFor = 0.0;
