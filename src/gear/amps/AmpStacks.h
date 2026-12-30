@@ -15,6 +15,11 @@ inline constexpr dsp::SpeakerParts ceramicTwelve{7.4425, 1.0575e-3, 6.535, 0.461
 // bottom, a resonance near 96 Hz, 7.4 at 270 Hz, 18 at 5 kHz and 37 at 20 kHz.
 inline constexpr dsp::SpeakerParts ceramicTen{7.1292, 0.45968e-3, 4.6794, 0.29053e-3, 41.952, 41.084, 95.770, 10.176};
 
+// A 12-inch, 8 ohm alnico speaker of the small tweed combos, from its maker's curve the same way: 6.7 ohms at
+// the bottom, a resonance at 80 Hz that reaches 38, 6.9 at 212 Hz, 8.9 at 1 kHz, 16 at 5 kHz and 34 at 20 kHz.
+inline constexpr dsp::SpeakerParts alnicoTwelve{
+    6.62016, 0.610929e-3, 4.06112, 0.279721e-3, 38.5425, 32.8738, 80.7548, 10.341};
+
 // Four 10-inch, 8 ohm alnico speakers side by side, from their maker's numbers: each 7.2 ohms at the bottom, a
 // resonance near 96 Hz that reaches 82, 9.5 at 1 kHz and 36 at 20 kHz, so a quarter of each here.
 inline constexpr dsp::SpeakerParts fourAlnicoTens{
@@ -94,8 +99,6 @@ inline constexpr SecondInput bassmanNormal{0.0f, 100.0f, 0.0f, 5000.0f, 0.0f};
 inline constexpr SecondInput doomNormal{-0.6f, 450.0f, 0.6f, 1273.0f, -8.3f, true};
 // 22 nF into its volume where the Brill channel has 1 nF, and no capacitor under its second tube.
 inline constexpr SecondInput loudCleanNormal{0.2f, 126.0f, 16.4f, 4455.0f, -7.4f, true};
-// The volume furthest from the tone control's 500 pF: alike in the lows, 5.8 dB under in the treble.
-inline constexpr SecondInput tweedNormal{-5.3f, 283.0f, 5.2f, 500.0f, -0.5f};
 
 // The Normal channel of the two reverb amps: the same first tube, tone controls, volume and second tube as
 // the Vibrato channel, then straight to the phase inverter through 220k. It misses the 3.3M and the third

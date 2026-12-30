@@ -4045,7 +4045,7 @@
     "traits": {
       "defaultCab": "cab.tweed112",
       "model": "Haystack",
-      "stages": 2
+      "stages": 1
     },
     "type": "amp.haystack"
   },

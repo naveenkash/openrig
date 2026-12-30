@@ -172,7 +172,9 @@ void AmpBlock::prepare(const PrepareSpec& spec)
 void AmpBlock::feedStack() noexcept
 {
     stack = amp.stack;
-    stackRecovery = 1.0f;
+    stackRecovery = stackPasses = 1.0f;
+    if (amp.tonePotOhms > 0.0)
+        return; // its one Tone is part of the volumes' network
     if (amp.drawn() && amp.stackAfter > 0)
     {
         // The plate before the stack feeds it through its own resistance, and the volume pot loads it.
@@ -183,7 +185,6 @@ void AmpBlock::feedStack() noexcept
         const double load = amp.preamp[before].valve.loadOhms;
         stackRecovery = static_cast<float>((load + stack.sourceOhms) / load);
     }
-    stackPasses = 1.0f;
     if (amp.eq == nullptr)
     {
         dsp::ToneStack probe;
@@ -302,7 +303,22 @@ void AmpBlock::setLowSwitch(Channel& ch) noexcept
 // Where each volume knob leaves its channel.
 void AmpBlock::setVolumes(bool bright) noexcept
 {
-    if (amp.mixerOhms > 0.0)
+    if (amp.tonePotOhms > 0.0)
+    {
+        preGain.setTarget(plugged(false));
+        secondGain.setTarget(1.0f);
+        const dsp::TweedVolumesParts parts{
+            .sourceOhms = {curves.outputOhms[0], curves.outputOhms[0]},
+            .feedFarads = amp.volumeFeedFarads[0],
+            .potOhms = volumePotOhms,
+            .tonePotOhms = amp.tonePotOhms,
+            .toneTopFarads = amp.toneTopFarads,
+            .toneFootFarads = amp.toneFootFarads,
+            .gridFarads = amp.mixedGridFarads};
+        for (auto& ch : channels)
+            dsp::wire(ch.volumes, parts, volume(Gain), volume(Volume2), trebleShare(knob(Treble)), osRate);
+    }
+    else if (amp.mixerOhms > 0.0)
     {
         // The network has the knobs in it; the lead's socket still sets how much goes in.
         preGain.setTarget(plugged(false));
@@ -381,10 +397,10 @@ void AmpBlock::updateFilters() noexcept
             ch.eq[1].set(Type::Peak, osRate, midHz, 0.6, amp.eq->midCentreDb + amp.eq->midDb * turn(Middle));
             ch.eq[2].set(Type::HighShelf, osRate, amp.eq->highHz, 0.6, amp.eq->highDb * turn(Treble));
         }
-        else if (toneChanged)
+        else if (toneChanged && amp.tonePotOhms == 0.0)
             ch.stack.set(stack, osRate, l, m, t);
         setLowSwitch(ch);
-        setBright(ch.bright, amp, bright && amp.mixerOhms == 0.0, gain, osRate);
+        setBright(ch.bright, amp, bright && !amp.volumesMeet(), gain, osRate);
         ch.presence.set(dsp::Biquad::Type::HighShelf, osRate, amp.presenceHz, 0.7, presenceDb);
         if (presenceDrawn)
             ch.power.setPresence(knob(Presence));

@@ -142,7 +142,7 @@ void AmpBlock::springs(const float* dry, int numSamples) noexcept
 
 float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float other) noexcept
 {
-    const bool mixed = amp.mixerOhms > 0.0;
+    const bool mixed = amp.volumesMeet();
     x = mixed ? x * turned : ch.bright.process(x * turned);
     if (amp.secondInput != nullptr)
     {
@@ -171,9 +171,16 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
     auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
     float c = swayCos, s = swaySin;
     auto cell = lamp;
-    const auto toneControls = [&](float v) {
-        return amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
-                                 : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+    // The volume and the tone controls, where they come after `st` of the stages.
+    const auto controls = [&](int st, float v, float in) {
+        if (st == amp.volumeAfter && !amp.volumeFollowsStack)
+            v = atVolume(ch, v, in, turned.next(), other.next());
+        if (st == amp.stackAfter && amp.tonePotOhms == 0.0) // a tweed's one Tone is in its volumes' network
+            v = amp.eq == nullptr ? ch.stack.process(v) * stackRecovery
+                                  : ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
+        if (st == amp.volumeAfter && amp.volumeFollowsStack)
+            v = atVolume(ch, v, in, turned.next(), other.next());
+        return v;
     };
     for (int i = 0; i < n; ++i)
     {
@@ -181,12 +188,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         float x = in;
         for (int st = 0; st < amp.stages; ++st)
         {
-            if (st == amp.volumeAfter && !amp.volumeFollowsStack)
-                x = atVolume(ch, x, in, turned.next(), other.next());
-            if (st == amp.stackAfter)
-                x = toneControls(x);
-            if (st == amp.volumeAfter && amp.volumeFollowsStack)
-                x = atVolume(ch, x, in, turned.next(), other.next());
+            x = controls(st, x, in);
             if (tank != nullptr && st == amp.reverbInto)
                 x += back.next() * springsAt(i);
             const auto k = static_cast<std::size_t>(st);
@@ -195,8 +197,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
             x = curves.stage[k].at(x);
             x = ch.dark[k].lowPass(ch.coupling[k].highPass(x));
         }
-        if (amp.stackAfter == amp.stages)
-            x = toneControls(x);
+        x = controls(amp.stages, x, in);
         // The springs come back into the stage the drawing has them at, which may be the power section's own.
         if (tank != nullptr && amp.stages == amp.reverbInto)
             x += back.next() * springsAt(i);

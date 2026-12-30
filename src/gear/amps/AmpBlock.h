@@ -6,6 +6,7 @@
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
+#include "dsp/TweedVolumes.h"
 #include "dsp/TwoVolumes.h"
 #include "dsp/Util.h"
 #include "engine/Block.h"
@@ -140,6 +141,10 @@ struct AmpModel
     double mixerFarads = 0.0; // a capacitor across the first volume's mixing resistor, which lets its highs by
     std::array<double, 2> volumeFeedFarads{}; // from each first tube to the top of its volume
     double mixedGridFarads = 0.0;             // what the grid the two volumes meet at looks like to them
+    // Where the two volumes meet on that grid with no resistors between, and one Tone pot hangs on it too
+    // (dsp::TweedVolumes): that pot, the capacitor on its top and the one under it. The Treble knob is then
+    // that pot, and the amp has no other tone controls.
+    double tonePotOhms = 0.0, toneTopFarads = 0.0, toneFootFarads = 0.0;
     // The second input's own first tube, where the drawing gives its half different parts from the first's.
     dsp::TriodeStageParts secondValve{};
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
@@ -174,6 +179,8 @@ struct AmpModel
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
     // Worked out from its drawing, part by part: the signal inside it is in volts.
     bool drawn() const noexcept { return preamp[0].valve.tube != nullptr; }
+    // Both volumes solved as one network with what hangs on the grid they meet at.
+    bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0; }
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {

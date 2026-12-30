@@ -108,14 +108,31 @@ const std::vector<AmpModel> models{
      .powerGainDb = -4.5f, .sag = 0.3f, .presenceHz = 2200.0f, .depthHz = 140.0f, .singleEnded = true,
      .outputDb = -4.1f,
      .panel = "gain=Volume"},
-    // One Tone knob, almost no low cut, no feedback, soft 5Y3 supply.
+    // The 5E3's drawing in volts (SOURCES.md, Haystack): both volumes and the one Tone meet on the second
+    // tube's grid with no resistors between, that tube drives one triode that splits the signal, and two
+    // 6V6GT share a cathode resistor. No feedback, and a 5Y3GT that gives way under load.
     {.type = "amp.haystack", .name = "Haystack", .group = "Crunch",
      .description = "An old tweed combo turned up: it squashes, blooms and goes fuzzy at the edges.", .defaultCab = "cab.tweed112",
-     .gainMinDb = -8.0f, .gainMaxDb = 28.0f, .inputHighPassHz = 10.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 8.0f, .bias = 0.3f, .couplingHz = 8.0f, .darkHz = 9000.0f}, {.gainDb = 6.0f, .bias = 0.4f, .couplingHz = 8.0f, .darkHz = 7000.0f}}},
-     .stackAfter = 0, .eq = &tweed, .secondInput = &stacks::tweedNormal,
-     .powerGainDb = 7.2f, .sag = 1.0f, .presenceHz = 1900.0f, .depthHz = 150.0f,
-     .outputDb = -6.8f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .stages = 1, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 93000.0f, .valve = {&dsp::twelveAY7, 255.0, 100e3, 1640.0, true, 0.0, 34e3}}}},
+     .stackAfter = 1, .volumeAfter = 1,
+     .volumeFeedFarads = {0.1e-6, 0.1e-6}, .mixedGridFarads = 107e-12,
+     .tonePotOhms = 1e6, .toneTopFarads = 500e-12, .toneFootFarads = 0.005e-6, .secondInput = &stacks::bassmanNormal,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 255.0, .inverterPlateOhms = 56e3,
+               .inverterCathodeOhms = 1500.0, .tailOhms = 56e3, .inverterSourceOhms = 160e3,
+               .inputFarads = 0.02e-6, .inverterLeakOhms = 1.0e6,
+               .driver = &dsp::twelveAX7, .driverSupplyVolts = 255.0, .driverPlateOhms = 100e3,
+               .driverCathodeOhms = 1500.0,
+               .couplingFarads = 0.1e-6, .leakOhms = 220e3, .stopperOhms = 1500.0,
+               .cathodeOhms = 250.0, .cathodeFarads = 25e-6,
+               .tube = &dsp::sixV6, .supplyVolts = 397.0, .screenOhms = 0.0,
+               .screenDropVolts = 46.5, .screenFeedOhms = 5e3, .screenFarads = 16e-6, .primaryOhms = 8500.0,
+               .primaryWindingOhms = 300.0, .secondaryWindingOhms = 0.45, .loadOhms = 8.0,
+               .speaker = stacks::alnicoTwelve,
+               .supplyOhms = 895.0, .reservoirFarads = 16e-6},
+     .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 1900.0f, .depthHz = 150.0f,
+     .outputDb = -38.7f,
      .panel = "treble=Tone gain=Volume_1 volume2=Volume_2"},
     // A single tube, then the phase inverter; no feedback.
     {.type = "amp.larkspur", .name = "Larkspur", .group = "Crunch",
