@@ -220,9 +220,9 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
             s = s * swayStepCos + c * swayStepSin;
             c = moved;
         }
-        if (amp.power.tube != nullptr)
+        if (amp.power.tube != nullptr || amp.onePower.tube != nullptr)
         {
-            d[i] = ch.power.process(x * push);
+            d[i] = amp.power.tube != nullptr ? ch.power.process(x * push) : ch.onePower.process(x * push);
             continue;
         }
         // Supply sag: heavy playing pulls the drive down a little.

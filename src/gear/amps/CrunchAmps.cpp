@@ -99,14 +99,25 @@ const std::vector<AmpModel> models{
      .powerGainDb = -5.0f, .sag = 0.5f, .presenceHz = 2400.0f, .depthHz = 75.0f,
      .outputDb = -4.6f,
      .panel = "bass treble presence=HF_Drive gain"},
-    // No tone controls at all, so ours are gentle; one 6V6, and a tiny transformer that loses the lows.
+    // The 5F1's drawing in volts (SOURCES.md, Little Ember): one triode, the volume, a second triode with the
+    // speaker's voltage fed back to its cathode, and one 6V6GT into a transformer small enough to lose the lows.
     {.type = "amp.littleember", .name = "Little Ember", .group = "Crunch",
      .description = "A tiny practice amp turned right up: boxy, rude and full of character.", .defaultCab = "cab.practice108",
-     .gainMinDb = -8.0f, .gainMaxDb = 26.0f, .inputHighPassHz = 10.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 8.0f, .bias = 0.3f, .couplingHz = 8.0f, .darkHz = 13000.0f}, {.gainDb = 5.0f, .bias = 0.15f, .couplingHz = 90.0f, .darkHz = 13000.0f}}},
-     .stackAfter = 0, .eq = &untouched,
-     .powerGainDb = -4.5f, .sag = 0.3f, .presenceHz = 2200.0f, .depthHz = 140.0f, .singleEnded = true,
-     .outputDb = -4.1f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .stages = 1, .preamp = {{
+         {.couplingHz = 7.7f, .darkHz = 47000.0f, .valve = {&dsp::twelveAX7, 259.0, 100e3, 1500.0, false, 1e6, 34e3}}}},
+     .stackAfter = 0, .volumeAfter = 1, .eq = &untouched,
+     .onePower = {.driver = &dsp::twelveAX7, .driverSupplyVolts = 259.0, .driverPlateOhms = 100e3,
+                  .driverCathodeOhms = 1500.0, .driverSourceOhms = 90e3, .feedbackOhms = 22e3,
+                  .couplingFarads = 0.02e-6, .leakOhms = 220e3,
+                  .tube = &dsp::sixV6, .cathodeOhms = 470.0, .cathodeFarads = 25e-6,
+                  .supplyVolts = 340.0, .screenDropVolts = 41.0, .screenFeedOhms = 10e3, .screenFarads = 8e-6,
+                  .primaryOhms = 5000.0, .primaryHenries = 14.25,
+                  .primaryWindingOhms = 255.84, .secondaryWindingOhms = 0.295, .loadOhms = 3.2,
+                  .speaker = stacks::alnicoEight,
+                  .supplyOhms = 1200.0, .reservoirFarads = 16e-6},
+     .presenceHz = 2200.0f, .depthHz = 140.0f,
+     .outputDb = -27.5f,
      .panel = "gain=Volume"},
     // The 5E3's drawing in volts (SOURCES.md, Haystack): both volumes and the one Tone meet on the second
     // tube's grid with no resistors between, that tube drives one triode that splits the signal, and two

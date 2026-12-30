@@ -111,6 +111,8 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     curves = curvesOf(amp);
     for (std::size_t s = 0; s < AmpModel::maxStages; ++s)
         shelfCut[s] = 1.0f - dsp::dbToGain(-amp.preamp[s].shelfDb);
+    const std::shared_ptr<const dsp::SingleEndedSolved> oneTube =
+        amp.onePower.tube != nullptr ? std::make_shared<const dsp::SingleEndedSolved>(amp.onePower) : nullptr;
     for (auto& ch : channels)
     {
         ch.inputHighPass.setLowPass(sampleRate, amp.inputHighPassHz);
@@ -131,6 +133,8 @@ void AmpBlock::prepare(const PrepareSpec& spec)
         ch.sagEnvelope.prepare(osRate, 0.004, 0.12);
         if (amp.power.tube != nullptr)
             ch.power.prepare(dsp::solved(amp.power), osRate);
+        if (oneTube != nullptr)
+            ch.onePower.prepare(oneTube, osRate);
     }
 
     feedStack();
@@ -270,6 +274,8 @@ void AmpBlock::reset() noexcept
         ch.sagEnvelope.reset();
         if (amp.power.tube != nullptr)
             ch.power.reset();
+        if (amp.onePower.tube != nullptr)
+            ch.onePower.reset();
     }
     if (tank != nullptr)
         tank->reset();

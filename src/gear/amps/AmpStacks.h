@@ -20,6 +20,11 @@ inline constexpr dsp::SpeakerParts ceramicTen{7.1292, 0.45968e-3, 4.6794, 0.2905
 inline constexpr dsp::SpeakerParts alnicoTwelve{
     6.62016, 0.610929e-3, 4.06112, 0.279721e-3, 38.5425, 32.8738, 80.7548, 10.341};
 
+// An 8-inch, 4 ohm alnico speaker of the smallest tweed combos, from its maker's curve the same way: 3.4 ohms
+// at the bottom, a resonance at 129 Hz that reaches 16, 4.0 at 1 kHz and 14 at 20 kHz.
+inline constexpr dsp::SpeakerParts alnicoEight{
+    3.35417, 0.167427e-3, 1.56056, 0.107109e-3, 16.0283, 13.8351, 129.438, 8.00291};
+
 // Four 10-inch, 8 ohm alnico speakers side by side, from their maker's numbers: each 7.2 ohms at the bottom, a
 // resonance near 96 Hz that reaches 82, 9.5 at 1 kHz and 36 at 20 kHz, so a quarter of each here.
 inline constexpr dsp::SpeakerParts fourAlnicoTens{

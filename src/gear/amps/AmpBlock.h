@@ -3,6 +3,7 @@
 #include "dsp/Biquad.h"
 #include "dsp/LampTremolo.h"
 #include "dsp/PowerSection.h"
+#include "dsp/SingleEnded.h"
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
@@ -155,9 +156,10 @@ struct AmpModel
     const SecondChannel* secondChannel = nullptr;   // for a panel with `volume2`: it joins after them
     const VibratoChannel* vibratoChannel = nullptr; // for a panel with `volume3`, `vibspeed`, `vibmode`, `vibrato`
     std::array<float, 3> midSwitchHz{};             // for a panel with a switch that moves Middle (`midfrequency`)
-    float powerGainDb = 0.0f; // drive into the power stage: at Master 10, or always on an amp with no Master
-    dsp::PowerParts power{};  // or the power stage itself, on an amp worked out from its drawing
-    float sag = 0.0f;         // supply sag, 0..1, where the power stage isn't worked out
+    float powerGainDb = 0.0f;         // drive into the power stage: at Master 10, or always on an amp with no Master
+    dsp::PowerParts power{};          // or the power stage itself, on an amp worked out from its drawing
+    dsp::SingleEndedParts onePower{}; // or that, where the drawing has one power tube
+    float sag = 0.0f;                 // supply sag, 0..1, where the power stage isn't worked out
     // Its volume, treble, bass and middle pots' tapers, on an amp worked out from its drawing.
     std::array<Taper, 4> pots{};
     float presenceHz, depthHz;
@@ -324,6 +326,7 @@ private:
         dsp::OnePole outputDc;
         dsp::EnvelopeFollower sagEnvelope;
         dsp::PowerSection power;
+        dsp::SingleEnded onePower;
     };
     std::array<Channel, 2> channels;
     // Both sides fed the same and coming out the same: for how long, and whether one side's tubes now stand

@@ -2,6 +2,7 @@
 // as one (SOURCES.md says with what), and where its tubes rest.
 #include "dsp/Level.h"
 #include "dsp/PowerSection.h"
+#include "dsp/SingleEnded.h"
 #include "dsp/Triode.h"
 #include "gear/amps/AmpBlock.h"
 #include "support/AmpFixtures.h"
@@ -12,25 +13,34 @@
 
 #include <array>
 #include <cmath>
+#include <utility>
 
 using namespace openrig;
 using namespace openrig::test;
 
 namespace {
 
-// Haystack's volts at the speaker for a volt at the socket, in dB, the lead in both channels.
-double haystackDb(double hz, float first, float second, float tone)
+// An amp's volts at the speaker for a volt at the socket, in dB, once `turn` has set its knobs.
+template <typename Turn> double throughDb(const char* type, double hz, Turn&& turn)
 {
-    gear::AmpBlock amp(ampNamed("amp.haystack"));
-    set(amp, "gain", first);
-    set(amp, "volume2", second);
-    set(amp, "treble", tone);
+    gear::AmpBlock amp(ampNamed(type));
+    turn(amp);
     Runner r(amp);
     constexpr float level = 0.0005f;
     auto x = sine(hz, level, 1.5);
     r.run(x);
     const double out = toneBetween(x, 0, hz, 0.75, 1.5), in = toneBetween(sine(hz, level, 1.5), 0, hz, 0.75, 1.5);
     return dbOf(out / in) - amp.model().outputDb - dbOf(dsp::fullScaleVolts);
+}
+
+// Haystack's, the lead in both channels.
+double haystackDb(double hz, float first, float second, float tone)
+{
+    return throughDb("amp.haystack", hz, [&](gear::AmpBlock& amp) {
+        set(amp, "gain", first);
+        set(amp, "volume2", second);
+        set(amp, "treble", tone);
+    });
 }
 
 } // namespace
@@ -101,4 +111,45 @@ TEST_CASE("Haystack flat out stays whole, and gives way as a tweed does", "[amps
     }
     CHECK(peak > 0.05f);
     CHECK(peak < 2.0f);
+}
+
+TEST_CASE("Little Ember passes what its whole circuit does", "[amps][circuit]")
+{
+    // The 5F1 drawing solved as one circuit into its eight: dB at the speaker for a volt in the socket, by
+    // where the volume stands. The speaker's own impedance shows because only 4 dB of feedback holds it down.
+    const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
+    const std::pair<float, std::array<double, 8>> rows[] = {
+        {3.0f, {17.3, 20.6, 19.6, 18.8, 19.5, 20.4, 21.3, 22.3}},
+        {5.0f, {24.6, 27.9, 26.9, 26.1, 26.8, 27.7, 28.5, 29.5}},
+        {7.0f, {35.8, 39.1, 38.1, 37.2, 37.9, 38.8, 39.4, 40.1}},
+        {10.0f, {44.4, 47.7, 46.7, 45.9, 46.6, 47.5, 48.4, 49.4}},
+    };
+    for (const auto& [volume, db] : rows)
+        for (std::size_t i = 0; i < std::size(hz); ++i)
+        {
+            INFO(volume << " at " << hz[i]);
+            const double got =
+                throughDb("amp.littleember", hz[i], [&](gear::AmpBlock& amp) { set(amp, "gain", volume); });
+            CHECK(got == Catch::Approx(db[i]).margin(1.0));
+        }
+}
+
+TEST_CASE("Little Ember's tubes rest where its drawing prints", "[amps][circuit]")
+{
+    // Fender's 5F1 layout, give or take 20%: +150 V and +1.5 V on each triode, +18 V on the 6V6GT's cathode,
+    // from +340 V at the rectifier, +295 V on the screen and +250 V on the triodes' resistors. On 340 V the
+    // whole circuit has 299 and 259 V on those two and 168, 1.36, 166, 1.30 and 18.2 V on the tubes.
+    const auto& ember = ampNamed("amp.littleember");
+    CHECK(ember.onePower.supplyVolts == 340.0);
+    CHECK(ember.onePower.supplyVolts - ember.onePower.screenDropVolts == Catch::Approx(295.0).epsilon(0.2));
+    CHECK(ember.onePower.driverSupplyVolts == Catch::Approx(250.0).epsilon(0.2));
+    const dsp::TriodeStage first(ember.preamp[0].valve);
+    CHECK(first.idlePlateVolts == Catch::Approx(150.0).epsilon(0.2));
+    CHECK(first.idleCathodeVolts == Catch::Approx(1.5).epsilon(0.2));
+    CHECK(first.idlePlateVolts == Catch::Approx(168.1).epsilon(0.03));
+    const dsp::SingleEndedSolved power(ember.onePower);
+    CHECK(power.driverPlateVolts == Catch::Approx(150.0).epsilon(0.2));
+    CHECK(power.driverCathodeVolts == Catch::Approx(1.5).epsilon(0.2));
+    CHECK(power.cathodeVolts == Catch::Approx(18.0).epsilon(0.2));
+    CHECK(power.cathodeVolts == Catch::Approx(18.2).epsilon(0.03));
 }
