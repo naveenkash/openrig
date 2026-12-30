@@ -397,31 +397,33 @@ TEST_CASE("Bramble flat out stays whole", "[amps][circuit]")
 TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
 {
     // The JTM45 drawing solved as one circuit into 16 ohms, tone knobs at 5: dB at the speaker for a volt in the
-    // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5.
+    // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5. The rows
+    // are for a note too quiet to bend anything, so the amp is played 0.22 mV.
+    constexpr float quiet = 0.00005f;
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double alone[] = {48.3, 48.8, 47.7, 45.0, 45.5, 52.3, 59.4, 64.7};
-    const double present[] = {48.4, 49.1, 48.7, 48.1, 53.8, 64.6, 74.1, 80.2};
-    const double both[] = {55.7, 56.2, 55.0, 51.9, 50.3, 54.3, 60.1, 65.2};
+    const double alone[] = {48.2, 48.7, 47.6, 44.9, 45.4, 52.1, 59.2, 64.6};
+    const double present[] = {48.2, 48.9, 48.6, 47.9, 53.6, 64.2, 73.5, 79.4};
+    const double both[] = {55.6, 56.0, 54.8, 51.7, 50.1, 54.1, 60.0, 65.1};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
-        const double margin = hz[i] > 4000.0 ? 1.8 : 1.0; // Presence at 10 is 1.6 dB short at 8 kHz
-        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 0.0f) == Catch::Approx(alone[i]).margin(margin));
-        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f) == Catch::Approx(present[i]).margin(margin));
-        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f) == Catch::Approx(both[i]).margin(margin));
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 0.0f, quiet) == Catch::Approx(alone[i]).margin(1.0));
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f, quiet) == Catch::Approx(present[i]).margin(1.0));
+        CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f, quiet) == Catch::Approx(both[i]).margin(1.0));
     }
-    const std::pair<float, double> turned[] = {{2.0f, 31.4}, {7.0f, 54.0}, {10.0f, 65.1}};
+    const std::pair<float, double> turned[] = {{2.0f, 31.3}, {7.0f, 53.9}, {10.0f, 64.9}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
-        CHECK(twoVolumeDb("amp.amberline", 1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db).margin(1.0));
+        CHECK(twoVolumeDb("amp.amberline", 1000.0, volume, 0.0f, 0.0f, quiet) == Catch::Approx(db).margin(1.0));
     }
     // The second channel alone against the first alone: the capacitors are all on the first one's side.
     const std::pair<double, double> apart[] = {{110.0, 0.0}, {1000.0, -3.6}, {4000.0, -18.6}};
     for (const auto& [at, db] : apart)
     {
         INFO(at);
-        CHECK(twoVolumeDb("amp.amberline", at, 0.0f, 5.0f, 0.0f) - twoVolumeDb("amp.amberline", at, 5.0f, 0.0f, 0.0f) ==
+        CHECK(twoVolumeDb("amp.amberline", at, 0.0f, 5.0f, 0.0f, quiet) -
+                  twoVolumeDb("amp.amberline", at, 5.0f, 0.0f, 0.0f, quiet) ==
               Catch::Approx(db).margin(1.0));
     }
 }
