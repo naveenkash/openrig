@@ -32,6 +32,11 @@ TEST_CASE("Parts that were once left out or misread are the ones each drawing pr
     CHECK(lead.C1 == Catch::Approx(500e-12));
     // The second 0.022 goes to the Mid Range pot's wiper, as on the amps it was copied from.
     CHECK(ampNamed("amp.tarpit").stack.midAtWiper);
+    // What the tone controls measure from the inverter's grid at 1 kHz, knobs at 5 (SOURCES.md, What feeds
+    // the phase inverter's grid). All three once had an unsourced 70k and a pushed note fell 10 dB.
+    CHECK(ampNamed("amp.amberline").power.inverterSourceOhms == Catch::Approx(127e3));
+    CHECK(ampNamed("amp.bramble").power.inverterSourceOhms == Catch::Approx(128e3));
+    CHECK(ampNamed("amp.foxglove").power.inverterSourceOhms == Catch::Approx(111e3));
     // Both volumes 1M AUD. on the layout.
     CHECK(ampNamed("amp.bramble").pots[0] == gear::Taper::audio10);
 }

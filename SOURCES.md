@@ -506,11 +506,17 @@ A drawing gives an amp's parts; where it breaks up only a real one says. In Dece
 | Foxglove | [A 1968 Super Lead](https://www.tone3000.com/tones/1968-marshall-super-lead-12-000-series-drive-a2-72145) with its cabinet: P2 B2 M7 T4 VI6 VII0 | −48.8 | −47.3 | held by a test. At 110 Hz the real one is at −34.9 and Foxglove at −24.7. The amp captured is from 1968 and the drawing here from 1970; the 100 W drawings of 1966 and 1967 have both halves of the first tube on 820 Ω with 250 µF and 22 nF into both volumes, which keeps the lows this drawing's 2.7k, 0.68 µF and 2.2 nF take out before the tubes. That fits the difference and is **not proven**: which circuit that amp has is not stated |
 | Silverbell | [A '65 Twin Reverb reissue](https://www.tone3000.com/tones/fender-twin-reverb-65-blackface-ri-45968), amp only: Vibrato channel, Volume 5, tone knobs taken as all at 10 from the word "cranked" | −32.7 | −36.6 | **3.9 dB early, not explained** |
 | Porchlight | [A Deluxe Reverb](https://www.tone3000.com/tones/fender-deluxe-reverb-a2-65227) with its cabinet: Vibrato channel, socket 1, Volume 5, Treble 6, Bass 5 | −32.1 | −37.4 | **5.3 dB early, not explained**; the real one takes 8.6 dB of level to go from 1 dB lost to 3, Porchlight 2.7 |
-| Amberline | [A 1964 JTM45](https://www.tone3000.com/tones/1964-marshall-jtm-45-block-logo-radiospares-ot-a2-76417) with its cabinet: P4 B0 M6 T7 VI7 VII0 | −34.9 | −40.8 | **5.9 dB early, not explained**. Pushed harder its note falls 5 to 9 dB in the first tenth of a second where the real one's falls 2 to 2.6 |
+| Amberline | [A 1964 JTM45](https://www.tone3000.com/tones/1964-marshall-jtm-45-block-logo-radiospares-ot-a2-76417) with its cabinet: P4 B0 M6 T7 VI7 VII0 | −34.9 | −40.8 | **5.9 dB early, not explained**. Pushed to full scale its 1 kHz note ends 6.4 dB under its loudest where the real one's ends 1.5 under (it was 9.9 dB until the inverter's grid was fed through what the tone controls measure, below); the rest is **not explained** |
 | Little Ember | Only a home-built copy that states its level was found (Volume 4, 7 and 10) | −21.0, −29.6, −41.8 | −16.6, −30.9, −39.4 | not a real one, so not held |
 | Lamplight, Hearthlight, Tarpit | No capture that states both its settings and its level was found | | | not compared |
 
 What this does not show: a note that starts and stops as a string's does, anything listened to, and how loud each amp is (no capture states its output in volts). With a cabinet and microphones in a capture its tone cannot be compared, only where it breaks up.
+
+## What feeds the phase inverter's grid
+
+When the inverter's grid is driven past its cathode it draws current, which charges the capacitor in its lead and pulls the grid down for a while. How much depends on what the grid is fed through: the tone controls. Their resistance as the grid sees it is solved from each drawing's parts at 1 kHz with every knob at 5: 127k on Amberline, 128k on Bramble, 111k on Foxglove. Until December 2026 all three had 70k, which had no source and made a hard-driven note collapse.
+
+**Not modelled**: that resistance moves with the knobs, mostly Treble (about 17k with Treble at 0 and 240k at 10 on Amberline). One figure stands in for all positions. Solving the tone controls and the grid together as one network, at the capture's settings, gave the same charge as a plain resistor of about that size, so the single resistor is not what is left of the difference from the real amp.
 
 ## Power tubes that bias themselves
 
