@@ -20,7 +20,7 @@ struct SheetPoint
     const char* name;
     double plateVolts, screenVolts, gridVolts, plateAmps, plateWithin, screenAmps, screenWithin;
 };
-const std::array<SheetPoint, 8> sheetPoints{{
+const std::array<SheetPoint, 11> sheetPoints{{
     {&dsp::sixV6, "6V6GT", 250.0, 250.0, -12.5, 0.045, 0.05, 0.0045, 0.3},
     {&dsp::sixL6, "6L6GC", 250.0, 250.0, -14.0, 0.072, 0.1, 0.005, 0.3},
     {&dsp::kt66, "KT66", 250.0, 250.0, -15.0, 0.085, 0.05, 0.0, 0.0},
@@ -35,6 +35,12 @@ const std::array<SheetPoint, 8> sheetPoints{{
     // Ultra-linear at rest, which is how Tarpit runs it: 75 mA and 6 mA a tube at 450 V and -48 V. The plate
     // is a tenth low there (SOURCES.md).
     {&dsp::sixtyFiveFifty, "6550, ultra-linear", 450.0, 450.0, -48.0, 0.075, 0.12, 0.006, 0.05},
+    // Three makers print the same three points. One tube alone: 48 mA and 5.5 mA.
+    {&dsp::el84, "EL84", 250.0, 250.0, -7.3, 0.048, 0.05, 0.0055, 0.1},
+    // A pair at rest on the 130 ohms they share, which is the mode Chimewood runs four in: 36 mA and 4 mA a
+    // tube on 300 V (10.4 V across the resistor), 31 mA and 3.5 mA on 250 V (9.0 V).
+    {&dsp::el84, "EL84, a pair at rest on 300 V", 300.0, 300.0, -10.4, 0.036, 0.05, 0.004, 0.05},
+    {&dsp::el84, "EL84, a pair at rest on 250 V", 250.0, 250.0, -8.97, 0.031, 0.1, 0.0035, 0.12},
 }};
 } // namespace
 

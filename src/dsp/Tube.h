@@ -51,6 +51,9 @@ inline constexpr Tube kt66{11.737, 1.2172, 599.6, 2460.0, 25.94, 19.36, 9.469e-4
 // An EL34, from Philips' sheet, which gives no grid current: the 6L6GC's stands in. Its screen draws the 4 mA
 // Philips prints for a pair at rest.
 inline constexpr Tube el34{14.822, 1.1593, 227.8, 560.0, 50.88, 59.91, 9.469e-4, 1.251, 0.0, 0.0, true};
+// An EL84 (6BQ5), from Mullard's sheet, which gives no grid current: the 6L6GC's stands in. Its screen starts
+// drawing as softly as its plate, which is how the sheet's own screen curve goes.
+inline constexpr Tube el84{27.926, 0.8189, 116.9, 368.0, 144.14, 29.92, 9.469e-4, 1.251, 0.0, 0.0, true};
 // A 6550, from Tung-Sol's sheet, whose charts stop short of 500 V on the screen and disagree near cut-off
 // (SOURCES.md, Tarpit in volts). Its screen draws what Tung-Sol's and GE's ultra-linear tables print at rest,
 // not what the pentode screen chart would give. It gives no grid current: the 6L6GC's stands in.
