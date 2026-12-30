@@ -15,6 +15,9 @@ struct Tube
     // The grid's current: so many amps at one volt above the cathode, rising as this power of the volts.
     // Where someone has measured the corner it starts with, how sharp it is and the trickle below it.
     double gridAmpsAtOneVolt, gridPower, gridSharpness = 0.0, gridTrickle = 0.0;
+    // Where the sheet has the screen still drawing with the grid far down: its current then starts as
+    // softly as the plate's does, and `kg2` was fitted to that.
+    bool softScreen = false;
 
     // A triode.
     double plateAmps(double plate, double grid) const noexcept;
@@ -46,6 +49,9 @@ inline constexpr Tube sixV6{10.582, 1.2792, 1618.4, 6627.1, 41.21, 9.44, 2.928e-
 inline constexpr Tube kt66{11.737, 1.2172, 599.6, 2460.0, 25.94, 19.36, 9.469e-4, 1.251};
 // An EL34, from Philips' sheet, which gives no grid current: the 6L6GC's stands in.
 inline constexpr Tube el34{14.822, 1.1593, 227.8, 700.0, 50.88, 59.91, 9.469e-4, 1.251};
+// A 6550, from Tung-Sol's sheet, whose charts stop short of 500 V on the screen and disagree near cut-off
+// (SOURCES.md, Tarpit in volts). It gives no grid current: the 6L6GC's stands in.
+inline constexpr Tube sixtyFiveFifty{9.812, 1.170, 364.0, 1973.0, 43.34, 41.43, 9.469e-4, 1.251, 0.0, 0.0, true};
 // A 6L6GC.
 inline constexpr Tube sixL6{8.989, 1.2575, 1148.5, 6091.0, 39.56, 6.80, 9.469e-4, 1.251};
 

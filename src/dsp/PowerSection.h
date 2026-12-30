@@ -32,6 +32,7 @@ struct PowerParts
     const Tube* driver = nullptr;
     double driverSupplyVolts = 0.0, driverPlateOhms = 0.0, driverCathodeOhms = 0.0, driverFootOhms = 0.0;
 
+    double platesFarads = 0.0; // a capacitor from one of the pair's plates to the other, where there is one
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
     double biasVolts = 0.0; // on the power tubes' grids, negative
     // Where the power tubes bias themselves instead: the resistor all their cathodes share and the capacitor
@@ -44,6 +45,10 @@ struct PowerParts
     // The screens' own supply, where they have one: it rests this far under the plates', through a resistor
     // they share (so it falls further when they draw more) and with a capacitor of its own.
     double screenDropVolts = 0.0, screenFeedOhms = 0.0, screenFarads = 0.0;
+    // Where the screens hang on taps of the output transformer instead: the share of each half of the
+    // primary between its centre and the tap, so the screens follow that much of the plates' swing.
+    double screenTap = 0.0;
+    double plateLeadOhms = 0.0;                                  // a resistor in each plate's own lead
     double primaryOhms = 0.0;                                    // the load, plate to plate
     double primaryWindingOhms = 0.0, secondaryWindingOhms = 0.0; // the copper's own resistance
     double loadOhms = 8.0;                                       // what the transformer's tap is for
@@ -54,6 +59,10 @@ struct PowerParts
     // that resistor, the one the feedback comes through, and the capacitor from the pot's wiper to ground.
     // The share above is then worked out from these.
     double tailFootOhms = 0.0, feedbackOhms = 0.0, presenceFarads = 0.0;
+    // Where the Presence pot is in series with that capacitor, the two together across the resistor.
+    double presencePotOhms = 0.0;
+    // Volts on the winding the feedback is taken from for each one across the speaker.
+    double feedbackTurns = 1.0;
 
     double supplyOhms = 0.0; // volts the supply loses for each amp more it gives
     double reservoirFarads = 0.0;
@@ -102,8 +111,9 @@ struct PowerSolved
     static constexpr int passes = 8;
     Sides pair(float grid, float otherGrid, float supply, float screensFrom, float ohms, float held, Sides from,
                int tries = passes) const noexcept;
-    // What the screens of both sides take.
-    float screenAmps(float grid, float otherGrid, float screensFrom) const noexcept;
+    float tap = 0.0f; // the screens' share of a half of the primary, where they hang on its taps
+    // What the screens of both sides take. With the screens on taps, each side's follow `across`.
+    float screenAmps(float grid, float otherGrid, float screensFrom, float across = 0.0f) const noexcept;
     double turns = 0.0;                          // of a half of the primary to the secondary
     double idleAmps = 0.0, idleScreenAmps = 0.0; // drawn at rest: in all, and by the screens
     double powerGain = 0.0; // speaker volts for a volt between the grids, at rest, into a plain resistor
@@ -114,7 +124,10 @@ private:
     void solveCathode();
     void solveGridDrop();
     void solvePowerTubes();
-    static constexpr std::size_t supplies = 5;
+    template <bool tapped>
+    Sides meet(float grid, float otherGrid, float supply, float screensFrom, float ohms, float held, Sides from,
+               int tries) const noexcept;
+    std::size_t supplies = 5;
     // The share of what a side's grid sends that gets through its plate and copper, by the voltage across
     // both (squeezed into 0..1 as x / (x + squeeze), x in knee voltages) and by how much is being sent.
     static constexpr std::size_t squeezed = 513, coppers = 49;
@@ -140,6 +153,12 @@ private:
     };
     Place place(float grid, float supply) const noexcept;
     static float read(const std::vector<float>& table, Place p) noexcept;
+    // The same, and how fast it rises with the supply.
+    struct Reading
+    {
+        float amps, rise;
+    };
+    Reading reading(const std::vector<float>& table, Place p) const noexcept;
     float lowestGrid = 0.0f, perGridVolt = 1.0f, supplyFrom = 0.0f, supplyStep = 1.0f;
 };
 
@@ -156,6 +175,7 @@ public:
     // Moves the power tubes' bias by this much, as a tremolo wired to their grid leaks does.
     void swayBias(float volts) noexcept { biasMoved = volts; }
     // How much of the resistor under the tail the Presence capacitor is across: none of it to all of it.
+    // With the pot in series with the capacitor: how much of the pot is turned out.
     void setPresence(double share) noexcept;
     float supplyVolts() const noexcept { return supply; }
     // Where self-biased power tubes' cathodes stand now.
@@ -166,6 +186,7 @@ private:
     {
         float speaker, charging, chargingOther;
         float into;            // what was asked of the splitter's grid
+        float betweenPlates;   // where the capacitor from plate to plate is headed, in volts
         float grid, otherGrid; // of the two sides' power tubes
         PowerSolved::Sides sides;
     };
@@ -190,6 +211,9 @@ private:
     float speakerHeld = 0.0f, seenOhms = 0.0f, perAmp = 0.0f;
     float perCharge = 0.0f, perSupply = 0.0f, openVolts = 0.0f;
     float biasMoved = 0.0f;
+    // The capacitor from plate to plate: its volts beyond rest, how fast it gets where it is headed, and the
+    // share of what it passes that each plate gives up.
+    float plateCharge = 0.0f, perPlates = 0.0f, plateGives = 0.0f, otherPlateGives = 0.0f;
     float splitCharge = 0.0f, perSplit = 0.0f; // volts on the capacitor before the splitter's grid, beyond rest
     float screenLost = 0.0f, perScreen = 0.0f; // volts the screens' shared resistor has lost beyond rest
     // Volts the shared cathodes have risen beyond rest, how fast an amp lifts them, and their resistor.

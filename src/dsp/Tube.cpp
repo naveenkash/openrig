@@ -40,7 +40,11 @@ double Tube::plateShare(double plate) const noexcept { return std::atan(above(pl
 
 double Tube::screenAmps(double screen, double grid) const noexcept
 {
-    return screen <= 0.0 ? 0.0 : std::pow(above(grid + screen / mu), exponent) / kg2;
+    if (screen <= 0.0)
+        return 0.0;
+    if (softScreen)
+        return std::pow(screen / kp * softPlus(kp * (1.0 / mu + grid / screen)), exponent) / kg2;
+    return std::pow(above(grid + screen / mu), exponent) / kg2;
 }
 
 Tube::Amps Tube::amps(double plate, double screen, double grid) const noexcept
