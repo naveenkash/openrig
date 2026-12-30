@@ -1,0 +1,79 @@
+// Amps worked out from a drawing, against a real one somebody measured. A drawing gives the parts; only a real
+// amp says where it breaks up, so each figure here is a capture's, taken at the settings its maker states and
+// with its input level stated (SOURCES.md, Against real amps).
+#include "gear/amps/AmpBlock.h"
+#include "support/AmpFixtures.h"
+#include "support/RackFixtures.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+#include <cmath>
+#include <utility>
+#include <vector>
+
+using namespace openrig;
+using namespace openrig::test;
+
+namespace {
+
+struct RealAmp
+{
+    const char* type;
+    std::vector<std::pair<const char*, float>> knobs;
+    // The level of a 1 kHz note, in dB below the 4.36 V peak the amps take as full scale, at which the real
+    // amp has lost 3 dB of the gain it gives a quiet note.
+    double lost3At;
+};
+
+// The level at which the amp has lost `lost` dB of its quiet gain, stepping a 1 kHz note up 2 dB at a time.
+double levelWhereGainHasFallen(const RealAmp& real, double lost)
+{
+    gear::AmpBlock amp(ampNamed(real.type));
+    for (const auto& [id, value] : real.knobs)
+        set(amp, id, value);
+    Runner r(amp);
+    const double step = 0.3, from = -60.0;
+    double quiet = 0.0, before = 0.0;
+    for (double level = from; level <= 0.0; level += 2.0)
+    {
+        auto x = sine(1000.0, static_cast<float>(std::pow(10.0, level / 20.0)), step);
+        r.run(x);
+        const double gain = 20.0 * std::log10(toneBetween(x, 0, 1000.0, step / 2.0, step)) - level;
+        if (level == from)
+            quiet = gain;
+        else if (gain <= quiet - lost)
+            return level - 2.0 + 2.0 * (quiet - lost - before) / (gain - before);
+        before = gain;
+    }
+    return 1.0; // never
+}
+
+} // namespace
+
+TEST_CASE("Amps from a drawing break up where a real one was measured to", "[amps][real]")
+{
+    // The tone knobs are the capture's own, read off a dial that runs 1 to 12 where the amp's does.
+    const RealAmp real[] = {
+        // A 1957 amp, its Bright volume at 4 of 12 and the lead in that channel alone.
+        {"amp.bramble",
+         {{"presence", 1.82f},
+          {"middle", 10.0f},
+          {"bass", 1.82f},
+          {"treble", 2.73f},
+          {"gain", 2.73f},
+          {"volume2", 0.0f}},
+         -15.9},
+        // A 1957 amp, Tone 8 and the first volume 3 of 12.
+        {"amp.haystack", {{"treble", 6.36f}, {"gain", 1.82f}, {"volume2", 0.0f}}, -33.0},
+        // A 1968 amp, the first channel alone at 6.
+        {"amp.foxglove",
+         {{"presence", 2.0f}, {"bass", 2.0f}, {"middle", 7.0f}, {"treble", 4.0f}, {"gain", 6.0f}, {"volume2", 0.0f}},
+         -48.8},
+    };
+    for (const auto& amp : real)
+    {
+        INFO(amp.type);
+        CHECK(levelWhereGainHasFallen(amp, 3.0) == Catch::Approx(amp.lost3At).margin(2.0));
+    }
+}

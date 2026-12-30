@@ -20,3 +20,5 @@
   *Rule:* when the app and its reference disagree, compare one stage at a time before changing either. Pass constants by name. Rebuild before every comparison, and print one number that must have changed to show the new build is the one running.
 - **A threshold was moved to make a test pass.** "Taps give under 0.6 times the gain" became 0.7 when the screen law changed.
   *Rule:* a limit in a test is a printed figure or a measured one with its source beside it. If the model changes and the limit no longer holds, find out which is wrong before touching the number.
+- **An amp matched its drawing and not the real amp.** Bramble passed every circuit test while breaking up 15 dB of level too early: the tests solved the same drawing with the same wrong pot, so they agreed with it.
+  *Rule:* a reference worked out from the same reading as the model proves the arithmetic, not the reading. An amp from a drawing also needs one figure that comes from a real amp (`tests/test_amp_real.cpp`), and a row in `SOURCES.md`, Against real amps, that says so when none was found.
