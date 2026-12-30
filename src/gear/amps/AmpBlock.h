@@ -306,7 +306,7 @@ private:
     {
         dsp::OnePole inputHighPass;
         dsp::Biquad bright;
-        dsp::TwoVolumes volumes; // both volumes and their mixing resistors, where the amp is drawn with them
+        dsp::Network volumes; // both volumes and their mixing resistors, where the amp is drawn with them
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
         std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;

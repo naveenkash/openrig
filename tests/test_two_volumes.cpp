@@ -53,7 +53,7 @@ double expectedDb(const dsp::TwoVolumesParts& p, int driven, double first, doubl
 }
 
 // What comes out for a sine into one side, in dB against it, once the capacitors have settled.
-double measuredDb(dsp::TwoVolumes& volumes, int driven, double hz)
+double measuredDb(dsp::Network& volumes, int driven, double hz)
 {
     volumes.reset();
     const int settle = static_cast<int>(rate * 0.5), measure = static_cast<int>(rate * 0.25);
@@ -83,8 +83,8 @@ TEST_CASE("Two volumes pass each tube what their whole network does", "[dsp][vol
     if (driven == 1 && second == 0.0)
         return;
     CAPTURE(hz, first, second, driven);
-    dsp::TwoVolumes volumes;
-    volumes.set(superLead(), first, second, rate);
+    dsp::Network volumes;
+    dsp::wire(volumes, superLead(), first, second, rate);
     const double expected = expectedDb(superLead(), driven, first, second, hz);
     // The capacitors are stepped a sample at a time, which bends the top octaves a little.
     CHECK(measuredDb(volumes, driven, hz) == Catch::Approx(expected).margin(hz > 5000.0 ? 0.5 : 0.1));
@@ -92,14 +92,14 @@ TEST_CASE("Two volumes pass each tube what their whole network does", "[dsp][vol
 
 TEST_CASE("A volume shut passes nothing, and both ends of both pots stay finite", "[dsp][volumes]")
 {
-    dsp::TwoVolumes volumes;
-    volumes.set(superLead(), 0.0, 0.5, rate);
+    dsp::Network volumes;
+    dsp::wire(volumes, superLead(), 0.0, 0.5, rate);
     CHECK(measuredDb(volumes, 0, 1000.0) < -150.0);
     CHECK(measuredDb(volumes, 1, 1000.0) > -30.0);
     for (double first : {0.0, 1.0})
         for (double second : {0.0, 1.0})
         {
-            volumes.set(superLead(), first, second, rate);
+            dsp::wire(volumes, superLead(), first, second, rate);
             const double out = measuredDb(volumes, 0, 1000.0);
             CHECK(std::isfinite(out));
             CHECK(out < 0.0);
@@ -114,8 +114,8 @@ TEST_CASE("Two volumes without the optional capacitors are two pots and two resi
     // corner the share is the resistors' alone.
     const dsp::TwoVolumesParts parts{
         .side = {{{38e3, 0.02e-6, 0.0, 0.0}, {38e3, 0.02e-6, 0.0, 0.0}}}, .mixerOhms = 270e3};
-    dsp::TwoVolumes volumes;
-    volumes.set(parts, 0.5, 0.5, rate);
+    dsp::Network volumes;
+    dsp::wire(volumes, parts, 0.5, 0.5, rate);
     const double own = 1.0 / (1.0 / 538e3 + 1.0 / 500e3); // the pot's halves side by side, the tube behind the upper
     const double share = 500e3 / 1038e3 * (270e3 + own) / (2.0 * 270e3 + 2.0 * own);
     CHECK(measuredDb(volumes, 0, 2000.0) == Catch::Approx(20.0 * std::log10(share)).margin(0.05));
@@ -123,13 +123,13 @@ TEST_CASE("Two volumes without the optional capacitors are two pots and two resi
 
 TEST_CASE("Two volumes set and run without touching the heap", "[dsp][volumes]")
 {
-    dsp::TwoVolumes volumes;
+    dsp::Network volumes;
     float sum = 0.0f;
     {
         test::AllocationGuard guard;
         for (int turn = 0; turn <= 10; ++turn)
         {
-            volumes.set(superLead(), turn / 10.0, 1.0 - turn / 10.0, rate);
+            dsp::wire(volumes, superLead(), turn / 10.0, 1.0 - turn / 10.0, rate);
             for (int n = 0; n < 256; ++n)
                 sum += volumes.process(0.1f, -0.1f);
         }

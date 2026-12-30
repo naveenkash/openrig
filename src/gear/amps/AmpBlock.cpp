@@ -315,7 +315,7 @@ void AmpBlock::setVolumes(bool bright) noexcept
             .mixerOhms = amp.mixerOhms,
             .gridFarads = amp.mixedGridFarads};
         for (auto& ch : channels)
-            ch.volumes.set(parts, volume(Gain), volume(Volume2), osRate);
+            dsp::wire(ch.volumes, parts, volume(Gain), volume(Volume2), osRate);
     }
     else
     {
