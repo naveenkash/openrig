@@ -161,12 +161,14 @@ float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float oth
     return x;
 }
 
-// The tone controls, of whichever kind the amp has. `master`: what a Master on the end of them passes.
-float AmpBlock::toned(Channel& ch, float v, float master) noexcept
+// The tone controls, of whichever kind the amp has. `master`: what a Master on the end of them passes,
+// moved on only where there is one.
+float AmpBlock::toned(Channel& ch, float v, dsp::Ramp& master) noexcept
 {
     if (amp.eq != nullptr)
         return ch.eq[2].process(ch.eq[1].process(ch.eq[0].process(v)));
-    return amp.tones.treblePotOhms > 0.0 ? ch.tones.process(v, 0.0f) * master : ch.stack.process(v) * stackRecovery;
+    return amp.tones.treblePotOhms > 0.0 ? ch.tones.process(v, 0.0f) * master.next()
+                                         : ch.stack.process(v) * stackRecovery;
 }
 
 // Presence and Depth, where they are filters in front of the power stage. A Presence pot with the last
@@ -206,7 +208,7 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         if (st == amp.volumeAfter && !amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
         if (st == amp.stackAfter && amp.tonePotOhms == 0.0) // a tweed's one Tone is in its volumes' network
-            v = toned(ch, v, master.next());
+            v = toned(ch, v, master);
         if (st == amp.volumeAfter && amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
         return v;

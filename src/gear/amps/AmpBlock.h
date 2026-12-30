@@ -333,7 +333,7 @@ private:
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
     float plugged(bool normalChannel) const noexcept;
     void tubes(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
-    float toned(Channel& ch, float v, float master) noexcept;
+    float toned(Channel& ch, float v, dsp::Ramp& master) noexcept;
     float voiced(Channel& ch, float x) noexcept;
     float powered(Channel& ch, float volts) noexcept;
     // Where the volume knob sits: it and its bright capacitor, and the second input.
