@@ -360,10 +360,11 @@ TEST_CASE("Bramble's tubes rest where the drawing prints and gain what the maker
     // Fender's diagram for the reissue, which has more volts on this tube: 111 mV on its grid is 4.81 V on
     // its plate.
     CHECK(-second.gain == Catch::Approx(4.81 / 0.111).epsilon(0.15));
-    // The tail's 10k stands on the 5k Presence pot, which the pair's current lifts to about 15 V.
+    // The tail's 10k stands on the 5k Presence pot, with the feedback's 27k beside it: the pair's current
+    // lifts that to about 12 V.
     const auto power = dsp::solved(bramble.power);
-    CHECK(power->footVolts == Catch::Approx(14.6).margin(1.0));
-    CHECK(power->inverterCathodeVolts == Catch::Approx(45.2).margin(2.0));
+    CHECK(power->footVolts == Catch::Approx(12.4).margin(1.0));
+    CHECK(power->inverterCathodeVolts == Catch::Approx(43.2).margin(2.0));
 }
 
 TEST_CASE("Bramble flat out stays whole", "[amps][circuit]")

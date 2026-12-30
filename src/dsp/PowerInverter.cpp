@@ -88,9 +88,13 @@ void PowerSolved::solvePair()
         return std::pair{grid, settle(p, plate, other, grid, 0.0)};
     };
     if (p.tailFootOhms > 0.0)
+    {
+        // The feedback's resistor goes to ground through the transformer's secondary, beside the one under the tail.
+        const double under = p.tailFootOhms * p.feedbackOhms / (p.tailFootOhms + p.feedbackOhms);
         footVolts = rootBetween(0.0, 0.5 * parts.inverterSupplyVolts, 24, [&](double foot) {
-            return foot - restingOn(foot).second.cathode / tail * p.tailFootOhms;
+            return foot - restingOn(foot).second.cathode / tail * under;
         });
+    }
     // At rest no grid takes current, so both sit where their leaks tie them: the top of the tail resistor.
     const auto [restGrid, rest] = restingOn(footVolts);
     inverterCathodeVolts = rest.cathode + footVolts;
