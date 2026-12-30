@@ -1,5 +1,6 @@
 #include "engine/Engine.h"
 
+#include "dsp/DelayLine.h"
 #include "engine/Mixer.h"
 #include "engine/RetireBin.h"
 
@@ -378,60 +379,46 @@ void Engine::runDiDelayOp(Schedule& s, const Op& op, int n) noexcept
     const auto size = static_cast<int>(dl.buffer[0].size());
     if (size == 0)
         return;
-    const auto target = static_cast<float>(std::clamp(
-        static_cast<double>(mixer.diDelayMs()) * 0.001 * dl.sampleRate, 0.0, static_cast<double>(size - n - 2)));
+    const auto target =
+        static_cast<float>(std::clamp(static_cast<double>(mixer.diDelayMs()) * 0.001 * dl.sampleRate, 0.0,
+                                      static_cast<double>(size - n - 2 - dsp::LagrangeTaps::most / 2)));
     if (dl.current < 0.0f)
         dl.current = target;
     Bus& b = s.bus(op.bus);
-    if (dl.current == 0.0f && target == 0.0f)
+    // The delay glides to a new setting over the block, so turning the knob
+    // doesn't click, and is read between samples without dulling the DI.
+    // At no delay the line is only filled, so turning it up starts cleanly.
+    const bool none = dl.current == 0.0f && target == 0.0f;
+    const bool gliding = target != dl.current;
+    const float step = (target - dl.current) / static_cast<float>(n);
+    dsp::LagrangeTaps taps;
+    taps.set(target);
+    float delay = dl.current;
+    int w = dl.write;
+    for (int i = 0; i < n; ++i)
     {
-        // No delay: keep the line filled so turning it up starts cleanly.
+        if (gliding)
+            taps.set(delay += step);
+        // Both inputs are read before either is written: a mono bus is
+        // delayed in place in channel 0.
+        const float in[2] = {b.ch[0][i], channelOf(b, 1)[i]};
         for (int ch = 0; ch < 2; ++ch)
         {
-            const float* x = channelOf(b, ch);
             auto& line = dl.buffer[ch];
-            int w = dl.write;
-            for (int i = 0; i < n; ++i)
-            {
-                line[static_cast<std::size_t>(w)] = x[i];
-                if (++w == size)
-                    w = 0;
-            }
+            line[static_cast<std::size_t>(w)] = in[ch];
+            if (none || (ch == 1 && !b.stereo))
+                continue;
+            int at = w - taps.newest;
+            float y = 0.0f;
+            for (int k = 0; k < taps.count; ++k, --at)
+                y += taps.weight[k] * line[static_cast<std::size_t>(at < 0 ? at + size : at)];
+            b.ch[ch][i] = y;
         }
-        dl.write = (dl.write + n) % size;
-        return;
-    }
-    // The delay glides to a new setting over the block, read with linear
-    // interpolation, so turning the knob doesn't click. Channel 1 goes
-    // first: a mono bus is delayed in place in channel 0.
-    const float step = (target - dl.current) / static_cast<float>(n);
-    for (int ch = 1; ch >= 0; --ch)
-    {
-        auto& line = dl.buffer[ch];
-        float* x = b.ch[b.stereo ? ch : 0];
-        const bool out = b.stereo || ch == 0;
-        int w = dl.write;
-        float delay = dl.current;
-        for (int i = 0; i < n; ++i)
-        {
-            line[static_cast<std::size_t>(w)] = x[i];
-            delay += step;
-            float readPos = static_cast<float>(w) - delay;
-            if (readPos < 0.0f)
-                readPos += static_cast<float>(size);
-            const int i0 = std::min(static_cast<int>(readPos), size - 1);
-            const float frac = readPos - static_cast<float>(i0);
-            const int i1 = i0 + 1 == size ? 0 : i0 + 1;
-            const float a = line[static_cast<std::size_t>(i0)];
-            const float c = line[static_cast<std::size_t>(i1)];
-            if (out)
-                x[i] = a + (c - a) * frac;
-            if (++w == size)
-                w = 0;
-        }
+        if (++w == size)
+            w = 0;
     }
     dl.current = target;
-    dl.write = (dl.write + n) % size;
+    dl.write = w;
 }
 
 void Engine::runBlockOp(Schedule& s, const Op& op, int n) noexcept

@@ -58,4 +58,48 @@ private:
     int write = 0;
 };
 
+// Weights for reading a delay line between samples, by Lagrange
+// interpolation over up to eight samples centred on the point read. Linear
+// interpolation half way between two samples loses 2.4 dB at 10 kHz (at
+// 44.1 kHz) and the cubic above 0.7 dB; eight points lose under 0.1 dB.
+// A whole number of samples is one tap of weight 1: the sample itself.
+// The delay is exact: nothing is read that is newer than the line holds, so
+// under three samples of delay fewer points fit (two under one sample).
+struct LagrangeTaps
+{
+    static constexpr int most = 8;
+
+    float weight[most]{1.0f};
+    int count = 1;  // how many samples are read
+    int newest = 0; // the delay of the first, in samples; each one after is a sample older
+
+    void set(float delaySamples) noexcept
+    {
+        const int whole = static_cast<int>(delaySamples);
+        const float frac = delaySamples - static_cast<float>(whole);
+        if (frac == 0.0f)
+        {
+            weight[0] = 1.0f;
+            count = 1;
+            newest = whole;
+            return;
+        }
+        const int half = std::min(most / 2, whole + 1);
+        count = 2 * half;
+        newest = whole - (half - 1);
+        const float x = static_cast<float>(half - 1) + frac; // the point read, counted from the newest sample
+        for (int k = 0; k < count; ++k)
+        {
+            float above = 1.0f, below = 1.0f;
+            for (int m = 0; m < count; ++m)
+                if (m != k)
+                {
+                    above *= x - static_cast<float>(m);
+                    below *= static_cast<float>(k - m);
+                }
+            weight[k] = above / below;
+        }
+    }
+};
+
 } // namespace openrig::dsp

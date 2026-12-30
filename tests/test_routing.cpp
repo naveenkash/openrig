@@ -193,9 +193,20 @@ TEST_CASE("The DI path taps the input and is muted until asked for", "[routing][
     setMixer(r, "di.delay", 0.51f); // 24.48 samples: between two
     r.silence(2048);
     ir = r.impulse();
-    CHECK(taps(ir[0]) == std::vector<int>{16 + 24, 16 + 25});
-    CHECK(ir[0][40] == Catch::Approx(0.5f * 0.52f).margin(1e-3));
-    CHECK(ir[0][41] == Catch::Approx(0.5f * 0.48f).margin(1e-3));
+    // Read from the eight samples around that point (so the DI keeps its
+    // top end): all of the impulse is there, centred on the fraction.
+    const auto at = taps(ir[0]);
+    REQUIRE(at.size() == 8);
+    CHECK(at.front() == 16 + 21);
+    CHECK(at.back() == 16 + 28);
+    double sum = 0.0, moment = 0.0;
+    for (const int i : at)
+    {
+        sum += ir[0][static_cast<std::size_t>(i)];
+        moment += i * static_cast<double>(ir[0][static_cast<std::size_t>(i)]);
+    }
+    CHECK(sum == Catch::Approx(0.5).margin(1e-5));
+    CHECK(moment / sum == Catch::Approx(16 + 24.48).margin(1e-3));
     CHECK(r.allocs == 0);
 }
 

@@ -1,5 +1,6 @@
 #include "engine/Schedule.h"
 
+#include "dsp/DelayLine.h"
 #include "engine/Mixer.h"
 
 #include <cmath>
@@ -140,7 +141,7 @@ void Schedule::allocate(const PrepareSpec& spec)
     {
         const auto longest = static_cast<int>(std::ceil(MixerBlock::maxDiDelayMs * 0.001 * spec.sampleRate));
         for (auto& ch : diDelay.buffer)
-            ch.assign(static_cast<std::size_t>(longest + n + 4), 0.0f);
+            ch.assign(static_cast<std::size_t>(longest + n + 4 + dsp::LagrangeTaps::most / 2), 0.0f);
     }
 }
 
