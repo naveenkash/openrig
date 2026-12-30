@@ -63,7 +63,8 @@ struct LatencyBlock final : engine::Block
     std::size_t write = 0;
 };
 
-// A processor at 48 kHz with an empty rig of the given chain type.
+// A processor (at 48 kHz unless told otherwise) with an empty rig of the
+// given chain type.
 struct Rigged
 {
     test::ScopedJuce juce;
@@ -71,10 +72,10 @@ struct Rigged
     test::TestHost host{proc};
     std::size_t allocs = 0;
 
-    explicit Rigged(ChainType type, int block = 256)
+    explicit Rigged(ChainType type, int block = 256, double sampleRate = 48000.0)
     {
         proc.core().session().setChain({});
-        host.prepare(48000.0, block);
+        host.prepare(sampleRate, block);
         if (type != ChainType::Single)
             REQUIRE(proc.core().session().setChainType(type));
         settle();

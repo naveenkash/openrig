@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dsp/Smooth.h"
 #include "engine/Block.h"
 
 #include <juce_audio_basics/juce_audio_basics.h>
@@ -119,10 +120,16 @@ public:
     };
     std::vector<DelayState> delays;
 
-    // A mixer channel's gains as last applied: ramps run from these.
+    // How long a mixer channel takes to reach a new level, pan or mute.
+    // Counted in time, not in buffers: a fade as long as the host's buffer
+    // clicked at 16 samples and dragged at 2048. 5 ms is about what it was
+    // at 256 samples and 48 kHz.
+    static constexpr double mixFadeSeconds = 0.005;
+
+    // A mixer channel's gain on each side, on its way to where the strip is set.
     struct RampState
     {
-        float left = 0.0f, right = 0.0f;
+        dsp::Ramp left, right;
         bool started = false;
     };
     std::vector<RampState> ramps;

@@ -186,22 +186,14 @@ void monoInto(float* dst, const Bus& b, int n) noexcept
     juce::FloatVectorOperations::multiply(dst, 0.5f, n);
 }
 
-// dst += src * g, with g moving linearly from `from` to `to` over n samples.
-void addRamped(float* dst, const float* src, float from, float to, int n) noexcept
+// dst += src * gain, the gain moving on along its fade.
+void addFaded(float* dst, const float* src, dsp::Ramp& gain, int n) noexcept
 {
-    if (from == to)
-    {
-        if (to != 0.0f)
-            juce::FloatVectorOperations::addWithMultiply(dst, src, to, n);
-        return;
-    }
-    const float step = (to - from) / static_cast<float>(n);
-    float g = from;
-    for (int i = 0; i < n; ++i)
-    {
-        g += step;
-        dst[i] += src[i] * g;
-    }
+    int i = 0;
+    for (; i < n && gain.isSmoothing(); ++i)
+        dst[i] += src[i] * gain.next();
+    if (i < n && gain.value() != 0.0f)
+        juce::FloatVectorOperations::addWithMultiply(dst + i, src + i, gain.value(), n - i);
 }
 
 } // namespace
@@ -337,14 +329,15 @@ void Engine::runMixOp(Schedule& s, const Op& op, int n) noexcept
     const float right = g * std::min(1.0f, 1.0f + p);
     if (!ramp.started)
     {
-        ramp.left = left;
-        ramp.right = right;
+        ramp.left.reset(left);
+        ramp.right.reset(right);
         ramp.started = true;
     }
-    const float fromL = ramp.left, fromR = ramp.right;
-    ramp.left = left;
-    ramp.right = right;
-    if (fromL == 0.0f && fromR == 0.0f && left == 0.0f && right == 0.0f)
+    const bool wasSided = ramp.left.value() != ramp.right.value();
+    const bool wasSilent = ramp.left.value() == 0.0f && ramp.right.value() == 0.0f;
+    ramp.left.setTarget(left);
+    ramp.right.setTarget(right);
+    if (wasSilent && left == 0.0f && right == 0.0f)
         return; // muted: nothing to add
 
     // The strip's meter: the source's peak through the louder side's gain.
@@ -358,7 +351,7 @@ void Engine::runMixOp(Schedule& s, const Op& op, int n) noexcept
         mixer.notePeak(op.channel, peak * std::max(std::abs(left), std::abs(right)));
     }
 
-    const bool sided = src.stereo || fromL != fromR || left != right;
+    const bool sided = src.stereo || wasSided || left != right;
     if (sided && !d.stereo)
     {
         juce::FloatVectorOperations::copy(d.ch[1], d.ch[0], n);
@@ -366,11 +359,13 @@ void Engine::runMixOp(Schedule& s, const Op& op, int n) noexcept
     }
     if (!d.stereo)
     {
-        addRamped(d.ch[0], src.ch[0], fromL, left, n);
+        // Both sides hold the same gain: the right one keeps step unheard.
+        addFaded(d.ch[0], src.ch[0], ramp.left, n);
+        ramp.right = ramp.left;
         return;
     }
-    addRamped(d.ch[0], src.ch[0], fromL, left, n);
-    addRamped(d.ch[1], src.stereo ? src.ch[1] : src.ch[0], fromR, right, n);
+    addFaded(d.ch[0], src.ch[0], ramp.left, n);
+    addFaded(d.ch[1], src.stereo ? src.ch[1] : src.ch[0], ramp.right, n);
 }
 
 void Engine::runDiDelayOp(Schedule& s, const Op& op, int n) noexcept

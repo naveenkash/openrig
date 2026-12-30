@@ -127,6 +127,11 @@ void Schedule::allocate(const PrepareSpec& spec)
     }
 
     ramps.assign(static_cast<std::size_t>(numRamps), RampState{});
+    for (auto& r : ramps)
+    {
+        r.left.prepare(spec.sampleRate, mixFadeSeconds);
+        r.right.prepare(spec.sampleRate, mixFadeSeconds);
+    }
     allocated = true;
 
     diDelay = FracDelay{};

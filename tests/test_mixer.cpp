@@ -1,5 +1,6 @@
 // The mixer at the end of the chain.
 #include "app/UiController.h"
+#include "dsp/Biquad.h"
 #include "support/RoutingFixtures.h"
 #include "support/Signals.h"
 
@@ -49,7 +50,7 @@ TEST_CASE("Mixer level changes ramp instead of stepping", "[routing]")
     float worst = 0.0f;
     for (std::size_t i = 1; i < y[0].size(); ++i)
         worst = std::max(worst, std::abs(y[0][i] - y[0][i - 1]));
-    CHECK(worst < 0.01f); // 0.5 over a 256-sample block is 0.002 a sample
+    CHECK(worst < 0.01f); // 0.5 over the 5 ms fade (240 samples) is 0.002 a sample
     CHECK(y[0].back() == 0.0f);
 }
 
@@ -117,4 +118,91 @@ TEST_CASE("The mixer meters each strip after its fader", "[routing][mixer]")
     m.takePeak(engine::MixerBlock::diChannel);
     r.playMono(x);
     CHECK(m.takePeak(engine::MixerBlock::diChannel) == Catch::Approx(0.5f).margin(0.002));
+}
+
+namespace {
+
+std::vector<float> tone(double hz, double sampleRate, int n, float amp)
+{
+    std::vector<float> x(static_cast<std::size_t>(n));
+    for (int i = 0; i < n; ++i)
+        x[static_cast<std::size_t>(i)] =
+            amp * static_cast<float>(std::sin(2.0 * std::numbers::pi * hz * i / sampleRate));
+    return x;
+}
+
+// How long a mute takes, in ms: from the first sample of a steady input
+// that comes out changed to the first that comes out silent.
+double muteFadeMs(double sampleRate, int block)
+{
+    Rigged r(ChainType::Single, block, sampleRate);
+    const std::vector<float> dc(static_cast<std::size_t>(sampleRate / 10.0), 0.5f);
+    r.playMono(dc);
+    setMixer(r, "a.mute", 1.0f);
+    const auto y = r.playMono(dc)[0];
+    const auto moved = std::find_if(y.begin(), y.end(), [](float v) { return v != 0.5f; });
+    const auto silent = std::find(y.begin(), y.end(), 0.0f);
+    REQUIRE(moved != y.end());
+    REQUIRE(silent != y.end());
+    return static_cast<double>(silent - moved + 1) * 1000.0 / sampleRate;
+}
+
+// The loudest a mute gets above 4 kHz, in dBFS, on a 100 Hz sine at 0.5:
+// the click. The mute lands at eight points around the cycle and the worst
+// one counts.
+double muteClickDb(double sampleRate, int block)
+{
+    float worst = 0.0f;
+    for (int phase = 0; phase < 8; ++phase)
+    {
+        Rigged r(ChainType::Single, block, sampleRate);
+        const int lead = static_cast<int>(sampleRate / 10.0 + phase * sampleRate / 800.0);
+        const auto x = tone(100.0, sampleRate, lead + static_cast<int>(sampleRate / 5.0), 0.5f);
+        std::vector<float> y = r.playMono({x.begin(), x.begin() + lead})[0];
+        setMixer(r, "a.mute", 1.0f);
+        const auto rest = r.playMono({x.begin() + lead, x.end()})[0];
+        y.insert(y.end(), rest.begin(), rest.end());
+        dsp::Biquad high[2];
+        for (auto& h : high)
+            h.set(dsp::Biquad::Type::HighPass, sampleRate, 4000.0, 0.707);
+        for (std::size_t i = 0; i < y.size(); ++i)
+        {
+            const float v = high[1].process(high[0].process(y[i]));
+            // The filter's own start is not the mute.
+            if (static_cast<int>(i) > lead / 2)
+                worst = std::max(worst, std::abs(v));
+        }
+    }
+    return 20.0 * std::log10(static_cast<double>(worst) + 1.0e-12);
+}
+
+} // namespace
+
+TEST_CASE("A mute fades over the same time at every buffer size and sample rate", "[routing][mixer]")
+{
+    for (const double sampleRate : {44100.0, 48000.0, 96000.0})
+        for (const int block : {16, 256, 2048})
+        {
+            INFO(sampleRate << " Hz, buffer " << block);
+            // 5 ms, give or take a sample at 44.1 kHz (0.023 ms): about what
+            // the old once-a-buffer ramp took at 256 samples and 48 kHz.
+            const double ms = muteFadeMs(sampleRate, block);
+            CAPTURE(ms);
+            CHECK(ms == Catch::Approx(5.0).margin(0.03));
+        }
+}
+
+TEST_CASE("A mute doesn't click, whatever the buffer size", "[routing][mixer]")
+{
+    for (const double sampleRate : {44100.0, 48000.0, 96000.0})
+        for (const int block : {16, 256, 2048})
+        {
+            INFO(sampleRate << " Hz, buffer " << block);
+            const double db = muteClickDb(sampleRate, block);
+            CAPTURE(db);
+            // Measured: -59.9 dBFS at 44.1 kHz, -60.1 at 48, -60.8 at 96, the
+            // same at every buffer size. A fade one 16-sample buffer long
+            // measured -36.6 at 48 kHz.
+            CHECK(db < -58.0);
+        }
 }
