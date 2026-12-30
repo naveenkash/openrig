@@ -57,17 +57,17 @@ TEST_CASE("Haystack passes what its whole circuit does", "[amps][circuit]")
     };
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
     const Row rows[] = {
-        {5.0f, 0.0f, 5.0f, {54.9, 54.3, 48.2, 47.7, 49.5, 51.1, 52.8, 55.3}},
-        {5.0f, 0.0f, 0.0f, {55.5, 55.0, 48.3, 45.2, 40.9, 36.8, 32.7, 29.7}},
-        {5.0f, 0.0f, 10.0f, {55.5, 57.0, 54.2, 56.6, 61.6, 64.4, 66.7, 69.7}},
-        {10.0f, 0.0f, 5.0f, {65.0, 66.5, 62.9, 63.1, 65.0, 66.6, 68.4, 71.3}},
-        {5.0f, 5.0f, 5.0f, {61.1, 60.0, 53.1, 51.7, 53.1, 54.7, 56.3, 58.8}},
-        {5.0f, 10.0f, 5.0f, {65.8, 67.0, 63.2, 63.3, 65.2, 66.7, 68.6, 71.5}},
-        {3.0f, 0.0f, 5.0f, {52.2, 51.9, 46.1, 45.7, 47.5, 49.2, 50.9, 53.3}},
-        {7.0f, 0.0f, 7.0f, {57.7, 58.0, 54.3, 55.8, 58.9, 60.7, 62.1, 63.6}},
-        {0.0f, 5.0f, 5.0f, {54.6, 53.4, 45.9, 43.5, 44.0, 45.3, 46.9, 49.4}},
-        {0.0f, 7.0f, 5.0f, {58.0, 57.0, 49.7, 47.3, 47.8, 49.2, 50.8, 53.3}},
-        {0.0f, 7.0f, 10.0f, {58.5, 59.7, 56.1, 56.2, 55.8, 53.3, 49.7, 46.9}},
+        {5.0f, 0.0f, 5.0f, {54.8, 54.1, 48.1, 47.5, 49.3, 51.0, 52.7, 55.1}},
+        {5.0f, 0.0f, 0.0f, {55.4, 54.8, 48.1, 45.0, 40.7, 36.7, 32.6, 29.6}},
+        {5.0f, 0.0f, 10.0f, {55.3, 56.8, 54.1, 56.4, 61.5, 64.3, 66.5, 69.6}},
+        {10.0f, 0.0f, 5.0f, {64.9, 66.3, 62.7, 63.0, 64.8, 66.4, 68.2, 71.2}},
+        {5.0f, 5.0f, 5.0f, {60.9, 59.9, 53.0, 51.6, 53.0, 54.5, 56.2, 58.7}},
+        {5.0f, 10.0f, 5.0f, {65.7, 66.8, 63.0, 63.2, 65.0, 66.6, 68.4, 71.3}},
+        {3.0f, 0.0f, 5.0f, {52.1, 51.7, 45.9, 45.5, 47.4, 49.0, 50.7, 53.2}},
+        {7.0f, 0.0f, 7.0f, {57.6, 57.9, 54.1, 55.6, 58.7, 60.5, 61.9, 63.4}},
+        {0.0f, 5.0f, 5.0f, {54.4, 53.2, 45.8, 43.3, 43.8, 45.2, 46.8, 49.3}},
+        {0.0f, 7.0f, 5.0f, {57.8, 56.9, 49.5, 47.1, 47.7, 49.0, 50.7, 53.2}},
+        {0.0f, 7.0f, 10.0f, {58.4, 59.6, 55.9, 56.0, 55.6, 53.1, 49.6, 46.7}},
     };
     for (const Row& row : rows)
         for (std::size_t i = 0; i < std::size(hz); ++i)
@@ -77,19 +77,26 @@ TEST_CASE("Haystack passes what its whole circuit does", "[amps][circuit]")
         }
 }
 
-TEST_CASE("Haystack's tubes rest where its whole circuit puts them", "[amps][circuit]")
+TEST_CASE("Haystack's tubes rest where Fender prints them for its circuit", "[amps][circuit]")
 {
-    // The same circuit at rest, on the supply a 5Y3GT gives from the replacement transformer's published
-    // windings: 124 V and 2.1 V on the first tube, 48.8 V under the splitter, 22.2 V on the 6V6GTs' shared
-    // cathode with 88.8 mA through its 250 ohms. Fender's drawing prints no voltages to hold these to.
+    // The 5E3's own sheets print no voltages. Fender's service diagram for its '57 Deluxe, the same circuit
+    // built again, prints them at rated line, give or take 20%: +370 V at the rectifier, +320 V on the
+    // screens, +250 V on the small tubes' resistors, +21.2 V on the 6V6GTs' shared cathode, +46 V under the
+    // splitter. (Its first tube is a 12AX7, which draws less than the drawing's 12AY7.) On 370 V the 5E3
+    // drawing solved as one circuit has 326.6 and 237.1 V on those nodes, 115 V and 2.0 V on the first tube,
+    // 45.7 V under the splitter and 20.5 V on the cathodes, 81.9 mA through their 250 ohms.
     const auto& haystack = ampNamed("amp.haystack");
+    CHECK(haystack.power.supplyVolts == 370.0);
+    CHECK(haystack.power.supplyVolts - haystack.power.screenDropVolts == Catch::Approx(320.0).epsilon(0.03));
+    CHECK(haystack.power.inverterSupplyVolts == Catch::Approx(250.0).epsilon(0.06));
     const dsp::TriodeStage first(haystack.preamp[0].valve);
-    CHECK(first.idlePlateVolts == Catch::Approx(124.3).epsilon(0.03));
-    CHECK(first.idleCathodeVolts == Catch::Approx(2.1).epsilon(0.05));
+    CHECK(first.idlePlateVolts == Catch::Approx(115.1).epsilon(0.03));
+    CHECK(first.idleCathodeVolts == Catch::Approx(2.0).epsilon(0.05));
     const auto power = dsp::solved(haystack.power);
-    CHECK(power->inverterCathodeVolts == Catch::Approx(48.8).epsilon(0.03));
-    CHECK(power->cathodeVolts == Catch::Approx(22.2).epsilon(0.03));
-    CHECK(power->idleAmps == Catch::Approx(0.0888).epsilon(0.03));
+    CHECK(power->inverterCathodeVolts == Catch::Approx(46.0).epsilon(0.03));
+    CHECK(power->cathodeVolts == Catch::Approx(21.2).epsilon(0.05));
+    CHECK(power->cathodeVolts == Catch::Approx(20.5).epsilon(0.03));
+    CHECK(power->idleAmps == Catch::Approx(0.0819).epsilon(0.03));
     CHECK(power->cathodeVolts + power->parts.supplyVolts == Catch::Approx(haystack.power.supplyVolts));
 }
 
@@ -154,6 +161,28 @@ TEST_CASE("Little Ember's tubes rest where its drawing prints", "[amps][circuit]
     CHECK(power.cathodeVolts == Catch::Approx(18.2).epsilon(0.03));
 }
 
+TEST_CASE("Hearthlight's tubes rest where Fender prints them for its circuit", "[amps][circuit]")
+{
+    // The 5F2-A's own sheets print no voltages. Fender's Harvard 6G10 schematic is the same circuit part for
+    // part and prints them, give or take 20%: +360 V at the rectifier, +320 V on the screen, +280 V on the
+    // triodes' resistors, +190 V and +1.4 V on each triode, +350 V on the 6V6GT's plate and +20 V on its
+    // cathode. On 360 V the whole circuit has 316.7 and 274.2 V on those two nodes and 178.8, 1.43, 176.5,
+    // 1.37 and 19.4 V on the tubes.
+    const auto& hearth = ampNamed("amp.hearthlight");
+    CHECK(hearth.onePower.supplyVolts == 360.0);
+    CHECK(hearth.onePower.supplyVolts - hearth.onePower.screenDropVolts == Catch::Approx(320.0).epsilon(0.02));
+    CHECK(hearth.onePower.driverSupplyVolts == Catch::Approx(280.0).epsilon(0.03));
+    const dsp::TriodeStage first(hearth.preamp[0].valve);
+    CHECK(first.idlePlateVolts == Catch::Approx(190.0).epsilon(0.08));
+    CHECK(first.idleCathodeVolts == Catch::Approx(1.4).epsilon(0.05));
+    CHECK(first.idlePlateVolts == Catch::Approx(178.8).epsilon(0.03));
+    const dsp::SingleEndedSolved power(hearth.onePower);
+    CHECK(power.driverPlateVolts == Catch::Approx(190.0).epsilon(0.08));
+    CHECK(power.driverCathodeVolts == Catch::Approx(1.4).epsilon(0.05));
+    CHECK(power.cathodeVolts == Catch::Approx(20.0).epsilon(0.05));
+    CHECK(power.cathodeVolts == Catch::Approx(19.4).epsilon(0.03));
+}
+
 TEST_CASE("Hearthlight passes what its whole circuit does", "[amps][circuit]")
 {
     // The 5F2-A drawing solved as one circuit into its eight: dB at the speaker for a volt in the socket, by
@@ -166,15 +195,15 @@ TEST_CASE("Hearthlight passes what its whole circuit does", "[amps][circuit]")
     };
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
     const Row rows[] = {
-        {5.0f, 5.0f, {42.9, 46.6, 46.4, 46.4, 47.9, 49.0, 49.8, 50.6}},
-        {5.0f, 0.0f, {42.5, 45.9, 45.2, 44.4, 43.1, 40.1, 35.5, 30.5}},
-        {5.0f, 10.0f, {43.5, 47.1, 46.5, 46.4, 49.2, 51.6, 53.1, 54.4}},
-        {2.0f, 5.0f, {35.0, 38.9, 39.3, 40.3, 42.9, 44.2, 45.1, 46.0}},
-        {2.0f, 10.0f, {35.5, 39.2, 39.1, 40.2, 45.5, 49.4, 51.8, 53.4}},
-        {8.0f, 0.0f, {46.5, 49.8, 48.8, 47.6, 46.0, 42.9, 38.4, 33.5}},
-        {10.0f, 5.0f, {48.9, 52.6, 51.9, 51.1, 51.9, 52.8, 53.7, 54.7}},
-        {10.0f, 0.0f, {48.5, 51.8, 50.6, 49.3, 47.7, 44.7, 40.3, 35.6}},
-        {1.0f, 10.0f, {29.5, 33.3, 33.3, 34.8, 41.0, 46.2, 49.7, 51.9}},
+        {5.0f, 5.0f, {43.0, 46.7, 46.4, 46.5, 48.0, 49.1, 49.9, 50.6}},
+        {5.0f, 0.0f, {42.6, 46.0, 45.3, 44.5, 43.3, 40.2, 35.7, 30.7}},
+        {5.0f, 10.0f, {43.6, 47.2, 46.6, 46.5, 49.3, 51.7, 53.2, 54.4}},
+        {2.0f, 5.0f, {35.1, 39.0, 39.4, 40.4, 43.0, 44.3, 45.2, 46.1}},
+        {2.0f, 10.0f, {35.6, 39.3, 39.2, 40.3, 45.6, 49.5, 51.9, 53.5}},
+        {8.0f, 0.0f, {46.7, 49.9, 48.9, 47.7, 46.2, 43.1, 38.6, 33.7}},
+        {10.0f, 5.0f, {49.0, 52.7, 52.0, 51.2, 52.0, 52.9, 53.8, 54.8}},
+        {10.0f, 0.0f, {48.6, 51.9, 50.7, 49.4, 47.9, 44.8, 40.4, 35.8}},
+        {1.0f, 10.0f, {29.6, 33.4, 33.4, 34.9, 41.1, 46.2, 49.8, 52.0}},
     };
     for (const Row& row : rows)
         for (std::size_t i = 0; i < std::size(hz); ++i)
