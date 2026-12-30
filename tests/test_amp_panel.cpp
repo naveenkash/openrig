@@ -130,7 +130,8 @@ TEST_CASE("An amp's Intensity sways the level and Speed sets how fast", "[amps][
             CHECK(fast.second > 1.5f);
             CHECK(fast.second < slow.second - 2.0f);
             CHECK(half.second > 0.5f);
-            CHECK(half.second < fast.second - 1.0f);
+            // Intensity is a linear pot (250K-L on the layout): at 5 it passes half the oscillator's swing.
+            CHECK(half.second < 0.8f * fast.second);
             continue;
         }
         CHECK(slow.second > 6.0f);

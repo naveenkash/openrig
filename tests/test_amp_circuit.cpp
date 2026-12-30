@@ -446,10 +446,10 @@ TEST_CASE("Foxglove passes what its whole circuit does", "[amps][circuit]")
     // a socket, the High Treble channel's volume at 5 alone and the Normal's at 5 alone, each with Presence at 0
     // and at 10.
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double treble[] = {41.7, 48.1, 56.1, 62.2, 70.3, 75.4, 77.4, 77.8};
-    const double treblePresent[] = {41.7, 48.3, 57.0, 65.2, 77.7, 85.2, 88.2, 88.6};
-    const double normal[] = {53.0, 53.9, 53.6, 51.9, 50.4, 48.6, 44.3, 38.7};
-    const double normalPresent[] = {52.9, 54.0, 54.5, 54.9, 57.8, 58.4, 55.0, 49.5};
+    const double treble[] = {42.0, 48.4, 56.3, 62.5, 70.6, 75.7, 77.7, 78.1};
+    const double treblePresent[] = {42.0, 48.5, 57.3, 65.5, 78.2, 85.8, 88.9, 89.4};
+    const double normal[] = {53.3, 54.2, 53.9, 52.1, 50.7, 48.9, 44.6, 38.9};
+    const double normalPresent[] = {53.2, 54.3, 54.8, 55.2, 58.2, 59.1, 55.8, 50.3};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);

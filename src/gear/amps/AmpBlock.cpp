@@ -448,7 +448,8 @@ void AmpBlock::setTremolo() noexcept
     double hz = amp.slowestHz * std::pow(amp.fastestHz / amp.slowestHz, knob(Speed));
     if (const BiasTremolo* sway = amp.biasTremolo)
     {
-        // Both pots as the parts list has them: Speed's is wired backwards, all of it in at 0.
+        // Speed's pot is reverse audio and wired backwards, all of it in at 0; Intensity's is linear (the
+        // AA1164 layout: 3.0M-RA and 250K-L).
         const float left = sway->speedPotOhms * potTaper(1.0f - knob(Speed), Taper::audio10);
         std::size_t k = 1;
         while (k + 1 < sway->speeds.size() && sway->speeds[k].potOhms > left)
@@ -459,7 +460,7 @@ void AmpBlock::setTremolo() noexcept
         static constexpr std::array<float, 6> track{0.0f, 0.1f, 0.25f, 0.5f, 0.75f, 1.0f};
         const std::array<float, 6> share{
             0.0f, sway->shares[0], sway->shares[1], sway->shares[2], sway->shares[3], 1.0f};
-        const float behind = potTaper(knob(Intensity), Taper::audio30);
+        const float behind = knob(Intensity);
         std::size_t t = 1;
         while (t + 1 < track.size() && track[t] < behind)
             ++t;
