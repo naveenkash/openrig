@@ -248,6 +248,7 @@ void AmpBlock::reset() noexcept
     {
         ch.inputHighPass.reset();
         ch.bright.reset();
+        ch.volumes.reset();
         for (auto& filter : ch.lowSwitch)
             filter.reset();
         for (auto& filter : ch.second)
@@ -296,27 +297,22 @@ void AmpBlock::setLowSwitch(Channel& ch) noexcept
 }
 
 // Where each volume knob leaves its channel.
-void AmpBlock::setVolumes() noexcept
+void AmpBlock::setVolumes(bool bright) noexcept
 {
     if (amp.mixerOhms > 0.0)
     {
-        const double one = volume(Gain), two = volume(Volume2);
-        preGain.setTarget(plugged(false) * mixedShare(one, two, amp.mixerOhms, volumePotOhms));
-        secondGain.setTarget(mixedShare(two, one, amp.mixerOhms, volumePotOhms));
-        if (amp.mixerFarads > 0.0)
-        {
-            // The capacitor shorts the first volume's mixing resistor for the highs: more of that channel
-            // gets through, and it loads the other one harder. A pot looks like at least a tube's plate.
-            const double m = amp.mixerOhms, own = std::max(one * (1.0 - one) * volumePotOhms, 20.0e3),
-                         others = two * (1.0 - two) * volumePotOhms;
-            const double perHz = 2.0 * std::numbers::pi * amp.mixerFarads * m;
-            const double poleHz = (2.0 * m + own + others) / (perHz * (m + own + others));
-            for (auto& ch : channels)
-            {
-                ch.mixer[0].setStep(osRate, 1.0 / perHz, poleHz);
-                ch.mixer[1].setStep(osRate, (m + own) / (perHz * own), poleHz);
-            }
-        }
+        // The network has the knobs in it; the lead's socket still sets how much goes in.
+        preGain.setTarget(plugged(false));
+        secondGain.setTarget(1.0f);
+        const bool own = amp.secondValve.tube != nullptr;
+        const dsp::TwoVolumesParts parts{
+            .side = {{{curves.outputOhms[0], amp.volumeFeedFarads[0], bright ? amp.brightFarads : 0.0, amp.mixerFarads},
+                      {own ? curves.secondOutputOhms : curves.outputOhms[0], amp.volumeFeedFarads[1], 0.0, 0.0}}},
+            .potOhms = volumePotOhms,
+            .mixerOhms = amp.mixerOhms,
+            .gridFarads = amp.mixedGridFarads};
+        for (auto& ch : channels)
+            ch.volumes.set(parts, volume(Gain), volume(Volume2), osRate);
     }
     else
     {
@@ -341,7 +337,9 @@ void AmpBlock::updateFilters() noexcept
     lastKnobs = knobs;
 
     const float gain = knob(Gain);
-    setVolumes();
+    // With no switch on the panel, the capacitor is soldered in.
+    const bool bright = amp.hasBright() && (at[Bright] < 0 || params().getBool(at[Bright]));
+    setVolumes(bright);
     // The springs hear the note as it leaves the volume control, taking the tubes before it as clean.
     float send =
         preGain.targetValue() * inScale / tankVolts * (amp.drawn() && stackBeforeVolume() ? stackPasses : 1.0f);
@@ -351,8 +349,6 @@ void AmpBlock::updateFilters() noexcept
 
     // With no Middle knob, the fixed resistor is its noon.
     const double l = bassShare(knob(Bass)), m = middleShare(knob(Middle, 0.5f)), t = trebleShare(knob(Treble));
-    // With no switch on the panel, the capacitor is soldered in.
-    const bool bright = amp.hasBright() && (at[Bright] < 0 || params().getBool(at[Bright]));
     // An amp with neither knob has neither lift.
     // Where the drawing's own Presence circuit is worked out, the power section has the knob.
     const bool presenceDrawn = amp.power.tailFootOhms > 0.0;
@@ -385,7 +381,7 @@ void AmpBlock::updateFilters() noexcept
         else if (toneChanged)
             ch.stack.set(stack, osRate, l, m, t);
         setLowSwitch(ch);
-        setBright(ch.bright, amp, bright, gain, osRate);
+        setBright(ch.bright, amp, bright && amp.mixerOhms == 0.0, gain, osRate);
         ch.presence.set(dsp::Biquad::Type::HighShelf, osRate, amp.presenceHz, 0.7, presenceDb);
         if (presenceDrawn)
             ch.power.setPresence(knob(Presence));

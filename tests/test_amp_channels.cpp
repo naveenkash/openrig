@@ -190,9 +190,8 @@ TEST_CASE("A Normal channel is against the bright one what the amp's parts make 
         const char* type;
         float lows, treble;
     };
-    const auto c =
-        GENERATE(Case{"amp.bramble", 0.0f, 0.0f}, Case{"amp.foxglove", 7.1f, -9.6f}, Case{"amp.tarpit", -0.1f, -8.1f},
-                 Case{"amp.highmoor", 9.2f, -3.0f}, Case{"amp.haystack", -0.8f, -5.8f});
+    const auto c = GENERATE(Case{"amp.bramble", 0.0f, 0.0f}, Case{"amp.tarpit", -0.1f, -8.1f},
+                            Case{"amp.highmoor", 9.2f, -3.0f}, Case{"amp.haystack", -0.8f, -5.8f});
     INFO(c.type);
     const auto& model = ampNamed(c.type);
     const float bright = aloneDb(c.type, false, 110.0), normal = aloneDb(c.type, true, 110.0);

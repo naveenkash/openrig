@@ -6,6 +6,7 @@
 #include "dsp/Smooth.h"
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
+#include "dsp/TwoVolumes.h"
 #include "dsp/Util.h"
 #include "engine/Block.h"
 #include "gear/amps/AmpSideChannels.h"
@@ -137,6 +138,10 @@ struct AmpModel
     // loaded by the other's, so what one passes depends on where both are set.
     double mixerOhms = 0.0;
     double mixerFarads = 0.0; // a capacitor across the first volume's mixing resistor, which lets its highs by
+    std::array<double, 2> volumeFeedFarads{}; // from each first tube to the top of its volume
+    double mixedGridFarads = 0.0;             // what the grid the two volumes meet at looks like to them
+    // The second input's own first tube, where the drawing gives its half different parts from the first's.
+    dsp::TriodeStageParts secondValve{};
     dsp::ToneStack::Components stack{}; // the tone controls, unless there's an eq
     const ToneEq* eq = nullptr;
     const LowSwitch* lowSwitch = nullptr;           // for a panel with `lowboost`
@@ -176,14 +181,6 @@ struct AmpModel
     }
 };
 
-// What a volume pot passing `share` gets to the next grid through its mixing resistor, with the other
-// channel's pot passing `other` through one like it. A pot looks like its two parts side by side.
-inline float mixedShare(double share, double other, double mixerOhms, double potOhms) noexcept
-{
-    const double own = share * (1.0 - share) * potOhms, others = other * (1.0 - other) * potOhms;
-    return static_cast<float>(share * (mixerOhms + others) / (2.0 * mixerOhms + own + others));
-}
-
 // The volume pot of every amp here whose drawing has a capacitor across it.
 inline constexpr double volumePotOhms = 1.0e6;
 
@@ -211,6 +208,8 @@ struct AmpCurves
     std::array<dsp::Curve, AmpModel::maxStages> stage;
     std::array<float, AmpModel::maxStages> gain{};
     std::array<double, AmpModel::maxStages> outputOhms{}; // of a stage worked out from its drawing
+    dsp::Curve second;                                    // the second input's own first tube, where it has one
+    double secondOutputOhms = 0.0;
 };
 AmpCurves curvesOf(const AmpModel& amp);
 
@@ -282,7 +281,7 @@ private:
     void inputs(float* const* io, int numChannels, int numSamples) noexcept;
     float volume(Param p) const noexcept;
     void feedStack() noexcept;
-    void setVolumes() noexcept;
+    void setVolumes(bool bright) noexcept;
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
@@ -307,7 +306,7 @@ private:
     {
         dsp::OnePole inputHighPass;
         dsp::Biquad bright;
-        std::array<dsp::Biquad, 2> mixer; // each volume's highs past the mixing resistors, where one has a capacitor
+        dsp::TwoVolumes volumes; // both volumes and their mixing resistors, where the amp is drawn with them
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
         std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;

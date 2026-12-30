@@ -21,10 +21,11 @@ inline float clip(const PreampStage& s, float v) noexcept { return s.hard ? dsp:
 // Solving a valve stage takes a few hundredths of a second, and the same stage is in many blocks.
 dsp::TriodeStage solved(const dsp::TriodeStageParts& p)
 {
-    using Key = std::tuple<const dsp::Tube*, double, double, double, bool, double, double>;
+    using Key = std::tuple<const dsp::Tube*, double, double, double, bool, double, double, double>;
     static std::mutex guard;
     static std::map<Key, dsp::TriodeStage> known;
-    const Key key{p.tube, p.supplyVolts, p.plateOhms, p.cathodeOhms, p.bypassed, p.loadOhms, p.sourceOhms};
+    const Key key{p.tube,     p.supplyVolts, p.plateOhms,  p.cathodeOhms,
+                  p.bypassed, p.loadOhms,    p.sourceOhms, p.followerOhms};
     const std::lock_guard lock(guard);
     const auto found = known.find(key);
     return found != known.end() ? found->second : known.emplace(key, dsp::TriodeStage(p)).first->second;
@@ -53,6 +54,13 @@ AmpCurves curvesOf(const AmpModel& amp)
         made.stage[k].fill((-12.0 - stage.bias) / gain, (12.0 - stage.bias) / gain, 4096,
                            [&](double x) { return -(clip(stage, static_cast<float>(x) * gain + stage.bias) - rest); });
         made.gain[k] = made.stage[k].at(1.0e-3f) * 1.0e3f;
+    }
+    if (amp.secondValve.tube != nullptr)
+    {
+        const dsp::TriodeStage valve = solved(amp.secondValve);
+        made.second = valve.swing;
+        made.second.scale(amp.preamp[0].passes);
+        made.secondOutputOhms = valve.outputOhms;
     }
     return made;
 }
@@ -134,17 +142,16 @@ void AmpBlock::springs(const float* dry, int numSamples) noexcept
 
 float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float other) noexcept
 {
-    x = ch.bright.process(x * turned);
-    const bool shaped = amp.mixerFarads > 0.0;
-    if (shaped)
-        x = ch.mixer[0].process(x);
+    const bool mixed = amp.mixerOhms > 0.0;
+    x = mixed ? x * turned : ch.bright.process(x * turned);
     if (amp.secondInput != nullptr)
     {
         // The other input has tubes of its own before its volume, like these.
         float second = ch.second[2].process(ch.second[1].process(ch.second[0].process(in)));
+        const bool own = amp.secondValve.tube != nullptr;
         for (std::size_t k = 0; k < static_cast<std::size_t>(amp.volumeAfter); ++k)
-            second = curves.stage[k].at(second);
-        x += shaped ? ch.mixer[1].process(second * other) : second * other;
+            second = k == 0 && own ? curves.second.at(second) : curves.stage[k].at(second);
+        x = mixed ? ch.volumes.process(x, second * other) : x + second * other;
     }
     return x;
 }

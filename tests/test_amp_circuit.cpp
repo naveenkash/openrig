@@ -393,8 +393,7 @@ TEST_CASE("Bramble flat out stays whole", "[amps][circuit]")
 TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
 {
     // The JTM45 drawing solved as one circuit into 16 ohms, tone knobs at 5: dB at the speaker for a volt in the
-    // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5. The two
-    // 500 pF capacitors are each worked out alone here, which is up to 1.7 dB out where both are at work.
+    // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5.
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
     const double alone[] = {48.3, 49.0, 48.7, 48.1, 53.2, 62.1, 68.3, 70.8};
     const double present[] = {48.4, 49.2, 49.7, 51.2, 61.5, 74.4, 83.1, 86.3};
@@ -402,7 +401,7 @@ TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
-        const double margin = hz[i] > 1000.0 ? 2.0 : 1.0;
+        const double margin = hz[i] > 4000.0 ? 1.8 : 1.0; // Presence at 10 is 1.6 dB short at 8 kHz
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 0.0f) == Catch::Approx(alone[i]).margin(margin));
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f) == Catch::Approx(present[i]).margin(margin));
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f) == Catch::Approx(both[i]).margin(margin));
@@ -435,4 +434,47 @@ TEST_CASE("Amberline's tubes rest near where its maker's chart has them", "[amps
     CHECK(second.idleCathodeVolts == Catch::Approx(1.1).epsilon(0.12));
     CHECK(second.idleFollowerVolts == Catch::Approx(190.0).epsilon(0.12));
     CHECK(dsp::solved(amberline.power)->inverterCathodeVolts == Catch::Approx(40.0).epsilon(0.12));
+}
+
+TEST_CASE("Foxglove passes what its whole circuit does", "[amps][circuit]")
+{
+    // Unicord's 1959 drawing solved as one circuit into 16 ohms, tone knobs at 5: dB at the speaker for a volt in
+    // a socket, the High Treble channel's volume at 5 alone and the Normal's at 5 alone, each with Presence at 0
+    // and at 10.
+    const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
+    const double treble[] = {42.0, 48.4, 56.3, 62.5, 70.6, 75.7, 77.7, 78.1};
+    const double treblePresent[] = {42.0, 48.5, 57.3, 65.5, 78.2, 85.8, 88.9, 89.4};
+    const double normal[] = {53.3, 54.2, 53.9, 52.1, 50.7, 48.9, 44.6, 38.9};
+    const double normalPresent[] = {53.2, 54.3, 54.8, 55.2, 58.2, 59.1, 55.8, 50.3};
+    for (std::size_t i = 0; i < std::size(hz); ++i)
+    {
+        INFO(hz[i]);
+        CHECK(twoVolumeDb("amp.foxglove", hz[i], 5.0f, 0.0f, 0.0f) == Catch::Approx(treble[i]).margin(1.2));
+        CHECK(twoVolumeDb("amp.foxglove", hz[i], 5.0f, 0.0f, 10.0f) == Catch::Approx(treblePresent[i]).margin(1.2));
+        CHECK(twoVolumeDb("amp.foxglove", hz[i], 0.0f, 5.0f, 0.0f) == Catch::Approx(normal[i]).margin(1.2));
+        CHECK(twoVolumeDb("amp.foxglove", hz[i], 0.0f, 5.0f, 10.0f) == Catch::Approx(normalPresent[i]).margin(1.2));
+    }
+    const std::pair<float, double> turned[] = {{2.0f, 58.8}, {7.0f, 73.7}, {10.0f, 75.2}};
+    for (const auto& [volume, db] : turned)
+    {
+        INFO(volume);
+        CHECK(twoVolumeDb("amp.foxglove", 1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db).margin(1.2));
+    }
+}
+
+TEST_CASE("Foxglove's tubes rest where its whole circuit puts them", "[amps][circuit]")
+{
+    // No voltage chart is printed for this drawing: these are its parts solved together from a 491 V supply.
+    const auto& foxglove = ampNamed("amp.foxglove");
+    const dsp::TriodeStage treble(foxglove.preamp[0].valve), normal(foxglove.secondValve),
+        second(foxglove.preamp[1].valve);
+    CHECK(treble.idlePlateVolts == Catch::Approx(203.8).margin(3.0));
+    CHECK(treble.idleCathodeVolts == Catch::Approx(1.9).margin(0.1));
+    CHECK(normal.idlePlateVolts == Catch::Approx(150.9).margin(3.0));
+    CHECK(second.idlePlateVolts == Catch::Approx(162.7).margin(3.0));
+    CHECK(second.idleFollowerVolts == Catch::Approx(163.2).margin(3.0));
+    const auto power = dsp::solved(foxglove.power);
+    CHECK(power->inverterCathodeVolts == Catch::Approx(39.0).margin(1.5));
+    // Philips' sheet for a pair into 3.4k has 30 mA in each EL34 at rest, and two pairs share this 1.7k.
+    CHECK((power->idleAmps - power->idleScreenAmps) / 4.0 == Catch::Approx(0.030).margin(0.003));
 }
