@@ -21,7 +21,7 @@ From the drawings: the tone circuit and where it sits, how many stages follow th
 | Bramble | Fender Bassman 5F6-A | [el34world][e] `Fender/Fender_bassman_5f6a_schem.gif`. Worked out part by part: Bramble in volts, below |
 | Glasswing | Roland JC-120 | [el34world][e] `Roland/Roland_jazz_chorus.pdf` |
 | Highmoor | Hiwatt DR103, serial 903 | [hiwatt.org](https://hiwatt.org/Schematics/DR103sn903pre.gif) (serial 1489 differs) |
-| Amberline | Marshall JTM45 | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf` |
+| Amberline | Marshall JTM45 | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf`. Worked out part by part: Amberline in volts, below |
 | Foxglove | Marshall 1959 Super Lead, 1988 | [el34world][e] `Marshall/Marshall_jcm800_superlead_100w_1959.pdf` |
 | Larkspur | Marshall 18 Watt | [drtube.com](https://www.drtube.com/schematics/marshall/18w.gif) |
 | Nightjar | Marshall JCM800 2203 | [el34world][e] `Marshall/Marshall_jcm800_lead_mstvol_100w_2203.pdf` |
@@ -94,7 +94,7 @@ With the capacitor in and no Depth lift, Nightjar and Skylark were compared agai
 
 | Amp | Captures (from [namstack-oss](https://github.com/0xtam225/namstack-oss) unless said) | Score at Master 2, 4, 6, 8, 10 | Drive chosen |
 |---|---|---|---|
-| Amberline | A 1964 JTM45; a 1966 Bluesbreaker | 9.2, 8.3, **7.8**, 8.7, 10.0 and 9.5, 8.2, **6.2**, 6.3, 7.0 | −2.4 dB (was 12 at Master 10) |
+| Amberline | A 1964 JTM45; a 1966 Bluesbreaker | 9.2, 8.3, **7.8**, 8.7, 10.0 and 9.5, 8.2, **6.2**, 6.3, 7.0 | −2.4 dB then; since worked out from its drawing (Amberline in volts), and not scored against the captures again |
 | Foxglove | A 1968 Super Lead; a 1959 reissue | 18.5, 17.8, 16.1, 13.1, **10.5** and 18.8, 18.1, 16.1, 12.9, **10.5** | 14 dB, unchanged. The 3 to 5 dB still between it and these captures is not a matter of drive: see below |
 | Bramble | A 5F6-A, channels jumpered | 8.2, 8.2, **7.2**, 7.3, 8.5 | −1.8 dB then; since worked out from its drawing (Bramble in volts), and not scored against the capture again |
 | Haystack | A 1957 5E3 | 8.4, 7.7, 7.9, **7.4**, 7.5 | 7.2 dB. The scores are nearly level: weak evidence |
@@ -119,7 +119,7 @@ Six amps have a second volume for the channel their drawing calls Normal: Brambl
 | Amp | Drawing | Normal against bright: 110 Hz, 1 kHz, 4 kHz | Why |
 |---|---|---|---|
 | Bramble | [el34world][e] `Fender/Fender_bassman_5f6a.pdf` | 0, 0, 0 dB, less the bright volume's 100 pF | The two halves are alike |
-| Amberline | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf` (the 2001 reissue drawing) | 0, −1.9, −6.3 dB, less the bright volume's 500 pF | 500 pF across the bright mixing resistor |
+| Amberline | [el34world][e] `Marshall/Marshall_jtm45_readable.pdf` (the 2001 reissue drawing) | Solved with the whole circuit now (Amberline in volts): −0.3, −11.3 and −27.7 dB at 110 Hz, 1 kHz and 4 kHz, each channel alone at 5 | 500 pF across the first volume and 500 pF across its mixing resistor |
 | Foxglove | [el34world][e] `Marshall/Marshall_jmp_superlead_100w_1959.pdf`, the July 1970 sheet | +7.1, −4.0, −9.6 dB, less the bright volume's 5 nF | 820 Ω, 250 µF and 22 nF where the bright half has 2.7k, 0.68 µF and 2.2 nF; 500 pF across the bright mixer |
 | Tarpit | [el34world][e] `Sunn/Sunn_model_t.pdf`, 1973 | −0.1, −3.7, −8.1 dB | 470 pF across the bright mixing resistor |
 | Highmoor | [el34world][e] `Hiwatt/Hiwatt.pdf`, the 1979 preamp sheet, and the 1995 one | +9.2, +0.1, −3.0 dB | 22 nF into its volume against 1 nF; no capacitor under its second tube |
@@ -248,6 +248,7 @@ Porchlight's Vibrato channel is computed part by part from the AB763 drawing, wi
 | 12AX7 | 77 points of the plate curves, grid 0 to −5 V, 0.1 to 3 mA | within 6 V of plate voltage on every curve from −0.5 V down, 10 to 15 V on the grid-at-0 curve | 1.20 mA, 1.61 mA/V and 62.0k at 250 V and −2 V (1.2, 1.6, 62.5k); 0.50 mA, 1.29 mA/V and 82.7k at 100 V and −1 V (0.5, 1.25, 80k) |
 | 12AT7 | 62 points, grid 0 to −8 V, 1 to 30 mA | 8% in current on average, 24% at worst (low currents) | 10.4 mA, 5.7 mA/V and 11.1k at 250 V and −2 V (10, 5.5, 10.9k); 3.3 mA at 100 V and −1 V (3.7) |
 | 12AY7 | 129 points of the GL-6072 sheet's plate curves, grid 0 to −8 V, 0.1 to 7 mA | 10% in current on average, 38% at worst (below 0.3 mA) | 3.04 mA, 1.84 mA/V and 24.5k at 250 V and −4 V (3.0, 1.75, 25k) |
+| KT66 | 61 points of GEC's plate curves at 250 and 300 V on the screen and of its grid-at-0 curves, 50 to 300 V on the screen (a coarse scan: about ±5 mA) | 6% in current on average above 30 mA, 20% at worst | 85.5 mA and 6.6 mA/V at 250 V, 250 V and −15 V (85 on its life test, 7). Its screen current is fitted at grid 0 only (21 mA at 300 V), so it idles with none where the sheet has 2.5 mA |
 | 6V6GT | 35 points of plate current against grid volts with 100 to 250 V on the screen, 31 of screen current, 9 along the knee | plate 2.4% on average above 10 mA, 8% at worst; **screen current 24% out on average** | 45.6 mA, 4.2 mA/V and 3.3 mA at the screen at 250 V, 250 V and −12.5 V (45, 4.1, 4.5) |
 | 6L6GC | 103 points of plate current with 50 to 400 V on the screen and 250 and 400 V on the plate, 78 of screen current, 11 along the knee | plate 6.5% on average above 10 mA, 17% at worst; within 5% from −30 to −55 V with 400 V on the screen, which is where these amps idle; **screen current 24 to 34% out on average** | 77.5 mA and 4.5 mA at 250 V, 250 V and −14 V (72 and 5); 58 mA at 450 V, 400 V and −37 V (59, from the sheet's 26.5 W of plate dissipation) |
 
@@ -367,7 +368,7 @@ Bramble is worked out from the 5F6-A drawing ([el34world][e] `Fender/Fender_bass
 - **The two volumes**: each 1M pot's wiper reaches the next grid through 270k, so each loads the other; what one passes is worked out from where both are set (`mixedShare`). The Bright one has 100 pF across its upper part. With no input sockets on this panel the lead is in both channels, as before.
 - **Second tube**: a 12AX7 with 100k on its plate and 820 Ω, no capacitor, under its cathode, and its other half following it with 100k under that cathode (`TriodeStageParts::followerOhms`). The two are solved together, with the follower's grid current on the first half's plate. They rest at 182 V, 1.17 V and 183 V (+180, +1.2, +180), gain 39.7, and hand the tone controls 630 Ω.
 - **Tone controls**: 56k, 250 pF, two 0.02 µF, 250k, 1M and 25k, after both tubes.
-- **Phase inverter**: a 12AX7 pair, 82k and 100k, 470 Ω, a 10k tail that stands on the 5k Presence pot, 1M leaks, 0.02 µF in, on 385 V. The pair's current lifts the pot to 14.8 V, and the pair is solved from there. The feedback comes through 27k from the 2 Ω tap to the top of the pot, so the pot and the 27k set its share, and the tail's own current lifts that point too (as a 21.6k resistor from the grid would). The 0.1 µF from the pot's wiper to ground takes the feedback off the highs as Presence is turned up (`PowerParts::tailFootOhms`, `PowerSection::setPresence`). The drawing's own figures for this stage disagree with each other: its plate voltages (+236, +230) mean 3.4 mA through the pair and its tail voltage (+32.5) means 2.2; solved from the parts it is 2.9.
+- **Phase inverter**: a 12AX7 pair, 82k and 100k, 470 Ω, a 10k tail that stands on the 5k Presence pot, 1M leaks, 0.02 µF in, on 385 V. The pair's current lifts the pot, with the feedback's 27k beside it to ground, to about 12.5 V, and the pair is solved from there. The feedback comes through 27k from the 2 Ω tap to the top of the pot, so the pot and the 27k set its share, and the tail's own current lifts that point too (as a 21.6k resistor from the grid would). The 0.1 µF from the pot's wiper to ground takes the feedback off the highs as Presence is turned up (`PowerParts::tailFootOhms`, `PowerSection::setPresence`). The drawing's own figures for this stage disagree with each other: its plate voltages (+236, +230) mean 3.4 mA through the pair and its tail voltage (+32.5) means 2.2; solved from the parts it is 2.9.
 - **Power tubes**: two 5881s, −48 V, 220k leaks, 0.1 µF, 470 Ω on each screen, no resistors in the grid leads, on 432 V. Tung-Sol's sheet calls the 5881 "the electrical equivalent" of the 6L6, and the 6L6GC constants here give its printed figures: 77.5 mA and 6.05 mA/V at 250 V, 250 V and −14 V (75 and 6.1), 55.3 mA and 5.2 mA/V at 350 V, 250 V and −18 V (53 and 5.2).
 - **Transformer**: Hammond's part for the tweed Bassman, the [1750K](https://static.chipdip.ru/lib/700/DOC029700493.pdf): 4,000 Ω to 2 Ω, 89.43 Ω across the primary, 0.18 Ω in the secondary. Its 12.5 H and 3.34 mH of leakage are not modelled.
 - **Speakers**: four Jensen P10R, 8 Ω, side by side, each fitted to the 121 points of the impedance curve on [the maker's page](https://www.jensentone.com/vintage-alnico/p10r) (1.7% rms, 5% at worst). These are today's P10R, in free air.
@@ -379,6 +380,23 @@ Bramble is worked out from the 5F6-A drawing ([el34world][e] `Fender/Fender_bass
 **Checked against Fender's test points** for the reissue (same drawing, 1 kHz, every control full up; its voltages may be 20% out). The reissue has more volts, 6L6GCs, a 4,150 Ω transformer and a 6.8k tail, so the same model was solved with those: second tube ×41.2 (Fender's 111 mV and 4.81 V make ×43.3), phase inverter ×20.3 (×21.3), power tube ×7.6 (×8.1), plate of the phase inverter to the 2 Ω tap 0.306 (0.334).
 
 **Not checked**: where it breaks up (no bench figure for a 5F6-A into 2 Ω was found: Fender rates the reissue at 50 W at 5% distortion, on 491 V where this has 432), the 12AY7's grid current, and the supply's sag. Nothing here was listened to.
+
+## Amberline in volts
+
+Amberline is worked out from Marshall's JTM45 drawing (JTM45.DGM issue 7; [el34world][e] `Marshall/Marshall_jtm45_readable.pdf`), which is Bramble's circuit with these differences.
+
+- **First tube**: a 12AX7, both halves on one 820 Ω with 250 µF. The supplies are from Marshall's sheet with a voltage chart ("JTM 45, basic schematic for Marshall trem amps", [thetubestore](https://www.thetubestore.com/lib/thetubestore/schematics/Marshall/Marshall-JTM45-Lead-45W-Schematic.pdf)): 310 V for the first two tubes, 380 V for the phase inverter, 440 V on the screens' side of the choke, 450 V at the rectifier. Solved from the parts the tubes rest at 208 V and 1.7 V (the chart: 220, 1.6), 174 V, 1.1 V and 174 V (190, 1.1, 190) and 43 V on the phase inverter's cathodes (40). The chart was taken with a 20,000 Ω/V meter.
+- **The two volumes**: 500 pF across the first one's upper part and another 500 pF across its 270k mixing resistor (`mixerFarads`), none on the second.
+- **Tone controls**: 270 pF where Bramble has 250.
+- **Power tubes**: two KT66s, constants fitted to GEC's sheet (Tubes, below); 470 Ω on each screen and 1k they share from the choke. Bias −45 V: the chart's figure there is barely legible, and the drawing's bias parts (180k, a diode, 15k, 56k and two 8 µF from a 350 V winding) work out to about −41 V. Either way the KT66s rest near 60 mA each, at the top of what GEC allows, which is how these amps are known to run.
+- **Transformer**: Hammond's part for the JTM45, the [1750Q](https://www.hammfg.com/files/parts/pdf/1750Q.pdf): 7,371 Ω to 4, 8 and 16 Ω, 41.74 and 43.14 Ω in the primary's halves, 0.58 Ω in the 16 Ω secondary. The feedback is from the 16 Ω tap, as drawn. No measured figures were found for the Radiospares or Drake originals (a Radiospares catalogue page gives 6.6k, 8k or 9k, 175 Ω of primary and 67 H).
+- **Speaker**: a plain 16 Ω resistor. Celestion publishes no impedance curve, in numbers or as a picture, for any speaker of this kind, so the cone's resonance and the coil's inductance are **not modelled** on this amp.
+- **Supply**: a GZ34 from 350 V a side (the chart) into 32 µF. Hammond's JTM45 mains transformer, the [290MAEX](https://www.hammfg.com/files/parts/pdf/290MAEX.pdf), prints 129.9 Ω across its high-voltage winding and 4.5 to 4.9 Ω in its primary, which is 108 Ω a side as the rectifier sees it; with GE's figure for the tube that solves to 425 V lost for each amp more.
+- **Pots**: Marshall's drawing for the JTM45 reissue (2245-01-60-02 issue 4): both volumes and Bass log, Treble, Middle and Presence linear. Which log taper is not said; 10% is used.
+
+**Checked against the whole circuit**, tone knobs at 5 and the first volume at 5 alone: 48.3, 49.0, 48.7, 48.1, 53.2, 62.1, 68.3 and 70.8 dB at the speaker for a volt in the socket at 60, 100, 200, 400, 1k, 2k, 4k and 8k Hz; Amberline gives 48.8, 49.5, 49.1, 48.4, 53.7, 63.1, 69.9, 72.0. With Presence at 10 the circuit gives 48.4 to 86.3 and Amberline 48.9 to 85.1. So it is within 1 dB up to 1 kHz and up to 1.7 dB out above: each 500 pF capacitor's lift is worked out alone, and together they load each other. A test holds those margins, and the second channel alone against the first (−0.3, −11.3 and −27.7 dB at 110 Hz, 1 kHz and 4 kHz) within 1 dB.
+
+**Not checked**: no maker's signal voltages and no bench measurement of a JTM45 were found, so its gain and where it breaks up rest on the tubes' sheets and the drawing alone. Nothing here was listened to.
 
 ## Tubes, pots and rectifiers
 
