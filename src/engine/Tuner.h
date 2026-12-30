@@ -86,6 +86,7 @@ private:
     dsp::PitchDetector detector;
     dsp::PitchTracker tracker;
     std::uint64_t analysedAt = 0;
+    std::uint64_t freshFrom = 0; // where the audio since the last pause begins
     double idleFor = 0.0;
     Reading latest;
     TunerSettings tuning;

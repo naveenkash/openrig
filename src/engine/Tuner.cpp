@@ -62,7 +62,7 @@ void Tuner::prepare(double sampleRate)
         window.assign(static_cast<std::size_t>(windowLength), 0.0f);
         detector.prepare(sampleRate, windowLength);
         tracker.reset();
-        analysedAt = 0;
+        analysedAt = freshFrom = 0;
         latest = {};
     }
     // Normal priority: at low priority a busy machine starves the analysis
@@ -115,16 +115,21 @@ void Tuner::analyse(double dt)
     {
         // Nothing new: the tuner is off, or the host stopped processing.
         idleFor += dt;
-        if (idleFor > idleSeconds && latest.active)
+        if (idleFor > idleSeconds)
         {
-            latest = {};
-            tracker.reset();
+            // What is in the ring is from before the pause: read nothing until a whole window is new.
+            freshFrom = end;
+            if (latest.active)
+            {
+                latest = {};
+                tracker.reset();
+            }
         }
         return;
     }
     idleFor = 0.0;
     analysedAt = end;
-    if (end < static_cast<std::uint64_t>(windowLength))
+    if (end - freshFrom < static_cast<std::uint64_t>(windowLength))
     {
         latest.active = true;
         return; // not a full window yet
