@@ -245,25 +245,8 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
                     : 0.0f;
     leakShare = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->plateOhms));
     leakShareOther = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->otherPlateOhms));
-    // Each coil and capacitor as the resistor it looks like for one sample (the trapezoidal rule).
-    const SpeakerParts& speaker = p.speaker;
-    remembering = speaker.coilOhms > 0.0 ? 3 : 0;
-    double ohms = remembering > 0 ? speaker.coilOhms : p.loadOhms;
-    const auto leg = [&](double across, double henries, double farads) {
-        Leg made;
-        made.coil = static_cast<float>(0.5 / (sampleRate * henries));
-        made.cone = static_cast<float>(2.0 * sampleRate * farads);
-        made.perVolt = static_cast<float>(1.0 / across) + made.coil + made.cone;
-        ohms += 1.0 / made.perVolt;
-        return made;
-    };
-    if (remembering > 0)
-    {
-        const double turning = 2.0 * std::numbers::pi * speaker.peakHz;
-        legs = {leg(speaker.acrossOhms, speaker.henries, 0.0), leg(speaker.upperAcrossOhms, speaker.upperHenries, 0.0),
-                leg(speaker.peakOhms, speaker.peakOhms / (turning * speaker.peakQ),
-                    speaker.peakQ / (turning * speaker.peakOhms))};
-    }
+    speaker.prepare(p.speaker, p.loadOhms, sampleRate);
+    const double ohms = speaker.ohms();
     perSplit =
         p.driver != nullptr && p.inputFarads > 0.0 ? static_cast<float>(1.0 / (sampleRate * p.inputFarads)) : 0.0f;
     if (p.inputFarads > 0.0 && p.driver == nullptr)
@@ -309,20 +292,11 @@ void PowerSection::setPresence(double share) noexcept
     lagPerGridVolt = static_cast<float>((inTime - atOnce) / circuit->tailSeenOhms);
 }
 
-void PowerSection::Leg::settle(float amps) noexcept
-{
-    const float now = (amps - carried()) / perVolt;
-    coilAmps += coil * (volts + now);
-    coneAmps = cone * (now - volts) - coneAmps;
-    volts = now;
-}
-
 void PowerSection::reset() noexcept
 {
     charge = chargeOther = inputCharge = heard = heardBefore = 0.0f;
     speakerHeld = 0.0f;
-    for (Leg& leg : legs)
-        leg.coilAmps = leg.coneAmps = leg.volts = 0.0f;
+    speaker.reset();
     sides = {};
     if (circuit == nullptr)
         return;
@@ -373,9 +347,7 @@ float PowerSection::process(float volts) noexcept
     volts = (volts - inputCharge - footLag) * inputGain;
     // The speaker's voltage comes back at once, so what the pair sees depends on what comes out. Two
     // looks find it: one where the last sample left off, one where that and the local slope point.
-    speakerHeld = 0.0f;
-    for (int i = 0; i < remembering; ++i)
-        speakerHeld -= legs[static_cast<std::size_t>(i)].carried() / legs[static_cast<std::size_t>(i)].perVolt;
+    speakerHeld = speaker.held();
     // Both start from where the last two samples point.
     const float expected = 2.0f * heard - heardBefore;
     const float first = volts - back * expected;
@@ -402,8 +374,7 @@ float PowerSection::process(float volts) noexcept
     if (perSplit > 0.0f)
         splitCharge += circuit->inverterGridAmps.at(two.into) * perSplit;
     const float through = static_cast<float>(circuit->turns) * (sides.amps - sides.otherAmps);
-    for (int i = 0; i < remembering; ++i)
-        legs[static_cast<std::size_t>(i)].settle(through);
+    speaker.settle(through);
     charge += two.charging * perCharge;
     chargeOther += two.chargingOther * perCharge;
     const auto& p = circuit->parts;
