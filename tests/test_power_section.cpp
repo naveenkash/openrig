@@ -376,6 +376,8 @@ TEST_CASE("The tubes draw what their data sheets print", "[power][tubes]")
     // 6550 (Tung-Sol): 140 mA at 250 V, 250 V and -14 V; wired as a triode off its screen, 150 mA at 450 V
     // and -48 V for the pair, which the law has a tenth low.
     CHECK(dsp::sixtyFiveFifty.amps(250.0, 250.0, -14.0).plate == Catch::Approx(0.140).epsilon(0.05));
+    // Ultra-linear at rest, Tung-Sol and GE alike: 6 mA on each screen at 450 V and -48 V.
+    CHECK(dsp::sixtyFiveFifty.amps(450.0, 450.0, -48.0).screen == Catch::Approx(0.006).epsilon(0.05));
 }
 
 TEST_CASE("With one triode splitting, the power section rests and passes what the service diagram prints", "[power]")

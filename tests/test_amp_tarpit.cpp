@@ -128,7 +128,7 @@ TEST_CASE("Tarpit's tubes rest where Sunn's chart has them", "[amps][circuit][ta
     const double plate = side / 2.0 - p.screenTap * screen;
     const double lostInHalf = p.primaryWindingOhms / 2.0 * side;
     CHECK(p.supplyVolts - lostInHalf - p.plateLeadOhms * plate == Catch::Approx(507.0).epsilon(0.015));
-    CHECK(p.supplyVolts - p.screenTap * lostInHalf - p.screenOhms * screen == Catch::Approx(504.0).epsilon(0.015));
+    CHECK(p.supplyVolts - p.screenTap * lostInHalf - p.screenOhms * screen == Catch::Approx(504.0).epsilon(0.006));
 }
 
 TEST_CASE("Tarpit's supply falls as Sunn's does at full output", "[amps][circuit][tarpit]")
