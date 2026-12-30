@@ -22,3 +22,5 @@
   *Rule:* a limit in a test is a printed figure or a measured one with its source beside it. If the model changes and the limit no longer holds, find out which is wrong before touching the number.
 - **An amp matched its drawing and not the real amp.** Bramble passed every circuit test while breaking up 15 dB of level too early: the tests solved the same drawing with the same wrong pot, so they agreed with it.
   *Rule:* a reference worked out from the same reading as the model proves the arithmetic, not the reading. An amp from a drawing also needs one figure that comes from a real amp (`tests/test_amp_real.cpp`), and a row in `SOURCES.md`, Against real amps, that says so when none was found.
+- **A reference row was solved at the wrong knob position.** Amberline's "Volume at 7" row gave the solver 0.29 of the pot's track, where an audio pot passes 0.37 at 7; the amp passed inside the margin until the bright capacitor shrank and the pot started to matter.
+  *Rule:* the run that makes reference rows takes knob numbers and converts them with the same taper table the amp uses, never a share typed by hand; keep that run as a script beside the solver.

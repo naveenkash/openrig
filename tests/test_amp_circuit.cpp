@@ -399,9 +399,9 @@ TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
     // The JTM45 drawing solved as one circuit into 16 ohms, tone knobs at 5: dB at the speaker for a volt in the
     // socket with the first volume at 5 alone, then with Presence at 10, then with both volumes at 5.
     const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    const double alone[] = {48.3, 49.0, 48.7, 48.1, 53.2, 62.1, 68.3, 70.8};
-    const double present[] = {48.4, 49.2, 49.7, 51.2, 61.5, 74.4, 83.1, 86.3};
-    const double both[] = {55.7, 56.2, 55.2, 52.8, 55.0, 63.0, 68.9, 71.2};
+    const double alone[] = {48.3, 48.8, 47.7, 45.0, 45.5, 52.3, 59.4, 64.7};
+    const double present[] = {48.4, 49.1, 48.7, 48.1, 53.8, 64.6, 74.1, 80.2};
+    const double both[] = {55.7, 56.2, 55.0, 51.9, 50.3, 54.3, 60.1, 65.2};
     for (std::size_t i = 0; i < std::size(hz); ++i)
     {
         INFO(hz[i]);
@@ -410,14 +410,14 @@ TEST_CASE("Amberline passes what its whole circuit does", "[amps][circuit]")
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 0.0f, 10.0f) == Catch::Approx(present[i]).margin(margin));
         CHECK(twoVolumeDb("amp.amberline", hz[i], 5.0f, 5.0f, 0.0f) == Catch::Approx(both[i]).margin(margin));
     }
-    const std::pair<float, double> turned[] = {{2.0f, 40.0}, {7.0f, 58.1}, {10.0f, 65.1}};
+    const std::pair<float, double> turned[] = {{2.0f, 31.4}, {7.0f, 54.0}, {10.0f, 65.1}};
     for (const auto& [volume, db] : turned)
     {
         INFO(volume);
         CHECK(twoVolumeDb("amp.amberline", 1000.0, volume, 0.0f, 0.0f) == Catch::Approx(db).margin(1.0));
     }
     // The second channel alone against the first alone: the capacitors are all on the first one's side.
-    const std::pair<double, double> apart[] = {{110.0, -0.3}, {1000.0, -11.3}, {4000.0, -27.7}};
+    const std::pair<double, double> apart[] = {{110.0, 0.0}, {1000.0, -3.6}, {4000.0, -18.6}};
     for (const auto& [at, db] : apart)
     {
         INFO(at);

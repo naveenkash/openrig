@@ -37,6 +37,8 @@ TEST_CASE("Parts that were once left out or misread are the ones each drawing pr
     CHECK(ampNamed("amp.amberline").power.inverterSourceOhms == Catch::Approx(127e3));
     CHECK(ampNamed("amp.bramble").power.inverterSourceOhms == Catch::Approx(128e3));
     CHECK(ampNamed("amp.foxglove").power.inverterSourceOhms == Catch::Approx(111e3));
+    // Marshall's own sheet for the 1960s amp prints 100 pF across the first volume; 500 pF is a later amp's.
+    CHECK(ampNamed("amp.amberline").brightFarads == Catch::Approx(100e-12));
     // Both volumes 1M AUD. on the layout.
     CHECK(ampNamed("amp.bramble").pots[0] == gear::Taper::audio10);
 }

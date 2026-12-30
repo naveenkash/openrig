@@ -14,7 +14,7 @@ const std::vector<AmpModel> models{
     // first volume and across its mixing resistor, KT66s with a resistor their screens share, and a 16 ohm tap.
     {.type = "amp.amberline", .name = "Amberline", .group = "Crunch",
      .description = "Mid-rich crunch that cleans up with your guitar's volume.", .defaultCab = "cab.vintage412",
-     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 500.0e-12f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f, .brightFarads = 100.0e-12f,
      .stages = 2, .preamp = {{
          {.couplingHz = 1.0f, .darkHz = 47700.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 1640.0, true, 0.0, 34e3}},
          {.couplingHz = 1.0f, .darkHz = 40000.0f, .valve = {&dsp::twelveAX7, 310.0, 100e3, 820.0, false, 50e3, 150e3, 100e3}}}},

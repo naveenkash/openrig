@@ -70,6 +70,10 @@ TEST_CASE("Amps from a drawing break up where a real one was measured to", "[amp
         {"amp.foxglove",
          {{"presence", 2.0f}, {"bass", 2.0f}, {"middle", 7.0f}, {"treble", 4.0f}, {"gain", 6.0f}, {"volume2", 0.0f}},
          -48.8},
+        // A 1964 amp, the first channel alone at 7 (dials that run 0 to 10).
+        {"amp.amberline",
+         {{"presence", 4.0f}, {"bass", 0.0f}, {"middle", 6.0f}, {"treble", 7.0f}, {"gain", 7.0f}, {"volume2", 0.0f}},
+         -34.9},
     };
     for (const auto& amp : real)
     {
