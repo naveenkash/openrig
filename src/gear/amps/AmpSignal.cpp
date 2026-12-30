@@ -144,6 +144,8 @@ float AmpBlock::atVolume(Channel& ch, float x, float in, float turned, float oth
 {
     const bool mixed = amp.volumesMeet();
     x = mixed ? x * turned : ch.bright.process(x * turned);
+    if (mixed && amp.secondInput == nullptr)
+        return ch.volumes.process(x, 0.0f);
     if (amp.secondInput != nullptr)
     {
         // The other input has tubes of its own before its volume, like these.
@@ -227,9 +229,8 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
         }
         // Supply sag: heavy playing pulls the drive down a little.
         push /= 1.0f + amp.sag * ch.sagEnvelope.process(x * drive.value());
-        // A matched pair is even-handed, so mostly odd harmonics. A single tube reaches one end of its swing
-        // before the other.
-        d[i] = amp.singleEnded ? triode(x * push) : std::tanh(x * push);
+        // A matched pair is even-handed, so mostly odd harmonics.
+        d[i] = std::tanh(x * push);
     }
     if (last)
     {

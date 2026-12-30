@@ -24,4 +24,20 @@ struct TweedVolumesParts
 void wire(Network& network, const TweedVolumesParts& parts, double first, double second, double tone,
           double sampleRate) noexcept;
 
+// One volume and a Tone, as the smallest tweed amp with a tone control has them: the first tube feeds the top
+// of the volume pot through a capacitor, and the Tone pot's wiper is on that same point. One end of the Tone
+// pot goes through a capacitor to ground, which takes treble away; the other goes through a small capacitor
+// to the volume's wiper, which lets treble past the volume.
+struct VolumeAndToneParts
+{
+    double sourceOhms = 0.0; // the tube that feeds it
+    double feedFarads = 0.0;
+    double potOhms = 1.0e6, tonePotOhms = 1.0e6;
+    double cutFarads = 0.0, pastFarads = 0.0; // to ground, and past the volume
+    double gridFarads = 0.0;                  // what the grid on the volume's wiper looks like to them
+};
+
+// Wires them, so the network gives the voltage on the volume's wiper for the tube's voltage.
+void wire(Network& network, const VolumeAndToneParts& parts, double volume, double tone, double sampleRate) noexcept;
+
 } // namespace openrig::dsp

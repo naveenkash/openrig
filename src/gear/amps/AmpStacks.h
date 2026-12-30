@@ -81,7 +81,6 @@ inline constexpr Stack scooped{50e3, 50e3, 2e3, 4.7e3, 2e-9, 220e-9, 200e-9}; //
 // Amps whose tone controls are no FMV stack: a shelf at each end and a peak
 // between, flat at noon. Hz and dB either way: low, middle, high.
 inline constexpr ToneEq tweed{100, 3, 500, 3, 1800, 9};         // one Tone knob: treble cut or treble bypass
-inline constexpr ToneEq oneKnob{110, 4, 500, 3, 2200, 8};       // the same idea, smaller
 inline constexpr ToneEq untouched{120, 4, 500, 3, 2500, 5};     // the real one has none
 inline constexpr ToneEq pawnShop{160, 5, 700, 4, 1400, 9};      // a blend between a 3 nF and a 10 nF path
 inline constexpr ToneEq wideBaxandall{70, 11, 600, 4, 500, 11}; // solved from its Baxandall network

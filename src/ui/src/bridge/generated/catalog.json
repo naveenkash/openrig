@@ -3286,7 +3286,7 @@
     "traits": {
       "defaultCab": "cab.combo110",
       "model": "Hearthlight",
-      "stages": 2
+      "stages": 1
     },
     "type": "amp.hearthlight"
   },

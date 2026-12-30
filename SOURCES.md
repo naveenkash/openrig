@@ -110,7 +110,7 @@ With the capacitor in and no Depth lift, Nightjar and Skylark were compared agai
 
 **Looked for and not found** (searched in December 2026): the setting of the AC30 vibrato's preset, which one source says was chosen for each amp when it was built; and a measured clipping point or gain for a 1959 or a JTM45. So those two stay as they were, unverified. (The tremolos and the reverb's level have since been worked out: Tremolo and Reverb under Porchlight in volts, and Lamplight in volts.) Captures of a real tweed Princeton, Champ, 18 Watt or Trainwreck were not found either (clones and replicas only); real ones of an OR120, a 1624T, a DR103 and a Model T are listed on tone3000.com, whose licence doesn't allow passing them on, and were not fetched.
 
-No capture of a tweed Princeton, a Champ, an 18 Watt or a Trainwreck was found in the collections searched, so Hearthlight, Little Ember, Larkspur and Quickthorn keep the drive they had with Master at 5, its old default: they sound as before, and that figure is not measured. Each changed amp was trimmed again to −14 dBFS at Volume 5.
+No capture of an 18 Watt or a Trainwreck was found in the collections searched, so Larkspur and Quickthorn keep the drive they had with Master at 5, its old default: they sound as before, and that figure is not measured. (Hearthlight and Little Ember are worked out from their drawings now: Hearthlight in volts, Little Ember in volts.) Each changed amp was trimmed again to −14 dBFS at Volume 5.
 
 Porchlight's and Silverbell's tremolo is a lamp and a light-dependent resistor that pull the Vibrato channel down before it meets the Normal channel (Tremolo, under Porchlight in volts). Lamplight's sways its power tubes' bias (Lamplight in volts). How loud the springs are at 10 is under Reverb, under Porchlight in volts.
 
@@ -455,6 +455,20 @@ Little Ember is worked out from Fender's schematic and layout of the Champ, mode
 **Checked against the whole circuit**, at 60, 100, 200, 400, 1k, 2k, 4k and 8k Hz in dB at the speaker for a volt in the socket. Volume at 5: 24.6, 27.9, 26.9, 26.1, 26.8, 27.7, 28.5, 29.5; at 10: 44.4, 47.7, 46.7, 45.9, 46.6, 47.5, 48.4, 49.4. A test holds Little Ember to these and to the rows at 3 and 7 within 1 dB. **Checked driven hard**: the back half was also stepped through time with nothing tabled (the tubes' law solved afresh each step). With a 1 kHz sine of 0.8 V on the second triode's grid that gives +4.19 and −5.11 V at a 3.2 Ω resistor, and with 2 V +5.17 and −6.50 V (4.99 V rms: 7.8 W of a clipped wave) with the cathode risen to 20.1 V; `dsp/SingleEnded` gives +4.20, −5.13 and +5.15, −6.50 with 20.1 V. A test holds eight such cases within 3%.
 
 **Not checked**: no measurement of a real one driven hard, and no figure for its power, was found; Fender's drawing gives only the rest voltages. Nothing here was listened to.
+
+## Hearthlight in volts
+
+Hearthlight is worked out from Fender's schematic and layout of the Princeton, model 5F2-A ([thetubestore's copy](https://www.thetubestore.com/lib/thetubestore/schematics/Fender/Fender-Princeton-5F2A-Schematic.pdf)). It is Little Ember's circuit with two changes, and everything not named here is as there.
+
+- **First triode**: its 1.5k has 25 µF across it.
+- **Volume and Tone** (`dsp/TweedVolumes`): the first triode feeds the top of the 1M Volume through 20 nF, and the Tone pot's wiper is on that same point. One end of the Tone pot goes through 5 nF to ground and the other through 500 pF to the Volume's wiper, so the Tone turned up lets treble past the Volume, most of all with the Volume low. Solved as one network every sample, with the second triode's grid as 28 pF. The layout marks both pots **1 MEG. LIN.**, so both are linear.
+- **Supply**: the drawing's notice says voltages are shown, but neither sheet prints any. The rectifier, the 10k and 22k, the tubes and what they draw are the Champ's, and Hammond lists one replacement mains transformer (the 290AX) for both, so the Champ's printed +340 V is used: that is **taken from the other amp**, not printed for this one. The second 16 µF on the rectifier is in.
+- **Transformer and speaker**: as Little Ember (the 1750C, and Jensen's P8R into its 3.2 Ω tap). The cabinet it is drawn in and plays through by default is a ten's, as before.
+- What the second triode's grid is fed through runs from 36k with the Volume at 10 to 195k at 5; 195k stands for all settings.
+
+**Checked against the whole circuit**, at 60, 100, 200, 400, 1k, 2k, 4k and 8k Hz in dB at the speaker for a volt in the socket. Volume 5, Tone 5: 42.9, 46.6, 46.4, 46.4, 47.9, 49.0, 49.8, 50.6. Tone 0: 42.5, 45.9, 45.2, 44.4, 43.1, 40.1, 35.5, 30.5. Tone 10: 43.5, 47.1, 46.5, 46.4, 49.2, 51.6, 53.1, 54.4. Volume 1, Tone 10: 29.5 at 60 Hz and 51.9 at 8 kHz. A test holds nine such settings within 1 dB.
+
+**Not checked**: no voltage chart for this model, no measurement of a real one and no figure for its power was found. Nothing here was listened to.
 
 ## Power tubes that bias themselves
 

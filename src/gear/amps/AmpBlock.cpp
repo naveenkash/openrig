@@ -309,7 +309,21 @@ void AmpBlock::setLowSwitch(Channel& ch) noexcept
 // Where each volume knob leaves its channel.
 void AmpBlock::setVolumes(bool bright) noexcept
 {
-    if (amp.tonePotOhms > 0.0)
+    if (amp.tonePotOhms > 0.0 && amp.secondInput == nullptr)
+    {
+        preGain.setTarget(plugged(false));
+        const dsp::VolumeAndToneParts parts{
+            .sourceOhms = curves.outputOhms[0],
+            .feedFarads = amp.volumeFeedFarads[0],
+            .potOhms = volumePotOhms,
+            .tonePotOhms = amp.tonePotOhms,
+            .cutFarads = amp.toneFootFarads,
+            .pastFarads = amp.toneTopFarads,
+            .gridFarads = amp.mixedGridFarads};
+        for (auto& ch : channels)
+            dsp::wire(ch.volumes, parts, volume(Gain), trebleShare(knob(Treble)), osRate);
+    }
+    else if (amp.tonePotOhms > 0.0)
     {
         preGain.setTarget(plugged(false));
         secondGain.setTarget(1.0f);

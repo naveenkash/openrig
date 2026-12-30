@@ -48,14 +48,27 @@ const std::vector<AmpModel> models{
      .powerGainDb = -10.0f, .sag = 0.0f, .presenceHz = 4800.0f, .depthHz = 80.0f,
      .outputDb = 5.8f,
      .panel = "bright gain=Volume treble middle bass"},
-    // One Tone knob and one 6V6.
+    // The 5F2-A's drawing in volts (SOURCES.md, Hearthlight): Little Ember's circuit with a capacitor under the
+    // first triode and a Tone that shares the volume's network.
     {.type = "amp.hearthlight", .name = "Hearthlight", .group = "Clean",
      .description = "Small, warm combo with soft edges that blooms when you dig in.", .defaultCab = "cab.combo110",
-     .gainMinDb = -16.0f, .gainMaxDb = 20.0f, .inputHighPassHz = 10.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 6.0f, .bias = 0.25f, .couplingHz = 8.0f, .darkHz = 8000.0f}, {.gainDb = 2.0f, .bias = 0.15f, .couplingHz = 28.0f, .darkHz = 8000.0f}}},
-     .stackAfter = 0, .eq = &oneKnob,
-     .powerGainDb = -6.5f, .sag = 0.3f, .presenceHz = 2800.0f, .depthHz = 110.0f, .singleEnded = true,
-     .outputDb = 4.7f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.967f, .brightDb = 0.0f,
+     .stages = 1, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 30000.0f, .valve = {&dsp::twelveAX7, 259.0, 100e3, 1500.0, true, 0.0, 34e3}}}},
+     .stackAfter = 1, .volumeAfter = 1,
+     .volumeFeedFarads = {0.02e-6, 0.0}, .mixedGridFarads = 28e-12,
+     .tonePotOhms = 1e6, .toneTopFarads = 500e-12, .toneFootFarads = 0.005e-6,
+     .onePower = {.driver = &dsp::twelveAX7, .driverSupplyVolts = 259.0, .driverPlateOhms = 100e3,
+                  .driverCathodeOhms = 1500.0, .driverSourceOhms = 195e3, .feedbackOhms = 22e3,
+                  .couplingFarads = 0.02e-6, .leakOhms = 220e3,
+                  .tube = &dsp::sixV6, .cathodeOhms = 470.0, .cathodeFarads = 25e-6,
+                  .supplyVolts = 340.0, .screenDropVolts = 41.0, .screenFeedOhms = 10e3, .screenFarads = 8e-6,
+                  .primaryOhms = 5000.0, .primaryHenries = 14.25,
+                  .primaryWindingOhms = 255.84, .secondaryWindingOhms = 0.295, .loadOhms = 3.2,
+                  .speaker = stacks::alnicoEight,
+                  .supplyOhms = 1200.0, .reservoirFarads = 32e-6},
+     .pots = {Taper::linear, Taper::linear}, .presenceHz = 2800.0f, .depthHz = 110.0f,
+     .outputDb = -30.9f,
      .panel = "treble=Tone gain=Volume"},
     // Its Vibrato channel as the AB763 drawing has it, in volts (SOURCES.md, Porchlight): a first tube into the
     // tone controls, the volume, a second tube, the 3.3M that lets the reverb in, a third tube with the tremolo's

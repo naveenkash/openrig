@@ -144,7 +144,8 @@ struct AmpModel
     double mixedGridFarads = 0.0;             // what the grid the two volumes meet at looks like to them
     // Where the two volumes meet on that grid with no resistors between, and one Tone pot hangs on it too
     // (dsp::TweedVolumes): that pot, the capacitor on its top and the one under it. The Treble knob is then
-    // that pot, and the amp has no other tone controls.
+    // that pot, and the amp has no other tone controls. With one volume, the Tone's wiper is on the volume's
+    // top: the first capacitor then leads past the volume and the second to ground.
     double tonePotOhms = 0.0, toneTopFarads = 0.0, toneFootFarads = 0.0;
     // The second input's own first tube, where the drawing gives its half different parts from the first's.
     dsp::TriodeStageParts secondValve{};
@@ -163,8 +164,7 @@ struct AmpModel
     // Its volume, treble, bass and middle pots' tapers, on an amp worked out from its drawing.
     std::array<Taper, 4> pots{};
     float presenceHz, depthHz;
-    bool singleEnded = false; // one power tube: it clips unevenly
-    float outputDb;           // level trim so every amp sits at a similar level
+    float outputDb; // level trim so every amp sits at a similar level
 
     // The panel, left to right: the knobs this amp has, each with its printed name where that isn't
     // ours ("gain=Volume treble bass", an underscore for a space). A knob it lacks stays where its

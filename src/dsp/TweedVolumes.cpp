@@ -29,4 +29,22 @@ void wire(Network& network, const TweedVolumesParts& parts, double first, double
     network.listenAt(grid);
 }
 
+void wire(Network& network, const VolumeAndToneParts& parts, double volume, double tone, double sampleRate) noexcept
+{
+    constexpr int tube = 0, top = 1, wiper = 2, cutEnd = 3, pastEnd = 4;
+    network.start(5, sampleRate);
+    const double up = std::clamp(volume, 0.0, 1.0), bright = std::clamp(tone, 0.0, 1.0);
+    network.source(0, tube, parts.sourceOhms);
+    network.capacitor(tube, top, parts.feedFarads);
+    network.resistor(top, wiper, parts.potOhms * (1.0 - up));
+    network.resistor(wiper, Network::ground, parts.potOhms * up);
+    // Turned up, the Tone's wiper leaves the end with the capacitor to ground for the one that leads past.
+    network.resistor(top, cutEnd, parts.tonePotOhms * bright);
+    network.capacitor(cutEnd, Network::ground, parts.cutFarads);
+    network.resistor(top, pastEnd, parts.tonePotOhms * (1.0 - bright));
+    network.capacitor(pastEnd, wiper, parts.pastFarads);
+    network.capacitor(wiper, Network::ground, parts.gridFarads);
+    network.listenAt(wiper);
+}
+
 } // namespace openrig::dsp

@@ -153,3 +153,37 @@ TEST_CASE("Little Ember's tubes rest where its drawing prints", "[amps][circuit]
     CHECK(power.cathodeVolts == Catch::Approx(18.0).epsilon(0.2));
     CHECK(power.cathodeVolts == Catch::Approx(18.2).epsilon(0.03));
 }
+
+TEST_CASE("Hearthlight passes what its whole circuit does", "[amps][circuit]")
+{
+    // The 5F2-A drawing solved as one circuit into its eight: dB at the speaker for a volt in the socket, by
+    // where the Volume and the Tone stand. The Tone's 500 pF leads past the volume, so it brightens most
+    // with the volume low.
+    struct Row
+    {
+        float volume, tone;
+        std::array<double, 8> db;
+    };
+    const double hz[] = {60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
+    const Row rows[] = {
+        {5.0f, 5.0f, {42.9, 46.6, 46.4, 46.4, 47.9, 49.0, 49.8, 50.6}},
+        {5.0f, 0.0f, {42.5, 45.9, 45.2, 44.4, 43.1, 40.1, 35.5, 30.5}},
+        {5.0f, 10.0f, {43.5, 47.1, 46.5, 46.4, 49.2, 51.6, 53.1, 54.4}},
+        {2.0f, 5.0f, {35.0, 38.9, 39.3, 40.3, 42.9, 44.2, 45.1, 46.0}},
+        {2.0f, 10.0f, {35.5, 39.2, 39.1, 40.2, 45.5, 49.4, 51.8, 53.4}},
+        {8.0f, 0.0f, {46.5, 49.8, 48.8, 47.6, 46.0, 42.9, 38.4, 33.5}},
+        {10.0f, 5.0f, {48.9, 52.6, 51.9, 51.1, 51.9, 52.8, 53.7, 54.7}},
+        {10.0f, 0.0f, {48.5, 51.8, 50.6, 49.3, 47.7, 44.7, 40.3, 35.6}},
+        {1.0f, 10.0f, {29.5, 33.3, 33.3, 34.8, 41.0, 46.2, 49.7, 51.9}},
+    };
+    for (const Row& row : rows)
+        for (std::size_t i = 0; i < std::size(hz); ++i)
+        {
+            INFO(row.volume << " " << row.tone << " at " << hz[i]);
+            const double got = throughDb("amp.hearthlight", hz[i], [&](gear::AmpBlock& amp) {
+                set(amp, "gain", row.volume);
+                set(amp, "treble", row.tone);
+            });
+            CHECK(got == Catch::Approx(row.db[i]).margin(1.0));
+        }
+}
