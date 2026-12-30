@@ -325,15 +325,16 @@ TEST_CASE("Cut takes the treble off and leaves the lows", "[amps][panel]")
         set(amp, "gain", 2.0f);
         set(amp, "cut", cut);
         Runner r(amp);
-        auto x = sine(hz, 0.01f, 1.0);
+        auto x = sine(hz, 0.001f, 1.0);
         r.run(x);
         return dbOf(toneBetween(x, 0, hz, 0.5, 1.0));
     };
-    // From the drawing's parts: with all of the pot turned out the capacitor works against 137.5k, a
-    // corner at 246 Hz, so 4 kHz is 24 dB down; with it all in, 3.9 dB.
+    // The maker's sheet solved as one circuit: 4.7 nF and a 250k pot from one power tube's grid lead to the
+    // other's, which are 70k apart. With the pot turned out 4 kHz is 16.3 dB under where it is with it all in.
+    // (The reissue's 500k with 470k across it, against 137.5k, gave 20.3.)
     const float open = level(0.0f, 4000.0), half = level(5.0f, 4000.0), shut = level(10.0f, 4000.0);
     CHECK(shut > -90.0f); // still a note
-    CHECK(open - shut == Catch::Approx(20.3).margin(1.5));
+    CHECK(open - shut == Catch::Approx(16.3).margin(0.7));
     CHECK(half < open - 1.0f);
     CHECK(half > shut + 3.0f);
     CHECK(level(0.0f, 40.0) - level(10.0f, 40.0) == Catch::Approx(0.0).margin(0.5));

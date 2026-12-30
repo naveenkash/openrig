@@ -33,12 +33,12 @@ void turn(AmpBlock& amp, const Volumes& v)
 }
 
 // A quiet note, so no tube is near clipping, through the channels that are turned up.
-float levelOf(const Volumes& v, double hz)
+float levelOf(const Volumes& v, double hz, float level = 0.002f)
 {
     AmpBlock amp(ampNamed("amp.chimewood"));
     turn(amp, v);
     Runner r(amp);
-    auto x = sine(hz, 0.002f, 1.5);
+    auto x = sine(hz, level, 1.5);
     CHECK(r.run(x) == 0); // nothing allocated while it played
     return dbOf(toneBetween(x, 0, hz, 0.75, 1.5));
 }
@@ -93,16 +93,20 @@ Sway swayOf(int speed, bool tremolo, bool footSwitch, double sr)
 
 TEST_CASE("Each of Chimewood's channels is as loud against the others as its circuit makes it", "[amps][channels]")
 {
-    // From the drawing's parts, all knobs alike: the Normal channel is 10.1 dB under the Brilliant
-    // one at 1 kHz and 4.5 dB under at a low E; the Vib-Trem channel is 16.5 dB under at 1 kHz.
-    const float brilliant = levelOf({.brilliant = 5.0f}, 1000.0);
-    CHECK(brilliant > -60.0f); // heard, at this quiet note
-    CHECK(levelOf({.normal = 5.0f}, 1000.0) - brilliant == Catch::Approx(-10.1).margin(0.7));
-    CHECK(levelOf({.vibTrem = 5.0f}, 1000.0) - brilliant == Catch::Approx(-16.5).margin(0.7));
-    CHECK(levelOf({.normal = 5.0f}, 82.0) - levelOf({.brilliant = 5.0f}, 82.0) == Catch::Approx(-4.5).margin(1.5));
-    // The Top Boost stage lifts the Brilliant channel's treble: the drawing gives 23.5 dB over the
-    // Normal one at 4 kHz, and the model's Brilliant channel is about 3 dB short of that.
-    CHECK(levelOf({.normal = 5.0f}, 4000.0) - levelOf({.brilliant = 5.0f}, 4000.0) == Catch::Approx(-23.5).margin(3.5));
+    // The maker's two sheets solved as one circuit, each channel alone with its volume at 5 and the tone knobs
+    // at 5: the Normal channel is 9.0 dB under the Brilliant one at 1 kHz, 2.1 dB under at a low E and 12.7 dB
+    // under at 4 kHz. (These were 10.1, 4.5 and 23.5 while the tubes were straight lines and the tone
+    // controls a later amp's.) The Vib-Trem channel is 6.4 dB under the Normal one at 1 kHz, as before. The
+    // note is 0.87 mV, so the Brilliant channel's 64 dB at 4 kHz is still small at the speaker.
+    constexpr float quiet = 0.0002f;
+    const auto under = [&](const Volumes& v, double hz) {
+        return levelOf(v, hz, quiet) - levelOf({.brilliant = 5.0f}, hz, quiet);
+    };
+    CHECK(levelOf({.brilliant = 5.0f}, 1000.0, quiet) > -60.0f); // heard, at this quiet note
+    CHECK(under({.normal = 5.0f}, 1000.0) == Catch::Approx(-9.0).margin(0.7));
+    CHECK(under({.vibTrem = 5.0f}, 1000.0) == Catch::Approx(-15.4).margin(0.7));
+    CHECK(under({.normal = 5.0f}, 82.0) == Catch::Approx(-2.1).margin(0.7));
+    CHECK(under({.normal = 5.0f}, 4000.0) == Catch::Approx(-12.7).margin(0.7));
     // The Vib-Trem channel's capacitors thin its lows: beside the Normal channel, which has no tone
     // circuit, it has 12.3 dB less of a low E than of 1 kHz.
     const float thinned = levelOf({.vibTrem = 5.0f}, 82.0) - levelOf({.vibTrem = 5.0f}, 1000.0),

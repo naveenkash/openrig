@@ -84,3 +84,64 @@ TEST_CASE("Lamplight's Intensity is the linear pot its layout marks", "[amps][ci
     CHECK(full > 3.0);
     CHECK(swayDb(5.0f) / full == Catch::Approx(0.67).margin(0.07));
 }
+
+TEST_CASE("Chimewood has the parts its maker's two sheets print", "[amps][circuit]")
+{
+    // The amplifier's sheet (issue 4, 1964) and the Top Boost unit's (issue 3, 1965): SOURCES.md, Chimewood in
+    // volts, says which part is on which.
+    const auto& amp = ampNamed("amp.chimewood");
+    const auto& first = amp.preamp[0].valve;
+    CHECK(first.plateOhms == Catch::Approx(220e3));
+    CHECK(first.cathodeOhms == Catch::Approx(3000.0)); // 1.5k under both halves
+    CHECK(first.bypassed);
+    CHECK(first.sourceOhms == Catch::Approx(34e3)); // the sockets' two 68k
+    // 500 pF into a 500k volume, and the unit's 100 pF from the wiper to the pot's foot.
+    CHECK(amp.volumeAfter == 1);
+    CHECK(amp.volumeFeedFarads[0] == Catch::Approx(500e-12));
+    CHECK(amp.volumeOhms == Catch::Approx(500e3));
+    CHECK(amp.volumeFootFarads == Catch::Approx(100e-12));
+    const auto& boost = amp.preamp[1].valve;
+    CHECK(boost.plateOhms == Catch::Approx(100e3));
+    CHECK(boost.cathodeOhms == Catch::Approx(1500.0));
+    CHECK(boost.bypassed);
+    CHECK(boost.followerOhms == Catch::Approx(56e3));
+    // The tone controls: 50 pF, 100k, two 0.022 uF, two 1M pots and 10k, the Bass pot's far end at ground.
+    CHECK(amp.stackAfter == 2);
+    CHECK(amp.stack.C1 == Catch::Approx(50e-12));
+    CHECK(amp.stack.R4 == Catch::Approx(100e3));
+    CHECK(amp.stack.C2 == Catch::Approx(22e-9));
+    CHECK(amp.stack.C3 == Catch::Approx(22e-9));
+    CHECK(amp.stack.R1 == Catch::Approx(1e6));
+    CHECK(amp.stack.R2 == Catch::Approx(1e6));
+    CHECK(amp.stack.R3 == Catch::Approx(20e3)); // no Middle knob: the 10k is this at noon
+    CHECK(amp.stack.bassFootGrounded);
+    CHECK(amp.stackMixOhms == Catch::Approx(220e3));
+    const auto& power = amp.power;
+    CHECK(power.inverterPlateOhms == Catch::Approx(100e3));
+    CHECK(power.inverterOtherPlateOhms == Catch::Approx(100e3));
+    CHECK(power.inverterCathodeOhms == Catch::Approx(1200.0));
+    CHECK(power.tailOhms == Catch::Approx(47e3));
+    CHECK(power.inputFarads == Catch::Approx(0.047e-6));
+    CHECK(power.otherGridFarads == Catch::Approx(0.047e-6));
+    CHECK(power.inverterLeakOhms == Catch::Approx(1e6));
+    CHECK(power.platesFarads == 0.0); // none on the sheet
+    CHECK(power.couplingFarads == Catch::Approx(0.15e-6));
+    CHECK(power.leakOhms == Catch::Approx(220e3));
+    CHECK(power.stopperOhms == Catch::Approx(1500.0));
+    CHECK(power.cathodeOhms == Catch::Approx(50.0)); // issue 4: "was 80"
+    CHECK(power.cathodeFarads == Catch::Approx(250e-6));
+    CHECK(power.perSide == 2);
+    CHECK(power.screenOhms == Catch::Approx(100.0));
+    CHECK(power.primaryOhms == Catch::Approx(4000.0));
+    CHECK(power.loadOhms == Catch::Approx(16.0));
+    CHECK(power.feedbackOhms == 0.0); // no feedback
+    CHECK(power.reservoirFarads == Catch::Approx(16e-6));
+    CHECK(power.screenFarads == Catch::Approx(16e-6));
+    // Cut: 4.7 nF and a 250k pot from one power tube's grid lead to the other's, nothing across the pot.
+    REQUIRE(amp.cut != nullptr);
+    CHECK(amp.cut->potOhms == Catch::Approx(250e3));
+    CHECK(amp.cut->farads == Catch::Approx(4.7e-9));
+    // Every pot is marked LOG.
+    for (std::size_t pot = 0; pot < 3; ++pot) // volume, treble, bass
+        CHECK(amp.pots[pot] == gear::Taper::audio10);
+}
