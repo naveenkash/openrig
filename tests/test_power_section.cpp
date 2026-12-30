@@ -5,9 +5,11 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <numbers>
+#include <random>
 #include <vector>
 
 using namespace openrig;
@@ -227,6 +229,33 @@ TEST_CASE("The power tubes settle where their law and the transformer agree", "[
                   Catch::Approx(passes(other, 396.0 + at.across - copper * at.otherAmps)).margin(3.0e-4));
             CHECK((at.across - held) / ohms == Catch::Approx(at.amps - at.otherAmps).margin(3.0e-4));
         }
+}
+
+TEST_CASE("Into a speaker that pushes back, the power tubes settle from wherever they were", "[power]")
+{
+    // A speaker's coil looks like many ohms to a fast move and holds a voltage of its own, so a plate can
+    // be thrown past the supply and a tube shut right off. One call has to land where two hundred steps do.
+    const dsp::PowerParts p = reissue();
+    const auto circuit = dsp::solved(p);
+    const auto ohms = static_cast<float>(circuit->turns * circuit->turns * 40.0);
+    const auto supply = static_cast<float>(p.supplyVolts);
+    std::mt19937 random(7);
+    std::uniform_real_distribution<float> grids(2.5f * static_cast<float>(p.biasVolts), 5.0f),
+        starts(-2.0f * supply, 2.0f * supply), holds(-300.0f, 300.0f);
+    int missed = 0;
+    float worst = 0.0f;
+    const int tried = 100000;
+    for (int i = 0; i < tried; ++i)
+    {
+        const float grid = grids(random), other = grids(random), held = holds(random);
+        const dsp::PowerSolved::Sides from{0.0f, 0.0f, starts(random)};
+        const float settled = circuit->pair(grid, other, supply, supply, ohms, held, from, 200).across;
+        const float apart = std::abs(circuit->pair(grid, other, supply, supply, ohms, held, from).across - settled);
+        worst = std::max(worst, apart);
+        missed += apart > 0.5f ? 1 : 0;
+    }
+    CHECK(missed < tried / 10000);
+    CHECK(worst < 10.0f);
 }
 
 TEST_CASE("The power section is silent at rest and takes no memory while it plays", "[power]")

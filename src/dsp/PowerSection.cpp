@@ -87,6 +87,7 @@ void PowerSolved::solvePowerTubes()
     // A side's tubes with their half of the primary's copper in series: the share y of what is sent that
     // gets through, where y = atan(x - c y), x the voltage across both and c the copper's drop at all of
     // what the most open grid sends, both in knee voltages.
+    perKnee = static_cast<float>(1.0 / p.tube->kvb);
     const double copper = p.primaryWindingOhms / 2.0 / p.tube->kvb;
     const double mostSent = *std::max_element(sent.begin(), sent.end());
     perSent = static_cast<float>((coppers - 1) / mostSent);
@@ -138,10 +139,9 @@ float PowerSolved::read(const std::vector<float>& table, Place p) noexcept
 // What a side passes with `volts` left for its tubes and their copper together, and how fast that rises.
 PowerSolved::Side PowerSolved::side(float sending, float volts) const noexcept
 {
-    if (volts <= 0.0f || sending <= 0.0f)
+    if (volts < 0.0f || sending <= 0.0f)
         return {0.0f, 0.0f};
-    const auto knee = static_cast<float>(parts.tube->kvb);
-    const float over = volts / knee, room = 1.0f / (over + squeeze);
+    const float over = volts * perKnee, room = 1.0f / (over + squeeze);
     const float across = over * room * static_cast<float>(squeezed - 1);
     const float down = std::min(sending * perSent, static_cast<float>(coppers - 1) - 1.0e-3f);
     const auto x = std::min(static_cast<std::size_t>(across), squeezed - 2), c = static_cast<std::size_t>(down);
@@ -150,33 +150,50 @@ PowerSolved::Side PowerSolved::side(float sending, float volts) const noexcept
     const float along = down - static_cast<float>(c);
     const float low = row[0] + (next[0] - row[0]) * along, high = row[1] + (next[1] - row[1]) * along;
     const float share = low + (high - low) * (across - static_cast<float>(x));
-    return {sending * share, sending * (high - low) * static_cast<float>(squeezed - 1) * squeeze * room * room / knee};
+    return {sending * share,
+            sending * (high - low) * static_cast<float>(squeezed - 1) * squeeze * room * room * perKnee};
 }
 
 // Each side's plate sits below the supply by its half of the primary's voltage, one side's up as the
 // other's goes down, and the difference of their currents is what the load takes at that voltage. The more
 // voltage, the less the first passes and the more the load wants, so there is one answer, found by
 // Newton's steps from where it was a sample ago: usually one. A step that leaves the range the answer is
-// known to be in goes where a side cuts off, or to the middle, so it can't wander.
+// known to be in goes to its middle, so it can't wander.
 PowerSolved::Sides PowerSolved::pair(float grid, float otherGrid, float supply, float screensFrom, float ohms,
-                                     float held, Sides from) const noexcept
+                                     float held, Sides from, int tries) const noexcept
 {
     const float sends = read(sent, place(grid, screensFrom)), otherSends = read(sent, place(otherGrid, screensFrom));
     constexpr float most = 1.5708f; // of what is sent, the plate takes this share at the very most
     float low = held - ohms * otherSends * most, high = held + ohms * sends * most;
     Sides now{0.0f, 0.0f, std::clamp(from.across, low, high)};
-    for (int pass = 0; pass < passes; ++pass)
+    const float perOhm = 1.0f / ohms;
+    for (int pass = 0; pass < tries; ++pass)
     {
-        const Side a = side(sends, supply - now.across), b = side(otherSends, supply + now.across);
-        const float off = (now.across - held) / ohms - (a.amps - b.amps);
+        const float left = supply - now.across, otherLeft = supply + now.across;
+        Side a = side(sends, left), b = side(otherSends, otherLeft);
+        const float off = (now.across - held) * perOhm - (a.amps - b.amps);
+        // Right where a side shuts off it rises on one hand and is flat on the other: the answer's hand counts.
+        if (left == 0.0f && off < 0.0f)
+            a.slope = 0.0f;
+        if (otherLeft == 0.0f && off > 0.0f)
+            b.slope = 0.0f;
         (off > 0.0f ? high : low) = now.across;
-        float step = -off / (1.0f / ohms + a.slope + b.slope);
+        float step = -off / (perOhm + a.slope + b.slope);
         // Each step leaves about its own square over the knee's voltage: under a millivolt at the speaker.
         const bool there = std::abs(step) < 0.1f;
-        if (const float next = now.across + step; !there && !(next > low && next < high))
+        if (!there)
         {
-            const float cut = now.across < supply ? supply : -supply;
-            step = (cut > low && cut < high ? cut : 0.5f * (low + high)) - now.across;
+            // A side is flat either side of where it shuts off and steep just inside, so a step across
+            // that point stops on it and looks again.
+            float next = now.across + step;
+            const float nearer = step > 0.0f ? -supply : supply; // the first such point on the way
+            if ((now.across - nearer) * (next - nearer) < 0.0f)
+                next = nearer;
+            else if ((now.across + nearer) * (next + nearer) < 0.0f)
+                next = -nearer;
+            if (!(next > low && next < high))
+                next = 0.5f * (low + high);
+            step = next - now.across;
         }
         now = {a.amps - a.slope * step, b.amps + b.slope * step, now.across + step};
         if (there)
@@ -288,12 +305,12 @@ void PowerSection::reset() noexcept
     screenLost = biasMoved = splitCharge = footLag = 0.0f;
     slope = static_cast<float>(-circuit->inverterGain * circuit->powerGain * 2.0);
     for (int pass = 0; pass < 8; ++pass)
-        sides = at(0.0f, sides).sides;
+        sides = at(0.0f, sides, PowerSolved::passes).sides;
     before = sides;
 }
 
 // Everything from the pair's grids to the speaker, with the capacitors and the supply as they stand.
-PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from) const noexcept
+PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from, int tries) const noexcept
 {
     const PowerSolved& c = *circuit;
     const float bias = static_cast<float>(c.parts.biasVolts) + biasMoved;
@@ -314,7 +331,8 @@ PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from) c
     const float b = grid(c.inverterOtherPlate.at(step.into), chargeOther, leakShareOther,
                          static_cast<float>(c.otherPlateOhms), c.gridDropOther, c.gridOhmsOther, step.chargingOther);
     // The entering side turns the signal over, so its tube pulls the speaker the other way.
-    step.sides = c.pair(b, a, supply, supply - screenLost, seenOhms, static_cast<float>(c.turns) * speakerHeld, from);
+    step.sides =
+        c.pair(b, a, supply, supply - screenLost, seenOhms, static_cast<float>(c.turns) * speakerHeld, from, tries);
     step.speaker = (step.sides.amps - step.sides.otherAmps) * perAmp + speakerHeld;
     step.grid = b;
     step.otherGrid = a;
@@ -335,14 +353,17 @@ float PowerSection::process(float volts) noexcept
     // Both start from where the last two samples point.
     const float expected = 2.0f * heard - heardBefore;
     const float first = volts - back * expected;
-    const Step one = at(first, {2.0f * sides.amps - before.amps, 2.0f * sides.otherAmps - before.otherAmps,
-                                2.0f * sides.across - before.across});
+    const Step one = at(first,
+                        {2.0f * sides.amps - before.amps, 2.0f * sides.otherAmps - before.otherAmps,
+                         2.0f * sides.across - before.across},
+                        1);
     const float guess = (one.speaker + slope * back * expected) / (1.0f + slope * back);
     const float second = volts - back * guess;
     const float moved = (guess - one.speaker) / perAmp;
     const Step two =
         at(second,
-           {one.sides.amps + 0.5f * moved, one.sides.otherAmps - 0.5f * moved, one.sides.across + seenOhms * moved});
+           {one.sides.amps + 0.5f * moved, one.sides.otherAmps - 0.5f * moved, one.sides.across + seenOhms * moved},
+           PowerSolved::passes);
     if (std::abs(second - first) > 1.0e-3f)
         slope = std::clamp((two.speaker - one.speaker) / (second - first), 0.0f, 1.0e4f);
     heardBefore = heard;

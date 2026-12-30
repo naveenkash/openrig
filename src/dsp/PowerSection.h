@@ -108,8 +108,10 @@ struct PowerSolved
     // half of its primary like `ohms` with `held` volts in series. Found by steps from `from`, which is
     // where they were a moment ago. `screensFrom` is what the screens would be fed from at rest: the supply,
     // less whatever more their shared resistor has lost since.
-    Sides pair(float grid, float otherGrid, float supply, float screensFrom, float ohms, float held,
-               Sides from) const noexcept;
+    // `tries` bounds the work: one is enough for a first look that a second one refines.
+    static constexpr int passes = 8;
+    Sides pair(float grid, float otherGrid, float supply, float screensFrom, float ohms, float held, Sides from,
+               int tries = passes) const noexcept;
     // What the screens of both sides take.
     float screenAmps(float grid, float otherGrid, float screensFrom) const noexcept;
     double turns = 0.0;                          // of a half of the primary to the secondary
@@ -122,13 +124,12 @@ private:
     void solveGridDrop();
     void solvePowerTubes();
     static constexpr std::size_t supplies = 5;
-    static constexpr int passes = 8;
     // The share of what a side's grid sends that gets through its plate and copper, by the voltage across
     // both (squeezed into 0..1 as x / (x + squeeze), x in knee voltages) and by how much is being sent.
     static constexpr std::size_t squeezed = 513, coppers = 49;
     static constexpr float squeeze = 4.0f;
     std::vector<float> taken;
-    float perSent = 0.0f;
+    float perSent = 0.0f, perKnee = 0.0f; // steps of that table for an amp sent, and knee voltages for a volt
     struct Side
     {
         float amps, slope;
@@ -175,7 +176,7 @@ private:
         float grid, otherGrid; // of the two sides' power tubes
         PowerSolved::Sides sides;
     };
-    Step at(float difference, PowerSolved::Sides from) const noexcept;
+    Step at(float difference, PowerSolved::Sides from, int tries) const noexcept;
 
     std::shared_ptr<const PowerSolved> circuit;
     float charge = 0.0f, chargeOther = 0.0f; // volts on each coupling capacitor beyond what it rests at
