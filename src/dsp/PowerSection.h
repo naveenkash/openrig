@@ -24,6 +24,9 @@ struct PowerParts
     // The capacitor in that lead and the grid's leak to the top of the tail resistor, where the drawing has
     // them between the last mixing resistors and the grid. With no capacitor, the voltage in is the grid's.
     double inputFarads = 0.0, inverterLeakOhms = 0.0;
+    // The capacitor that ties the pair's other grid to the feedback, with a leak like the first grid's to the
+    // same point. Below the pitch those two set, both grids ride the tail together.
+    double otherGridFarads = 0.0;
     // Some amps split the signal with one triode instead, a resistor on its plate and as much under its
     // cathode (`inverterPlateOhms`, then `inverterCathodeOhms` and `tailOhms` below it, the grid's leak to
     // where those two meet). The stage before it then takes both the signal and the feedback, which lands
@@ -197,6 +200,9 @@ private:
     // The capacitor in the grid's lead: its volts, the share of what is left that reaches the grid past the
     // leak, and how fast an amp charges it.
     float inputCharge = 0.0f, inputShare = 1.0f, perInput = 0.0f, perLeak = 0.0f;
+    // The grid's own steady stand-off from the other grid, which the leak drains at its plain resistance:
+    // those volts, how fast they follow, and the leak's extra current for each.
+    float steadyGrid = 0.0f, perSteady = 0.0f, steadyLeak = 0.0f;
     // The feedback: the share of the speaker's voltage that comes back at once, and how much of the grid's
     // lead is left once the tail's own current has lifted the resistor under it. A Presence capacitor holds
     // the rest back for a while: those volts, how fast they follow, and what they follow.

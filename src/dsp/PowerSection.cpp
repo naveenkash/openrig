@@ -313,11 +313,17 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
         inputShare = static_cast<float>(circuit->leakSeenOhms / (circuit->leakSeenOhms + p.inverterSourceOhms));
         perInput = static_cast<float>(1.0 / (sampleRate * p.inputFarads));
         perLeak = static_cast<float>(1.0 / circuit->leakSeenOhms);
+        // The leak looks bigger than it is to a signal, because the tail it returns to follows the grid. A
+        // steady charge is another matter: the other grid's leak returns to the same point, so the two grids
+        // stand apart by the grid's current through the leak itself.
+        const double together = p.otherGridFarads * p.inverterLeakOhms;
+        perSteady = together > 0.0 ? static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * together))) : 0.0f;
+        steadyLeak = together > 0.0 ? static_cast<float>(1.0 / p.inverterLeakOhms - 1.0 / circuit->leakSeenOhms) : 0.0f;
     }
     else
     {
         inputShare = 1.0f;
-        perInput = perLeak = 0.0f;
+        perInput = perLeak = perSteady = steadyLeak = 0.0f;
     }
     rate = sampleRate;
     setPresence(0.0);
@@ -361,7 +367,7 @@ void PowerSection::setPresence(double share) noexcept
 
 void PowerSection::reset() noexcept
 {
-    charge = chargeOther = inputCharge = heard = heardBefore = 0.0f;
+    charge = chargeOther = inputCharge = steadyGrid = heard = heardBefore = 0.0f;
     speakerHeld = 0.0f;
     speaker.reset();
     sides = {};
@@ -447,7 +453,8 @@ float PowerSection::process(float volts) noexcept
 
     before = sides;
     sides = two.sides;
-    inputCharge += (second * perLeak + circuit->inverterGridAmps.at(second)) * perInput;
+    inputCharge += (second * perLeak + steadyGrid * steadyLeak + circuit->inverterGridAmps.at(second)) * perInput;
+    steadyGrid += (second - steadyGrid) * perSteady;
     footLag += (lagPerSpeakerVolt * heard + lagPerGridVolt * second - footLag) * perFoot;
     if (perSplit > 0.0f)
         splitCharge += circuit->inverterGridAmps.at(two.into) * perSplit;

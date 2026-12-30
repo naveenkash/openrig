@@ -41,6 +41,14 @@ TEST_CASE("Parts that were once left out or misread are the ones each drawing pr
     CHECK(ampNamed("amp.amberline").brightFarads == Catch::Approx(100e-12));
     // Both volumes 1M AUD. on the layout.
     CHECK(ampNamed("amp.bramble").pots[0] == gear::Taper::audio10);
+    // The inverter's other grid: 0.1 uF to the feedback and 1M to the tail, on all six drawings with this pair.
+    for (const char* type :
+         {"amp.porchlight", "amp.silverbell", "amp.amberline", "amp.bramble", "amp.foxglove", "amp.tarpit"})
+    {
+        INFO(type);
+        CHECK(ampNamed(type).power.otherGridFarads == Catch::Approx(0.1e-6));
+        CHECK(ampNamed(type).power.inverterLeakOhms == Catch::Approx(1e6));
+    }
 }
 
 TEST_CASE("Lamplight's Intensity is the linear pot its layout marks", "[amps][circuit]")
