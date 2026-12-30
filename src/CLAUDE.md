@@ -50,3 +50,5 @@
   *Rule:* a level stated against another part of the amp is solved again when that part changes, and tested with both playing at once (the lead in both channels), not only each alone.
 - **New power-stage work slowed every amp.** The transformer taps were added to the shared solve and cost 0.6% of a core on amps without taps.
   *Rule:* a feature one amp needs sits behind a compile-time or once-per-block branch, and the benchmark is run alone before and after.
+- **A field left out of an amp's entry was zero, and a filter sat at 0 Hz.** Highmoor's entry lost its Presence and Depth frequencies when it was rewritten; the struct gives them no default, the Depth filter went unstable, and the amp burst into noise and then silence at 44.1 kHz only. The suite at 48 kHz passed.
+  *Rule:* when rewriting a model's entry, compare the fields it sets with the old entry's and account for every one dropped. Play a new or rewritten amp flat out at 44.1, 48 and 96 kHz before trusting any other figure.

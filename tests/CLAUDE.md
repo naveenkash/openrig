@@ -26,4 +26,5 @@
   *Rule:* the run that makes reference rows takes knob numbers and converts them with the same taper table the amp uses, never a share typed by hand; keep that run as a script beside the solver.
 - **A small-signal row was checked with a note that was not small.** Two amps were played 2.2 mV against rows solved for a vanishing signal; with Presence at 10 that is tens of volts at the speaker, where the circuit itself gains over 1 dB more. One amp looked 1.2 dB off, the other got a wider margin at 8 kHz to cover it.
   *Rule:* before comparing with a small-signal solve, halve the test level and see that the reading does not move by more than a tenth of the margin. A margin widened for one row is a finding to chase, not a setting.
-
+- **A reference run was started with a half-made change in its script.** The run that holds the small tubes' supplies still dropped their two 10k resistors, and its rest current was taken from the other arrangement; the first rows came out plausible. It was caught by printing the rest voltages of both arrangements side by side.
+  *Rule:* after changing a reference script, print its rest voltages and one small-signal row and see that they are the ones already on record before starting a long run.
