@@ -325,3 +325,57 @@ TEST_CASE("Rustwater has the parts its maker's sheet prints", "[amps][circuit]")
     CHECK(amp.preamp[0].valve.supplyVolts == 330.0);
     CHECK(amp.preamp[1].valve.supplyVolts == 330.0);
 }
+
+TEST_CASE("Dustbowl has the parts its maker's sheet prints", "[amps][circuit]")
+{
+    // The maker's hand-drawn sheet, "AMPLIFIERS MODEL NOS. 510-24", Channel 1: SOURCES.md, Dustbowl in volts.
+    const auto& amp = ampNamed("amp.dustbowl");
+    // The REGULAR socket: 100K from its tip to the grid, 470K from the grid to ground, nothing else on it.
+    CHECK(amp.inputPasses == Catch::Approx(470.0 / 570.0).margin(1.0e-4));
+    const auto& first = amp.preamp[0].valve;
+    CHECK(first.plateOhms == Catch::Approx(270e3));
+    CHECK(first.cathodeOhms == Catch::Approx(2200.0));
+    CHECK_FALSE(first.bypassed); // no capacitor under pin 8
+    CHECK_FALSE(first.twin);     // the other half is Channel 2's, on its own resistors
+    // .005 to the top of the 500K Volume, .0005 from its top to its wiper, 270K from the wiper to the next grid,
+    // where the other channel's 270K, the 500K Tone and .0005 to ground hang; .005 from the Tone's wiper to ground.
+    CHECK(amp.volumeAfter == 1);
+    CHECK(amp.volumeFeedFarads[0] == Catch::Approx(5e-9));
+    CHECK(amp.volumeOhms == Catch::Approx(500e3));
+    CHECK(amp.brightFarads == Catch::Approx(500e-12f));
+    CHECK(amp.mixerOhms == Catch::Approx(270e3));
+    CHECK(amp.tonePotOhms == Catch::Approx(500e3));
+    CHECK(amp.toneFootFarads == Catch::Approx(5e-9));
+    CHECK(amp.toneTopFarads == 0.0);
+    CHECK(amp.toneLinkOhms == 0.0);
+    CHECK(amp.mixedGridFarads > 500e-12); // the sheet's capacitor, and the tube's own on top
+    // V2 pins 1, 2, 3: 270K, 2200 with .05 across it, straight to the first power tube through .01.
+    const auto& second = amp.preamp[1].valve;
+    CHECK(second.plateOhms == Catch::Approx(270e3));
+    CHECK(second.cathodeOhms == Catch::Approx(2200.0));
+    CHECK(second.loadOhms == 0.0); // its load is the power stage's to count
+    const auto& power = amp.power;
+    CHECK(power.couplingFarads == Catch::Approx(10e-9));
+    // That grid's leak is 270K and 12K in a row, and the 12K's top is V2 pin 7.
+    CHECK(power.leakOhms == Catch::Approx(270e3 + 12e3));
+    CHECK(power.tapOhms == Catch::Approx(12e3));
+    // V2 pins 6, 7, 8: 270K, 3900 with nothing across it, .01 to the second power tube and 470K to ground.
+    CHECK(power.inverterOtherPlateOhms == Catch::Approx(270e3));
+    CHECK(power.inverterCathodeOhms == Catch::Approx(3900.0));
+    CHECK(power.otherLeakOhms == Catch::Approx(470e3));
+    CHECK(power.stopperOhms == 0.0);  // none
+    CHECK(power.screenOhms == 0.0);   // the screens are on their node with no resistor of their own
+    CHECK(power.feedbackOhms == 0.0); // no feedback
+    CHECK(power.feedback == 0.0);
+    CHECK(power.platesFarads == 0.0);
+    CHECK(power.driver == nullptr);
+    CHECK(power.tube == &dsp::sixtyNineSeventyThree);
+    CHECK(power.perSide == 1);
+    CHECK(power.cathodeOhms == Catch::Approx(250.0)); // 250, 7 W
+    CHECK(power.cathodeFarads == Catch::Approx(35e-6));
+    CHECK(power.screenFeedOhms == Catch::Approx(1000.0)); // 1K, 1 W
+    CHECK(power.screenFarads == Catch::Approx(10e-6));
+    CHECK(power.reservoirFarads == Catch::Approx(20e-6));
+    for (std::size_t pot = 0; pot < 2; ++pot) // volume, tone: the sheet names no taper
+        CHECK(amp.pots[pot] == gear::Taper::audio10);
+}

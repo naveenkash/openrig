@@ -20,7 +20,7 @@ struct SheetPoint
     const char* name;
     double plateVolts, screenVolts, gridVolts, plateAmps, plateWithin, screenAmps, screenWithin;
 };
-const std::array<SheetPoint, 11> sheetPoints{{
+const std::array<SheetPoint, 15> sheetPoints{{
     {&dsp::sixV6, "6V6GT", 250.0, 250.0, -12.5, 0.045, 0.05, 0.0045, 0.3},
     {&dsp::sixL6, "6L6GC", 250.0, 250.0, -14.0, 0.072, 0.1, 0.005, 0.3},
     {&dsp::kt66, "KT66", 250.0, 250.0, -15.0, 0.085, 0.05, 0.0, 0.0},
@@ -41,6 +41,16 @@ const std::array<SheetPoint, 11> sheetPoints{{
     // tube on 300 V (10.4 V across the resistor), 31 mA and 3.5 mA on 250 V (9.0 V).
     {&dsp::el84, "EL84, a pair at rest on 300 V", 300.0, 300.0, -10.4, 0.036, 0.05, 0.004, 0.05},
     {&dsp::el84, "EL84, a pair at rest on 250 V", 250.0, 250.0, -8.97, 0.031, 0.1, 0.0035, 0.12},
+    // RCA's sheet, one tube alone: 46 mA and 3.5 mA.
+    {&dsp::sixtyNineSeventyThree, "6973", 250.0, 250.0, -15.0, 0.046, 0.05, 0.0035, 0.15},
+    // RCA's pair at rest on the resistor they share, which is the mode Dustbowl runs them in: 40 mA and 3 mA a
+    // tube on 300 V and 230 ohms (19.8 V across it), 38.5 mA and 2.5 mA on 310 V and 270 ohms (22.1 V). Held at
+    // the second point's own volts the law is 14% low; solved with the resistor, which gives a little, it rests
+    // at 21.3 V and is 4% low (tests/test_amp_dustbowl.cpp).
+    {&dsp::sixtyNineSeventyThree, "6973, a pair at rest on 230 ohms", 280.2, 280.2, -19.78, 0.040, 0.05, 0.003, 0.15},
+    {&dsp::sixtyNineSeventyThree, "6973, a pair at rest on 270 ohms", 287.9, 287.9, -22.14, 0.0385, 0.16, 0.0025, 0.15},
+    // Nearest cut-off of the points RCA prints: a pair at rest at -25 V, 25 mA and 1.25 mA a tube.
+    {&dsp::sixtyNineSeventyThree, "6973, a pair at rest at -25 V", 400.0, 290.0, -25.0, 0.025, 0.07, 0.00125, 0.3},
 }};
 } // namespace
 
