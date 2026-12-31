@@ -404,3 +404,89 @@ TEST_CASE("Dustbowl has the parts its maker's sheet prints", "[amps][circuit]")
     for (std::size_t pot = 0; pot < 2; ++pot) // volume, tone: the sheet names no taper
         CHECK(amp.pots[pot] == gear::Taper::audio10);
 }
+
+TEST_CASE("Redline has the parts its maker's sheet prints", "[amps][circuit]")
+{
+    // The maker's sheet for the 100 W head, issue 3 of 6-6-88, its lead channel: SOURCES.md, Redline in volts.
+    const auto& amp = ampNamed("amp.redline");
+    CHECK(amp.inputHighPassHz == Catch::Approx(1.0 / (2.0 * 3.14159265 * 0.047e-6 * 1e6)).epsilon(0.01)); // C2, R2
+    const auto &first = amp.preamp[0].valve, &second = amp.preamp[1].valve, &last = amp.preamp[3].valve;
+    CHECK(first.sourceOhms == Catch::Approx(68e3));    // R25
+    CHECK(first.plateOhms == Catch::Approx(100e3));    // R26
+    CHECK(first.cathodeOhms == Catch::Approx(2700.0)); // R1
+    const auto& pot = amp.gainPot;
+    CHECK(pot.cathodeFarads == Catch::Approx(0.68e-6)); // C1
+    CHECK(pot.plateFarads == Catch::Approx(47e-12));    // C33, plate to cathode
+    CHECK(pot.feedFarads == Catch::Approx(0.022e-6));   // C3
+    CHECK(pot.potOhms == Catch::Approx(1e6));           // VR1, 1M LOG
+    CHECK(pot.brightFarads == Catch::Approx(1000e-12)); // C5, top to wiper
+    CHECK(pot.leadOhms == Catch::Approx(100e3));        // R27
+    CHECK(pot.leakOhms == Catch::Approx(220e3));        // R6
+    CHECK(amp.pots[0] == gear::Taper::audio10);
+    CHECK(second.plateOhms == Catch::Approx(100e3));    // R28
+    CHECK(second.cathodeOhms == Catch::Approx(1500.0)); // R3
+    const auto& lead = amp.lead;
+    CHECK(lead.plateFarads == Catch::Approx(470e-12)); // C19, across R28
+    CHECK(lead.cathodeFarads == Catch::Approx(10e-6)); // C4
+    CHECK(lead.leadFarads == Catch::Approx(0.022e-6)); // C20
+    CHECK(lead.plateLoadOhms == Catch::Approx(220e3)); // R7
+    CHECK(lead.feedOhms == Catch::Approx(47e3));       // R29
+    CHECK(lead.diodesUp == 2);                         // D1 and D2 in a row after the lamps
+    CHECK(lead.diodesDown == 1);                       // D3 the other way
+    CHECK(lead.lamp == &dsp::redLamp);                 // LED2, LED3 back to back
+    CHECK(lead.diode == &dsp::oneN4007);
+    CHECK(lead.clipFarads == Catch::Approx(1000e-12));      // C21
+    CHECK(lead.volumePotOhms == Catch::Approx(220e3));      // VR2, 220K LIN
+    CHECK(lead.gridOhms == Catch::Approx(47e3));            // R11
+    CHECK(lead.gridLeakOhms == Catch::Approx(110e3));       // R10 100k and R8 10k in a row
+    CHECK(lead.clampOhms == Catch::Approx(47e3));           // R9, to D4 and D5 back to back
+    CHECK(lead.clampFarads == Catch::Approx(2200e-12));     // C6
+    CHECK(lead.feedbackOhms == Catch::Approx(1e6));         // R12
+    CHECK(lead.valve.plateOhms == Catch::Approx(100e3));    // R35
+    CHECK(lead.valve.cathodeOhms == Catch::Approx(1500.0)); // R32
+    CHECK_FALSE(lead.valve.bypassed);
+    CHECK(lead.passes == Catch::Approx(10.0 / 110.0)); // R34 100k onto R33 10k
+    CHECK(last.sourceOhms == Catch::Approx(100e3 * 10e3 / 110e3));
+    CHECK(last.plateOhms == Catch::Approx(220e3));   // R38
+    CHECK(last.cathodeOhms == Catch::Approx(470.0)); // R37
+    CHECK_FALSE(last.bypassed);
+    const auto& tone = amp.tandem;
+    CHECK(tone.feedFarads == Catch::Approx(0.1e-6));       // C27
+    CHECK(tone.bassPotOhms == Catch::Approx(1e6));         // VR6, both halves 1M LOG
+    CHECK(tone.bassFootOhms == Catch::Approx(100e3));      // R16
+    CHECK(tone.pastFarads == Catch::Approx(4700e-12));     // C26
+    CHECK(tone.linkOhms == Catch::Approx(100e3));          // R13
+    CHECK(tone.trebleFarads == Catch::Approx(220e-12));    // C8
+    CHECK(tone.treblePotOhms == Catch::Approx(220e3));     // VR4, 220K LIN
+    CHECK(tone.middleTopFarads == Catch::Approx(470e-12)); // C11
+    CHECK(tone.middlePotOhms == Catch::Approx(100e3));     // VR5, 100K LOG
+    CHECK(tone.middleFarads == Catch::Approx(0.01e-6));    // C10, to its wiper
+    CHECK(tone.lowFarads == Catch::Approx(0.1e-6));        // C9
+    CHECK(tone.lowOhms == Catch::Approx(10e3));            // R14
+    CHECK(tone.footFarads == Catch::Approx(2200e-12));     // C7
+    CHECK(tone.footOhms == Catch::Approx(100e3));          // R15
+    CHECK(tone.masterPotOhms == Catch::Approx(1e6));       // VR3, 1M LOG
+    CHECK(amp.pots[1] == gear::Taper::linear);
+    const auto& power = amp.power;
+    CHECK(power.inputFarads == Catch::Approx(0.022e-6));         // C28
+    CHECK(power.inverterLeakOhms == Catch::Approx(1e6));         // R39, R41
+    CHECK(power.otherGridFarads == Catch::Approx(0.1e-6));       // C29
+    CHECK(power.inverterPlateOhms == Catch::Approx(82e3));       // R45
+    CHECK(power.inverterOtherPlateOhms == Catch::Approx(100e3)); // R46
+    CHECK(power.inverterCathodeOhms == Catch::Approx(470.0));    // R40
+    CHECK(power.tailOhms == Catch::Approx(10e3));                // R17
+    CHECK(power.tailFootOhms == Catch::Approx(4700.0));          // R20
+    CHECK(power.presenceFarads == Catch::Approx(0.1e-6));        // C14
+    CHECK(power.presencePotOhms == Catch::Approx(22e3));         // VR7, 22K LIN
+    CHECK(amp.presencePot == gear::Taper::linear);
+    CHECK(power.feedbackOhms == Catch::Approx(100e3)); // R44, from the 4 ohm tap
+    CHECK(power.feedbackTurns == Catch::Approx(0.5));
+    CHECK(power.couplingFarads == Catch::Approx(0.022e-6)); // C30, C31
+    CHECK(power.leakOhms == Catch::Approx(220e3));          // R21, R22
+    CHECK(power.platesFarads == Catch::Approx(47e-12));     // C15
+    CHECK(power.stopperOhms == Catch::Approx(5600.0));      // R58 to R61
+    CHECK(power.screenOhms == Catch::Approx(1000.0));       // R53 to R56
+    CHECK(power.perSide == 2);
+    CHECK(power.reservoirFarads == Catch::Approx(100e-6)); // C36, "2x 50u" side by side
+    CHECK(power.screenFarads == Catch::Approx(50e-6));
+}
