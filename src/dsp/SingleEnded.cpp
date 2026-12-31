@@ -157,16 +157,21 @@ SingleEnded::Step SingleEnded::at(float drive, float from) const noexcept
     const float held = coilAmps + coilPerVolt * acrossBefore - speakerHeld / (turns * secondaryOhms);
     const float ohms = static_cast<float>(c.parts.primaryWindingOhms) + 1.0f / loadPerVolt;
     const float unloaded = supply + held / loadPerVolt - cathode;
-    // The plate cannot fall below the cathode, which bounds the current. Under that bound the share it takes
-    // grows more slowly the higher it stands, so a step from too much current always lands on too much
-    // again, nearer: once on the bound's side these close in without overshooting.
+    // The plate cannot fall below the cathode, which bounds the current. Between none and that bound, what
+    // the plate takes less its share of what is sent only grows with it, so there is one answer and it is
+    // kept between two currents known to be either side of it: a step along the slope that would leave them
+    // is a step to their middle instead. (Steps along the slope alone went back and forth across the knee
+    // when the tube was driven into it.)
     const float most = std::max(0.0f, unloaded / ohms);
-    float plate = std::min(from, most);
-    for (int i = 0; i < 6; ++i)
+    float low = 0.0f, high = most;
+    float plate = std::clamp(from, low, high);
+    for (int i = 0; i < 10 && high - low > 1.0e-7f; ++i)
     {
         const SingleEndedSolved::Share share = c.share(unloaded - ohms * plate);
-        plate -= (plate - sending * share.taken) / (1.0f + sending * ohms * share.slope);
-        plate = std::clamp(plate, 0.0f, most);
+        const float over = plate - sending * share.taken;
+        (over > 0.0f ? high : low) = plate;
+        const float next = plate - over / (1.0f + sending * ohms * share.slope);
+        plate = next > low && next < high ? next : 0.5f * (low + high);
     }
     step.amps = plate;
     step.across = (plate - held) / loadPerVolt;
@@ -181,18 +186,33 @@ float SingleEnded::process(float volts) noexcept
 {
     const auto back = static_cast<float>(circuit->back);
     speakerHeld = speaker.held();
-    // The speaker's voltage comes back at once, so what the driver sees depends on what comes out. Two
-    // looks find it: one where the last sample left off, one where that and the local slope point.
+    // The speaker's voltage comes back at once, so what the driver sees depends on what comes out: the
+    // answer is where what is taken to come out and what then does come out agree. The first look is where
+    // the last sample left off and the second where that and the slope at rest point, which is the answer
+    // while the tubes are clean. Driven into the rails two looks left a different answer on each sample, so
+    // more follow the line through the last two until they agree. What is missed grows with what is taken
+    // to come out at least as fast as that does, which bounds each step. (The slope is not learned from the
+    // looks: between two clipped samples it is noise, and the first guess it gave was worse than rest's.)
     const float expected = 2.0f * heard - heardBefore;
-    const float first = volts - back * expected;
-    const Step one = at(first, 2.0f * amps - ampsBefore);
-    const float guess = (one.speaker + slope * back * expected) / (1.0f + slope * back);
-    const float second = volts - back * guess;
-    const Step two = at(second, one.amps);
-    if (std::abs(second - first) > 1.0e-3f)
-        slope = std::clamp((two.speaker - one.speaker) / (second - first), 0.0f, 1.0e4f);
+    const Step one = at(volts - back * expected, 2.0f * amps - ampsBefore);
+    float before = expected, missedBefore = expected - one.speaker;
+    float taken = (one.speaker + slope * back * expected) / (1.0f + slope * back);
+    Step two = at(volts - back * taken, one.amps);
+    float missed = taken - two.speaker;
+    constexpr int looks = 12;
+    constexpr float agreed = 1.0e-5f;
+    for (int look = 2; look < looks && std::abs(missed) > agreed; ++look)
+    {
+        const float apart = taken - before;
+        const float rise = std::abs(apart) > 1.0e-9f ? std::max(1.0f, (missed - missedBefore) / apart) : 1.0f;
+        before = taken;
+        missedBefore = missed;
+        taken -= missed / rise;
+        two = at(volts - back * taken, two.amps);
+        missed = taken - two.speaker;
+    }
     heardBefore = heard;
-    heard = (two.speaker + slope * back * guess) / (1.0f + slope * back);
+    heard = two.speaker;
 
     ampsBefore = amps;
     amps = two.amps;

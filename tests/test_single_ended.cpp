@@ -1,4 +1,5 @@
 #include "dsp/SingleEnded.h"
+#include "gear/amps/AmpBlock.h"
 #include "support/AllocationGuard.h"
 
 #include <catch2/catch_approx.hpp>
@@ -9,6 +10,7 @@
 #include <cstdio>
 #include <memory>
 #include <numbers>
+#include <utility>
 #include <vector>
 
 using namespace openrig;
@@ -205,4 +207,55 @@ TEST_CASE("One power tube cannot pull its plate below its cathode", "[power][sin
     CHECK(heard.low < -6.0);
     CHECK(heard.high > 4.5);
     CHECK(heard.high < 6.0);
+}
+
+TEST_CASE("One power tube driven into its rails with the speaker fed back settles on one answer", "[power][single]")
+{
+    // Two things are solved within each sample: the plate's current against what hangs on the plate, and what
+    // comes back from the speaker against what goes in. Driven into the rails, steps along the slope went back
+    // and forth across the tube's knee in the first, and two looks were not enough for the second: every
+    // sample got a different answer, a buzz at half the sample rate, and which answer depended on the last bit
+    // of the arithmetic. Built without fused multiply-add (x86) an amp came out 2 dB under what it gave with
+    // it (ARM), its supply 25 V up and its cathode 8 V down. Held here two ways for the two amps' own back
+    // halves: a note a millionth louder comes out the same (it moved 0.4% at 40 V), and one sample to the next
+    // moves no more than a clipped 1 kHz wave's edges do (0.15 of its level at 5 V and 0.49 at 40 V, at
+    // 96 kHz, half that at 192 kHz; 0.74 at 5 V before).
+    struct Row
+    {
+        double volts, step;
+    };
+    for (const auto& amp : gear::ampModels())
+        for (const double at : {96000.0, 192000.0})
+            for (const Row row : {Row{5.0, 0.25}, Row{40.0, 0.6}})
+            {
+                if (amp.onePower.tube == nullptr)
+                    continue;
+                INFO(amp.name << " at " << at << ", " << row.volts << " V");
+                const auto solved = std::make_shared<const dsp::SingleEndedSolved>(amp.onePower);
+                const auto played = [&](double volts) {
+                    dsp::SingleEnded stage;
+                    stage.prepare(solved, at);
+                    const int n = static_cast<int>(0.5 * at);
+                    double squares = 0.0, steps = 0.0;
+                    float last = 0.0f;
+                    for (int i = 0; i < n; ++i)
+                    {
+                        const double turn = 2.0 * std::numbers::pi * 1000.0 * i / at;
+                        const float y = stage.process(static_cast<float>(volts * std::sin(turn)));
+                        if (i >= n / 2)
+                        {
+                            squares += static_cast<double>(y) * y;
+                            steps += static_cast<double>(y - last) * (y - last);
+                        }
+                        last = y;
+                    }
+                    return std::pair{std::sqrt(squares / (n / 2)), std::sqrt(steps / (n / 2))};
+                };
+                const auto [level, step] = played(row.volts);
+                const double nudged = played(row.volts * (1.0 + 1.0e-6)).first;
+                CHECK(level > 5.0);
+                CHECK(level < 8.0);
+                CHECK(nudged == Catch::Approx(level).epsilon(0.0005));
+                CHECK(step / level < row.step * 96000.0 / at);
+            }
 }
