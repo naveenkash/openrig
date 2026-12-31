@@ -92,7 +92,7 @@
             "mic1.x": 3.6,
             "mic1.distance": 1,
             "mic1.pan": 0,
-            "volume": -7,
+            "volume": -14.7,
             "lowCut": 75,
             "highCut": 13000
           }
@@ -106,7 +106,7 @@
             "threshold": -16,
             "attack": 2,
             "release": 0,
-            "output": 2,
+            "output": 6,
             "drive": 2
           }
         },
