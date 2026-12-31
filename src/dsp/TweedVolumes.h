@@ -40,4 +40,26 @@ struct VolumeAndToneParts
 // Wires them, so the network gives the voltage on the volume's wiper for the tube's voltage.
 void wire(Network& network, const VolumeAndToneParts& parts, double volume, double tone, double sampleRate) noexcept;
 
+// One volume and a Tone as a small British combo has them: the tube's plate feeds the top of the volume pot
+// through one capacitor and the top of the Tone pot through another. The Tone pot's wiper is at ground and its
+// foot goes through a resistor to the volume's top: turned down it takes the treble off the plate, turned up
+// it takes the bass off the volume.
+struct GroundedToneParts
+{
+    double sourceOhms = 0.0; // the tube that feeds it
+    double feedFarads = 0.0; // from the plate to the volume's top
+    double potOhms = 1.0e6, tonePotOhms = 1.0e6;
+    double toneFarads = 0.0; // from the plate to the Tone pot's top
+    double linkOhms = 0.0;   // from the Tone pot's foot to the volume's top
+    double gridFarads = 0.0; // what the grid past the volume's wiper looks like to them
+    // The wiper leads to a phase inverter's grid through a capacitor, with the grid's leak after it: those two,
+    // the leak as a signal sees it. What takes the voltage from here has both in it already, behind one fixed
+    // resistance where this network has the real, moving one: that resistance.
+    double leadFarads = 0.0, leakOhms = 0.0, takenAsOhms = 0.0;
+};
+
+// Wires them, so the network gives what would stand behind `takenAsOhms` to put the same voltage on the grid
+// as the tube's voltage does through all of this.
+void wire(Network& network, const GroundedToneParts& parts, double volume, double tone, double sampleRate) noexcept;
+
 } // namespace openrig::dsp

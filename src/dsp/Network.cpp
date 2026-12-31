@@ -49,7 +49,7 @@ void Network::source(int which, int node, double ohms) noexcept
     join(node, ground, siemens);
 }
 
-void Network::listenAt(int out) noexcept
+void Network::listenAt(int out, int also, double share) noexcept
 {
     // Gauss-Jordan with the largest pivot in each column. The matrix is a passive network's, so it has an
     // inverse.
@@ -107,10 +107,10 @@ void Network::listenAt(int out) noexcept
         for (std::size_t s = 0; s < 2; ++s)
             fromInput[k][s] = 2.0 * own.siemens * sources[s].siemens *
                               (voltage(own.from, sources[s].node) - voltage(own.to, sources[s].node));
-        outFromHeld[k] = fromCapacitor(out, own);
+        outFromHeld[k] = fromCapacitor(out, own) + share * fromCapacitor(also, own);
     }
     for (std::size_t s = 0; s < 2; ++s)
-        outFromInput[s] = sources[s].siemens * voltage(out, sources[s].node);
+        outFromInput[s] = sources[s].siemens * (voltage(out, sources[s].node) + share * voltage(also, sources[s].node));
     capacitors = count;
 }
 

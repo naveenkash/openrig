@@ -81,22 +81,36 @@ Point settle(const TriodeStageParts& p, double gridToCathode, double supply, dou
 {
     const Tube& t = *p.tube;
     const double gridAmps = t.gridAmps(gridToCathode);
-    const auto cathodeAt = [&](double plateAmps) {
-        return heldCathode >= 0.0 ? heldCathode : (plateAmps + gridAmps) * p.cathodeOhms;
+    // Both by what the two resistors carry: this half's plate current, and its twin's where there is one.
+    const auto cathodeAt = [&](double through) {
+        return heldCathode >= 0.0 ? heldCathode : (through + gridAmps) * p.cathodeOhms;
     };
     // A follower's grid takes its share of what the plate resistor brings once the plate is above its cathode.
-    const auto plateAt = [&](double plateAmps) {
+    const auto plateAt = [&](double through) {
         if (!follower.fitted)
-            return supply - supplyOhms * plateAmps;
+            return supply - supplyOhms * through;
         return rootBetween(0.0, supply, [&](double volts) {
-            return volts - (supply - supplyOhms * (plateAmps + follower.gridAmpsAt(volts)));
+            return volts - (supply - supplyOhms * (through + follower.gridAmpsAt(volts)));
         });
     };
+    // What a twin passes, its grid at ground, while this half passes `plateAmps`: the more it is taken to
+    // pass, the lower the plate and the higher the cathode, and the less it does.
+    const auto withTwin = [&](double plateAmps) {
+        if (!p.twin)
+            return plateAmps;
+        return plateAmps + rootBetween(0.0, supply / supplyOhms, [&](double twin) {
+                   const double cathode = cathodeAt(plateAmps + twin);
+                   return twin - t.plateAmps(plateAt(plateAmps + twin) - cathode, -cathode);
+               });
+    };
     // The more current, the lower the plate and the less the valve passes: one crossing.
-    const auto shortBy = [&](double i) { return i - t.plateAmps(plateAt(i) - cathodeAt(i), gridToCathode); };
-    const double amps = rootBetween(0.0, supply / supplyOhms, shortBy);
-    const double cathode = cathodeAt(amps);
-    return {gridToCathode + cathode + gridAmps * p.sourceOhms, plateAt(amps), cathode};
+    const auto shortBy = [&](double i) {
+        const double through = withTwin(i);
+        return i - t.plateAmps(plateAt(through) - cathodeAt(through), gridToCathode);
+    };
+    const double through = withTwin(rootBetween(0.0, supply / supplyOhms, shortBy));
+    const double cathode = cathodeAt(through);
+    return {gridToCathode + cathode + gridAmps * p.sourceOhms, plateAt(through), cathode};
 }
 
 } // namespace

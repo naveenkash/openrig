@@ -47,4 +47,26 @@ void wire(Network& network, const VolumeAndToneParts& parts, double volume, doub
     network.listenAt(wiper);
 }
 
+void wire(Network& network, const GroundedToneParts& parts, double volume, double tone, double sampleRate) noexcept
+{
+    constexpr int tube = 0, top = 1, wiper = 2, toneTop = 3, toneFoot = 4, grid = 5;
+    network.start(6, sampleRate);
+    const double up = std::clamp(volume, 0.0, 1.0), bright = std::clamp(tone, 0.0, 1.0);
+    network.source(0, tube, parts.sourceOhms);
+    network.capacitor(tube, top, parts.feedFarads);
+    network.resistor(top, wiper, parts.potOhms * (1.0 - up));
+    network.resistor(wiper, Network::ground, parts.potOhms * up);
+    // Turned up, the Tone's wiper leaves the end its capacitor is on for the one the resistor is on.
+    network.capacitor(tube, toneTop, parts.toneFarads);
+    network.resistor(toneTop, Network::ground, parts.tonePotOhms * bright);
+    network.resistor(toneFoot, Network::ground, parts.tonePotOhms * (1.0 - bright));
+    network.resistor(toneFoot, top, parts.linkOhms);
+    network.capacitor(wiper, Network::ground, parts.gridFarads);
+    // The current the lead and the leak take, through the resistance the next part counts on, is on top of
+    // what the two of them have across them.
+    network.capacitor(wiper, grid, parts.leadFarads);
+    network.resistor(grid, Network::ground, parts.leakOhms);
+    network.listenAt(wiper, grid, parts.takenAsOhms / parts.leakOhms);
+}
+
 } // namespace openrig::dsp

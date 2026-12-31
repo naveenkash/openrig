@@ -19,7 +19,8 @@ public:
     void capacitor(int a, int b, double farads) noexcept; // none where this is zero
     // One of the two voltages coming in, through the resistance of what makes it.
     void source(int which, int node, double ohms) noexcept;
-    void listenAt(int node) noexcept;
+    // `share` of a second node's voltage can be added to what is heard.
+    void listenAt(int node, int also = ground, double share = 0.0) noexcept;
 
     void reset() noexcept { held.fill(0.0); }
 

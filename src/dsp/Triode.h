@@ -18,6 +18,9 @@ struct TriodeStageParts
     // Where the plate goes straight to the grid of the tube's other half, which follows it: the resistor
     // under that half's cathode. The load then hangs on that cathode, and the swing is the cathode's.
     double followerOhms = 0.0;
+    // Where the tube's other half hangs on the same plate and cathode resistors with its grid at ground (the
+    // socket nobody is plugged into): it takes its own share of the current, and loads the plate.
+    bool twin = false;
 };
 
 // What such a stage does to a voltage, with nothing in it that remembers: its coupling capacitor is

@@ -195,6 +195,8 @@ public:
     // With the pot in series with the capacitor: how much of the pot is turned out.
     void setPresence(double share) noexcept;
     float supplyVolts() const noexcept { return supply; }
+    // The pair's grid leak as a signal sees it.
+    double leakSeenOhms() const noexcept { return circuit->leakSeenOhms; }
     // Where self-biased power tubes' cathodes stand now.
     float cathodeVolts() const noexcept { return static_cast<float>(circuit->cathodeVolts) + cathodeRise; }
 
