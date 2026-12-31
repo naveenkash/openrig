@@ -160,14 +160,30 @@ const std::vector<AmpModel> models{
      .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 1900.0f, .depthHz = 150.0f,
      .outputDb = -38.1f,
      .panel = "treble=Tone gain=Volume_1 volume2=Volume_2"},
-    // A single tube, then the phase inverter; no feedback.
+    // The maker's sheet for the reissue in volts (SOURCES.md, Larkspur): the first tube's two halves on one
+    // plate resistor and one cathode resistor, the lead on one grid and the empty socket's at ground; 4.7 nF to
+    // the volume and 10 nF to a Tone pot whose wiper is at ground; a long-tailed pair with no feedback, and two
+    // EL84s on one 91 ohm cathode resistor into 8.4k.
     {.type = "amp.larkspur", .name = "Larkspur", .group = "Crunch",
      .description = "Eighteen quick little watts: chewy, bright and alive, with a snarl when pushed.", .defaultCab = "cab.heavy212",
-     .gainMinDb = -6.0f, .gainMaxDb = 30.0f, .inputHighPassHz = 58.0f, .brightDb = 0.0f,
-     .stages = 1, .preamp = {{{.gainDb = 11.0f, .bias = 0.28f, .couplingHz = 31.0f, .darkHz = 10500.0f}}},
-     .stackAfter = 0, .eq = &tweed,
-     .powerGainDb = -3.5f, .sag = 0.7f, .presenceHz = 3900.0f, .depthHz = 115.0f,
-     .outputDb = -4.3f,
+     .inputHighPassHz = 5.0f, .brightDb = 0.0f,
+     .stages = 1, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 93000.0f, .shelfHz = 24.5f, .shelfDb = 4.79f,
+          .valve = {&dsp::twelveAX7, 271.7, 100e3, 820.0, true, 0.0, 0.0, 0.0, true}}}},
+     .stackAfter = 1, .volumeAfter = 1,
+     .volumeFeedFarads = {4.7e-9, 0.0}, .volumeOhms = 500e3, .mixedGridFarads = 50e-12,
+     .tonePotOhms = 500e3, .toneTopFarads = 10e-9, .toneLinkOhms = 100e3,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 271.7, .inverterPlateOhms = 100e3, .inverterOtherPlateOhms = 100e3,
+               .inverterCathodeOhms = 820.0, .tailOhms = 56e3, .inverterSourceOhms = 46e3,
+               .inputFarads = 10e-9, .inverterLeakOhms = 470e3, .otherGridFarads = 22e-9,
+               .couplingFarads = 10e-9, .leakOhms = 470e3, .stopperOhms = 8200.0,
+               .cathodeOhms = 91.0, .cathodeFarads = 470e-6,
+               .tube = &dsp::el84, .supplyVolts = 325.0, .screenOhms = 200.0,
+               .screenDropVolts = 20.9, .screenFeedOhms = 1500.0, .screenFarads = 16e-6, .primaryOhms = 8400.0,
+               .primaryWindingOhms = 634.39, .secondaryWindingOhms = 1.40, .loadOhms = 16.0,
+               .supplyOhms = 377.0, .reservoirFarads = 32e-6},
+     .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 3900.0f, .depthHz = 115.0f,
+     .outputDb = -37.7f,
      .panel = "treble=Tone gain=Volume"},
     // 2 nF into 150k, then a cold 10k stage. That is the bite.
     {.type = "amp.quickthorn", .name = "Quickthorn", .group = "Crunch",

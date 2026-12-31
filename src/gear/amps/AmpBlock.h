@@ -161,6 +161,9 @@ struct AmpModel
     // that pot, and the amp has no other tone controls. With one volume, the Tone's wiper is on the volume's
     // top: the first capacitor then leads past the volume and the second to ground.
     double tonePotOhms = 0.0, toneTopFarads = 0.0, toneFootFarads = 0.0;
+    // Where the Tone's wiper is at ground instead (dsp::GroundedToneParts): the resistor from the pot's foot to
+    // the volume's top. The first capacitor then leads from the plate to the Tone pot's top.
+    double toneLinkOhms = 0.0;
     // Where each volume's wiper is on a triode of its own and the two share a plate resistor: that pair.
     // The tone controls that follow it have the Master on them, and the last stage comes after the Master.
     dsp::PlateMixerParts pair{};

@@ -21,11 +21,11 @@ inline float clip(const PreampStage& s, float v) noexcept { return s.hard ? dsp:
 // Solving a valve stage takes a few hundredths of a second, and the same stage is in many blocks.
 dsp::TriodeStage solved(const dsp::TriodeStageParts& p)
 {
-    using Key = std::tuple<const dsp::Tube*, double, double, double, bool, double, double, double>;
+    using Key = std::tuple<const dsp::Tube*, double, double, double, bool, double, double, double, bool>;
     static std::mutex guard;
     static std::map<Key, dsp::TriodeStage> known;
-    const Key key{p.tube,     p.supplyVolts, p.plateOhms,  p.cathodeOhms,
-                  p.bypassed, p.loadOhms,    p.sourceOhms, p.followerOhms};
+    const Key key{p.tube,     p.supplyVolts, p.plateOhms,    p.cathodeOhms, p.bypassed,
+                  p.loadOhms, p.sourceOhms,  p.followerOhms, p.twin};
     const std::lock_guard lock(guard);
     const auto found = known.find(key);
     return found != known.end() ? found->second : known.emplace(key, dsp::TriodeStage(p)).first->second;

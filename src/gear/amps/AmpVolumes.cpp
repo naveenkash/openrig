@@ -10,7 +10,24 @@ namespace openrig::gear {
 // Where each volume knob leaves its channel.
 void AmpBlock::setVolumes(bool bright) noexcept
 {
-    if (amp.tonePotOhms > 0.0 && amp.secondInput == nullptr)
+    if (amp.toneLinkOhms > 0.0)
+    {
+        preGain.setTarget(plugged(false));
+        const dsp::GroundedToneParts parts{
+            .sourceOhms = curves.outputOhms[0],
+            .feedFarads = amp.volumeFeedFarads[0],
+            .potOhms = amp.volumeOhms,
+            .tonePotOhms = amp.tonePotOhms,
+            .toneFarads = amp.toneTopFarads,
+            .linkOhms = amp.toneLinkOhms,
+            .gridFarads = amp.mixedGridFarads,
+            .leadFarads = amp.power.inputFarads,
+            .leakOhms = channels[0].power.leakSeenOhms(),
+            .takenAsOhms = amp.power.inverterSourceOhms};
+        for (auto& ch : channels)
+            dsp::wire(ch.volumes, parts, volume(Gain), trebleShare(knob(Treble)), osRate);
+    }
+    else if (amp.tonePotOhms > 0.0 && amp.secondInput == nullptr)
     {
         preGain.setTarget(plugged(false));
         const dsp::VolumeAndToneParts parts{
