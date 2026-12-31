@@ -171,7 +171,9 @@ SingleEnded::Step SingleEnded::at(float drive, float from) const noexcept
         const float over = plate - sending * share.taken;
         (over > 0.0f ? high : low) = plate;
         const float next = plate - over / (1.0f + sending * ohms * share.slope);
-        plate = next > low && next < high ? next : 0.5f * (low + high);
+        if (next == plate)
+            break;
+        plate = next >= low && next <= high ? next : 0.5f * (low + high);
     }
     step.amps = plate;
     step.across = (plate - held) / loadPerVolt;
