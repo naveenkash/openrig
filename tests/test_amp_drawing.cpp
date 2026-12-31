@@ -222,3 +222,44 @@ TEST_CASE("Chimewood has the parts its maker's two sheets print", "[amps][circui
     for (std::size_t pot = 0; pot < 3; ++pot) // volume, treble, bass
         CHECK(amp.pots[pot] == gear::Taper::audio10);
 }
+
+TEST_CASE("Larkspur has the parts its maker's sheet prints", "[amps][circuit]")
+{
+    // The maker's sheet for the reissue, "18 WATT COMBO", issue 2 of 2004: SOURCES.md, Larkspur in volts.
+    const auto& amp = ampNamed("amp.larkspur");
+    const auto& first = amp.preamp[0].valve;
+    CHECK(first.plateOhms == Catch::Approx(100e3));   // R2, on both plates
+    CHECK(first.cathodeOhms == Catch::Approx(820.0)); // R1, under both cathodes
+    CHECK(first.bypassed);                            // C1
+    CHECK(first.twin);                                // pins 6, 7 and 8 beside 1, 2 and 3
+    CHECK(first.sourceOhms == 0.0);                   // the socket's tip is on the grid: no 68k on this sheet
+    CHECK(amp.inputPasses == 1.0f);                   // R26's 1M is across the socket
+    // C15 4n7 to the Volume, C14 10n to the Tone, R27 100K between them, both pots A500K.
+    CHECK(amp.volumeAfter == 1);
+    CHECK(amp.volumeFeedFarads[0] == Catch::Approx(4.7e-9));
+    CHECK(amp.volumeOhms == Catch::Approx(500e3));
+    CHECK(amp.toneTopFarads == Catch::Approx(10e-9));
+    CHECK(amp.tonePotOhms == Catch::Approx(500e3));
+    CHECK(amp.toneLinkOhms == Catch::Approx(100e3));
+    const auto& power = amp.power;
+    CHECK(power.inputFarads == Catch::Approx(10e-9));            // C2
+    CHECK(power.inverterLeakOhms == Catch::Approx(470e3));       // R3, R6
+    CHECK(power.otherGridFarads == Catch::Approx(22e-9));        // C3
+    CHECK(power.inverterCathodeOhms == Catch::Approx(820.0));    // R5
+    CHECK(power.tailOhms == Catch::Approx(56e3));                // R4
+    CHECK(power.inverterPlateOhms == Catch::Approx(100e3));      // R19
+    CHECK(power.inverterOtherPlateOhms == Catch::Approx(100e3)); // R17
+    CHECK(power.platesFarads == 0.0);                            // none on the sheet
+    CHECK(power.couplingFarads == Catch::Approx(10e-9));         // C10, C11
+    CHECK(power.leakOhms == Catch::Approx(470e3));               // R16, R18
+    CHECK(power.stopperOhms == Catch::Approx(8200.0));           // R15, R20
+    CHECK(power.cathodeOhms == Catch::Approx(91.0));             // R23
+    CHECK(power.cathodeFarads == Catch::Approx(470e-6));         // C13
+    CHECK(power.perSide == 1);
+    CHECK(power.screenOhms == Catch::Approx(200.0));      // R22's 100R carries both screens
+    CHECK(power.screenFeedOhms == Catch::Approx(1500.0)); // R29
+    CHECK(power.screenFarads == Catch::Approx(16e-6));
+    CHECK(power.reservoirFarads == Catch::Approx(32e-6));
+    CHECK(power.loadOhms == Catch::Approx(16.0));
+    CHECK(power.feedbackOhms == 0.0); // no feedback
+}
