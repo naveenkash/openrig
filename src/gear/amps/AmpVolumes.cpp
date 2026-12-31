@@ -10,7 +10,9 @@ namespace openrig::gear {
 // Where each volume knob leaves its channel.
 void AmpBlock::setVolumes(bool bright) noexcept
 {
-    if (amp.toneLinkOhms > 0.0)
+    if (amp.twoBand.bassPotOhms > 0.0)
+        setDirect();
+    else if (amp.toneLinkOhms > 0.0)
     {
         preGain.setTarget(plugged(false));
         const dsp::GroundedToneParts parts{
@@ -82,6 +84,25 @@ void AmpBlock::setVolumes(bool bright) noexcept
         preGain.setTarget(plugged(false) * volume(Gain));
         if (amp.secondInput != nullptr)
             secondGain.setTarget(volume(Volume2) * dsp::dbToGain(amp.secondInput->levelDb));
+    }
+}
+
+void AmpBlock::setDirect() noexcept
+{
+    // The volume is in the tone controls' network, so the lead's socket alone sets how much goes in.
+    preGain.setTarget(plugged(false));
+    // The switch puts one more of its capacitors in a row with the lead's own at each step.
+    double perFarad = 1.0 / amp.power.inputFarads;
+    const int steps = at[LowCut] < 0 ? 0 : params().getInt(at[LowCut]);
+    for (int k = 0; k < steps; ++k)
+        perFarad += 1.0 / amp.lowCutFarads[static_cast<std::size_t>(k)];
+    const auto last = static_cast<std::size_t>(amp.stages - 1);
+    for (auto& ch : channels)
+    {
+        dsp::wire(ch.tones, amp.twoBand, curves.outputOhms[0], bassShare(knob(Bass)), trebleShare(knob(Treble)),
+                  volume(Gain), osRate);
+        ch.power.setLead(1.0 / perFarad, curves.outputOhms[last]);
+        ch.power.setDrive(knob(Presence)); // a linear pot
     }
 }
 

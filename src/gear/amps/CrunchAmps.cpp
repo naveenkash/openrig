@@ -105,15 +105,32 @@ const std::vector<AmpModel> models{
      .pots = {Taper::audio10, Taper::linear, Taper::audio10, Taper::linear}, .presenceHz = 3400.0f, .depthHz = 80.0f,
      .outputDb = -47.1f,
      .panel = "presence bass middle treble gain=Loudness_1 volume2=Loudness_2"},
-    // A Baxandall network after the first tube, and the FAC switch wide open.
+    // The 120 W head's drawing in volts (SOURCES.md, Rustwater in volts): one half of a tube, Bass and Treble
+    // ending on the volume, the other half, a six-way switch of capacitors, then a stage straight on the
+    // splitter's grid with the speaker fed back under it, and four EL34s.
     {.type = "amp.rustwater", .name = "Rustwater", .group = "Crunch",
      .description = "Thick, fuzzy midrange for slow, heavy riffs.", .defaultCab = "cab.slant412",
-     .gainMinDb = -10.0f, .gainMaxDb = 28.0f, .inputHighPassHz = 29.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 11.0f, .bias = 0.2f, .couplingHz = 15.0f, .darkHz = 5000.0f}, {.gainDb = 8.0f, .bias = 0.3f, .couplingHz = 10.0f, .darkHz = 5000.0f}}},
-     .stackAfter = 0, .eq = &wideBaxandall,
-     .powerGainDb = -5.0f, .sag = 0.5f, .presenceHz = 2400.0f, .depthHz = 75.0f,
-     .outputDb = -4.6f,
-     .panel = "bass treble presence=HF_Drive gain"},
+     .inputHighPassHz = 5.0f, .inputPasses = 0.866f, .brightDb = 0.0f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 53000.0f, .valve = {&dsp::twelveAX7, 330.0, 220e3, 2200.0, true, 0.0, 29.45e3}},
+         {.couplingHz = 1.0f, .darkHz = 1.0e6f, .valve = {&dsp::twelveAX7, 330.0, 220e3, 2200.0, true, 320e3, 90e3}}}},
+     .stackAfter = 1,
+     .twoBand = {.feedFarads = 0.068e-6, .bassFeedOhms = 100e3, .bassPotOhms = 1e6, .bassTopFarads = 2200e-12,
+                 .bassFootFarads = 0.01e-6, .bassFootOhms = 22e3, .bassOutOhms = 100e3, .trebleTopFarads = 330e-12,
+                 .treblePotOhms = 1e6, .trebleFootFarads = 2200e-12, .volumePotOhms = 1e6, .volumeFarads = 330e-12,
+                 .gridFarads = 116e-12},
+     .lowCutFarads = {4700e-12, 4700e-12, 2200e-12, 1000e-12, 330e-12},
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 370.0, .inverterPlateOhms = 100e3, .inverterCathodeOhms = 100e3,
+               .inputFarads = 0.068e-6,
+               .driver = &dsp::twelveAX7, .driverSupplyVolts = 370.0, .driverPlateOhms = 390e3, .driverCathodeOhms = 1500.0,
+               .driverPlateFarads = 1000e-12, .driverLeadOhms = 100e3, .driverLeakOhms = 220e3, .driverGridFarads = 1.7e-12,
+               .drivePotOhms = 1e3, .driveFarads = 0.47e-6,
+               .couplingFarads = 0.068e-6, .leakOhms = 220e3, .stopperOhms = 2200.0, .biasVolts = -39.0,
+               .tube = &dsp::el34, .perSide = 2, .supplyVolts = 480.0, .screenOhms = 1000.0, .screenDropVolts = 10.0,
+               .primaryOhms = 1850.0, .loadOhms = 16.0, .feedbackOhms = 15e3, .reservoirFarads = 50e-6},
+     .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 2400.0f, .depthHz = 75.0f,
+     .outputDb = -48.8f,
+     .panel = "lowcut=F.A.C. bass=Hz treble=Khz presence=H.F._Drive gain"},
     // The 5F1's drawing in volts (SOURCES.md, Little Ember): one triode, the volume, a second triode with the
     // speaker's voltage fed back to its cathode, and one 6V6GT into a transformer small enough to lose the lows.
     {.type = "amp.littleember", .name = "Little Ember", .group = "Crunch",

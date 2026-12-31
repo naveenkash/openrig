@@ -10,6 +10,7 @@
 #include "dsp/ToneStack.h"
 #include "dsp/Triode.h"
 #include "dsp/TweedVolumes.h"
+#include "dsp/TwoBandTone.h"
 #include "dsp/TwoPathTone.h"
 #include "dsp/TwoVolumes.h"
 #include "dsp/Util.h"
@@ -168,6 +169,12 @@ struct AmpModel
     // The tone controls that follow it have the Master on them, and the last stage comes after the Master.
     dsp::PlateMixerParts pair{};
     dsp::TwoPathToneParts tones{};
+    // Bass and Treble as two pots each between a way up and a way down, ending on the volume
+    // (dsp::TwoBandTone): the Gain knob is then that volume, and they follow the first stage.
+    dsp::TwoBandToneParts twoBand{};
+    // For a panel with `lowcut`: the capacitors its six-way switch puts in a row with the one in the power
+    // stage's lead (`power.inputFarads`), one more at each step.
+    std::array<double, 5> lowCutFarads{};
     // A capacitor from the last stage's plate to the far end of the Presence pot, where there is one: turned
     // down, the pot takes that stage's treble to ground instead of the feedback's.
     double presenceLeadFarads = 0.0;
@@ -212,7 +219,10 @@ struct AmpModel
     // The volumes solved as one network with what hangs on the grid they lead to.
     bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0 || volumeFootFarads > 0.0; }
     // Tone controls that are a network of their own, not the classic stack.
-    bool ownTones() const noexcept { return tonePotOhms > 0.0 || tones.treblePotOhms > 0.0; }
+    bool ownTones() const noexcept
+    {
+        return tonePotOhms > 0.0 || tones.treblePotOhms > 0.0 || twoBand.bassPotOhms > 0.0;
+    }
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
     {
@@ -291,6 +301,7 @@ public:
         Middle2,
         Bright2,
         Input,
+        LowCut,
         numParams
     };
 
@@ -326,6 +337,9 @@ private:
     dsp::OneVolumeParts oneVolume() const noexcept;
     // An amp with a pair of triodes on one plate: its volumes, its tone controls and its Presence.
     void setPair(bool toneChanged) noexcept;
+    // An amp with tone controls that end on its volume and a power stage whose splitter has the stage in front
+    // straight on its grid: all its knobs.
+    void setDirect() noexcept;
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
@@ -336,6 +350,8 @@ private:
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
     float plugged(bool normalChannel) const noexcept;
     void tubes(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
+    // Made twice over, so that only such an amp (`setDirect`) does its work.
+    template <bool direct> void tubesAs(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
     float toned(Channel& ch, float v, dsp::Ramp& master) noexcept;
     float voiced(Channel& ch, float x) noexcept;
     float powered(Channel& ch, float volts) noexcept;
@@ -355,7 +371,7 @@ private:
         dsp::Biquad bright;
         dsp::Network volumes; // both volumes and their mixing resistors, where the amp is drawn with them
         dsp::PlateMixer pair;
-        dsp::Network tones; // the tone controls after such a pair
+        dsp::Network tones; // the tone controls after such a pair, or the ones that end on the volume
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
         std::array<dsp::OnePole, AmpModel::maxStages> shelf, coupling, dark;

@@ -328,6 +328,8 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
         perInput = perLeak = perSteady = steadyLeak = 0.0f;
     }
     rate = sampleRate;
+    if (p.direct())
+        direct.prepare(p, circuit->driverTube, circuit->inverterGridAmps, sampleRate);
     setPresence(0.0);
     seenOhms = static_cast<float>(circuit->turns * circuit->turns * (ohms + p.secondaryWindingOhms));
     perAmp = static_cast<float>(circuit->turns * ohms);
@@ -343,11 +345,12 @@ void PowerSection::reset() noexcept
     if (circuit == nullptr)
         return;
     supply = static_cast<float>(circuit->parts.supplyVolts);
-    screenLost = cathodeRise = biasMoved = splitCharge = footLag = plateCharge = 0.0f;
+    screenLost = cathodeRise = biasMoved = splitCharge = footLag = plateCharge = loop = 0.0f;
     slope = static_cast<float>(-circuit->inverterGain * circuit->powerGain * 2.0);
     for (int pass = 0; pass < 8; ++pass)
         sides = at(0.0f, sides, PowerSolved::passes).sides;
     before = sides;
+    direct.reset();
 }
 
 // Everything from the pair's grids to the speaker, with the capacitors and the supply as they stand.

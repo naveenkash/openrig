@@ -3946,12 +3946,30 @@
     "name": "Rustwater",
     "params": [
       {
+        "choices": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "default": 0.0,
+        "id": "lowcut",
+        "kind": "choice",
+        "max": 5.0,
+        "min": 0.0,
+        "name": "F.A.C.",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
         "default": 5.0,
         "id": "bass",
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Bass",
+        "name": "Hz",
         "skew": 0.0,
         "unit": ""
       },
@@ -3961,7 +3979,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "Treble",
+        "name": "Khz",
         "skew": 0.0,
         "unit": ""
       },
@@ -3971,7 +3989,7 @@
         "kind": "continuous",
         "max": 10.0,
         "min": 0.0,
-        "name": "HF Drive",
+        "name": "H.F. Drive",
         "skew": 0.0,
         "unit": ""
       },

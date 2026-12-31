@@ -199,6 +199,14 @@ float AmpBlock::springsAt(int i) const noexcept
 // where the circuit has them, then the power stage.
 void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last) noexcept
 {
+    if (amp.power.direct())
+        tubesAs<true>(ch, d, join, n, last);
+    else
+        tubesAs<false>(ch, d, join, n, last);
+}
+
+template <bool direct> void AmpBlock::tubesAs(Channel& ch, float* d, const float* join, int n, bool last) noexcept
+{
     auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
     auto master = masterGain;
     float c = swayCos, s = swaySin;
@@ -207,7 +215,12 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
     const auto controls = [&](int st, float v, float in) {
         if (st == amp.volumeAfter && !amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
-        if (st == amp.stackAfter && amp.tonePotOhms == 0.0) // a tweed's one Tone is in its volumes' network
+        if constexpr (direct)
+        {
+            if (st == amp.stackAfter)
+                v = ch.tones.process(v, 0.0f);
+        }
+        else if (st == amp.stackAfter && amp.tonePotOhms == 0.0) // a tweed's one Tone is in its volumes' network
             v = toned(ch, v, master);
         if (st == amp.volumeAfter && amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
@@ -250,6 +263,11 @@ void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last)
             const float moved = c * swayStepCos - s * swayStepSin;
             s = s * swayStepCos + c * swayStepSin;
             c = moved;
+        }
+        if constexpr (direct)
+        {
+            d[i] = ch.power.processDirect(x * push);
+            continue;
         }
         if (amp.power.tube != nullptr || amp.onePower.tube != nullptr)
         {

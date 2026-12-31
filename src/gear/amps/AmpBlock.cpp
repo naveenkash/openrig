@@ -17,21 +17,21 @@ namespace {
 
 // The knobs' names in presets, by AmpBlock::Param.
 constexpr std::array<const char*, AmpBlock::numParams> ids{
-    "gain",     "bass",    "middle",    "treble",  "presence",     "depth",    "master",  "bright",
-    "reverb",   "speed",   "intensity", "cut",     "midfrequency", "lowboost", "volume2", "volume3",
-    "vibspeed", "vibmode", "vibrato",   "treble2", "bass2",        "middle2",  "bright2", "input"};
+    "gain",    "bass",      "middle", "treble",       "presence", "depth",   "master",  "bright",   "reverb",
+    "speed",   "intensity", "cut",    "midfrequency", "lowboost", "volume2", "volume3", "vibspeed", "vibmode",
+    "vibrato", "treble2",   "bass2",  "middle2",      "bright2",  "input",   "lowcut"};
 
 // How loud the springs come back with Reverb at 10, against the note itself. It is not in the drawing.
 constexpr float reverbReturn = 2.0f;
 
 // What each knob is called where the panel doesn't say, and where it stands on a new amp.
 constexpr std::array<const char*, AmpBlock::numParams> names{
-    "Gain",   "Bass",     "Middle",    "Treble",   "Presence",      "Depth",     "Master",   "Bright",
-    "Reverb", "Speed",    "Intensity", "Cut",      "Mid Frequency", "Low Boost", "Volume 2", "Volume 3",
-    "Speed",  "Vib-Trem", "Vibrato",   "Treble 2", "Bass 2",        "Middle 2",  "Bright 2", "Input"};
+    "Gain",    "Bass",      "Middle", "Treble",        "Presence",  "Depth",    "Master",   "Bright", "Reverb",
+    "Speed",   "Intensity", "Cut",    "Mid Frequency", "Low Boost", "Volume 2", "Volume 3", "Speed",  "Vib-Trem",
+    "Vibrato", "Treble 2",  "Bass 2", "Middle 2",      "Bright 2",  "Input",    "Low Cut"};
 constexpr std::array<float, AmpBlock::numParams> standsAt{
-    5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 5.0f, 0.0f, 3.0f, 5.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f};
+    5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 5.0f, 0.0f, 3.0f, 5.0f, 0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f};
 
 std::vector<ParamSpec> ampParams(const AmpModel& model)
 {
@@ -61,6 +61,8 @@ std::vector<ParamSpec> ampParams(const AmpModel& model)
             specs.push_back(choice(std::string(id), name, {"Normal 1", "Normal 2", "Vibrato 1", "Vibrato 2"}, 2));
         else if (p == AmpBlock::Input)
             specs.push_back(choice(std::string(id), name, {"1", "2"}, 0));
+        else if (p == AmpBlock::LowCut)
+            specs.push_back(choice(std::string(id), name, {"1", "2", "3", "4", "5", "6"}, 0));
         else if (p == AmpBlock::VibSpeed)
             specs.push_back(choice(std::string(id), name, {"Slow", "Medium", "Fast"}, 1));
         else if (p == AmpBlock::VibMode)
@@ -348,7 +350,7 @@ void AmpBlock::updateFilters() noexcept
     const double l = bassShare(knob(Bass)), m = middleShare(knob(Middle, 0.5f)), t = trebleShare(knob(Treble));
     // An amp with neither knob has neither lift.
     // Where the drawing's own Presence circuit is worked out, the power section has the knob.
-    const bool presenceDrawn = amp.power.tailFootOhms > 0.0;
+    const bool presenceDrawn = amp.power.tailFootOhms > 0.0 || amp.power.direct();
     // A Presence pot in series with its capacitor is a reverse-log one: the audio taper turned round.
     const float presenceShare =
         amp.power.presencePotOhms > 0.0 ? 1.0f - potTaper(1.0f - knob(Presence), amp.presencePot) : knob(Presence);

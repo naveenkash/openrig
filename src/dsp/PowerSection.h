@@ -1,6 +1,7 @@
 #pragma once
 
 #include "dsp/Curve.h"
+#include "dsp/DirectDriver.h"
 #include "dsp/SpeakerLoad.h"
 #include "dsp/Tube.h"
 
@@ -39,6 +40,15 @@ struct PowerParts
     const Tube* driver = nullptr;
     double driverSupplyVolts = 0.0, driverPlateOhms = 0.0, driverCathodeOhms = 0.0, driverFootOhms = 0.0;
 
+    // Where that stage's plate is straight on the splitter's grid instead, with no capacitor between, and the
+    // feedback comes through `feedbackOhms` onto a cathode nothing holds still (dsp::DirectDriver): the
+    // capacitor across its plate resistor, the resistor in its grid's lead (`inputFarads` is then the
+    // capacitor before that) and that grid's leak to ground, and the pot beside its cathode resistor with the
+    // capacitor from the pot's wiper to ground.
+    double driverPlateFarads = 0.0, driverLeadOhms = 0.0, driverLeakOhms = 0.0;
+    double driverGridFarads = 0.0; // the tube's own, from its grid to its plate
+    double drivePotOhms = 0.0, driveFarads = 0.0;
+    constexpr bool direct() const noexcept { return driver != nullptr && driverLeadOhms > 0.0; }
     double platesFarads = 0.0; // a capacitor from one of the pair's plates to the other, where there is one
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
     double biasVolts = 0.0; // on the power tubes' grids, negative
@@ -98,6 +108,9 @@ struct PowerSolved
     // three curves above then go by what that plate asks of the splitter's grid, and the current is what
     // charges the capacitor between the two.
     Curve driverSwing;
+    // Or, with that stage's plate straight on the splitter's grid, its tube: the three curves then go by the
+    // grid's own volts beyond where that plate rests it.
+    TriodeTable driverTube;
     // The grid's leak ends on the tail, which follows the grid most of the way: to a signal it is this big.
     double leakSeenOhms = 0.0;
     // With a resistor under the tail: the volts it rests at, and the resistor from the entering grid to its
@@ -186,6 +199,12 @@ public:
     float process(float volts) noexcept;
     // The same for a pair whose grids are held from elsewhere (`inverterGridVolts`).
     float processHeld(float volts) noexcept;
+    // For a splitter with the stage in front straight on its grid (`driverLeadOhms`): volts in are the swing
+    // of the plate before that stage's lead. The lead's capacitor, and the resistance of the plate feeding it;
+    // how far the pot beside its cathode is turned up.
+    float processDirect(float volts) noexcept;
+    void setLead(double farads, double sourceOhms) noexcept { direct.setLead(farads, sourceOhms); }
+    void setDrive(double share) noexcept { direct.setDrive(share); }
     // For such a pair, where the Presence pot's wiper stood a sample ago for what the feedback does to it,
     // as the same volts `processHeld` takes: whatever else hangs on the pot's far end rides on this.
     float presenceWiper() const noexcept { return wiper; }
@@ -252,6 +271,8 @@ private:
     // Volts the shared cathodes have risen beyond rest, how fast an amp lifts them, and their resistor.
     float cathodeRise = 0.0f, perCathode = 0.0f, perCathodeOhm = 0.0f;
     float leakShare = 0.0f, leakShareOther = 0.0f;
+    DirectDriver direct;
+    float loop = 0.0f; // with it: how much more comes out of the speaker for each volt more taken to be there
 };
 
 } // namespace openrig::dsp

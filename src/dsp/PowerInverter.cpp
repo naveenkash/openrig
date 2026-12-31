@@ -67,7 +67,7 @@ std::array<double, 3> held(const PowerParts& p, Fed fed, Fed fedBelow, double gr
         return (volts - fedBelow.volts) / fedBelow.ohms - amps - drawn;
     });
     const double meet = cathode * p.tailOhms / (p.inverterCathodeOhms + p.tailOhms);
-    return {cathode, plate, drawn + (grid - meet) / p.inverterLeakOhms};
+    return {cathode, plate, drawn + (p.inverterLeakOhms > 0.0 ? (grid - meet) / p.inverterLeakOhms : 0.0)};
 }
 
 // The plate's swing of the stage in front of a splitter, by the swing on its grid. Its own current through the
@@ -183,11 +183,13 @@ void PowerSolved::solveSplit()
             return amps - t.plateAmps(std::max(0.0, s.plate - s.cathode), grid - s.cathode);
         }));
     };
-    // At rest its grid's leak holds the grid where the two cathode resistors meet.
+    // At rest its grid's leak holds the grid where the two cathode resistors meet, or the plate it is
+    // straight on holds it where that rests.
     const Fed plain{p.inverterSupplyVolts, p.inverterPlateOhms}, plainBelow{0.0, under};
-    const double restGrid = rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double grid) {
-        return grid - settle(plain, plainBelow, grid).cathode * p.tailOhms / under;
-    });
+    const double restGrid =
+        p.direct() ? directRestPlate(p) : rootBetween(0.0, p.inverterSupplyVolts, 40, [&](double grid) {
+            return grid - settle(plain, plainBelow, grid).cathode * p.tailOhms / under;
+        });
     const Split rest = settle(plain, plainBelow, restGrid);
     inverterCathodeVolts = rest.cathode;
 
@@ -204,10 +206,18 @@ void PowerSolved::solveSplit()
     plateOhms = without((settle(fed, fedBelow, restGrid, 0.0, small).cathode - rest.cathode) / small);
     otherPlateOhms = without((settle(fed, fedBelow, restGrid, small).plate - rest.plate) / small);
 
-    // The stage in front.
-    const TriodeStage driver({p.driver, p.driverSupplyVolts, p.driverPlateOhms, p.driverCathodeOhms + p.driverFootOhms,
-                              true, 0.0, p.inverterSourceOhms});
-    driverSwing = swingOf(p, driver);
+    // The stage in front: with its plate straight on this grid it is worked out as it plays, and what the
+    // grid takes is asked of it there.
+    double driverOhms = 0.0;
+    if (p.direct())
+        driverTube.fill(*p.driver, p.driverSupplyVolts);
+    else
+    {
+        const TriodeStage driver({p.driver, p.driverSupplyVolts, p.driverPlateOhms,
+                                  p.driverCathodeOhms + p.driverFootOhms, true, 0.0, p.inverterSourceOhms});
+        driverSwing = swingOf(p, driver);
+        driverOhms = driver.outputOhms;
+    }
 
     // The splitter, by what the stage in front asks of its grid through the capacitor between them. Swung far
     // enough up, the grid passes its cathode and takes current, which that stage can only give through its
@@ -223,13 +233,13 @@ void PowerSolved::solveSplit()
         const double moved = -farthest + (farthest + 80.0) * i / (walked - 1);
         const auto at = holding(restGrid + moved);
         const double charging = at[2] - takenAtRest;
-        walk[static_cast<std::size_t>(i)] = {moved + driver.outputOhms * charging, (at[0] - rest.cathode) * open,
-                                             (at[1] - rest.plate) * openOther, charging};
+        walk[static_cast<std::size_t>(i)] = {
+            moved + driverOhms * charging, (at[0] - rest.cathode) * open, (at[1] - rest.plate) * openOther, charging};
     }
     inverterPlate.fill(-farthest, farthest, 8192, between(walk, 1));
     inverterOtherPlate.fill(-farthest, farthest, 8192, between(walk, 2));
     inverterGridAmps.fill(-farthest, farthest, 8192, between(walk, 3));
-    inverterGain = inverterPlate.at(driverSwing.at(0.001f)) * 1000.0 / open;
+    inverterGain = (p.direct() ? inverterPlate.at(0.001f) : inverterPlate.at(driverSwing.at(0.001f))) * 1000.0 / open;
 }
 
 } // namespace openrig::dsp
