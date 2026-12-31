@@ -69,4 +69,23 @@ void wire(Network& network, const GroundedToneParts& parts, double volume, doubl
     network.listenAt(wiper, grid, parts.takenAsOhms / parts.leakOhms);
 }
 
+void wire(Network& network, const MixedToneParts& parts, double volume, double tone, double sampleRate) noexcept
+{
+    constexpr int tube = 0, top = 1, wiper = 2, grid = 3, toneWiper = 4;
+    network.start(5, sampleRate);
+    const double up = std::clamp(volume, 0.0, 1.0), bright = std::clamp(tone, 0.0, 1.0);
+    network.source(0, tube, parts.sourceOhms);
+    network.capacitor(tube, top, parts.feedFarads);
+    network.resistor(top, wiper, parts.potOhms * (1.0 - up));
+    network.resistor(wiper, Network::ground, parts.potOhms * up);
+    network.capacitor(top, wiper, parts.pastFarads);
+    network.resistor(wiper, grid, parts.mixOhms);
+    network.resistor(grid, Network::ground, parts.mixOhms);
+    network.resistor(grid, toneWiper, parts.tonePotOhms * bright);
+    network.resistor(toneWiper, Network::ground, parts.tonePotOhms * (1.0 - bright));
+    network.capacitor(toneWiper, Network::ground, parts.toneFarads);
+    network.capacitor(grid, Network::ground, parts.gridFarads);
+    network.listenAt(grid);
+}
+
 } // namespace openrig::dsp

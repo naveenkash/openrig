@@ -34,7 +34,9 @@ PowerSolved::PowerSolved(const PowerParts& p) : parts(p)
 {
     if (p.cathodeOhms > 0.0)
         solveCathode();
-    if (p.driver != nullptr)
+    if (p.tapOhms > 0.0)
+        solveTurnedOver();
+    else if (p.driver != nullptr)
         solveSplit();
     else
         solvePair();
@@ -67,9 +69,9 @@ void PowerSolved::solveCathode()
 void PowerSolved::solveGridDrop()
 {
     const PowerParts& p = parts;
-    const auto drop = [&](double from, Curve& curve) {
+    const auto drop = [&](double from, double leak, Curve& curve) {
         // Every tube on a side draws through the plate and the leak; each has a stopper of its own.
-        const double ohms = p.perSide * from * p.leakOhms / (from + p.leakOhms) + p.stopperOhms;
+        const double ohms = p.perSide * from * leak / (from + leak) + p.stopperOhms;
         std::vector<std::array<double, 2>> rise(512);
         for (std::size_t i = 0; i < rise.size(); ++i)
         {
@@ -81,8 +83,8 @@ void PowerSolved::solveGridDrop()
         curve.fill(0.0, rise.back()[0], 1024, between(rise, 1));
         return ohms;
     };
-    gridOhms = drop(plateOhms, gridDrop);
-    gridOhmsOther = drop(otherPlateOhms, gridDropOther);
+    gridOhms = drop(plateOhms, p.leakOhms, gridDrop);
+    gridOhmsOther = drop(otherPlateOhms, p.otherLeak(), gridDropOther);
 }
 
 void PowerSolved::solvePowerTubes()
@@ -294,7 +296,8 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
                     ? static_cast<float>(1.0 - std::exp(-1.0 / (sampleRate * p.screenFeedOhms * p.screenFarads)))
                     : 0.0f;
     leakShare = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->plateOhms));
-    leakShareOther = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->otherPlateOhms));
+    leakShareOther = static_cast<float>(p.otherLeak() / (p.otherLeak() + circuit->otherPlateOhms));
+    tapShare = static_cast<float>(p.tapOhms / p.leakOhms);
     perPlates = plateGives = otherPlateGives = 0.0f;
     if (p.platesFarads > 0.0)
     {
@@ -390,6 +393,9 @@ PowerSection::Step PowerSection::past(float into, PowerSolved::Sides from, int t
     }
     const float a =
         grid(plate, charge, leakShare, static_cast<float>(c.plateOhms), c.gridDrop, c.gridOhms, step.charging);
+    // Without a splitter, the second side is made from what the first power tube's grid has on it.
+    if (tapShare > 0.0f)
+        otherPlate = c.inverterOtherPlate.at((a - bias) * tapShare);
     const float b = grid(otherPlate, chargeOther, leakShareOther, static_cast<float>(c.otherPlateOhms), c.gridDropOther,
                          c.gridOhmsOther, step.chargingOther);
     // The entering side turns the signal over, so its tube pulls the speaker the other way.

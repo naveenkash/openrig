@@ -39,6 +39,13 @@ struct PowerParts
     // leak above are then the splitter's own. Left empty, the pair is long-tailed.
     const Tube* driver = nullptr;
     double driverSupplyVolts = 0.0, driverPlateOhms = 0.0, driverCathodeOhms = 0.0, driverFootOhms = 0.0;
+    // Other amps have no splitter at all: the stage in front feeds the first power tube's grid straight from
+    // its plate, and a second stage turns over a small share of what stands on that grid, taken where this
+    // many ohms of the grid's leak are left under it, to feed the second power tube. The voltage in is then
+    // the first plate's swing with nothing hung on it, `inverterSourceOhms` what that plate looks like, and
+    // the second stage is `inverter` on `inverterOtherPlateOhms` and `inverterCathodeOhms`, no capacitor
+    // across the last. What comes out of the two sides is only as even as those parts make it.
+    double tapOhms = 0.0;
 
     // Where that stage's plate is straight on the splitter's grid instead, with no capacitor between, and the
     // feedback comes through `feedbackOhms` onto a cathode nothing holds still (dsp::DirectDriver): the
@@ -51,7 +58,8 @@ struct PowerParts
     constexpr bool direct() const noexcept { return driver != nullptr && driverLeadOhms > 0.0; }
     double platesFarads = 0.0; // a capacitor from one of the pair's plates to the other, where there is one
     double couplingFarads = 0.0, leakOhms = 0.0, stopperOhms = 0.0;
-    double biasVolts = 0.0; // on the power tubes' grids, negative
+    double otherLeakOhms = 0.0; // the second power tube's own leak, where the drawing gives it another
+    double biasVolts = 0.0;     // on the power tubes' grids, negative
     // Where the power tubes bias themselves instead: the resistor all their cathodes share and the capacitor
     // across it. The bias is then what their own current drops across it, and it grows as they are driven.
     double cathodeOhms = 0.0, cathodeFarads = 0.0;
@@ -88,6 +96,8 @@ struct PowerParts
 
     double supplyOhms = 0.0; // volts the supply loses for each amp more it gives
     double reservoirFarads = 0.0;
+
+    double otherLeak() const noexcept { return otherLeakOhms > 0.0 ? otherLeakOhms : leakOhms; }
 
     auto operator<=>(const PowerParts&) const = default;
 };
@@ -146,6 +156,7 @@ struct PowerSolved
 private:
     void solvePair();
     void solveSplit();
+    void solveTurnedOver();
     void solveCathode();
     void solveGridDrop();
     void solvePowerTubes();
@@ -273,6 +284,7 @@ private:
     float leakShare = 0.0f, leakShareOther = 0.0f;
     DirectDriver direct;
     float loop = 0.0f; // with it: how much more comes out of the speaker for each volt more taken to be there
+    float tapShare = 0.0f; // of the first power tube's grid, what the stage that turns it over is given
 };
 
 } // namespace openrig::dsp

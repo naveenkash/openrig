@@ -1,5 +1,5 @@
-// The part of a power section that splits the signal in two: a long-tailed pair, or one triode with the
-// stage in front of it.
+// The part of a power section that splits the signal in two: a long-tailed pair, one triode with the
+// stage in front of it, or a second stage that turns over a share of what the first power tube is given.
 #include "dsp/PowerSection.h"
 #include "dsp/PowerSolve.h"
 #include "dsp/Triode.h"
@@ -240,6 +240,21 @@ void PowerSolved::solveSplit()
     inverterOtherPlate.fill(-farthest, farthest, 8192, between(walk, 2));
     inverterGridAmps.fill(-farthest, farthest, 8192, between(walk, 3));
     inverterGain = (p.direct() ? inverterPlate.at(0.001f) : inverterPlate.at(driverSwing.at(0.001f))) * 1000.0 / open;
+}
+
+// No splitter: the stage in front is one side as it stands, and a plain stage fed from a tap on the first
+// power tube's grid leak is the other.
+void PowerSolved::solveTurnedOver()
+{
+    const PowerParts& p = parts;
+    const TriodeStage turner({p.inverter, p.inverterSupplyVolts, p.inverterOtherPlateOhms, p.inverterCathodeOhms, false,
+                              0.0, p.tapOhms * (p.leakOhms - p.tapOhms) / p.leakOhms});
+    plateOhms = p.inverterSourceOhms;
+    otherPlateOhms = turner.outputOhms;
+    inverterPlate.fill(-1.0, 1.0, 2, [](double volts) { return volts; });
+    inverterOtherPlate = turner.swing;
+    inverterCathodeVolts = turner.idleCathodeVolts;
+    inverterGain = p.leakOhms / (p.leakOhms + plateOhms);
 }
 
 } // namespace openrig::dsp

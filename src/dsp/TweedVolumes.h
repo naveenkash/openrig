@@ -62,4 +62,23 @@ struct GroundedToneParts
 // as the tube's voltage does through all of this.
 void wire(Network& network, const GroundedToneParts& parts, double volume, double tone, double sampleRate) noexcept;
 
+// One volume and a Tone as a small sixties combo with two channels has them: the plate feeds the top of the
+// volume pot through a capacitor, a small capacitor leads from the pot's top to its wiper, and the wiper reaches
+// the next grid through a mixing resistor. The other channel's resistor, the same size, hangs on that grid too
+// and ends at ground with that channel's volume at 0. The Tone pot goes from the grid to ground with a
+// capacitor from its wiper to ground: turned down, the wiper is at the grid and the capacitor takes the treble.
+struct MixedToneParts
+{
+    double sourceOhms = 0.0; // the tube that feeds it
+    double feedFarads = 0.0; // from the plate to the volume's top
+    double potOhms = 1.0e6, tonePotOhms = 1.0e6;
+    double pastFarads = 0.0; // from the volume's top to its wiper
+    double mixOhms = 0.0;    // from each channel's wiper to the grid
+    double toneFarads = 0.0; // from the Tone pot's wiper to ground
+    double gridFarads = 0.0; // what else hangs between that grid and ground
+};
+
+// Wires them, so the network gives the voltage on that grid for the tube's voltage.
+void wire(Network& network, const MixedToneParts& parts, double volume, double tone, double sampleRate) noexcept;
+
 } // namespace openrig::dsp

@@ -58,6 +58,11 @@ inline constexpr Tube el84{27.926, 0.8189, 116.9, 368.0, 144.14, 29.92, 9.469e-4
 // (SOURCES.md, Tarpit in volts). Its screen draws what Tung-Sol's and GE's ultra-linear tables print at rest,
 // not what the pentode screen chart would give. It gives no grid current: the 6L6GC's stands in.
 inline constexpr Tube sixtyFiveFifty{9.812, 1.170, 364.0, 1400.0, 43.34, 41.43, 9.469e-4, 1.251, 0.0, 0.0, true};
+// A 6973, from RCA's sheet for the plate and the screen and, below the -20 V its charts stop at, Electro-Harmonix's
+// curves of current against grid volts (SOURCES.md, Dustbowl in volts). No sheet gives its grid current: the
+// 6L6GC's stands in.
+inline constexpr Tube sixtyNineSeventyThree{
+    10.292, 1.2369, 1094.3, 5460.0, 52.13, 21.41, 9.469e-4, 1.251, 0.0, 0.0, true};
 // A 6L6GC.
 inline constexpr Tube sixL6{8.989, 1.2575, 1148.5, 6091.0, 39.56, 6.80, 9.469e-4, 1.251};
 
