@@ -4383,7 +4383,7 @@
         "unit": ""
       },
       {
-        "default": 5.0,
+        "default": 10.0,
         "id": "leadmaster",
         "kind": "continuous",
         "max": 10.0,

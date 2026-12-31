@@ -31,7 +31,7 @@ constexpr std::array<const char*, AmpBlock::numParams> names{
     "Vibrato", "Treble 2",  "Bass 2", "Middle 2",      "Bright 2",  "Input",    "Low Cut",  "Lead Master"};
 constexpr std::array<float, AmpBlock::numParams> standsAt{
     5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 5.0f, 0.0f, 3.0f, 5.0f, 0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f, 5.0f};
+    0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f, 10.0f};
 
 std::vector<ParamSpec> ampParams(const AmpModel& model)
 {
