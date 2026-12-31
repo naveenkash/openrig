@@ -288,7 +288,7 @@ private:
     float cathodeRise = 0.0f, perCathode = 0.0f, perCathodeOhm = 0.0f;
     float leakShare = 0.0f, leakShareOther = 0.0f;
     DirectDriver direct;
-    float loop = 0.0f; // with it: how much more comes out of the speaker for each volt more taken to be there
+    float loop = 0.0f;     // with it: how much more comes out of the speaker for each volt more taken to be there
     float tapShare = 0.0f; // of the first power tube's grid, what the stage that turns it over is given
     float rise = 0.0f, perRise = 0.0f, riseKept = 1.0f; // across `sourceRiseOhms`, and how it moves in a sample
 };
