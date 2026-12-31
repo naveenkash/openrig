@@ -20,14 +20,17 @@ using namespace openrig::test;
 
 namespace {
 
+constexpr float quiet = 0.0005f;
+
 struct Knobs
 {
     float volume = 5.0f, tone = 5.0f;
 };
 
-// Volts at the speaker for a volt at the socket, in dB, for a note of `level` of full scale: 0.22 mV at the
-// socket unless given, quiet enough that halving it moves nothing.
-double throughDb(double hz, const Knobs& k, float level = 0.00005f, const gear::AmpModel* model = nullptr,
+// Volts at the speaker for a volt at the socket, in dB, for a note of `level` of full scale: 2.2 mV at the
+// socket unless given, quiet enough that halving it moves nothing and loud enough to stand clear of the rounding
+// of a float with Volume at 2 and Tone at 0, where a tenth of it read 0.2 dB high at 8 kHz.
+double throughDb(double hz, const Knobs& k, float level = quiet, const gear::AmpModel* model = nullptr,
                  double sampleRate = 48000.0)
 {
     gear::AmpBlock amp(model != nullptr ? *model : ampNamed("amp.dustbowl"));
@@ -73,14 +76,11 @@ TEST_CASE("Dustbowl passes what its whole circuit does", "[amps][circuit][dustbo
 {
     // The maker's sheet solved as one circuit outside the app, from the REGULAR socket to 8 ohms on the
     // transformer, the other channel's volume shut: dB at the speaker for a volt at the socket, knob numbers
-    // through the amp's own taper table. From 200 Hz up the app was within 0.59 dB of every figure when this was
-    // written (the furthest: 8 kHz with Volume at 2 and Tone at 10, where the next tube's grid capacitance,
-    // which grows with its gain, is one figure here). Lower it is under by up to 1.13 dB at 60 Hz and 0.44 dB at
-    // 100 Hz at every setting alike, for two things left out (SOURCES.md): the .05 and 100K above the first
-    // tube's plate resistor, 0.29 dB at 60 Hz, and the second tube's plate looking like 138k and not 59k below
-    // its cathode capacitor's corner, which moves the .01's corner from 38 Hz to 47 Hz.
+    // through the amp's own taper table. The app was within 0.15 dB of every figure up to 1 kHz when this was
+    // written and within 0.47 dB above (the furthest: 4 kHz with Volume at 2 and Tone at 0). What is left up
+    // there is the first tube's grid, whose loss to its own capacitance moves with what hangs on its plate and
+    // is one figure here, solved with Volume at 5 (SOURCES.md).
     constexpr std::array hz{60.0, 100.0, 200.0, 400.0, 1000.0, 2000.0, 4000.0, 8000.0};
-    constexpr std::array margin{1.2, 0.5, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6};
     struct Row
     {
         const char* name;
@@ -113,12 +113,14 @@ TEST_CASE("Dustbowl passes what its whole circuit does", "[amps][circuit][dustbo
         for (std::size_t i = 0; i < hz.size(); ++i)
         {
             INFO(row.name << ", " << hz[i] << " Hz");
-            CHECK(throughDb(hz[i], row.knobs) == Catch::Approx(row.db[i]).margin(margin[i]));
+            CHECK(throughDb(hz[i], row.knobs) == Catch::Approx(row.db[i]).margin(hz[i] > 1500.0 ? 0.6 : 0.25));
         }
     // The rows are for a vanishing note: half the level reads the same, also where the amp gains the most.
-    CHECK(throughDb(1000.0, {}, 0.000025f) == Catch::Approx(throughDb(1000.0, {})).margin(0.06));
-    const Knobs most{.volume = 10.0f, .tone = 10.0f};
-    CHECK(throughDb(2000.0, most, 0.000025f) == Catch::Approx(throughDb(2000.0, most)).margin(0.06));
+    CHECK(throughDb(1000.0, {}, 0.5f * quiet) == Catch::Approx(throughDb(1000.0, {})).margin(0.025));
+    const Knobs most{.volume = 10.0f, .tone = 10.0f}, least{.volume = 2.0f, .tone = 0.0f};
+    CHECK(throughDb(400.0, most, 0.5f * quiet) == Catch::Approx(throughDb(400.0, most)).margin(0.025));
+    CHECK(throughDb(2000.0, most, 0.5f * quiet) == Catch::Approx(throughDb(2000.0, most)).margin(0.06));
+    CHECK(throughDb(8000.0, least, 0.5f * quiet) == Catch::Approx(throughDb(8000.0, least)).margin(0.06));
     // Shut, the volume passes nothing a player would hear beside its own setting at 2.
     CHECK(throughDb(1000.0, {.volume = 0.0f}, 0.01f) < 14.99 - 40.0);
 }
@@ -186,11 +188,11 @@ TEST_CASE("Dustbowl's power tubes rest where their maker's sheet has a pair on a
 TEST_CASE("Dustbowl's power stage played hard is its circuit solved in time", "[amps][circuit][power][dustbowl]")
 {
     // The second tube's two halves' loads, the two power tubes on their shared 250 ohms and 35 uF, the
-    // transformer and 8 ohms, solved in time outside the app for a 1 kHz sine behind the 59k the first half's
-    // plate looks like, onto the first .01: dB at the speaker over the sine at each peak voltage, with supplies
-    // that do not move and with their own (the reservoir through 895 ohms, the screens' capacitor through 1K).
-    // The second half is in it, overdriven from the 12K tap as the first power tube's grid is. The app was
-    // within 0.03 dB of every row when written.
+    // transformer and 8 ohms, solved in time outside the app for a 1 kHz sine behind a plain 59k, which the first
+    // half's plate looks like at that pitch, onto the first .01: dB at the speaker over the sine at each peak voltage,
+    // with supplies that do not move and with their own (the reservoir through 895 ohms, the screens' capacitor through
+    // 1K). The second half is in it, overdriven from the 12K tap as the first power tube's grid is. The app was within
+    // 0.03 dB of every row when written.
     struct Row
     {
         double peak, stiff, sagging;
@@ -198,7 +200,8 @@ TEST_CASE("Dustbowl's power stage played hard is its circuit solved in time", "[
     const Row rows[] = {{0.1, -0.22, -0.22},  {1.0, -0.23, -0.23},   {3.16, -0.29, -0.29},
                         {10.0, -0.92, -0.93}, {17.8, -2.31, -2.39},  {23.0, -3.46, -3.59},
                         {31.6, -5.34, -5.58}, {56.2, -9.95, -10.20}, {100.0, -14.84, -15.14}};
-    const auto parts = ampNamed("amp.dustbowl").power;
+    auto parts = ampNamed("amp.dustbowl").power;
+    parts.sourceRiseOhms = parts.sourceRiseFarads = 0.0; // a plain resistor fed that circuit
     for (const auto& row : rows)
     {
         INFO(row.peak);
@@ -212,8 +215,8 @@ TEST_CASE("Dustbowl played hard is its whole circuit solved in time", "[amps][ci
     // The whole circuit solved in time for a 1 kHz note at the REGULAR socket, Tone at 5, on supplies that do
     // not move and on its own: dB at the speaker over the note, at each level below the 4.36 V peak the app
     // takes as full scale. With Volume at 5 a quiet note's 28.96 dB has lost 1, 3 and 10 dB near -20, -15 and
-    // -6; with Volume at 10 its 43.64 dB has lost them near -35, -29 and -21. The app was within 0.18 dB of
-    // every row when written (the furthest: Volume 10 at -10 on held supplies, and at full scale on its own).
+    // -6; with Volume at 10 its 43.64 dB has lost them near -35, -29 and -21. The app was within 0.21 dB of
+    // every row when written (the furthest: Volume 10 at -5 on its own supplies).
     struct Row
     {
         double level, stiff, sagging;
@@ -238,6 +241,36 @@ TEST_CASE("Dustbowl played hard is its whole circuit solved in time", "[amps][ci
         check(row, 10.0f);
 }
 
+TEST_CASE("Dustbowl's low E played hard is its whole circuit solved in time", "[amps][circuit][dustbowl]")
+{
+    // The same at 82.05 Hz (585 samples a cycle here, 2340 in the circuit solved at 192 kHz, read over five
+    // whole cycles), where the capacitor into the first power tube and the one under the second tube's cathode
+    // both matter. Small, the circuit gives 29.66 and 46.56 dB with Volume at 5 and 10. The app was within
+    // 0.14 dB of every row with Volume at 5 when written, and within 0.34 dB with Volume at 10 (the furthest:
+    // -15 on held supplies, 0.22 dB under on its own).
+    struct Row
+    {
+        double level, stiff, sagging;
+    };
+    const Row half[] = {{-50.0, 29.66, 29.66}, {-30.0, 29.52, 29.52}, {-20.0, 28.33, 28.29}, {-15.0, 26.06, 25.90},
+                        {-10.0, 22.05, 21.75}, {-5.0, 17.13, 16.86},  {0.0, 11.95, 11.76}};
+    const Row full[] = {{-50.0, 46.49, 46.49}, {-30.0, 41.69, 41.46}, {-20.0, 32.20, 31.92}, {-15.0, 27.19, 26.86},
+                        {-10.0, 22.14, 21.76}, {-5.0, 17.10, 16.70},  {0.0, 12.07, 11.68}};
+    constexpr double lowE = 48000.0 / 585.0;
+    auto held = ampNamed("amp.dustbowl");
+    held.power = onHeldSupplies(held.power);
+    const auto check = [&](const Row& row, float volume) {
+        INFO("Volume " << volume << ", " << row.level);
+        const auto share = static_cast<float>(std::pow(10.0, row.level / 20.0));
+        CHECK(throughDb(lowE, {.volume = volume}, share, &held) == Catch::Approx(row.stiff).margin(0.4));
+        CHECK(throughDb(lowE, {.volume = volume}, share) == Catch::Approx(row.sagging).margin(0.4));
+    };
+    for (const auto& row : half)
+        check(row, 5.0f);
+    for (const auto& row : full)
+        check(row, 10.0f);
+}
+
 TEST_CASE("Dustbowl's parts each do what the sheet has them do", "[amps][circuit][dustbowl]")
 {
     // Volume: 14.7 dB more at 1 kHz from 5 to 10 in the circuit solved outside, 14.0 dB less from 5 to 2.
@@ -252,7 +285,7 @@ TEST_CASE("Dustbowl's parts each do what the sheet has them do", "[amps][circuit
     auto without = ampNamed("amp.dustbowl");
     without.brightFarads = 0.0f;
     const auto worth = [&](float volume) {
-        return throughDb(4000.0, {.volume = volume}) - throughDb(4000.0, {.volume = volume}, 0.00005f, &without);
+        return throughDb(4000.0, {.volume = volume}) - throughDb(4000.0, {.volume = volume}, quiet, &without);
     };
     CHECK(worth(5.0f) == Catch::Approx(8.90).margin(0.5));
     CHECK(worth(2.0f) == Catch::Approx(10.27).margin(0.5));

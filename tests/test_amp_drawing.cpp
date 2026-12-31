@@ -1,5 +1,6 @@
 // What each amp's drawings print, held on the amp itself: a reference solved from the same misreading
 // agrees with the amp and proves nothing about the reading.
+#include "dsp/Triode.h"
 #include "gear/amps/AmpBlock.h"
 #include "support/AmpFixtures.h"
 #include "support/RackFixtures.h"
@@ -10,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 using namespace openrig;
@@ -336,7 +338,16 @@ TEST_CASE("Dustbowl has the parts its maker's sheet prints", "[amps][circuit]")
     CHECK(first.plateOhms == Catch::Approx(270e3));
     CHECK(first.cathodeOhms == Catch::Approx(2200.0));
     CHECK_FALSE(first.bypassed); // no capacitor under pin 8
-    CHECK_FALSE(first.twin);     // the other half is Channel 2's, on its own resistors
+    // Above the 270K is a node with .05 to ground and 100K on to the supply: below the pitch those two set,
+    // the plate works into 370K. What that adds, and where, is this stage's own solve with and without.
+    auto intoBoth = first;
+    intoBoth.supplyVolts = amp.power.inverterSupplyVolts;
+    intoBoth.plateOhms = 270e3 + 100e3;
+    const double more = dsp::TriodeStage(intoBoth).gain / dsp::TriodeStage(first).gain;
+    CHECK(amp.preamp[0].shelfDb == Catch::Approx(-20.0 * std::log10(more)).margin(0.01));
+    CHECK(amp.preamp[0].shelfHz ==
+          Catch::Approx(370.0 / 270.0 / more / (2.0 * std::numbers::pi * 100e3 * 0.05e-6)).epsilon(0.01));
+    CHECK_FALSE(first.twin); // the other half is Channel 2's, on its own resistors
     // .005 to the top of the 500K Volume, .0005 from its top to its wiper, 270K from the wiper to the next grid,
     // where the other channel's 270K, the 500K Tone and .0005 to ground hang; .005 from the Tone's wiper to ground.
     CHECK(amp.volumeAfter == 1);
@@ -354,6 +365,20 @@ TEST_CASE("Dustbowl has the parts its maker's sheet prints", "[amps][circuit]")
     CHECK(second.plateOhms == Catch::Approx(270e3));
     CHECK(second.cathodeOhms == Catch::Approx(2200.0));
     CHECK(second.loadOhms == 0.0); // its load is the power stage's to count
+    // The .05 across the 2200: with nothing on the plate the stage gains this much less below the capacitor's
+    // corner, and its plate looks like this much more, which stands in the plate's lead with a capacitor of
+    // its own that turns at the same pitch.
+    auto bare = second;
+    bare.bypassed = false;
+    bare.sourceOhms = 0.0;
+    auto capped = bare;
+    capped.bypassed = true;
+    const dsp::TriodeStage low(bare), high(capped);
+    const double step = high.gain / low.gain, cathodeSeconds = 2200.0 * 0.05e-6;
+    CHECK(amp.preamp[1].shelfDb == Catch::Approx(20.0 * std::log10(step)).margin(0.01));
+    CHECK(amp.preamp[1].shelfHz == Catch::Approx(step / (2.0 * std::numbers::pi * cathodeSeconds)).epsilon(0.01));
+    CHECK(amp.power.sourceRiseOhms == Catch::Approx(low.outputOhms - high.outputOhms).epsilon(0.01));
+    CHECK(amp.power.sourceRiseOhms * amp.power.sourceRiseFarads == Catch::Approx(cathodeSeconds / step).epsilon(0.01));
     const auto& power = amp.power;
     CHECK(power.couplingFarads == Catch::Approx(10e-9));
     // That grid's leak is 270K and 12K in a row, and the 12K's top is V2 pin 7.
