@@ -346,6 +346,7 @@ private:
     void feedStack() noexcept;
     void setVolumes(bool bright) noexcept;
     void setMixedTone(bool bright) noexcept;
+    void setTwoVolumes(bool bright) noexcept;
     void mixStack(double otherTurned) noexcept;
     void setCut() noexcept;
     dsp::OneVolumeParts oneVolume() const noexcept;

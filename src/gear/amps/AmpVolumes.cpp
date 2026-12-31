@@ -69,26 +69,29 @@ void AmpBlock::setVolumes(bool bright) noexcept
             dsp::wire(ch.volumes, oneVolume(), volume(Gain), osRate);
     }
     else if (amp.mixerOhms > 0.0)
-    {
-        // The network has the knobs in it; the lead's socket still sets how much goes in.
-        preGain.setTarget(plugged(false));
-        secondGain.setTarget(1.0f);
-        const bool own = amp.secondValve.tube != nullptr;
-        const dsp::TwoVolumesParts parts{
-            .side = {{{curves.outputOhms[0], amp.volumeFeedFarads[0], bright ? amp.brightFarads : 0.0, amp.mixerFarads},
-                      {own ? curves.secondOutputOhms : curves.outputOhms[0], amp.volumeFeedFarads[1], 0.0, 0.0}}},
-            .potOhms = volumePotOhms,
-            .mixerOhms = amp.mixerOhms,
-            .gridFarads = amp.mixedGridFarads};
-        for (auto& ch : channels)
-            dsp::wire(ch.volumes, parts, volume(Gain), volume(Volume2), osRate);
-    }
+        setTwoVolumes(bright);
     else
     {
         preGain.setTarget(plugged(false) * volume(Gain));
         if (amp.secondInput != nullptr)
             secondGain.setTarget(volume(Volume2) * dsp::dbToGain(amp.secondInput->levelDb));
     }
+}
+
+void AmpBlock::setTwoVolumes(bool bright) noexcept
+{
+    // The network has the knobs in it; the lead's socket still sets how much goes in.
+    preGain.setTarget(plugged(false));
+    secondGain.setTarget(1.0f);
+    const bool own = amp.secondValve.tube != nullptr;
+    const dsp::TwoVolumesParts parts{
+        .side = {{{curves.outputOhms[0], amp.volumeFeedFarads[0], bright ? amp.brightFarads : 0.0, amp.mixerFarads},
+                  {own ? curves.secondOutputOhms : curves.outputOhms[0], amp.volumeFeedFarads[1], 0.0, 0.0}}},
+        .potOhms = volumePotOhms,
+        .mixerOhms = amp.mixerOhms,
+        .gridFarads = amp.mixedGridFarads};
+    for (auto& ch : channels)
+        dsp::wire(ch.volumes, parts, volume(Gain), volume(Volume2), osRate);
 }
 
 void AmpBlock::setDirect() noexcept
