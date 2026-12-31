@@ -258,7 +258,9 @@ TEST_CASE("An amp with no master volume, or one knob, has just the knobs of the 
     CHECK(knobs("amp.blackthorn") == Names{"Master", "Presence", "Bass", "Mid", "Treble", "Gain"});
     CHECK(knobs("amp.chimewood") == Names{"Speed", "Vib-Trem", "Vib-Trem Volume", "Normal Volume", "Brilliant Volume",
                                           "Treble", "Bass", "Cut", "Foot Switch"});
-    CHECK(knobs("amp.rustwater") == Names{"Bass", "Treble", "HF Drive", "Gain"});
+    // As a 1974 head's panel has them, left to right (SOURCES.md, Panels): the switch, then the two small knobs
+    // under "EQ", then the two large ones.
+    CHECK(knobs("amp.rustwater") == Names{"F.A.C.", "Hz", "Khz", "H.F. Drive", "Gain"});
     CHECK(knobs("amp.dustbowl") == Names{"Volume", "Tone"});
     CHECK(knobs("amp.stormglass") == Names{"Treble", "Bass", "Middle", "Lead Drive", "Lead Master", "Presence"});
     CHECK(knobs("amp.porchlight") == Names{"Input", "Normal Volume", "Normal Treble", "Normal Bass", "Vibrato Volume",

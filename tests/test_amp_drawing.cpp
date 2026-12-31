@@ -263,3 +263,65 @@ TEST_CASE("Larkspur has the parts its maker's sheet prints", "[amps][circuit]")
     CHECK(power.loadOhms == Catch::Approx(16.0));
     CHECK(power.feedbackOhms == 0.0); // no feedback
 }
+
+TEST_CASE("Rustwater has the parts its maker's sheet prints", "[amps][circuit]")
+{
+    // The maker's sheet with the parts list, on its Bexleyheath letterhead: SOURCES.md, Rustwater in volts.
+    const auto& amp = ampNamed("amp.rustwater");
+    // R1 and R2 68K from the two sockets' tips, side by side with the lead in Hi, onto R4 220K to ground.
+    CHECK(amp.inputPasses == Catch::Approx(220.0 / (220.0 + 34.0)).margin(0.0005));
+    for (const auto& stage : {amp.preamp[0].valve, amp.preamp[1].valve})
+    {
+        CHECK(stage.plateOhms == Catch::Approx(220e3));    // R6, R11
+        CHECK(stage.cathodeOhms == Catch::Approx(2200.0)); // R5, R10
+        CHECK(stage.bypassed);                             // C1, C2 47 uF
+    }
+    CHECK(amp.preamp[0].valve.sourceOhms == Catch::Approx(1.0 / (1.0 / 34e3 + 1.0 / 220e3)).epsilon(0.001));
+    CHECK(amp.preamp[1].valve.loadOhms == Catch::Approx(320e3)); // R14 and R17 past C15
+    const auto& tone = amp.twoBand;
+    CHECK(tone.feedFarads == Catch::Approx(0.068e-6));       // C9
+    CHECK(tone.bassFeedOhms == Catch::Approx(100e3));        // R7
+    CHECK(tone.bassPotOhms == Catch::Approx(1e6));           // VC1
+    CHECK(tone.bassTopFarads == Catch::Approx(2200e-12));    // C10, top to wiper
+    CHECK(tone.bassFootFarads == Catch::Approx(0.01e-6));    // C11, wiper to foot
+    CHECK(tone.bassFootOhms == Catch::Approx(22e3));         // R8
+    CHECK(tone.bassOutOhms == Catch::Approx(100e3));         // R9
+    CHECK(tone.trebleTopFarads == Catch::Approx(330e-12));   // C13
+    CHECK(tone.treblePotOhms == Catch::Approx(1e6));         // VC2
+    CHECK(tone.trebleFootFarads == Catch::Approx(2200e-12)); // C12
+    CHECK(tone.volumePotOhms == Catch::Approx(1e6));         // VC3
+    CHECK(tone.volumeFarads == Catch::Approx(330e-12));      // C14, top to wiper
+    // SW2: C20 and C19 4700 pF, C18 2200 pF, C17 1000 pF, C16 330 pF, one more in the row at each step.
+    const std::array<double, 5> row{4700e-12, 4700e-12, 2200e-12, 1000e-12, 330e-12};
+    for (std::size_t k = 0; k < row.size(); ++k)
+        CHECK(amp.lowCutFarads[k] == Catch::Approx(row[k]));
+    const auto& power = amp.power;
+    CHECK(power.inputFarads == Catch::Approx(0.068e-6));       // C15
+    CHECK(power.driverLeadOhms == Catch::Approx(100e3));       // R14
+    CHECK(power.driverLeakOhms == Catch::Approx(220e3));       // R17
+    CHECK(power.driverPlateOhms == Catch::Approx(390e3));      // R16
+    CHECK(power.driverPlateFarads == Catch::Approx(1000e-12)); // C21, across R16
+    CHECK(power.driverCathodeOhms == Catch::Approx(1500.0));   // R19
+    CHECK(power.drivePotOhms == Catch::Approx(1000.0));        // VC4, 1K lin
+    CHECK(power.driveFarads == Catch::Approx(0.47e-6));        // C22, from its wiper to ground
+    CHECK(power.feedbackOhms == Catch::Approx(15e3));          // R18, from the 16 ohm tap
+    CHECK(power.inverterPlateOhms == Catch::Approx(100e3));    // R21
+    CHECK(power.inverterCathodeOhms == Catch::Approx(100e3));  // R20
+    CHECK(power.tailOhms == 0.0);
+    CHECK(power.inverterLeakOhms == 0.0);                   // its grid is on the plate before it
+    CHECK(power.couplingFarads == Catch::Approx(0.068e-6)); // C23, C24
+    CHECK(power.leakOhms == Catch::Approx(220e3));          // R22, R23
+    CHECK(power.stopperOhms == Catch::Approx(2200.0));      // R24 to R27
+    CHECK(power.screenOhms == Catch::Approx(1000.0));       // R35 to R38
+    CHECK(power.perSide == 2);
+    CHECK(power.reservoirFarads == Catch::Approx(50e-6)); // C25 and C26, 100 uF each, in a row
+    CHECK(power.loadOhms == Catch::Approx(16.0));
+    // Printed on the sheet of 10th Jan 1974: A 480, B 470, 370 and 330 on the small tubes, bias -39.
+    CHECK(power.supplyVolts == 480.0);
+    CHECK(power.screenDropVolts == 10.0);
+    CHECK(power.biasVolts == -39.0);
+    CHECK(power.driverSupplyVolts == 370.0);
+    CHECK(power.inverterSupplyVolts == 370.0);
+    CHECK(amp.preamp[0].valve.supplyVolts == 330.0);
+    CHECK(amp.preamp[1].valve.supplyVolts == 330.0);
+}
