@@ -38,3 +38,5 @@ Read `ARCHITECTURE.md` for how the code fits together. The folders have their ow
 
 - **Reported more than was tested.** Browser-preview checks use a mock engine; a device test with a made-up interface is not a guitar through a real one.
   *Rule:* in every report say which of these a claim rests on: unit test, mock UI, real device on this Mac, or not tested. Benchmark differences under about 0.5% of a core between runs are noise on this machine: compare against a stashed build before blaming or crediting a change.
+- **A helper's work was reported without looking at it.** Two helpers stopped on a usage limit; the report said neither had changed anything, and one had eleven changed files and a new test in its worktree.
+  *Rule:* before saying what a helper or another session did, run `git status` and `git log` in its worktree. Its own summary, or its silence, is not the state of the files.
