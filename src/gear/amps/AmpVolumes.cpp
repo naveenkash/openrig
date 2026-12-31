@@ -12,6 +12,8 @@ void AmpBlock::setVolumes(bool bright) noexcept
 {
     if (amp.twoBand.bassPotOhms > 0.0)
         setDirect();
+    else if (amp.tonePotOhms > 0.0 && amp.mixerOhms > 0.0)
+        setMixedTone(bright);
     else if (amp.toneLinkOhms > 0.0)
     {
         preGain.setTarget(plugged(false));
@@ -104,6 +106,23 @@ void AmpBlock::setDirect() noexcept
         ch.power.setLead(1.0 / perFarad, curves.outputOhms[last]);
         ch.power.setDrive(knob(Presence)); // a linear pot
     }
+}
+
+// One volume behind a mixing resistor, with the Tone pot on the grid the resistor leads to.
+void AmpBlock::setMixedTone(bool bright) noexcept
+{
+    preGain.setTarget(plugged(false));
+    const dsp::MixedToneParts parts{
+        .sourceOhms = curves.outputOhms[0],
+        .feedFarads = amp.volumeFeedFarads[0],
+        .potOhms = amp.volumeOhms,
+        .tonePotOhms = amp.tonePotOhms,
+        .pastFarads = bright ? amp.brightFarads : 0.0,
+        .mixOhms = amp.mixerOhms,
+        .toneFarads = amp.toneFootFarads,
+        .gridFarads = amp.mixedGridFarads};
+    for (auto& ch : channels)
+        dsp::wire(ch.volumes, parts, volume(Gain), trebleShare(knob(Treble)), osRate);
 }
 
 // An audio-taper pot wired as a rheostat: all of it in at 0, none at 10.

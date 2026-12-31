@@ -162,6 +162,8 @@ struct AmpModel
     // that pot, and the amp has no other tone controls. With one volume, the Tone's wiper is on the volume's
     // top: the first capacitor then leads past the volume and the second to ground.
     double tonePotOhms = 0.0, toneTopFarads = 0.0, toneFootFarads = 0.0;
+    // With mixing resistors as well (dsp::MixedToneParts), the Tone pot goes from the grid they lead to down to
+    // ground, the second capacitor from its wiper to ground, and the bright capacitor is across the volume.
     // Where the Tone's wiper is at ground instead (dsp::GroundedToneParts): the resistor from the pot's foot to
     // the volume's top. The first capacitor then leads from the plate to the Tone pot's top.
     double toneLinkOhms = 0.0;
@@ -332,6 +334,7 @@ private:
     float volume(Param p) const noexcept;
     void feedStack() noexcept;
     void setVolumes(bool bright) noexcept;
+    void setMixedTone(bool bright) noexcept;
     void mixStack(double otherTurned) noexcept;
     void setCut() noexcept;
     dsp::OneVolumeParts oneVolume() const noexcept;

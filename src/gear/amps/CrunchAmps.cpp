@@ -211,14 +211,30 @@ const std::vector<AmpModel> models{
      .powerGainDb = -5.0f, .sag = 0.45f, .presenceHz = 4300.0f, .depthHz = 100.0f,
      .outputDb = -3.1f,
      .panel = "bright gain=Volume treble middle=Mid bass presence"},
-    // Small coupling caps, 1 nF across the plate, an uneven phase inverter.
+    // The maker's sheet in volts (SOURCES.md, Dustbowl): Channel 1 with the lead in its REGULAR socket, a first
+    // tube with no capacitor under it, 5 nF to a volume with 500 pF across it, 270k to the grid the other
+    // channel's 270k and the Tone hang on, a second tube with 0.05 uF under it straight into one 6973, and its
+    // other half turning over 12k of that grid's leak for the second: an uneven pair, with no feedback.
     {.type = "amp.dustbowl", .name = "Dustbowl", .group = "Crunch",
      .description = "A pawn-shop combo: raw, barking mids and a ragged edge for slide and garage rock.", .defaultCab = "cab.combo110",
-     .gainMinDb = -6.0f, .gainMaxDb = 27.0f, .inputHighPassHz = 68.0f, .brightDb = 0.0f,
-     .stages = 2, .preamp = {{{.gainDb = 9.0f, .bias = 0.35f, .couplingHz = 53.0f, .darkHz = 4000.0f}, {.gainDb = 7.0f, .bias = 0.45f, .couplingHz = 38.0f, .darkHz = 9000.0f, .shelfHz = 2400.0f, .shelfDb = 4.0f}}},
-     .stackAfter = 0, .eq = &pawnShop,
-     .powerGainDb = -4.0f, .sag = 0.95f, .presenceHz = 1700.0f, .depthHz = 130.0f,
-     .outputDb = -1.5f,
+     .inputHighPassHz = 5.0f, .inputPasses = 0.8246f, .brightDb = 0.0f, .brightFarads = 500e-12f,
+     .stages = 2, .preamp = {{
+         {.couplingHz = 1.0f, .darkHz = 29600.0f, .valve = {&dsp::twelveAX7, 238.0, 270e3, 2200.0, false}},
+         {.couplingHz = 1.0f, .darkHz = 93000.0f, .shelfHz = 3025.0f, .shelfDb = 6.41f,
+          .valve = {&dsp::twelveAX7, 286.5, 270e3, 2200.0, true, 0.0, 42e3}}}},
+     .stackAfter = 1, .volumeAfter = 1, .mixerOhms = 270e3,
+     .volumeFeedFarads = {5e-9, 0.0}, .volumeOhms = 500e3, .mixedGridFarads = 592e-12,
+     .tonePotOhms = 500e3, .toneFootFarads = 5e-9,
+     .power = {.inverter = &dsp::twelveAX7, .inverterSupplyVolts = 286.5, .inverterOtherPlateOhms = 270e3,
+               .inverterCathodeOhms = 3900.0, .inverterSourceOhms = 59e3, .tapOhms = 12e3,
+               .couplingFarads = 10e-9, .leakOhms = 282e3, .stopperOhms = 0.0, .otherLeakOhms = 470e3,
+               .cathodeOhms = 250.0, .cathodeFarads = 35e-6,
+               .tube = &dsp::sixtyNineSeventyThree, .supplyVolts = 352.0, .screenOhms = 0.0,
+               .screenDropVolts = 9.5, .screenFeedOhms = 1000.0, .screenFarads = 10e-6, .primaryOhms = 8000.0,
+               .primaryWindingOhms = 634.0, .secondaryWindingOhms = 0.70, .loadOhms = 8.0,
+               .supplyOhms = 895.0, .reservoirFarads = 20e-6},
+     .pots = {Taper::audio10, Taper::audio10, Taper::audio10, Taper::linear}, .presenceHz = 3900.0f, .depthHz = 115.0f,
+     .outputDb = -34.1f,
      .panel = "gain=Volume treble=Tone"},
     // The Model T's drawing in volts (SOURCES.md, Tarpit): two volumes mixed into a tube and its follower, the
     // tone controls, a master, and four 6550 with their screens on the transformer's taps.
