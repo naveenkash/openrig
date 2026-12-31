@@ -69,7 +69,6 @@ inline constexpr Stack earlyBritish{250e3, 1e6, 25e3, 56e3, 270e-12, 20e-9, 20e-
 inline constexpr Stack superLead{220e3, 1e6, 22e3, 33e3, 470e-12, 22e-9, 22e-9, true};
 // The four-input 100 watt lead of 1970, as its drawing prints it.
 inline constexpr Stack fourInputLead{250e3, 1e6, 25e3, 33e3, 500e-12, 22e-9, 22e-9, true};
-inline constexpr Stack diodeLead{220e3, 1e6, 100e3, 100e3, 220e-12, 100e-9, 10e-9};
 inline constexpr Stack darkLead{250e3, 1e6, 25e3, 47e3, 680e-12, 20e-9, 20e-9, true};
 inline constexpr Stack deepLead{250e3, 1e6, 20e3, 100e3, 470e-12, 220e-9, 47e-9};
 inline constexpr Stack brightLead{250e3, 250e3, 25e3, 100e3, 500e-12, 22e-9, 22e-9};

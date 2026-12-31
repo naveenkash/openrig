@@ -200,12 +200,14 @@ float AmpBlock::springsAt(int i) const noexcept
 void AmpBlock::tubes(Channel& ch, float* d, const float* join, int n, bool last) noexcept
 {
     if (amp.power.direct())
-        tubesAs<true>(ch, d, join, n, last);
+        tubesAs<directAmp>(ch, d, join, n, last);
+    else if (amp.hasLead())
+        tubesAs<leadAmp>(ch, d, join, n, last);
     else
-        tubesAs<false>(ch, d, join, n, last);
+        tubesAs<plainAmp>(ch, d, join, n, last);
 }
 
-template <bool direct> void AmpBlock::tubesAs(Channel& ch, float* d, const float* join, int n, bool last) noexcept
+template <int kind> void AmpBlock::tubesAs(Channel& ch, float* d, const float* join, int n, bool last) noexcept
 {
     auto drive = powerGain, back = reverbGain, deep = swayDepth, turned = preGain, other = secondGain;
     auto master = masterGain;
@@ -213,9 +215,11 @@ template <bool direct> void AmpBlock::tubesAs(Channel& ch, float* d, const float
     auto cell = lamp;
     // The volume and the tone controls, where they come after `st` of the stages.
     const auto controls = [&](int st, float v, float in) {
+        if constexpr (kind == leadAmp)
+            return leadControls(ch, st, v);
         if (st == amp.volumeAfter && !amp.volumeFollowsStack)
             v = atVolume(ch, v, in, turned.next(), other.next());
-        if constexpr (direct)
+        if constexpr (kind == directAmp)
         {
             if (st == amp.stackAfter)
                 v = ch.tones.process(v, 0.0f);
@@ -238,7 +242,7 @@ template <bool direct> void AmpBlock::tubesAs(Channel& ch, float* d, const float
             const auto k = static_cast<std::size_t>(st);
             if (shelfCut[k] != 0.0f) // most stages have none
                 x -= shelfCut[k] * ch.shelf[k].lowPass(x);
-            x = curves.stage[k].at(x);
+            x = kind == leadAmp && st == AmpModel::leadStage ? ch.lead.process(x) : curves.stage[k].at(x);
             x = ch.dark[k].lowPass(ch.coupling[k].highPass(x));
         }
         x = controls(amp.stages, x, in);
@@ -264,7 +268,7 @@ template <bool direct> void AmpBlock::tubesAs(Channel& ch, float* d, const float
             s = s * swayStepCos + c * swayStepSin;
             c = moved;
         }
-        if constexpr (direct)
+        if constexpr (kind == directAmp)
         {
             d[i] = ch.power.processDirect(x * push);
             continue;

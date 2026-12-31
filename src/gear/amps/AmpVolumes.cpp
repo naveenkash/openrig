@@ -14,6 +14,8 @@ void AmpBlock::setVolumes(bool bright) noexcept
         setDirect();
     else if (amp.tonePotOhms > 0.0 && amp.mixerOhms > 0.0)
         setMixedTone(bright);
+    else if (amp.hasLead())
+        setLead();
     else if (amp.toneLinkOhms > 0.0)
     {
         preGain.setTarget(plugged(false));

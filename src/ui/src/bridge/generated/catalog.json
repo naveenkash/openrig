@@ -4384,6 +4384,16 @@
       },
       {
         "default": 5.0,
+        "id": "leadmaster",
+        "kind": "continuous",
+        "max": 10.0,
+        "min": 0.0,
+        "name": "Lead Master",
+        "skew": 0.0,
+        "unit": ""
+      },
+      {
+        "default": 5.0,
         "id": "gain",
         "kind": "continuous",
         "max": 10.0,
@@ -4396,7 +4406,7 @@
     "traits": {
       "defaultCab": "cab.vintage412",
       "model": "Redline",
-      "stages": 3
+      "stages": 4
     },
     "type": "amp.redline"
   },

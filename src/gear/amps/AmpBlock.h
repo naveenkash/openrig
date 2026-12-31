@@ -2,6 +2,8 @@
 
 #include "dsp/Biquad.h"
 #include "dsp/LampTremolo.h"
+#include "dsp/LeadChannel.h"
+#include "dsp/LeadControls.h"
 #include "dsp/OneVolume.h"
 #include "dsp/PlateMixer.h"
 #include "dsp/PowerSection.h"
@@ -174,6 +176,13 @@ struct AmpModel
     // Bass and Treble as two pots each between a way up and a way down, ending on the volume
     // (dsp::TwoBandTone): the Gain knob is then that volume, and they follow the first stage.
     dsp::TwoBandToneParts twoBand{};
+    // A lead channel in the place of stage `leadStage` (dsp::LeadChannel), with a gain pot of its own kind
+    // after the first stage and tone controls with the Master on them after the last: the stage before the
+    // channel feeds it, and the knobs are Gain, the Lead Master, the tone controls and the Master.
+    dsp::LeadChannelParts lead{};
+    dsp::GainPotParts gainPot{};
+    dsp::TandemToneParts tandem{};
+    static constexpr int leadStage = 2;
     // For a panel with `lowcut`: the capacitors its six-way switch puts in a row with the one in the power
     // stage's lead (`power.inputFarads`), one more at each step.
     std::array<double, 5> lowCutFarads{};
@@ -218,12 +227,13 @@ struct AmpModel
     bool hasBright() const noexcept { return brightDb > 0.0f || brightFarads > 0.0f; }
     // Worked out from its drawing, part by part: the signal inside it is in volts.
     bool drawn() const noexcept { return preamp[0].valve.tube != nullptr; }
+    bool hasLead() const noexcept { return lead.valve.tube != nullptr; }
     // The volumes solved as one network with what hangs on the grid they lead to.
     bool volumesMeet() const noexcept { return mixerOhms > 0.0 || tonePotOhms > 0.0 || volumeFootFarads > 0.0; }
     // Tone controls that are a network of their own, not the classic stack.
     bool ownTones() const noexcept
     {
-        return tonePotOhms > 0.0 || tones.treblePotOhms > 0.0 || twoBand.bassPotOhms > 0.0;
+        return tonePotOhms > 0.0 || tones.treblePotOhms > 0.0 || twoBand.bassPotOhms > 0.0 || hasLead();
     }
     // The share of the signal its volume pot passes at `turned`, 0..1, against the pot full up.
     float volumeShare(float turned) const noexcept
@@ -304,6 +314,7 @@ public:
         Bright2,
         Input,
         LowCut,
+        LeadMaster,
         numParams
     };
 
@@ -343,6 +354,19 @@ private:
     // An amp with tone controls that end on its volume and a power stage whose splitter has the stage in front
     // straight on its grid: all its knobs.
     void setDirect() noexcept;
+    // An amp with a lead channel between its tubes: all its knobs but Presence.
+    void setLead() noexcept;
+    // Its plates' swings as the networks after them take them, and the channel itself.
+    void prepareLead();
+    // Such an amp's controls where they come after `st` of the stages: the first grid's own load, the gain pot
+    // after the first tube, the tone controls after the last.
+    float leadControls(Channel& ch, int st, float v) noexcept
+    {
+        return st == 0            ? ch.input.process(v, 0.0f)
+               : st == 1          ? ch.volumes.process(v, 0.0f)
+               : st == amp.stages ? ch.tones.process(v, 0.0f) * stackRecovery
+                                  : v;
+    }
     void workInVolts() noexcept;
     float springsAt(int i) const noexcept;
     // Where the tone knobs stand in the stack: the share of the bass and treble pots in circuit.
@@ -353,8 +377,9 @@ private:
     void otherChannels(float* const* io, int numChannels, int numSamples) noexcept;
     float plugged(bool normalChannel) const noexcept;
     void tubes(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
-    // Made twice over, so that only such an amp (`setDirect`) does its work.
-    template <bool direct> void tubesAs(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
+    // Made once for each kind, so that only such an amp (`setDirect`, `setLead`) does its work.
+    enum { plainAmp, directAmp, leadAmp };
+    template <int kind> void tubesAs(Channel& ch, float* d, const float* joining, int n, bool last) noexcept;
     float toned(Channel& ch, float v, dsp::Ramp& master) noexcept;
     float voiced(Channel& ch, float x) noexcept;
     float powered(Channel& ch, float volts) noexcept;
@@ -374,6 +399,8 @@ private:
         dsp::Biquad bright;
         dsp::Network volumes; // both volumes and their mixing resistors, where the amp is drawn with them
         dsp::PlateMixer pair;
+        dsp::LeadChannel lead;
+        dsp::Network input; // the first grid behind its resistor, on an amp with a lead channel
         dsp::Network tones; // the tone controls after such a pair, or the ones that end on the volume
         std::array<dsp::Biquad, 3> second;
         std::array<dsp::Biquad, 2> lowSwitch;
@@ -395,8 +422,9 @@ private:
     AmpCurves curves;
     std::array<float, AmpModel::maxStages> shelfCut{};
     dsp::Ramp preGain, secondGain, powerGain, outputGain, reverbGain, swayDepth, sendGain;
-    dsp::Ramp masterGain;                       // a Master that sits on the tone controls with a stage after it
-    float stackRecovery = 1.0f, pastCut = 1.0f; // how much of the treble gets past Cut
+    dsp::Ramp masterGain;                        // a Master that sits on the tone controls with a stage after it
+    std::array<dsp::StageAtRest, 2> leadFront{}; // the two stages in front of a lead channel
+    float stackRecovery = 1.0f, pastCut = 1.0f;  // how much of the treble gets past Cut
     // A sample as the amp's first part takes it, the side channels as they join, and the level the
     // springs work at: in volts on an amp worked out from its drawing.
     dsp::ToneStack::Components stack{}; // the amp's, with what feeds and loads it where that is known

@@ -17,21 +17,21 @@ namespace {
 
 // The knobs' names in presets, by AmpBlock::Param.
 constexpr std::array<const char*, AmpBlock::numParams> ids{
-    "gain",    "bass",      "middle", "treble",       "presence", "depth",   "master",  "bright",   "reverb",
-    "speed",   "intensity", "cut",    "midfrequency", "lowboost", "volume2", "volume3", "vibspeed", "vibmode",
-    "vibrato", "treble2",   "bass2",  "middle2",      "bright2",  "input",   "lowcut"};
+    "gain",    "bass",      "middle", "treble",       "presence", "depth",   "master",  "bright",    "reverb",
+    "speed",   "intensity", "cut",    "midfrequency", "lowboost", "volume2", "volume3", "vibspeed",  "vibmode",
+    "vibrato", "treble2",   "bass2",  "middle2",      "bright2",  "input",   "lowcut",  "leadmaster"};
 
 // How loud the springs come back with Reverb at 10, against the note itself. It is not in the drawing.
 constexpr float reverbReturn = 2.0f;
 
 // What each knob is called where the panel doesn't say, and where it stands on a new amp.
 constexpr std::array<const char*, AmpBlock::numParams> names{
-    "Gain",    "Bass",      "Middle", "Treble",        "Presence",  "Depth",    "Master",   "Bright", "Reverb",
-    "Speed",   "Intensity", "Cut",    "Mid Frequency", "Low Boost", "Volume 2", "Volume 3", "Speed",  "Vib-Trem",
-    "Vibrato", "Treble 2",  "Bass 2", "Middle 2",      "Bright 2",  "Input",    "Low Cut"};
+    "Gain",    "Bass",      "Middle", "Treble",        "Presence",  "Depth",    "Master",   "Bright",     "Reverb",
+    "Speed",   "Intensity", "Cut",    "Mid Frequency", "Low Boost", "Volume 2", "Volume 3", "Speed",      "Vib-Trem",
+    "Vibrato", "Treble 2",  "Bass 2", "Middle 2",      "Bright 2",  "Input",    "Low Cut",  "Lead Master"};
 constexpr std::array<float, AmpBlock::numParams> standsAt{
     5.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 5.0f, 0.0f, 3.0f, 5.0f, 0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f};
+    0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 5.0f, 5.0f, 5.0f, 0.0f, 0.0f, 0.0f, 5.0f};
 
 std::vector<ParamSpec> ampParams(const AmpModel& model)
 {
@@ -110,6 +110,8 @@ void AmpBlock::prepare(const PrepareSpec& spec)
     latency = static_cast<int>(std::lround(oversampling->getLatencyInSamples()));
 
     curves = curvesOf(amp);
+    if (amp.hasLead())
+        prepareLead();
     for (std::size_t s = 0; s < AmpModel::maxStages; ++s)
         shelfCut[s] = 1.0f - dsp::dbToGain(-amp.preamp[s].shelfDb);
     const std::shared_ptr<const dsp::SingleEndedSolved> oneTube =
@@ -267,6 +269,11 @@ void AmpBlock::reset() noexcept
         ch.bright.reset();
         ch.volumes.reset();
         ch.pair.reset();
+        if (amp.hasLead())
+        {
+            ch.lead.reset();
+            ch.input.reset();
+        }
         ch.tones.reset();
         for (auto& filter : ch.lowSwitch)
             filter.reset();
@@ -387,6 +394,8 @@ void AmpBlock::updateFilters() noexcept
     // rising, as a real amp does. An amp without one is always at its full drive.
     if (amp.pair.tube != nullptr)
         setPair(toneChanged);
+    else if (amp.hasLead())
+        powerGain.setTarget(1.0f); // the Master is in the tone controls' network
     else if (amp.drawn())
         powerGain.setTarget(at[Master] < 0 ? 1.0f : potTaper(knob(Master), amp.masterPot));
     else
