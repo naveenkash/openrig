@@ -10,7 +10,7 @@ namespace openrig::dsp {
 class Network
 {
 public:
-    static constexpr int ground = -1, maxNodes = 9, maxCapacitors = 8;
+    static constexpr int ground = -1, maxNodes = 11, maxCapacitors = 8;
 
     // Wiring it: start, name the parts, then say which node is listened to. Parts named in the same order
     // as last time keep what their capacitors remembered, so a knob can move while it plays.

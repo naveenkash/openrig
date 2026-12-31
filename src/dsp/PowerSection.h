@@ -232,6 +232,7 @@ public:
     float supplyVolts() const noexcept { return supply; }
     // The pair's grid leak as a signal sees it.
     double leakSeenOhms() const noexcept { return circuit->leakSeenOhms; }
+    double inverterGain() const noexcept { return circuit->inverterGain; } // the entering side's, at rest
     // Where self-biased power tubes' cathodes stand now.
     float cathodeVolts() const noexcept { return static_cast<float>(circuit->cathodeVolts) + cathodeRise; }
 
