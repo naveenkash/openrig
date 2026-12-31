@@ -30,3 +30,7 @@
   *Rule:* after changing a reference script, print its rest voltages and one small-signal row and see that they are the ones already on record before starting a long run.
 - **A small-signal row was read below what a float can hold.** Dustbowl's rows were played at 0.22 mV; with Volume at 2 and Tone at 0 the 8 kHz reading came out 0.2 dB high and moved with the level, and looked like a fault in the amp.
   *Rule:* the halving check is made at the quietest setting in the table as well as the loudest: if a tenth and ten times the level disagree, the level is too low, not the amp wrong.
+- **A small-signal row was checked with a note too small.** Redline with its Output Master at 10 was played 4 µV so that little came out of the speaker; that few steps of the tubes' tables made the reading wander by 0.5 dB from one pitch to the next, and it looked like a fault at 2 and 4 kHz.
+  *Rule:* the note for a small-signal row has a floor as well as a ceiling (10 µV at the socket here). Halve it and double it: the reading must not move either way.
+- **A constant in a reference script was typed before the run that gives it.** The lamps' diode law was first written with likely figures so the script would load, with the fit still to run.
+  *Rule:* the rule for an amp's entry holds for its reference too: a fitted constant is printed by the script that fits it, beside the sheet's points, and typed in only from that print.
