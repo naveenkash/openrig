@@ -210,6 +210,8 @@ private:
         PowerSolved::Sides sides;
     };
     Step at(float difference, PowerSolved::Sides from, int tries) const noexcept;
+    Step past(float into, PowerSolved::Sides from, int tries) const noexcept;
+    void settle(const Step& two) noexcept;
     template <bool held> float run(float volts) noexcept;
     void setHeldPresence(double share) noexcept;
 

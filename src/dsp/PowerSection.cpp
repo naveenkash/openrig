@@ -353,6 +353,13 @@ void PowerSection::reset() noexcept
 // Everything from the pair's grids to the speaker, with the capacitors and the supply as they stand.
 PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from, int tries) const noexcept
 {
+    return past(circuit->parts.driver != nullptr ? circuit->driverSwing.at(difference) - splitCharge : difference, from,
+                tries);
+}
+
+// The same from what is asked of the splitter's grid, or of the pair's.
+PowerSection::Step PowerSection::past(float into, PowerSolved::Sides from, int tries) const noexcept
+{
     const PowerSolved& c = *circuit;
     const float bias = static_cast<float>(c.parts.biasVolts) + biasMoved - cathodeRise;
     const auto stopper = static_cast<float>(c.parts.stopperOhms);
@@ -366,7 +373,7 @@ PowerSection::Step PowerSection::at(float difference, PowerSolved::Sides from, i
         return open - lost;
     };
     Step step{};
-    step.into = c.parts.driver != nullptr ? c.driverSwing.at(difference) - splitCharge : difference;
+    step.into = into;
     float plate = c.inverterPlate.at(step.into), otherPlate = c.inverterOtherPlate.at(step.into);
     // A capacitor from plate to plate holds them back from where they are headed by what it has yet to
     // charge by, once this sample's charging is done; each plate gives way by its own resistance.
@@ -444,6 +451,13 @@ template <bool held> float PowerSection::run(float volts) noexcept
     }
     if (perSplit > 0.0f)
         splitCharge += circuit->inverterGridAmps.at(two.into) * perSplit;
+    settle(two);
+    return heard;
+}
+
+// What the power tubes' side remembers of a sample: the speaker, the coupling capacitors and the supplies.
+void PowerSection::settle(const Step& two) noexcept
+{
     const float through = static_cast<float>(circuit->turns) * (sides.amps - sides.otherAmps);
     speaker.settle(through);
     plateCharge += (two.betweenPlates - plateCharge) * perPlates;
@@ -460,7 +474,6 @@ template <bool held> float PowerSection::run(float volts) noexcept
     screenLost += (static_cast<float>(p.screenFeedOhms) * (byScreens - static_cast<float>(circuit->idleScreenAmps)) -
                    screenLost) *
                   perScreen;
-    return heard;
 }
 
 } // namespace openrig::dsp

@@ -70,6 +70,22 @@ std::array<double, 3> held(const PowerParts& p, Fed fed, Fed fedBelow, double gr
     return {cathode, plate, drawn + (grid - meet) / p.inverterLeakOhms};
 }
 
+// The plate's swing of the stage in front of a splitter, by the swing on its grid. Its own current through the
+// resistor the feedback lands on works against it a little.
+Curve swingOf(const PowerParts& p, const TriodeStage& driver)
+{
+    const double foot = p.driverFootOhms * (1.0 - p.feedback) / p.driverPlateOhms;
+    constexpr double reach = 12.0;
+    Curve swing;
+    swing.fill(-reach, reach, 2048, [&](double in) {
+        double out = 0.0;
+        for (int pass = 0; pass < 12; ++pass)
+            out = driver.swing.at(static_cast<float>(in + foot * out));
+        return out;
+    });
+    return swing;
+}
+
 } // namespace
 
 void PowerSolved::solvePair()
@@ -188,17 +204,10 @@ void PowerSolved::solveSplit()
     plateOhms = without((settle(fed, fedBelow, restGrid, 0.0, small).cathode - rest.cathode) / small);
     otherPlateOhms = without((settle(fed, fedBelow, restGrid, small).plate - rest.plate) / small);
 
-    // The stage in front. Its own current through the resistor the feedback lands on works against it a little.
+    // The stage in front.
     const TriodeStage driver({p.driver, p.driverSupplyVolts, p.driverPlateOhms, p.driverCathodeOhms + p.driverFootOhms,
                               true, 0.0, p.inverterSourceOhms});
-    const double foot = p.driverFootOhms * (1.0 - p.feedback) / p.driverPlateOhms;
-    constexpr double reach = 12.0;
-    driverSwing.fill(-reach, reach, 2048, [&](double in) {
-        double swing = 0.0;
-        for (int pass = 0; pass < 12; ++pass)
-            swing = driver.swing.at(static_cast<float>(in + foot * swing));
-        return swing;
-    });
+    driverSwing = swingOf(p, driver);
 
     // The splitter, by what the stage in front asks of its grid through the capacitor between them. Swung far
     // enough up, the grid passes its cathode and takes current, which that stage can only give through its
