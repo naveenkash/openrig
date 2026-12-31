@@ -46,6 +46,11 @@ struct PowerParts
     // the second stage is `inverter` on `inverterOtherPlateOhms` and `inverterCathodeOhms`, no capacitor
     // across the last. What comes out of the two sides is only as even as those parts make it.
     double tapOhms = 0.0;
+    // A plate that feeds a power tube's grid from a stage with a small capacitor across its cathode resistor
+    // looks like `inverterSourceOhms` only above that capacitor's corner. Below it the plate looks like this
+    // many ohms more, which is the same as these ohms standing in the plate's lead with this capacitor across
+    // them: the coupling capacitor charges and drains through both.
+    double sourceRiseOhms = 0.0, sourceRiseFarads = 0.0;
 
     // Where that stage's plate is straight on the splitter's grid instead, with no capacitor between, and the
     // feedback comes through `feedbackOhms` onto a cathode nothing holds still (dsp::DirectDriver): the
@@ -285,6 +290,7 @@ private:
     DirectDriver direct;
     float loop = 0.0f; // with it: how much more comes out of the speaker for each volt more taken to be there
     float tapShare = 0.0f; // of the first power tube's grid, what the stage that turns it over is given
+    float rise = 0.0f, perRise = 0.0f, riseKept = 1.0f; // across `sourceRiseOhms`, and how it moves in a sample
 };
 
 } // namespace openrig::dsp

@@ -298,6 +298,10 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
     leakShare = static_cast<float>(p.leakOhms / (p.leakOhms + circuit->plateOhms));
     leakShareOther = static_cast<float>(p.otherLeak() / (p.otherLeak() + circuit->otherPlateOhms));
     tapShare = static_cast<float>(p.tapOhms / p.leakOhms);
+    perRise = p.sourceRiseFarads > 0.0 ? static_cast<float>(1.0 / (sampleRate * p.sourceRiseFarads)) : 0.0f;
+    riseKept = p.sourceRiseFarads > 0.0
+                   ? static_cast<float>(std::exp(-1.0 / (sampleRate * p.sourceRiseOhms * p.sourceRiseFarads)))
+                   : 1.0f;
     perPlates = plateGives = otherPlateGives = 0.0f;
     if (p.platesFarads > 0.0)
     {
@@ -341,7 +345,7 @@ void PowerSection::prepare(std::shared_ptr<const PowerSolved> made, double sampl
 
 void PowerSection::reset() noexcept
 {
-    charge = chargeOther = inputCharge = steadyGrid = heard = heardBefore = otherLag = wiper = 0.0f;
+    charge = chargeOther = inputCharge = steadyGrid = heard = heardBefore = otherLag = wiper = rise = 0.0f;
     speakerHeld = 0.0f;
     speaker.reset();
     sides = {};
@@ -392,7 +396,7 @@ PowerSection::Step PowerSection::past(float into, PowerSolved::Sides from, int t
         otherPlate += behind * otherPlateGives;
     }
     const float a =
-        grid(plate, charge, leakShare, static_cast<float>(c.plateOhms), c.gridDrop, c.gridOhms, step.charging);
+        grid(plate, charge + rise, leakShare, static_cast<float>(c.plateOhms), c.gridDrop, c.gridOhms, step.charging);
     // Without a splitter, the second side is made from what the first power tube's grid has on it.
     if (tapShare > 0.0f)
         otherPlate = c.inverterOtherPlate.at((a - bias) * tapShare);
@@ -471,6 +475,7 @@ void PowerSection::settle(const Step& two) noexcept
     speaker.settle(through);
     plateCharge += (two.betweenPlates - plateCharge) * perPlates;
     charge += two.charging * perCharge;
+    rise = (rise + two.charging * perRise) * riseKept; // 0 and 1 where the plate looks the same at every pitch
     chargeOther += two.chargingOther * perCharge;
     const auto& p = circuit->parts;
     const float byScreens =
