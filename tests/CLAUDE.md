@@ -28,3 +28,5 @@
   *Rule:* before comparing with a small-signal solve, halve the test level and see that the reading does not move by more than a tenth of the margin. A margin widened for one row is a finding to chase, not a setting.
 - **A reference run was started with a half-made change in its script.** The run that holds the small tubes' supplies still dropped their two 10k resistors, and its rest current was taken from the other arrangement; the first rows came out plausible. It was caught by printing the rest voltages of both arrangements side by side.
   *Rule:* after changing a reference script, print its rest voltages and one small-signal row and see that they are the ones already on record before starting a long run.
+- **A small-signal row was read below what a float can hold.** Dustbowl's rows were played at 0.22 mV; with Volume at 2 and Tone at 0 the 8 kHz reading came out 0.2 dB high and moved with the level, and looked like a fault in the amp.
+  *Rule:* the halving check is made at the quietest setting in the table as well as the loudest: if a tenth and ten times the level disagree, the level is too low, not the amp wrong.
